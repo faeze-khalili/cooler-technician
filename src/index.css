@@ -1,3 +1,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+
+@font-face {
+    font-family: 'Tanha'; /* نام فونت */
+    src: url('./assets/fonts/Tanha.eot'); /* برای Internet Explorer 9 */
+    src: url('./assets/fonts/Tanha.eot?#iefix') format('embedded-opentype'),
+         url('./assets/fonts/Tanha.woff2') format('woff2'), /* فرمت مدرن */
+         url('./assets/fonts/Tanha.woff') format('woff'), /* فرمت استاندارد */
+         url('./assets/fonts/Tanha.ttf') format('truetype'); /* برای نسخه‌های قدیمی */
+    font-weight: normal;
+    font-style: normal;
+  }
+  
+  body{
+    direction: rtl;
+  }

@@ -1,15 +1,43 @@
-import React from 'react'
 
-function Navbar() {
+import React from "react";
+import { NavLink } from "react-router-dom";
+import { FaUser } from "react-icons/fa";
+import Container from "../container/Container";
+import logo from "../../assets/img/logo.png"
+
+// import { Container } from "postcss";
+
+const Navbar = () => {
   return (
-    <header className="bg-white shadow-md p-4 flex justify-between items-center">
-      <div className="text-2xl font-bold text-blue-600">اسپارک</div>
-      <nav className="flex items-center gap-4">
-        <a href="/login" className="text-gray-700 hover:text-blue-600">ورود</a>
-        <a href="/signup" className="bg-blue-500 text-white px-4 py-2 rounded">ثبت نام</a>
-      </nav>
-    </header>
-  )
-}
+    <header className=" text-white shadow-lg">
+      <Container>
 
-export default Navbar
+        <div className="container mx-auto flex justify-between items-center p-2 flex-row-reverse">
+          {/* لوگو */}
+          <div className="text-2xl font-bold">
+            <NavLink to="/" className="hover:opacity-80 transition-opacity">
+            <img
+                src={logo}
+                alt="Logo"
+                className="h-10 w-auto sm:h-14 md:h-16 lg:h-20 object-contain"
+              />          
+              
+            </NavLink>
+          </div>
+
+          {/* دکمه ورود/ثبت نام */}
+          <NavLink
+            to="/login"
+            className="flex items-center gap-2 px-4 py-2 border border-secondary rounded-lg text-blue-900 hover:bg-primary hover:text-secondary transition duration-300 ease-in-out text-sm md:text-base md:px-6 md:py-3"
+          >
+            <FaUser className="text-lg md:text-xl font-custom flex items-center" />
+            ورود / ثبت نام
+          </NavLink>
+        </div>
+      </Container>
+    </header>
+  );
+};
+
+export default Navbar;
+
