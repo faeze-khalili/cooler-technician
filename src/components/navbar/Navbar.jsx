@@ -12,7 +12,7 @@ const Navbar = () => {
     <header className=" text-white shadow-lg">
       <Container>
 
-        <div className="container mx-auto flex justify-between items-center p-2 flex-row-reverse">
+        <div className="container mx-auto flex justify-between items-center p-1 flex-row-reverse">
           {/* لوگو */}
           <div className="text-2xl font-bold">
             <NavLink to="/" className="hover:opacity-80 transition-opacity">
@@ -27,11 +27,11 @@ const Navbar = () => {
 
           {/* دکمه ورود/ثبت نام */}
           <NavLink
-            to="/login"
-            className="flex items-center gap-2 px-4 py-2 border border-secondary rounded-lg text-blue-900 hover:bg-primary hover:text-secondary transition duration-300 ease-in-out text-sm md:text-base md:px-6 md:py-3"
+            to="/dashboard"
+            className="flex items-center gap-2 px-4 py-2 border border-secondary rounded-lg text-blue-900 hover:border-blue-900 hover:shadow-blue-900 transition duration-300 ease-in-out text-sm md:text-base md:px-6 md:py-3"
           >
-            <FaUser className="text-lg md:text-xl font-custom flex items-center" />
-            ورود / ثبت نام
+            <FaUser className="text-base md:text-lg font-custom flex items-center hover:text-secondary" />
+            <span>ورود / ثبت نام سرویس کاران</span>
           </NavLink>
         </div>
       </Container>
