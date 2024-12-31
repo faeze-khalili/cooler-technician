@@ -4,13 +4,21 @@ import axios from "axios";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import repairman from "../../assets/img/repair.png";
-
-import { div } from "three/tsl";
+import Container from "../../components/container/Container";
 
 const deviceOptions = [
-  { value: "mobile", label: "موبایل", cost: 500 },
-  { value: "laptop", label: "لپ‌تاپ", cost: 1000 },
-  { value: "tv", label: "تلویزیون", cost: 1500 },
+  { value: "absal111", label: "آبسال 111", cost: 500 },
+  { value: "arg123", label: "ارج 123", cost: 1000 },
+  { value: "general1", label: "1جنرال", cost: 1500 },
+  { value: "absal222", label: "آبسال 222", cost: 500 },
+  { value: "arg124", label: "ارج 124", cost: 1000 },
+  { value: "general2", label: "2جنرال", cost: 1500 },
+  { value: "absal111", label: "آبسال 111", cost: 500 },
+  { value: "arg125", label: "ارج 125", cost: 1000 },
+  { value: "general3", label: "3جنرال", cost: 1500 },
+  { value: "absal111", label: "آبسال 111", cost: 500 },
+  { value: "arg126", label: "ارج 126", cost: 1000 },
+  { value: "general4", label: "4جنرال", cost: 1500 }
 ];
 
 const RepairForm = () => {
@@ -135,7 +143,8 @@ const RepairForm = () => {
   };
 
 return (
-    <div className="flex px-0 items-center my-5 flex-col md:flex-row">
+  <Container>  
+      <div className="flex px-0 items-center my-5 flex-col md:flex-row">
         {/* سمت چپ: تصویر */}
         <div className="hidden md:block md:w-1/2">
             <img
@@ -151,14 +160,14 @@ return (
                 onSubmit={(e) => e.preventDefault()}
                 className="max-w-lg mx-auto bg-white shadow-lg rounded-lg p-6 space-y-6"
             >
-                <h1 className="text-2xl font-bold">فرم درخواست تعمیر</h1>
+                <h1 className="text-2xl font-bold">فرم درخواست تعمیرات کولر</h1>
 
                 {/* نام و نام خانوادگی */}
                 <div>
                     <input
                         type="text"
                         placeholder="نام و نام خانوادگی"
-                        className="border border-gray-300 rounded-md p-2 w-full"
+                        className="border border-gray-300 rounded-md p-2 w-full focus:shadow-lg"
                         value={formData.fullName}
                         onChange={(e) =>
                             setFormData((prev) => ({ ...prev, fullName: e.target.value }))
@@ -171,7 +180,7 @@ return (
                     <input
                         type="text"
                         placeholder="شماره موبایل"
-                        className="border border-gray-300 rounded-md p-2 w-full"
+                        className="border border-gray-300 rounded-md p-2 w-full focus:shadow-lg"
                         value={formData.phoneNumber}
                         onChange={(e) =>
                             setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))
@@ -230,7 +239,9 @@ return (
                         placeholder="آدرس خود را وارد کنید"
                         className="border border-gray-300 rounded-md p-2 w-full"
                         value={formData.address}
-                        readOnly // آدرس توسط Geocoding تنظیم می‌شود
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, address: e.target.value }))
+                        }
                     />
                 </div>
 
@@ -272,7 +283,7 @@ return (
                         <button
                             type="button"
                             onClick={handleInstallmentPayment}
-                            className="bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-600"
+                            className="bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-light"
                         >
                             پرداخت اقساطی
                         </button>
@@ -288,6 +299,7 @@ return (
             </form>
         </div>
     </div>
+ </Container>
 );
 };
 
