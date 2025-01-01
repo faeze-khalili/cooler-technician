@@ -1,11 +1,16 @@
-import React, { useState } from "react";
-import Select from "react-select";
-import axios from "axios";
+import React, { useContext, useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { CityContext } from "../../context/CityContext";
+import { LocationContext } from "../../context/LocationContext";
+import Select from "react-select";
+import { useForm, Controller } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as Yup from "yup";
+import { motion } from "framer-motion";
 import repairman from "../../assets/img/repair.png";
 import Container from "../../components/container/Container";
-
+import Navbar from "../../components/navbar/Navbar";
 const deviceOptions = [
   { value: "absal111", label: "آبسال 111", cost: 500 },
   { value: "arg123", label: "ارج 123", cost: 1000 },
@@ -13,94 +18,57 @@ const deviceOptions = [
   { value: "absal222", label: "آبسال 222", cost: 500 },
   { value: "arg124", label: "ارج 124", cost: 1000 },
   { value: "general2", label: "2جنرال", cost: 1500 },
-  { value: "absal111", label: "آبسال 111", cost: 500 },
-  { value: "arg125", label: "ارج 125", cost: 1000 },
-  { value: "general3", label: "3جنرال", cost: 1500 },
-  { value: "absal111", label: "آبسال 111", cost: 500 },
-  { value: "arg126", label: "ارج 126", cost: 1000 },
-  { value: "general4", label: "4جنرال", cost: 1500 }
 ];
 
-const RepairForm = () => {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    phoneNumber: "",
-    verificationCode: "",
-    device: null,
-    address: "",
-    location: { lat: 35.6892, lng: 51.389 },
-    isPhoneVerified: false,
+const Register = () => {
+  const { cities, areas, handleCityChange } = useContext(CityContext);
+  const { location, setLocation, address, fetchAddress } = useContext(LocationContext);
+  const [costDetails, setCostDetails] = useState(null);
+  const [isPaymentVisible, setIsPaymentVisible] = useState(false);
+
+  // اعتبارسنجی فرم
+  const validationSchema = Yup.object().shape({
+    fullName: Yup.string().required("نام و نام خانوادگی الزامی است."),
+    phoneNumber: Yup.string()
+      .matches(/^\d{10,11}$/, "شماره موبایل باید ۱۰ یا ۱۱ رقم باشد.")
+      .required("شماره موبایل الزامی است."),
+    city: Yup.string().required("انتخاب شهر الزامی است."),
+    device: Yup.object().required("انتخاب دستگاه الزامی است."),
+    areas: Yup.array().min(1, "حداقل یک منطقه کاری باید انتخاب شود."),
   });
 
-  const [sentCode, setSentCode] = useState("");
-  const [costDetails, setCostDetails] = useState(null);
-  const [markerColor, setMarkerColor] = useState("blue"); // رنگ پیش‌فرض آیکن
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(validationSchema),
+  });
 
-  // ارسال کد تأیید (شبیه‌سازی)
-  const sendVerificationCode = () => {
-    const generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
-    setSentCode(generatedCode);
-    alert(`کد تأیید: ${generatedCode}`);
+  const handleMapClick = (lat, lng) => {
+    setLocation({ lat, lng });
+    fetchAddress(lat, lng);
   };
 
-  // تأیید شماره موبایل
-  const verifyPhoneNumber = () => {
-    if (formData.verificationCode === sentCode) {
-      setFormData((prev) => ({ ...prev, isPhoneVerified: true }));
-      alert("شماره تلفن تأیید شد!");
-    } else {
-      alert("کد وارد شده اشتباه است!");
-    }
-  };
-
-  // انتخاب لوکیشن روی نقشه
-  const handleMapClick = async (e) => {
-    const clickedLocation = e.latlng;
-
-    // تغییر مختصات
-    setFormData((prev) => ({ ...prev, location: clickedLocation }));
-
-    // تغییر رنگ آیکن
-    setMarkerColor("red");
-
-    // دریافت آدرس از طریق Geocoding
-    try {
-      const response = await axios.get(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${clickedLocation.lat}&lon=${clickedLocation.lng}`
-      );
-      const address = response.data.display_name || "آدرس یافت نشد";
-      setFormData((prev) => ({ ...prev, address }));
-    } catch (error) {
-      console.error("Error fetching address:", error);
-      alert("خطا در دریافت آدرس");
-    }
-  };
-
-  const LocationMarker = () => {
+  const MapEvents = () => {
     useMapEvents({
-      click: handleMapClick,
+      click: (e) => {
+        const { lat, lng } = e.latlng;
+        handleMapClick(lat, lng);
+      },
     });
-    return (
-      <Marker
-        position={formData.location}
-        icon={
-          L.divIcon({
-            className: "custom-marker",
-            html: `<i style="color: ${markerColor}" class="fas fa-map-marker-alt fa-2x"></i>`,
-          })
-        }
-      ></Marker>
-    );
+    return null;
   };
 
-  // محاسبه هزینه
-  const calculateCost = () => {
-    if (!formData.device || !formData.location) {
-      alert("لطفاً تمام اطلاعات لازم را وارد کنید.");
+  const calculateCost = (data) => {
+    if (!data.device || !data.device.cost) {
+      alert("لطفاً دستگاه را به درستی انتخاب کنید.");
       return;
     }
-    const baseCost = formData.device.cost;
-    const distanceCost = Math.random() * 50; // شبیه‌سازی هزینه بر اساس مسافت
+    const baseCost = data.device.cost;
+    const distanceCost = Math.random() * 50; // شبیه‌سازی هزینه مسافت
     const tax = (baseCost + distanceCost) * 0.09;
     const total = baseCost + distanceCost + tax;
 
@@ -110,197 +78,240 @@ const RepairForm = () => {
       tax,
       total,
     });
+
+    setIsPaymentVisible(true); // نمایش گزینه‌های پرداخت
   };
 
-  // پرداخت نقدی
+  const onSubmit = (data) => {
+    const formData = {
+      ...data,
+      location,
+      address,
+    };
+    console.log("داده‌های ارسال‌شده:", formData);
+    calculateCost(data);
+  };
+
   const handleCashPayment = async () => {
     try {
-      const response = await axios.post("http://localhost:5000/api/repair-requests", {
-        ...formData,
-        costDetails,
-        paymentMethod: "cash",
-      });
+      console.log("پرداخت نقدی انجام شد:", costDetails);
       alert("پرداخت نقدی با موفقیت ثبت شد!");
     } catch (error) {
-      console.error("Error during cash payment:", error);
-      alert("خطایی در ثبت پرداخت نقدی رخ داده است.");
+      console.error("خطا در پرداخت نقدی:", error);
+      alert("خطا در ثبت پرداخت نقدی.");
     }
   };
 
-  // پرداخت اقساطی
   const handleInstallmentPayment = async () => {
     try {
-      const response = await axios.post("http://localhost:5000/api/repair-requests", {
-        ...formData,
-        costDetails,
-        paymentMethod: "installment",
-      });
+      console.log("پرداخت اقساطی انجام شد:", costDetails);
       alert("پرداخت اقساطی با موفقیت ثبت شد!");
     } catch (error) {
-      console.error("Error during installment payment:", error);
-      alert("خطایی در ثبت پرداخت اقساطی رخ داده است.");
+      console.error("خطا در پرداخت اقساطی:", error);
+      alert("خطا در ثبت پرداخت اقساطی.");
     }
   };
+  useEffect(() => {
+    // تنظیمات اولیه فرم
+    setValue("city", "");
+    setValue("device", null);
+    setValue("areas", []);
+  }, [setValue]);
 
-return (
-  <Container>  
-      <div className="flex px-0 items-center my-5 flex-col md:flex-row">
-        {/* سمت چپ: تصویر */}
-        <div className="hidden md:block md:w-1/2">
-            <img
-                src={repairman}
-                alt="تصویر تعمیرات"
-                className="w-full h-full object-cover"
-            />
-        </div>
+  return (
+    <>
+    <Navbar />
 
-        {/* سمت راست: فرم */}
-        <div className="md:w-1/2">
-            <form
-                onSubmit={(e) => e.preventDefault()}
-                className="max-w-lg mx-auto bg-white shadow-lg rounded-lg p-6 space-y-6"
+      <motion.div
+        initial={{ opacity: 0, y: -50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full mb-5 "
+      >
+        <img
+          src={repairman}
+          alt="تصویر تعمیرات"
+          className="w-40 h-full object-cover rounded-lg shadow-lg m-auto"
+        />
+      </motion.div>
+      <div className="flex justify-center px-0 items-center my-5 flex-col md:flex-row">
+
+        {/* فرم سمت راست */}
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8 }}
+          className="md:w-2/3"
+        >
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="max-w-lg mx-auto bg-white shadow-lg rounded-lg p-6 space-y-6"
+          >
+            <h1 className="text-2xl font-bold text-center text-gray-700">
+              فرم درخواست تعمیرات
+            </h1>
+
+            {/* نام و نام خانوادگی */}
+            <div>
+              <label className="block text-gray-600 mb-2">نام و نام خانوادگی</label>
+              <input
+                type="text"
+                {...register("fullName")}
+                className="w-full p-3 border rounded-lg shadow-sm focus:outline-none focus:ring focus:ring-blue-300"
+              />
+              {errors.fullName && (
+                <p className="text-red-500 text-sm">{errors.fullName.message}</p>
+              )}
+            </div>
+
+            {/* شماره موبایل */}
+            <div>
+              <label className="block text-gray-600 mb-2">شماره موبایل</label>
+              <input
+                type="text"
+                {...register("phoneNumber")}
+                className="w-full p-3 border rounded-lg shadow-sm focus:outline-none focus:ring focus:ring-blue-300"
+              />
+              {errors.phoneNumber && (
+                <p className="text-red-500 text-sm">{errors.phoneNumber.message}</p>
+              )}
+            </div>
+
+            {/* انتخاب دستگاه */}
+            <div>
+              <label className="block text-gray-600 mb-2">انتخاب دستگاه</label>
+              <Controller
+                name="device"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={deviceOptions}
+                    placeholder="انتخاب دستگاه"
+                    getOptionLabel={(e) => `${e.label} (${e.cost} تومان)`}
+                    getOptionValue={(e) => e.value}
+                  />
+                )}
+              />
+              {errors.device && (
+                <p className="text-red-500 text-sm">{errors.device.message}</p>
+              )}
+            </div>
+
+            {/* انتخاب شهر */}
+            <div>
+              <label className="block text-gray-600 mb-2">انتخاب شهر</label>
+              <select
+                {...register("city")}
+                onChange={(e) => {
+                  setValue("city", e.target.value);
+                  handleCityChange(e.target.value);
+                }}
+                className="w-full p-3 border rounded-lg shadow-sm focus:outline-none focus:ring focus:ring-blue-300"
+              >
+                <option value="">انتخاب شهر</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.city}>
+                    {city.city}
+                  </option>
+                ))}
+              </select>
+              {errors.city && <p className="text-red-500 text-sm">{errors.city.message}</p>}
+            </div>
+
+            {/* انتخاب مناطق کاری */}
+            <div>
+              <label className="block text-gray-600 mb-2">انتخاب مناطق کاری</label>
+              <div className="grid grid-cols-2 gap-2">
+                {areas.map((area) => (
+                  <label key={area.id} className="flex items-center">
+                    <input
+                      type="checkbox"
+                      value={area.name}
+                      {...register("areas")}
+                      className="mr-2"
+                    />
+                    {area.name}
+                  </label>
+                ))}
+              </div>
+              {errors.areas && (
+                <p className="text-red-500 text-sm">{errors.areas.message}</p>
+              )}
+            </div>
+
+            {/* نقشه */}
+            <div>
+              <label className="block text-gray-600 mb-2">انتخاب لوکیشن</label>
+              <MapContainer
+                center={[location.lat, location.lng]}
+                zoom={13}
+                style={{ height: "300px", width: "100%" }}
+              >
+                <TileLayer
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  attribution="&copy; OpenStreetMap contributors"
+                />
+                <Marker position={[location.lat, location.lng]} />
+                <MapEvents />
+              </MapContainer>
+            </div>
+
+            {/* آدرس */}
+            <div>
+              <label className="block text-gray-600 mb-2">آدرس</label>
+              <input
+                type="text"
+                value={address}
+                readOnly
+                className="w-full p-3 border rounded-lg shadow-sm bg-gray-100"
+              />
+            </div>
+
+            {/* دکمه ارسال */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              type="submit"
+              className="w-full bg-blue-500 text-white py-3 rounded-lg shadow-lg hover:bg-blue-600 transition duration-300"
             >
-                <h1 className="text-2xl font-bold">فرم درخواست تعمیرات کولر</h1>
+              ارسال درخواست
+            </motion.button>
+          </form>
 
-                {/* نام و نام خانوادگی */}
-                <div>
-                    <input
-                        type="text"
-                        placeholder="نام و نام خانوادگی"
-                        className="border border-gray-300 rounded-md p-2 w-full focus:shadow-lg"
-                        value={formData.fullName}
-                        onChange={(e) =>
-                            setFormData((prev) => ({ ...prev, fullName: e.target.value }))
-                        }
-                    />
-                </div>
+          {/* نمایش هزینه */}
+          {costDetails && (
+            <div className="mt-4 border border-gray-300 p-4 rounded-lg shadow">
+              <p>هزینه دستگاه: {costDetails.baseCost} تومان</p>
+              <p>هزینه ایاب و ذهاب: {costDetails.distanceCost.toFixed(2)} تومان</p>
+              <p>مالیات: {costDetails.tax.toFixed(2)} تومان</p>
+              <p className="font-bold">
+                هزینه کل: {costDetails.total.toFixed(2)} تومان
+              </p>
+            </div>
+          )}
 
-                {/* شماره موبایل */}
-                <div>
-                    <input
-                        type="text"
-                        placeholder="شماره موبایل"
-                        className="border border-gray-300 rounded-md p-2 w-full focus:shadow-lg"
-                        value={formData.phoneNumber}
-                        onChange={(e) =>
-                            setFormData((prev) => ({ ...prev, phoneNumber: e.target.value }))
-                        }
-                    />
-                    {!formData.isPhoneVerified && (
-                        <button
-                            type="button"
-                            onClick={sendVerificationCode}
-                            className="mt-2 text-blue-500 hover:underline"
-                        >
-                            ارسال کد تأیید
-                        </button>
-                    )}
-                </div>
-
-                {/* کد تأیید */}
-                {!formData.isPhoneVerified && sentCode && (
-                    <div>
-                        <input
-                            type="text"
-                            placeholder="کد تأیید"
-                            className="border border-gray-300 rounded-md p-2 w-full"
-                            value={formData.verificationCode}
-                            onChange={(e) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    verificationCode: e.target.value,
-                                }))
-                            }
-                        />
-                        <button
-                            type="button"
-                            onClick={verifyPhoneNumber}
-                            className="mt-2 text-green-500 hover:underline"
-                        >
-                            تأیید شماره
-                        </button>
-                    </div>
-                )}
-
-                {/* انتخاب دستگاه */}
-                <div>
-                    <Select
-                        options={deviceOptions}
-                        placeholder="انتخاب دستگاه"
-                        onChange={(selected) =>
-                            setFormData((prev) => ({ ...prev, device: selected }))
-                        }
-                    />
-                </div>
-
-                {/* آدرس */}
-                <div>
-                    <textarea
-                        placeholder="آدرس خود را وارد کنید"
-                        className="border border-gray-300 rounded-md p-2 w-full"
-                        value={formData.address}
-                        onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, address: e.target.value }))
-                        }
-                    />
-                </div>
-
-                {/* نقشه */}
-                <div>
-                    <h2 className="font-semibold mb-2">انتخاب لوکیشن روی نقشه:</h2>
-                    <MapContainer
-                        center={[formData.location.lat, formData.location.lng]}
-                        zoom={13}
-                        className="h-64 rounded-md"
-                    >
-                        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                        <LocationMarker />
-                    </MapContainer>
-                </div>
-
-                {/* دکمه محاسبه هزینه */}
-                <button
-                    type="button"
-                    onClick={calculateCost}
-                    className="bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 w-full"
-                >
-                    محاسبه هزینه
-                </button>
-
-                {/* نمایش هزینه */}
-                {costDetails && (
-                    <div className="border border-gray-300 p-4 rounded-md">
-                        <p>هزینه دستگاه: {costDetails.baseCost} تومان</p>
-                        <p>هزینه ایاب و ذهاب: {costDetails.distanceCost.toFixed(2)} تومان</p>
-                        <p>مالیات: {costDetails.tax.toFixed(2)} تومان</p>
-                        <p className="font-bold">هزینه کل: {costDetails.total.toFixed(2)} تومان</p>
-                    </div>
-                )}
-
-                {/* دکمه‌های پرداخت */}
-                {costDetails && (
-                    <div className="flex justify-between">
-                        <button
-                            type="button"
-                            onClick={handleInstallmentPayment}
-                            className="bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-light"
-                        >
-                            پرداخت اقساطی
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleCashPayment}
-                            className="bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
-                        >
-                            پرداخت نقدی
-                        </button>
-                    </div>
-                )}
-            </form>
-        </div>
-    </div>
- </Container>
-);
+          {/* دکمه‌های پرداخت */}
+          {isPaymentVisible && (
+            <div className="flex justify-between mt-4">
+              <button
+                onClick={handleCashPayment}
+                className="bg-green-500 text-white py-2 px-4 rounded-md hover:bg-green-600"
+              >
+                پرداخت نقدی
+              </button>
+              <button
+                onClick={handleInstallmentPayment}
+                className="bg-yellow-500 text-white py-2 px-4 rounded-md hover:bg-yellow-600"
+              >
+                پرداخت اقساطی
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </>
+  );
 };
 
-export default RepairForm;
+export default Register;

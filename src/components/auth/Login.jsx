@@ -66,6 +66,11 @@ const Login = () => {
                 ثبت نام کنید
               </a>
             </p>
+            <p className="text-gray-600 mt-4 pt-6">
+            ثبت نام و ورود شما به معنای پذیرش  {" "}
+              <a onClick={() => navigate("/register")} className="text-blue-500 hover:underline cursor-pointer">
+شرایط و قوانین حریم خصوصی              </a> ما میباشد
+            </p>
           </form>
         </div>
       </Container>

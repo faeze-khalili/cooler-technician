@@ -8,7 +8,8 @@ import Register from './components/auth/Register'
 import OTPVerification from "./components/auth/OTPVerification"
 import Dashboard from './pages/dashboard/DashboardHome'
 import ProtectedRoute from './components/protectedRoute/ProtectedRoute';
-
+import { CityProvider } from "./context/CityContext";
+import { LocationProvider } from "./context/LocationContext";
 
 
 function App() {
@@ -16,6 +17,8 @@ function App() {
   return (
     <>
     <AuthProvider>
+    <CityProvider>
+    <LocationProvider>
       <Routes>
         <Route path="" element={<Home />} />
         <Route path="/repair" element={<RepairForm />} />
@@ -31,6 +34,8 @@ function App() {
             }
           />
       </Routes>
+      </LocationProvider>
+      </CityProvider>
     </AuthProvider>
 
     </>
