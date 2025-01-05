@@ -25,14 +25,17 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-otp" element={<OTPVerification />} />
-        <Route
+        <Route path="/dashboard" element={<Dashboard />} />
+
+
+        {/* <Route
             path="/dashboard"
             element={
               <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
             }
-          />
+          /> */}
       </Routes>
       </LocationProvider>
       </CityProvider>

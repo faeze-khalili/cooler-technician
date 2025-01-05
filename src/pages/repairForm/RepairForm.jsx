@@ -121,6 +121,7 @@ const Register = () => {
   return (
     <>
     <Navbar />
+    <Container>
 
       <motion.div
         initial={{ opacity: 0, y: -50 }}
@@ -310,6 +311,8 @@ const Register = () => {
           )}
         </motion.div>
       </div>
+      </Container>
+
     </>
   );
 };
