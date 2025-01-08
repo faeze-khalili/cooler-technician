@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import React, { useContext } from "react";
+import { useContext } from "react";
+import  { useState } from "react";
 import { CityContext } from "../../context/CityContext";
 import { LocationContext } from "../../context/LocationContext";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
@@ -9,12 +10,16 @@ import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import repairmanRegister from "../../assets/img/repairman1.png"
+import ButtonCom from "../button/ButtonCom";
+import { Spinner } from "@material-tailwind/react";
+
 
 const Register = () => {
   const { cities, areas, handleCityChange } = useContext(CityContext);
   const { location, setLocation, address, fetchAddress } = useContext(LocationContext);
   
   const navigate = useNavigate(); // برای هدایت به صفحه لاگین
+  const [isSubmitting, setIsSubmitting] = useState(false); // مدیریت وضعیت ارسال فرم
 
   // تعریف اسکیما اعتبارسنجی با Yup
   const validationSchema = Yup.object().shape({
@@ -27,6 +32,7 @@ const Register = () => {
       .matches(/^\d{10,11}$/, "شماره تماس باید ۱۰ یا ۱۱ رقم باشد.")
       .required("شماره تماس عمومی الزامی است."),
       city: Yup.string().required("انتخاب شهر الزامی است."),
+      areas: Yup.array().min(1, "حداقل یک منطقه انتخاب کنید."),
   });
 
   // استفاده از React Hook Form
@@ -60,7 +66,8 @@ const Register = () => {
       location, // اطلاعات لوکیشن
       address,  // آدرس مربوطه
     };
-  
+    setIsSubmitting(true); // فعال کردن اسپینر
+
     try {
       const response = await axios.post("http://localhost:8000/register", formData);
   
@@ -72,6 +79,8 @@ const Register = () => {
     } catch (error) {
       console.error("خطا در ارسال داده:", error);
       alert("خطا در ثبت‌نام! لطفاً دوباره تلاش کنید.");
+    } finally{
+      setIsSubmitting(false); // غیرفعال کردن اسپینر
     }
   };
   
@@ -96,7 +105,7 @@ const Register = () => {
           <img
                   src={repairmanRegister}
                   alt="تصویر تعمیرات"
-                  className="w-40 h-full object-cover rounded-lg shadow-lg m-auto"
+                  className="w-40 h-full object-cover rounded-full shadow-lg m-auto"
                 />
           <h2 className="text-2xl font-bold text-center text-gray-700">ثبت نام همکاران</h2>
 
@@ -209,14 +218,16 @@ const Register = () => {
           </div>
 
           {/* دکمه ارسال */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <ButtonCom
             type="submit"
-            className="w-full bg-blue-500 text-white py-3 rounded-lg shadow-lg hover:bg-blue-600 transition duration-300"
+            disabled={isSubmitting}
           >
-            ارسال
-          </motion.button>
+           {isSubmitting ? (
+              <Spinner size="h-20 w-20" color="text-blue-500" />
+            ) : (
+              "ثبت نام"
+            )}
+          </ButtonCom>
         </form>
       </motion.div>
     </>

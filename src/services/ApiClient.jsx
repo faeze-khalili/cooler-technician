@@ -1,8 +1,8 @@
 import axios from "axios";
 
-const apiClient = axios.create({
-  baseURL: "/api", // مسیر پایه برای API‌ها
+const ApiClient = axios.create({
+  baseURL: "/http://localhost:8000/", // مسیر پایه برای API‌ها
   withCredentials: true, // ارسال کوکی‌ها
 });
 
-export default apiClient;
+export default ApiClient;

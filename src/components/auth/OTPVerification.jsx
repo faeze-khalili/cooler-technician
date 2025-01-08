@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import apiClient from "../../services/apiClient";
+import apiClient from "../../services/ApiClient";
 
 const OTPVerification = () => {
   const [otp, setOtp] = useState(""); // ذخیره کد OTP وارد شده توسط کاربر
