@@ -100,11 +100,11 @@ const Orders = () => {
           )
         : null,
     }))
-    .filter(
-      (customer) =>
-        customer.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        customer.phoneNumber.includes(searchQuery)
-    )
+    // .filter(
+    //   (customer) =>
+    //     customer.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    //     customer.phoneNumber.includes(searchQuery)
+    // )
     .sort((a, b) =>
       sortOrder === "asc"
         ? (a.distance || Infinity) - (b.distance || Infinity)
@@ -201,6 +201,8 @@ const Orders = () => {
               <th className="px-6 py-3">نمایش مختصات</th>
               <th className="px-6 py-3">وضعیت پرداخت</th>
               <th className="px-6 py-3">دستگاه</th>
+              <th className="px-6 py-3">وضعیت</th>
+
             </tr>
           </thead>
           <tbody>

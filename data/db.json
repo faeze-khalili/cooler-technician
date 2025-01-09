@@ -233,6 +233,16 @@
         "total": 1673.368
       },
       "paymentStatus": "paid"
+    },
+    {
+      "id": "414e",
+      "paymentMethod": "پرداخت نقدی",
+      "paymentStatus": "موفقیت‌آمیز"
+    },
+    {
+      "id": "b4ec",
+      "paymentMethod": "پرداخت نقدی",
+      "paymentStatus": "موفقیت‌آمیز"
     }
   ],
   "completedOrders": [
@@ -243,7 +253,6 @@
       "fullName": "Reza Azadi",
       "phoneNumber": "09133456789",
       "completionDate": "2025-01-07T12:00:00Z"
-
     },
     {
       "id": "12",
@@ -252,7 +261,6 @@
       "fullName": "Reza Azadi",
       "phoneNumber": "09133456789",
       "completionDate": "2025-01-05T12:00:00Z"
-
     },
     {
       "id": "13",
@@ -261,7 +269,6 @@
       "id-order": 11113,
       "address": "کرج، خیابان مطهری",
       "completionDate": "2025-01-09T12:00:00Z"
-
     },
     {
       "id": "1",
@@ -317,6 +324,18 @@
       },
       "paymentStatus": "paid",
       "completedDate": "1/8/2025"
+    },
+    {
+      "id": "b4ec",
+      "paymentMethod": "پرداخت نقدی",
+      "paymentStatus": "موفقیت‌آمیز",
+      "completedDate": "1/9/2025"
+    },
+    {
+      "id": "414e",
+      "paymentMethod": "پرداخت نقدی",
+      "paymentStatus": "موفقیت‌آمیز",
+      "completedDate": "1/9/2025"
     }
   ]
 }
