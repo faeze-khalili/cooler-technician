@@ -18,4 +18,18 @@
   body{
     direction: rtl;
     font-family: 'Tanha';
+    margin: 0px;
+    padding: 0px;
+    /* border-box; */
   }
+  .otp-container {
+    direction: ltr !important;
+  }
+  
+  .otp-container input {
+    text-align: center !important; /* وسط‌چین کردن */
+    direction: ltr !important; /* تضمین ورود از چپ به راست */
+  }
+  
+
+  @import "devextreme/dist/css/dx.light.css"; /* یا هر تم دیگر */

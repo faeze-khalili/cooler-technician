@@ -11,6 +11,7 @@ import RepairForm from "./pages/repairForm/RepairForm";
 import Login from "./components/auth/Login";
 import Register from "./components/auth/Register";
 import OTPVerification from "./components/auth/OTPVerification";
+import PaymentSuccess from "./components/payment/PaymentSuccess"; 
 import Dashboard from "./pages/dashboard/DashboardHome";
 // import ProtectedRoute from './components/protectedRoute/ProtectedRoute';
 import { CityProvider } from "./context/CityContext";
@@ -22,6 +23,8 @@ import Support from "./pages/dashboard/Support";
 import Layout from "./components/layouts/Layout";
 import { ReadinessProvider } from "./context/ReadinessContext";
 import CompletedOrders from "./pages/dashboard/CompletedOrders";
+import { FormProvider } from "./context/FormContext";
+import { RepairProvider } from "./context/RepairContext";
 
 function App() {
   return (
@@ -29,21 +32,26 @@ function App() {
       <AuthProvider>
         <CityProvider>
           <LocationProvider>
-            <Routes>
-              <Route path="" element={<Home />} />
-              <Route path="/repair" element={<RepairForm />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/verify-otp" element={<OTPVerification />} />
-              <Route
-                path="/dashboard/*"
-                element={
-                  // <ProtectedRoute>
-                  <DashboardRoutes />
-                  // </ProtectedRoute>
-                }
-              />
-            </Routes>
+            <FormProvider>
+              <RepairProvider>
+                <Routes>
+                  <Route path="" element={<Home />} />
+                  <Route path="/repair" element={<RepairForm />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/payment-success" element={<PaymentSuccess />} /> 
+                  <Route path="/verify-otp" element={<OTPVerification />} />
+                  <Route
+                    path="/dashboard/*"
+                    element={
+                      // <ProtectedRoute>
+                      <DashboardRoutes />
+                      // </ProtectedRoute>
+                    }
+                  />
+                </Routes>
+              </RepairProvider>
+            </FormProvider>
           </LocationProvider>
         </CityProvider>
       </AuthProvider>

@@ -2,8 +2,9 @@ import React from "react";
 
 const Newsletter = () => {
   return (
-    <section className="bg-purple-700 py-12 px-4 text-white text-center">
-      <h2 className="text-xl font-bold">عضویت در خبرنامه اسپارک</h2>
+    <section className="bg-primary-blue py-12 px-4 text-white text-center">
+      
+      <h2 className="text-xl font-bold">عضویت در خبرنامه</h2>
       <form className="mt-4">
         <input
           type="email"

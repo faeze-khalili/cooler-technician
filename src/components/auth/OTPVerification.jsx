@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import apiClient from "../../services/ApiClient";
+import Api from "../../services/Api";
 
 const OTPVerification = () => {
   const [otp, setOtp] = useState(""); // ذخیره کد OTP وارد شده توسط کاربر
@@ -16,9 +16,12 @@ const OTPVerification = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    console.log("Verifying OTP:", otp);  // بررسی مقدار otp
 
     try {
-      const response = await apiClient.post("/auth/verify-otp", { otp });
+      const response = await Api.post("http://localhost:8000/otpRequests", { otp });
+      console.log(response.data);  // نمایش پاسخ از سرور
+
       const userData = response.data.user;
 
       // اگر کد OTP معتبر بود، اطلاعات کاربر را ذخیره کن و او را وارد کن

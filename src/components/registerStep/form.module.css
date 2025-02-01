@@ -1,0 +1,66 @@
+.inputContainer {
+    position: relative;
+    margin-bottom: 1.5rem;
+    direction: rtl; /* جهت نوشتن از راست به چپ */
+  }
+  
+  .styledInput {
+    width: 100%;
+    padding: 10px 20px;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    background-color: transparent;
+    color: #333;
+    font-size: 16px;
+    outline: none;
+    text-align: right; /* متن را به راست align می‌کند */
+    transition: font-size 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  
+  .styledInput:focus {
+    font-size: 18px; /* فونت کمی بزرگ‌تر می‌شود */
+    border-bottom-color: transparent; /* مرز اولیه مخفی می‌شود */
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4); /* باکس‌شدو قوی‌تر */
+  }
+  
+  .inputLabel {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #888;
+    background-color: #fff;
+    padding: 0 5px;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  
+  .styledInput:focus + .inputLabel,
+  .styledInput:not(:placeholder-shown) + .inputLabel {
+    top: -10px;
+    font-size: 14px;
+    color: #2885b9;
+  }
+  
+  .underline {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 2px;
+    background-color: #2885b9;
+    transition: width 0.3s ease; /* انیمیشن برای ورود و خروج */
+  }
+  
+  .styledInput:focus ~ .underline {
+    width: 100%; /* خط از راست به چپ گسترش می‌یابد */
+  }
+  
+  .styledInput:not(:focus) ~ .underline {
+    width: 0; /* خط هنگام خروج از فوکوس به سمت راست برمی‌گردد */
+  }
+  .textarea {
+    min-height: 80px; /* ارتفاع مناسب برای چند خط */
+    resize: none; /* جلوگیری از تغییر سایز دستی */
+  }

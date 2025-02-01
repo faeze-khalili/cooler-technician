@@ -11,15 +11,15 @@ const Banner = () => {
     <div>
       <section
         className="bg-bannerback py-10 px-4 sm:px-6 lg:px-8 bg-opacity-55"
-        style={{
-          backgroundImage: `url(${bannerback})`, // تصویر پس‌زمینه
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
+        // style={{
+        //   backgroundImage: `url(${bannerback})`, // تصویر پس‌زمینه
+        //   backgroundSize: "cover",
+        //   backgroundPosition: "center",
+        // }}
       >
         <Container>
           <div className="mx-12">
-            <div className="container mx-auto flex justify-between flex-col md:flex-row items-center">
+            <div className="container mx-auto flex justify-between flex-col md:flex-row items-center gap-10">
               {/* تصویر در سمت چپ */}
               <div className="flex-shrink-0 mb-6 md:mb-0 md:mr-8">
                 <img
@@ -39,7 +39,7 @@ const Banner = () => {
                 </h1>
                 <p className="font-custom text-gray-600 mb-10">
                   با استفاده از اپلیکیشن ما می‌توانید نقد و اقساط اقدام به
-                  تعمیرات اساسی کولر خود نمایید.
+                  تعمیرات اساسی کولر خود نمایید. راه‌اندازی و طراحی وب، قلب تپنده کسب‌و‌کارها در عصر امروز است. با استفاده از سایت می‌توانید کسب‌و‌کار و چرخه درآمدی خود را چندین برابر کنید و به‌سرعت از رقیبان خود پیشی بگیرید. رسام با ارائه خدمات حرفه‌ای طراحی وب آماده همکاری برای رشد و بهبود کسب‌و‌کار شماست.
                 </p>
                 <div className="flex justify-center md:justify-start">
                   <Link to="/repair">

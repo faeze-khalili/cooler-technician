@@ -1,8 +1,13 @@
 import React from "react";
 import { Outlet, Link } from "react-router-dom";
 import { useReadiness } from "../../context/ReadinessContext";
-
+import { useContext } from "react";
+import { AuthContext } from "../../context/AuthContext";
 const DashboardHome = () => {
+  const { user, loading } = useContext(AuthContext);
+
+  if (loading) return <p>در حال بارگذاری...</p>;
+  if (!user) return <p>شما لاگین نیستید!</p>;
   const { isReady, setIsReady } = useReadiness(); // دسترسی به کانتکست
 
   const toggleReadiness = () => {
@@ -66,7 +71,8 @@ const DashboardHome = () => {
         <Outlet />
       ) : (
         <p className="text-red-500 text-center">
-          وضعیت آمادگی خاموش است. لطفاً برای دریافت سفارشات این گزینه را فعال کنید.
+          وضعیت آمادگی خاموش است. لطفاً برای دریافت سفارشات این گزینه را فعال
+          کنید.
         </p>
       )}
     </div>

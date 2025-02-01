@@ -1,4 +1,6 @@
 import React from "react";
+// import { useContext } from "react";
+// import { AuthContext } from "../context/AuthContext";
 
 const Header = ({ toggleSidebar, onLogout }) => {
   return (
