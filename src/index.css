@@ -4,22 +4,42 @@
 
 
 
-@font-face {
-    font-family: 'Tanha'; /* نام فونت */
-    src: url('./assets/fonts/Tanha.eot'); /* برای Internet Explorer 9 */
+/* @font-face {
+    font-family: 'Tanha';
+    src: url('./assets/fonts/Tanha.eot'); 
     src: url('./assets/fonts/Tanha.eot?#iefix') format('embedded-opentype'),
-         url('./assets/fonts/Tanha.woff2') format('woff2'), /* فرمت مدرن */
-         url('./assets/fonts/Tanha.woff') format('woff'), /* فرمت استاندارد */
-         url('./assets/fonts/Tanha.ttf') format('truetype'); /* برای نسخه‌های قدیمی */
+         url('./assets/fonts/Tanha.woff2') format('woff2'), 
+         url('./assets/fonts/Tanha.woff') format('woff'), /
+         url('./assets/fonts/Tanha.ttf') format('truetype'); 
+    font-weight: normal;
+    font-style: normal;
+  } */
+
+  /* @font-face {
+    font-family: 'iranYekan';
+    src: url('./assets/fonts/iranyekanwebregularfanum.woff') format('woff'); 
+     
+    font-weight: normal;
+    font-style: normal;
+  }  */
+  
+  @font-face {
+    font-family: 'Vazir';
+    src: url('./assets/fonts/Vazir.eot'); 
+    src: url('./assets/fonts/Vazir.eot?#iefix') format('embedded-opentype'),
+         url('./assets/fonts/Vazir.woff2') format('woff2'), 
+         url('./assets/fonts/Vazir.woff') format('woff'), 
+         url('./assets/fonts/Vazir.ttf') format('truetype'); 
     font-weight: normal;
     font-style: normal;
   }
-  
+
   body{
     direction: rtl;
-    font-family: 'Tanha';
+    font-family: 'Vazir';
     margin: 0px;
     padding: 0px;
+    /* background-color: #EFF6FF; */
     /* border-box; */
   }
   .otp-container {
@@ -29,6 +49,21 @@
   .otp-container input {
     text-align: center !important; /* وسط‌چین کردن */
     direction: ltr !important; /* تضمین ورود از چپ به راست */
+  }
+  @keyframes float {
+    0% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-float {
+    animation: float 5s ease-in-out infinite;
   }
   
 

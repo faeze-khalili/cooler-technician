@@ -250,7 +250,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     try {
       const response = await axios.post("http://localhost:8000/otpVerify", {
         phone: formData.phone,
-        otp: otpCode,
+        otp: otp.join(""),
       });
 
       const { accessToken, refreshToken } = response.data;
@@ -267,6 +267,17 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
       setLoading(false);
     }
   };
+  // const rateLimit = require("express-rate-limit");
+  // const otpLimiter = rateLimit({
+  //   windowMs: 15 * 60 * 1000, // 15 دقیقه
+  //   max: 3, // حداکثر ۳ درخواست در این بازه
+  //   message:
+  //     "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً بعداً امتحان کنید.",
+  // });
+
+  // app.post("/otpRequests", otpLimiter, async (req, res) => {
+  //   // ارسال OTP
+  // });
   // کنترل تغییر مقدار OTP و حرکت بین فیلدها
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
@@ -297,7 +308,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
       setOtp(newOtp);
     }
   };
-  
+
   return (
     <div className="p-4 bg-white rounded-lg max-w-md mx-auto">
       {/* نمایش تایمر */}
@@ -327,7 +338,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
             )}
           </div>
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-          <Button
+            <Button
               className="rounded w-[45%]"
               onClick={() => (window.location.href = "/")}
             >
@@ -343,6 +354,19 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
               {loading ? <ClipLoader size={20} color="#fff" /> : "ارسال کد OTP"}
               <FaArrowLeft />
             </Button>
+            {timer <= 0 && (
+              <button
+                onClick={() => {
+                  setOtp(["", "", "", ""]);
+                  setTimer(120);
+                  setTimerActive(true);
+                  sendOtp({ phone: formData.phone }); // ✅ ارسال مجدد OTP
+                }}
+                className="text-blue-500 underline text-sm"
+              >
+                ارسال مجدد OTP
+              </button>
+            )}
           </div>
         </form>
       ) : (
@@ -369,7 +393,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 key={index}
                 type="text"
                 maxLength="1"
-                dir="ltr"  // ✅ اضافه کردن این خط برای چپ‌چین کردن ورود داده‌ها
+                dir="ltr" // ✅ اضافه کردن این خط برای چپ‌چین کردن ورود داده‌ها
                 value={value}
                 onChange={(e) => handleOtpChange(e, index)}
                 onKeyDown={(e) => handleKeyDown(e, index)}
@@ -381,7 +405,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
           {otpError && <p className="text-red-500 text-sm mt-2">{otpError}</p>}
           {/* دکمه‌ها */}
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-          <Button
+            <Button
               className="rounded w-[45%]"
               onClick={() => (window.location.href = "/")}
             >
@@ -396,6 +420,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
               {loading ? <ClipLoader size={20} color="#fff" /> : "تایید کد OTP"}
               <FaArrowLeft />
             </Button>
+            
           </div>
         </div>
       )}

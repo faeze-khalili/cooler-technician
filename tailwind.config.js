@@ -20,7 +20,7 @@ export default {
         },
       },
       fontFamily: {
-        custom: ['Tanha', 'sans-serif'], // اضافه کردن فونت سفارشی
+        custom: ['Vazir', 'sans-serif'], // اضافه کردن فونت سفارشی
       },
     },
   },

@@ -1,39 +1,78 @@
-import React from "react";
-import { FaWrench } from "react-icons/fa";
+import React, { useEffect } from "react";
+import FeatureCard from "./FeatureCard";
+import Container from "../container/Container"; // ✅ افزودن Container
+import { FaBolt, FaFan, FaThermometerHalf } from "react-icons/fa"; // آیکون‌های ویژگی‌ها
 
-const features = [
-  { title: "مسیر استارتاپ", description: "ایجاد ارزش و توسعه کسب‌وکار" },
-  { title: "محصول", description: "توسعه محصول متناسب با نیاز مشتریان" },
-  { title: "رشد", description: "افزایش تعاملات و درآمد" },
+const featuresData = [
+  {
+    title: "موتور ۳۵۰۰ ارج",
+    subtitle: "بهینه و کم‌مصرف",
+    price: "۳,۹۰۰,۰۰۰ تومان",
+    features: [
+      { icon: <FaBolt />, text: "مصرف برق کم و بهینه" },
+      { icon: <FaFan />, text: "مناسب فضاهای کوچک" },
+      { icon: <FaThermometerHalf />, text: "عملکرد عالی در آب و هوای معتدل" },
+    ],
+    isHighlighted: false,
+  },
+  {
+    title: "موتور ۵۵۰۰ ارج",
+    subtitle: "مناسب فضاهای متوسط",
+    price: "۶,۹۰۰,۰۰۰ تومان",
+    features: [
+      { icon: <FaBolt />, text: "قدرت خنک‌کنندگی بالا" },
+      { icon: <FaFan />, text: "پرتاب باد قوی و یکنواخت" },
+      { icon: <FaThermometerHalf />, text: "مقاوم در برابر گرمای شدید" },
+    ],
+    isHighlighted: true, // ✅ کارت وسطی بزرگ‌تر خواهد شد
+  },
+  {
+    title: "موتور ۷۵۰۰ ارج",
+    subtitle: "قوی‌ترین موتور",
+    price: "۹,۵۰۰,۰۰۰ تومان",
+    features: [
+      { icon: <FaBolt />, text: "خنک‌کنندگی فوق‌العاده سریع" },
+      { icon: <FaFan />, text: "مناسب محیط‌های صنعتی و تجاری" },
+      { icon: <FaThermometerHalf />, text: "دارای تکنولوژی تنظیم دمای هوشمند" },
+    ],
+    isHighlighted: false,
+  },
 ];
 
 const Features = () => {
+  useEffect(() => {
+    const cards = document.querySelectorAll(".card-animate");
+    cards.forEach((card, index) => {
+      setTimeout(() => {
+        card.classList.add("opacity-100", "translate-y-0");
+      }, index * 200);
+    });
+  }, []);
+
   return (
-    <>
-      <div className="bg-purple-50 py-8 px-4">
-        {/* <div
-          className={`absolute top-0 left-0 w-20 h-28 bg-primary-blue -translate-x-1/4 -translate-y-1/2 rotate-[-5deg] z-[-1] rounded-lg md:w-24 md:h-32 transition-all duration-300 ${
-            isScrolled ? "w-12 h-12" : "w-16 h-16"
-          }`}
-        ></div> */}
-        <div className="bg-white p-4 max-w-4xl mx-auto grid grid-cols-1 border border-secondary md:grid-cols-3 gap-4 rounded-lg">
-          {features.map((feature, index) => (
+    <Container>
+      <div className="text-center py-12">
+        {/* عنوان کلی */}
+        <h2 className="text-3xl font-bold text-blue-900">
+          بهترین موتورهای کولر با کارایی بالا
+        </h2>
+        <div className="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
+
+        {/* لیست کارت‌ها */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-8">
+          {featuresData.map((feature, index) => (
             <div
               key={index}
-              className="bg-white shadow-md p-4 rounded text-center"
+              className={`transition-transform duration-300 ease-in-out ${
+                feature.isHighlighted ? "scale-105 md:scale-110" : "hover:scale-105"
+              }`}
             >
-              <FaWrench className="text-lg p-4 text-primary-blue hover:text-secondary border border-secondary rounded-full" />
-              <FaWrench className="text-lg p-4 text-primary-blue hover:text-secondary border border-secondary rounded-full" />
-
-              <h3 className="text-lg font-bold text-blue-800">
-                {feature.title}
-              </h3>
-              <p className="text-gray-600 mt-2">{feature.description}</p>
+              <FeatureCard {...feature} />
             </div>
           ))}
         </div>
       </div>
-    </>
+    </Container>
   );
 };
 

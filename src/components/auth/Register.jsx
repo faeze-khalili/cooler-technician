@@ -545,12 +545,12 @@ const Register = () => {
 
   return (
     <FormProvider>
-      <div className="container mx-auto">
+      <div className="container bg-white mx-auto">
         {/* Timeline */}
         <Timeline currentStep={currentStep} steps={steps} />
 
         {/* Step Content */}
-        <div className="mt-8">
+        <div className="mt-0">
           {currentStep === 0 && <StepOne onNext={handleNext} formData={formData} updateFormData={updateFormData} />}
           {currentStep === 1 && <StepTwo onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
           {currentStep === 2 && <StepThree onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}

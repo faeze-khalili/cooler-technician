@@ -1,51 +1,61 @@
 import React from "react";
-import bannerImage from "../../assets/img/banner-image.png"; // مسیر تصویر
-import bannerback from "../../assets/img/back.jpg";
+import bannerImage from "../../assets/img/cooler.png"; // مسیر تصویر
+import bannerback from "../../assets/img/1.jpg";
 import ButtonCom from "../button/ButtonCom";
 import Container from "../container/Container";
-import { FaWrench } from "react-icons/fa";
+import { FaWrench, FaUser } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 const Banner = () => {
   return (
     <div>
       <section
-        className="bg-bannerback py-10 px-4 sm:px-6 lg:px-8 bg-opacity-55"
-        // style={{
-        //   backgroundImage: `url(${bannerback})`, // تصویر پس‌زمینه
-        //   backgroundSize: "cover",
-        //   backgroundPosition: "center",
-        // }}
+        className="bg-bannerback mt-[-100px] flex items-center justify-center py-18 px-1 sm:px-6 lg:px-8 bg-opacity-100 min-h-screen"
+        style={{
+          backgroundImage: `url(${bannerback})`, // تصویر پس‌زمینه
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
       >
         <Container>
-          <div className="mx-12">
-            <div className="container mx-auto flex justify-between flex-col md:flex-row items-center gap-10">
+          <div className="mx-12 my-1">
+            <div className="container mx-auto flex justify-between content-center flex-col md:flex-row items-center gap-10">
               {/* تصویر در سمت چپ */}
-              <div className="flex-shrink-0 mb-6 md:mb-0 md:mr-8">
+              <div className="flex-shrink-0 mb-2 md:mb-0 md:mr-8 hidden md:block">
                 <img
                   src={bannerImage}
                   alt="Cooler Repair"
-                  className="w-full max-w-sm object-cover rounded-lg"
+                  className="w-full max-w-md object-cover rounded-lg"
                 />
               </div>
 
               {/* متن و دکمه در سمت راست */}
               <div className="text-center md:text-right order-last md:order-first">
                 <span className="font-custom text-secondary mb-8 border-b border-secondary border-opacity-50 inline-block">
-                  پردازش داده های بزرگ ویژن تقدیم می کند...
+                  پردازش داده‌های بزرگ ویژن تقدیم می‌کند...
                 </span>
-                <h1 className="font-custom text-4xl sm:text-4xl font-extrabold text-blue-950 mb-10">
-                  تعمیرات کولر خود را به ما بسپارید...
+                <h1 className="font-custom text-4xl sm:text-4xl font-extrabold text-gray-100 mb-10">
+                  طرح بزرگ تعویض موتور کولرهای ارج
                 </h1>
-                <p className="font-custom text-gray-600 mb-10">
-                  با استفاده از اپلیکیشن ما می‌توانید نقد و اقساط اقدام به
-                  تعمیرات اساسی کولر خود نمایید. راه‌اندازی و طراحی وب، قلب تپنده کسب‌و‌کارها در عصر امروز است. با استفاده از سایت می‌توانید کسب‌و‌کار و چرخه درآمدی خود را چندین برابر کنید و به‌سرعت از رقیبان خود پیشی بگیرید. رسام با ارائه خدمات حرفه‌ای طراحی وب آماده همکاری برای رشد و بهبود کسب‌و‌کار شماست.
+                <p className="font-custom text-justify text-gray-300 mb-10">
+                  در این طرح با قیمتی باورنکردنی و به‌صورت نقد و اقساط می‌توانید
+                  اقدام به تعویض کولرهای خود نمایید. با شرکت در این طرح، بازدهی
+                  کولرهای خود را افزایش داده و با قبض‌های نجومی خداحافظی
+                  می‌کنید.
                 </p>
-                <div className="flex justify-center md:justify-start">
-                  <Link to="/repair">
-                    <ButtonCom>
+
+                {/* دکمه‌ها */}
+                <div className="flex flex-col sm:flex-row justify-between items-center gap-4 w-full">
+                  <Link to="/repair" className="w-full sm:w-3/6 min-w-[200px]">
+                    <ButtonCom className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg shadow-md hover:border-blue-500 transition whitespace-nowrap">
                       <FaWrench className="text-lg hover:text-secondary" />
-                      <span>درخواست تعمیر</span>
+                      <span>درخواست تعویض موتور کولر</span>
+                    </ButtonCom>
+                  </Link>
+                  <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
+                    <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-600 transition whitespace-nowrap">
+                      <FaUser className="text-lg hover:text-secondary" />
+                      <span>ثبت نام سرویس کاران</span>
                     </ButtonCom>
                   </Link>
                 </div>

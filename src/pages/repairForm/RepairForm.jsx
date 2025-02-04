@@ -474,13 +474,13 @@ const RepairForm = () => {
   };
 
   return (
-    <div className="container m-o mx-auto z-100">
+    <div className="container m-o mx-auto z-100 bg-white">
       <RepairProvider>
         {/* نوار پیشرفت مراحل */}
         <Timeline currentStep={currentStep} steps={steps} />
 
         {/* نمایش کامپوننت مربوط به هر مرحله */}
-        <div className="mt-2">
+        <div className="mt-0">
           {currentStep === 0 && (
             <StepOne
               onNext={handleNext}

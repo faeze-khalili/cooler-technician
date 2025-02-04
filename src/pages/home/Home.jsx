@@ -3,23 +3,34 @@ import Footer from "../../components/footer/Footer";
 import HeroSection from "../../components/heroSection/HeroSection";
 import CountdownSection from "../../components/countdownSection/countdownSection";
 import Features from "../../components/features/Features";
-import Newsletter from "../../components/newsletter/Newsletter";
 import Banner from "../../components/banner/Banner";
 import Navbar from "../../components/navbar/Navbar";
 import ChartSection from "../../components/charts/chartMainPage/ChartSection";
+import IconFeature from "../../components/IconFeature/IconFeature";
+import PromoBanner from "../../components/banner/PromoBanner";
+import FAQSection from "../../components/FAQSection/FAQSection";
+import CallBanner from "../../components/banner/CallBanner";
+import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection"
 
 function Home() {
   return (
     <>
-      <Navbar />
-      <Banner />
+      <div className="bg-blue-50">
+        <Navbar />
+        <Banner />
+        
+        <IconFeature />
+        <CircleProgressSection />
+        <CallBanner />
 
-      <Features />
-      <ChartSection />
+        <ChartSection />
+        <PromoBanner />
 
-      <HeroSection />
-      <CountdownSection />
-      <Footer />
+        <Features />
+        <FAQSection />
+    
+        <Footer />
+      </div>
     </>
   );
 }
