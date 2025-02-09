@@ -1,0 +1,51 @@
+/* 🎨 افکت Glassmorphism برای سایدبار */
+.sidebar-container {
+    margin-top: 20px;
+    font-family: "Vazirmatn", sans-serif;
+  }
+  
+  .sidebar-drawer {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease-in-out;
+  }
+  
+  /* ✅ تنظیم فونت و ظاهر TreeView */
+  .sidebar-treeview {
+    font-size: 16px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+  
+  .sidebar-treeview .dx-treeview-item {
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: background 0.3s;
+  }
+  
+  .sidebar-treeview .dx-treeview-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  
+  /* 🔥 دکمه باز کردن منو در موبایل */
+  .mobile-toolbar {
+    display: flex;
+    justify-content: flex-start;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+  }
+  
+  .menu-button {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    padding: 8px;
+    transition: background 0.3s;
+  }
+  
+  .menu-button:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  

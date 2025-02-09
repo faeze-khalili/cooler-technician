@@ -407,6 +407,9 @@ import PaymentSuccess from "../../components/repairSteps/PaymentSucces";
 import TimePicker from "../../components/repairSteps/TimePicker";
 import Summary from "../../components/repairSteps/Summary";
 import { RepairProvider, useRepairContext } from "../../context/RepairContext";
+import fill from "../../assets/img/fillform.png"
+import fillform from "../../assets/img/backform.jpg";
+
 // import back from "../../assets/img/back2.png"
 
 
@@ -461,6 +464,8 @@ const steps = [
   // },
 ];
 
+
+
 const RepairForm = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const { repairData, updateRepairData } = useRepairContext(); // استفاده از کانتکست جدید
@@ -474,10 +479,12 @@ const RepairForm = () => {
   };
 
   return (
-    <div className="container m-o mx-auto z-100 bg-white">
+     <div className="container shadow-2xl shadow-blue-100 relative bg-gradient-to-r from-blue-950 to-blue-900
+           mx-auto bg-cover bg-center" style={{ backgroundImage: `url(${fillform})` }}>
+          <img src={fill} alt="تصویر تعمیرات" className="absolute hidden md:block h-auto object-cover animate-float" />
       <RepairProvider>
         {/* نوار پیشرفت مراحل */}
-        <Timeline currentStep={currentStep} steps={steps} />
+        <Timeline currentStep={currentStep} steps={steps} title="ثبت درخواست"  />
 
         {/* نمایش کامپوننت مربوط به هر مرحله */}
         <div className="mt-0">

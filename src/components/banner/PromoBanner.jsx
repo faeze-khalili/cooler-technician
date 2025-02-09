@@ -1,40 +1,54 @@
 import React from "react";
 import Container from "../container/Container";
-import repairman from "../../assets/img/repair1.webp"; 
-import Button from "../button/ButtonCom"
-const PromoBanner = () => {
+import { FaCheckCircle, FaPhoneAlt } from "react-icons/fa";
+import Button from "../button/ButtonCom";
+
+const PromoBanner = ({ title, description, features, image, phone }) => {
   return (
     <Container>
-      <div className="w-full relative flex justify-center px-4 py-8 rounded-md bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg">
-        <div className="w-full border-2 border-white rounded-md text-white shadow-xl overflow-hidden flex flex-col md:flex-row items-center p-6 md:p-10">
-          
-         {/* تصویر سمت چپ - بزرگ‌تر و سه‌بعدی */}
-                <div className="hidden md:flex flex-1 justify-center md:justify-start">
-                <img
-                  src={repairman} 
-                  alt="Business Growth"
-                  className="w-[300px] md:w-[300px] lg:w-[350px] absolute bottom-0 right-0 drop-shadow-lg overflow-visible"
-                />
-                </div>
+      <div className="w-full flex flex-col md:flex-row justify-center px-4 py-6 md:p-8 rounded-md bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 border-white">
+      <div className="relative w-full flex flex-col border-2 border-white md:flex-row items-center p-6 gap-8">
 
-                {/* متن و دکمه */}
-          <div className="flex-1 text-center md:text-center space-y-4">
-            <h4 className="text-lg md:text-xl lg:text-2xl">
-                نصابان محترم لطفا جهت ثبت نام و تائید هویت در سایت ثبت نام کرده و مدارک درخواستی را ارسال نمایید.
-            </h4>
-            
+       
+        {/* ✅ تصویر سمت راست (در موبایل بالا قرار می‌گیرد) */}
+        <div className="hidden md:flex w-full md:w-1/3 justify-center overflow-visible">
+          <img
+            src={image}
+            alt="Business Growth"
+            className="w-[300px] md:w-[300px] lg:w-[350px] absolute bottom-0 right-0 drop-shadow-lg overflow-visible"
+            />
+        </div>
+
+        {/* ✅ متن و اطلاعات */}
+        <div className="w-full md:w-2/3 text-white flex flex-col items-center md:items-start">
+          <h2 className="text-2xl md:text-3xl font-bold text-blue-400 text-center md:text-right">
+            {title}
+          </h2>
+          <p className="mt-2 text-gray-300 text-center md:text-right">
+            {description}
+          </p>
+
+          {/* ✅ لیست ویژگی‌ها */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 w-full">
+            {features.map((feature, index) => (
+              <div key={index} className="flex items-center space-x-reverse space-x-2">
+                <FaCheckCircle className="text-blue-400 text-lg" />
+                <span>{feature}</span>
+              </div>
+            ))}
           </div>
 
-          {/* تصویر سمت راست */}
-          <div className="mt-4 md:flex flex-1 justify-end">
-            {/* <img
-              src="/images/businessman.png" // ❓ اطمینان حاصل کنید که این تصویر در پوشه `public/images` باشد
-              alt="Business Man"
-              className="w-40 lg:w-48"
-            /> */
-            }
-            <Button className="text-white py-2 px-6 shadow-md transition-transform duration-300 ease-in-out hover:scale-105">
-            ثبت نام سرویس کاران            </Button>
+          {/* ✅ بخش تماس و دکمه ثبت نام */}
+          <div className="flex flex-col md:flex-row items-center justify-between md:justify-start mt-6 gap-4">
+            <div className="flex items-center space-x-reverse space-x-2 bg-[#14153D] px-6 py-3 rounded-lg">
+              <span className="text-lg font-bold">{phone}</span>
+              <FaPhoneAlt className="text-secondary text-xl" />
+            </div>
+            <div className="flex items-center space-x-reverse space-x-2 bg-[#14153D] px-6 py-3 rounded-lg">
+              <span className="text-lg font-bold">{phone}</span>
+              <FaPhoneAlt className="text-secondary text-xl" />
+            </div>
+          </div>
           </div>
         </div>
       </div>

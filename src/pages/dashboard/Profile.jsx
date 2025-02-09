@@ -13,7 +13,7 @@ const Profile = () => {
     const fetchTechnician = async () => {
       try {
         setLoading(true);
-        const response = await axios.get("http://localhost:8000/users/1");
+        const response = await axios.get("http://localhost:8000/userss/1");
         setTechnician(response.data); // ذخیره اطلاعات کاربر
       } catch (err) {
         setError("خطا در دریافت اطلاعات.");

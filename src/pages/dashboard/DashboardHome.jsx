@@ -3,22 +3,24 @@ import { Outlet, Link } from "react-router-dom";
 import { useReadiness } from "../../context/ReadinessContext";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
+
+
 const DashboardHome = () => {
-  const { user, loading } = useContext(AuthContext);
+  // const { user, loading } = useContext(AuthContext);
 
-  if (loading) return <p>در حال بارگذاری...</p>;
-  if (!user) return <p>شما لاگین نیستید!</p>;
-  const { isReady, setIsReady } = useReadiness(); // دسترسی به کانتکست
+  // if (loading) return <p>در حال بارگذاری...</p>;
+  // if (!user) return <p>شما لاگین نیستید!</p>;
+  // const { isReady, setIsReady } = useReadiness(); // دسترسی به کانتکست
 
-  const toggleReadiness = () => {
-    setIsReady((prevState) => !prevState);
-  };
+  // const toggleReadiness = () => {
+  //   setIsReady((prevState) => !prevState);
+  // };
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">داشبورد کاربری</h1>
+      <h1 className="text-3xl mx-auto font-bold mb-6">داشبورد کاربری</h1>
 
-      {/* گزینه آمادگی */}
+      {/* گزینه آمادگی
       <div className="flex items-center justify-between mb-6 bg-white p-4 shadow rounded-lg">
         <span className="text-xl font-semibold">آمادگی جهت دریافت سفارش</span>
         <label className="relative inline-flex items-center cursor-pointer">
@@ -30,10 +32,10 @@ const DashboardHome = () => {
           />
           <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
         </label>
-      </div>
+      </div> */}
 
       {/* لینک به صفحات */}
-      <nav className="mb-4">
+      {/* <nav className="mb-4">
         <ul className="flex gap-4">
           <li>
             <Link
@@ -64,17 +66,17 @@ const DashboardHome = () => {
             </Link>
           </li>
         </ul>
-      </nav>
+      </nav> */}
 
       {/* محتوای صفحات */}
-      {isReady ? (
+      {/* {isReady ? (
         <Outlet />
       ) : (
         <p className="text-red-500 text-center">
           وضعیت آمادگی خاموش است. لطفاً برای دریافت سفارشات این گزینه را فعال
           کنید.
         </p>
-      )}
+      )} */}
     </div>
   );
 };

@@ -47,17 +47,17 @@ const Navbar = () => {
           <div className="relative container mx-auto flex justify-between items-center px-4 py-2">
             
             {/* لوگو */}
-            <div className="hidden text-2xl font-bold">
-              <NavLink to="/" className="hover:opacity-80 transition-opacity">
-                <img
-                  src={logo}
-                  alt="Logo"
-                  className="h-12 w-auto sm:h-14 md:h-16 lg:h-19 object-contain"
-                />
-              </NavLink>
-            </div>
+                  <div className="hidden md:block text-2xl font-bold">
+                    <NavLink to="/" className="hover:opacity-80 transition-opacity">
+                    <img
+                      src={logo}
+                      alt="Logo"
+                      className="h-12 w-auto sm:h-14 md:h-16 lg:h-19 object-contain"
+                    />
+                    </NavLink>
+                  </div>
 
-            {/* دکمه همبرگری در موبایل */}
+                  {/* دکمه همبرگری در موبایل */}
             <button
               className="md:hidden text-white text-2xl"
               onClick={() => setMenuOpen(!menuOpen)}

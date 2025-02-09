@@ -25,6 +25,13 @@ import { ReadinessProvider } from "./context/ReadinessContext";
 import CompletedOrders from "./pages/dashboard/CompletedOrders";
 import { FormProvider } from "./context/FormContext";
 import { RepairProvider } from "./context/RepairContext";
+import Rules from "./pages/rules/Rules"
+import PaymentGuide from "./pages/payment/PaymentGuide"
+import AOS from "aos";
+import "aos/dist/aos.css";
+
+AOS.init();
+
 
 function App() {
   return (
@@ -40,6 +47,8 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/payment-success" element={<PaymentSuccess />} /> 
+                  <Route path="/rules" element={<Rules />} /> 
+                  <Route path="/paymentguide" element={<PaymentGuide />} /> 
                   <Route path="/verify-otp" element={<OTPVerification />} />
                   <Route
                     path="/dashboard/*"

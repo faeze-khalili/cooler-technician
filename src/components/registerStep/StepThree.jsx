@@ -204,7 +204,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
+    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
       <p className="mb-4">لطفاً لوکیشن خود را انتخاب کنید:</p>
 
       {/* نقشه */}

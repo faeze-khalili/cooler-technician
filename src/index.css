@@ -33,10 +33,11 @@
     font-weight: normal;
     font-style: normal;
   }
+  @import '@fontsource/vazir';
 
   body{
     direction: rtl;
-    font-family: 'Vazir';
+    font-family: 'vazir' !important;
     margin: 0px;
     padding: 0px;
     /* background-color: #EFF6FF; */
@@ -66,5 +67,16 @@
     animation: float 5s ease-in-out infinite;
   }
   
-
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .sidebar-container {
+    font-family: "Vazirmatn", sans-serif !important;
+  }
+  
+ 
   @import "devextreme/dist/css/dx.light.css"; /* یا هر تم دیگر */
+  

@@ -52,7 +52,7 @@ const FinalSubmit = ({ onNext, onPrevious, formData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto pb-20 shadow-md h-[70vh]">
+    <div className="p-4 bg-white max-w-md mx-auto pb-20 shadow-md h-[80vh]">
       {/* <h2 className="text-2xl font-bold text-center mb-4">📋 اطلاعات شما</h2> */}
 
       {/* نمایش اطلاعات در جدول */}

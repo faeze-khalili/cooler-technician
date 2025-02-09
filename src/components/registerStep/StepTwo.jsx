@@ -249,10 +249,10 @@ const StepTwo = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto shadow-md h-[70vh] flex flex-col">
+    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* نام و نام خانوادگی */}
-        <div className="flex gap-4 my-4 flex-grow max-h-[50vh]">
+        <div className="flex gap-4 my-4 flex-grow">
           {/* نام */}
           <div className="w-1/2">
             <InputComponent

@@ -59,7 +59,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto pb-20">
+    <div className="p-4 bg-white max-w-md mx-auto pb-20 h-[70vh]">
       <p>لطفاً اطلاعات سفته را وارد کنید:</p>
 
       {/* اطلاعات سفته */}

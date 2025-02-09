@@ -25,7 +25,7 @@ const StepFive = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto shadow-md h-[80vh] flex flex-col">
+    <div className="p-4 bg-white max-w-md mx-auto shadow-md h-[80vh] flex flex-col">
       <p className="text-center mb-4 text-gray-600">لطفاً مناطق کاری مورد نظر را انتخاب کنید:</p>
 
       {/* بخش انتخاب مناطق با ارتفاع ثابت و اسکرول */}

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import Sidebar from "../sidebar/Sidebar";
 import HeaderDashboard from "../navbar/HeaderDashboard";
 import { Outlet } from "react-router-dom";
+import DashboardHome from "../../pages/dashboard/DashboardHome";
+import Profile from "../../pages/dashboard/Profile";
 
 const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false); // مدیریت باز/بسته بودن سایدبار

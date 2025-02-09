@@ -310,122 +310,133 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto">
-      {/* نمایش تایمر */}
-      {timerActive && (
-        <p className="text-gray-600 text-sm text-center mb-9">
-          زمان باقی‌مانده: {Math.floor(timer / 60)}:{timer % 60}
-        </p>
-      )}
+    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
+      <div className=" my-4 flex-grow">
+        {/* نمایش تایمر */}
+        {timerActive && (
+          <p className="text-gray-600 text-sm text-center mb-9">
+            زمان باقی‌مانده: {Math.floor(timer / 60)}:{timer % 60}
+          </p>
+        )}
 
-      {!otpSent ? (
-        <form onSubmit={handleSubmit(sendOtp)} className="space-y-4">
-          {/* ورودی شماره تماس */}
-          <div>
-            {/* <label className="block mb-4 text-gray-700 font-medium">شماره تماس</label> */}
-            <InputComponent
-              label="شماره تماس"
-              {...register("phone")}
-              type="tel"
-              className={`w-full border border-secondary rounded py-2 mb-4 px-3 ${
-                errors.phone ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.phone.message}
-              </p>
-            )}
-          </div>
-          <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-            <Button
-              className="rounded w-[45%]"
-              onClick={() => (window.location.href = "/")}
-            >
-              <FaArrowRight />
-              صفحه اصلی
-            </Button>
-
-            <Button
-              type="submit"
-              className="rounded w-[45%] "
-              disabled={loading}
-            >
-              {loading ? <ClipLoader size={20} color="#fff" /> : "ارسال کد OTP"}
-              <FaArrowLeft />
-            </Button>
-            {timer <= 0 && (
-              <button
-                onClick={() => {
-                  setOtp(["", "", "", ""]);
-                  setTimer(120);
-                  setTimerActive(true);
-                  sendOtp({ phone: formData.phone }); // ✅ ارسال مجدد OTP
-                }}
-                className="text-blue-500 underline text-sm"
-              >
-                ارسال مجدد OTP
-              </button>
-            )}
-          </div>
-        </form>
-      ) : (
-        // <div className="space-y-4">
-        //   {/* ورودی کد OTP */}
-        //   <div>
-        //     {/* <label className="block text-gray-700 font-medium">کد OTP</label> */}
-        //     <InputComponent
-        //       label="کد ارسال شده را وارد کنید"
-        //       type="text"
-        //       value={otp}
-        //       onChange={(e) => setOtp(e.target.value)}
-        //       className="w-full border rounded py-2 px-3"
-        //       placeholder="کد OTP را وارد کنید"
-        //     />
-        //     {otpError && (
-        //       <p className="text-red-500 text-sm mt-1">{otpError}</p>
-        //     )}
-        //   </div>
-        <div className="space-y-4">
-          <div className="flex gap-2 justify-center otp-container">
-            {otp.map((value, index) => (
-              <input
-                key={index}
-                type="text"
-                maxLength="1"
-                dir="ltr" // ✅ اضافه کردن این خط برای چپ‌چین کردن ورود داده‌ها
-                value={value}
-                onChange={(e) => handleOtpChange(e, index)}
-                onKeyDown={(e) => handleKeyDown(e, index)}
-                ref={(el) => (inputsRef.current[index] = el)}
-                className="w-12 h-12 text-center text-lg border border-gray-300 rounded focus:border-blue-500 focus:outline-none"
+        {!otpSent ? (
+          <form onSubmit={handleSubmit(sendOtp)} className="space-y-4">
+            {/* ورودی شماره تماس */}
+            <div>
+              {/* <label className="block mb-4 text-gray-700 font-medium">شماره تماس</label> */}
+              <InputComponent
+                label="شماره تماس"
+                {...register("phone")}
+                type="tel"
+                className={`w-full border border-secondary rounded py-2 mb-4 px-3 ${
+                  errors.phone ? "border-red-500" : "border-gray-300"
+                }`}
               />
-            ))}
-          </div>
-          {otpError && <p className="text-red-500 text-sm mt-2">{otpError}</p>}
-          {/* دکمه‌ها */}
-          <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-            <Button
-              className="rounded w-[45%]"
-              onClick={() => (window.location.href = "/")}
-            >
-              <FaArrowRight />
-              صفحه اصلی
-            </Button>
-            <Button
-              onClick={verifyOtp}
-              className="rounded w-[45%]"
-              disabled={loading || timer <= 0}
-            >
-              {loading ? <ClipLoader size={20} color="#fff" /> : "تایید کد OTP"}
-              <FaArrowLeft />
-            </Button>
-            
-          </div>
-        </div>
-      )}
+              {errors.phone && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
+            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
+              <Button
+                className="rounded w-[45%]"
+                onClick={() => (window.location.href = "/")}
+              >
+                <FaArrowRight />
+                صفحه اصلی
+              </Button>
 
-      {error && <p className="text-red-500 mt-2">{error}</p>}
+              <Button
+                type="submit"
+                className="rounded w-[45%] "
+                disabled={loading}
+              >
+                {loading ? (
+                  <ClipLoader size={20} color="#fff" />
+                ) : (
+                  "ارسال کد OTP"
+                )}
+                <FaArrowLeft />
+              </Button>
+              {timer <= 0 && (
+                <button
+                  onClick={() => {
+                    setOtp(["", "", "", ""]);
+                    setTimer(120);
+                    setTimerActive(true);
+                    sendOtp({ phone: formData.phone }); // ✅ ارسال مجدد OTP
+                  }}
+                  className="text-blue-500 underline text-sm"
+                >
+                  ارسال مجدد OTP
+                </button>
+              )}
+            </div>
+          </form>
+        ) : (
+          // <div className="space-y-4">
+          //   {/* ورودی کد OTP */}
+          //   <div>
+          //     {/* <label className="block text-gray-700 font-medium">کد OTP</label> */}
+          //     <InputComponent
+          //       label="کد ارسال شده را وارد کنید"
+          //       type="text"
+          //       value={otp}
+          //       onChange={(e) => setOtp(e.target.value)}
+          //       className="w-full border rounded py-2 px-3"
+          //       placeholder="کد OTP را وارد کنید"
+          //     />
+          //     {otpError && (
+          //       <p className="text-red-500 text-sm mt-1">{otpError}</p>
+          //     )}
+          //   </div>
+          <div className="space-y-4">
+            <div className="flex gap-2 justify-center otp-container">
+              {otp.map((value, index) => (
+                <input
+                  key={index}
+                  type="text"
+                  maxLength="1"
+                  dir="ltr" // ✅ اضافه کردن این خط برای چپ‌چین کردن ورود داده‌ها
+                  value={value}
+                  onChange={(e) => handleOtpChange(e, index)}
+                  onKeyDown={(e) => handleKeyDown(e, index)}
+                  ref={(el) => (inputsRef.current[index] = el)}
+                  className="w-12 h-12 text-center text-lg border border-gray-300 rounded focus:border-blue-500 focus:outline-none"
+                />
+              ))}
+            </div>
+            {otpError && (
+              <p className="text-red-500 text-sm mt-2">{otpError}</p>
+            )}
+            {/* دکمه‌ها */}
+            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
+              <Button
+                className="rounded w-[45%]"
+                onClick={() => (window.location.href = "/")}
+              >
+                <FaArrowRight />
+                صفحه اصلی
+              </Button>
+              <Button
+                onClick={verifyOtp}
+                className="rounded w-[45%]"
+                disabled={loading || timer <= 0}
+              >
+                {loading ? (
+                  <ClipLoader size={20} color="#fff" />
+                ) : (
+                  "تایید کد OTP"
+                )}
+                <FaArrowLeft />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {error && <p className="text-red-500 mt-2">{error}</p>}
+      </div>
     </div>
   );
 };

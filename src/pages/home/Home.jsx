@@ -8,9 +8,30 @@ import Navbar from "../../components/navbar/Navbar";
 import ChartSection from "../../components/charts/chartMainPage/ChartSection";
 import IconFeature from "../../components/IconFeature/IconFeature";
 import PromoBanner from "../../components/banner/PromoBanner";
-import FAQSection from "../../components/FAQSection/FAQSection";
 import CallBanner from "../../components/banner/CallBanner";
 import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection"
+import FAQSection from "../../components/FAQSection/FAQSection";
+import repairman from "../../assets/img/repair1.webp";
+
+
+const faqsData = [
+  { question: "چگونه کولر را نصب کنیم؟", answer: "برای نصب کولر، باید از یک تکنسین مجرب کمک بگیرید." },
+  { question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟", answer: "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند." },
+  { question: "گارانتی محصولات چگونه است؟", answer: "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند." },
+];
+const promoData = {
+  title: "قبل از ثبت نام حتما مدارک مورد نیاز را آماده کنید",
+  description: "مدارک لازم جهت ثبت نام نصابان و تکنسین‌های محترم شامل موارد زیر می‌باشد:",
+  features: [
+    "سفته الکترونیک",
+    "تصویر مدارک",
+    "گارانتی محصول",
+    "انجام هماهنگی‌ها",
+    "تجربه‌ای عالی",
+  ],
+  image: repairman,
+  phone: "021-123456789",
+};
 
 function Home() {
   return (
@@ -24,10 +45,15 @@ function Home() {
         <CallBanner />
 
         <ChartSection />
-        <PromoBanner />
-
+        <PromoBanner
+        title={promoData.title}
+        description={promoData.description}
+        features={promoData.features}
+        image={promoData.image}
+        phone={promoData.phone}
+      />
         <Features />
-        <FAQSection />
+        <FAQSection faqs={faqsData} />
     
         <Footer />
       </div>

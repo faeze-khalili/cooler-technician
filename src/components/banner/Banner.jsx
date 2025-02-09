@@ -1,5 +1,7 @@
 import React from "react";
-import bannerImage from "../../assets/img/cooler.png"; // مسیر تصویر
+import bannerImage from "../../assets/img/banner1.png"; // مسیر تصویر
+import cooler from "../../assets/img/cooler.png"; // مسیر تصویر
+
 import bannerback from "../../assets/img/1.jpg";
 import ButtonCom from "../button/ButtonCom";
 import Container from "../container/Container";
@@ -19,13 +21,13 @@ const Banner = () => {
       >
         <Container>
           <div className="mx-12 my-1">
-            <div className="container mx-auto flex justify-between content-center flex-col md:flex-row items-center gap-10">
+            <div className="container mx-auto flex justify-between content-center flex-col md:flex-row items-center gap-4">
               {/* تصویر در سمت چپ */}
-              <div className="flex-shrink-0 mb-2 md:mb-0 md:mr-8 hidden md:block">
+              <div className="relative flex-shrink-0 mb-2 md:mb-0 md:mr-8 md:block">
                 <img
                   src={bannerImage}
-                  alt="Cooler Repair"
-                  className="w-full max-w-md object-cover rounded-lg"
+                  alt="Background"
+                  className="max-w-lg w-full h-full object-cover rounded-lg z-10"
                 />
               </div>
 
@@ -34,7 +36,7 @@ const Banner = () => {
                 <span className="font-custom text-secondary mb-8 border-b border-secondary border-opacity-50 inline-block">
                   پردازش داده‌های بزرگ ویژن تقدیم می‌کند...
                 </span>
-                <h1 className="font-custom text-4xl sm:text-4xl font-extrabold text-gray-100 mb-10">
+                <h1 className="font-custom text-2xl sm:text-4xl font-extrabold text-gray-100 mb-10">
                   طرح بزرگ تعویض موتور کولرهای ارج
                 </h1>
                 <p className="font-custom text-justify text-gray-300 mb-10">
@@ -47,13 +49,13 @@ const Banner = () => {
                 {/* دکمه‌ها */}
                 <div className="flex flex-col sm:flex-row justify-between items-center gap-4 w-full">
                   <Link to="/repair" className="w-full sm:w-3/6 min-w-[200px]">
-                    <ButtonCom className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg shadow-md hover:border-blue-500 transition whitespace-nowrap">
+                    <ButtonCom className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg shadow-md hover:border-blue-100 hover:text-secondary  transition whitespace-nowrap">
                       <FaWrench className="text-lg hover:text-secondary" />
                       <span>درخواست تعویض موتور کولر</span>
                     </ButtonCom>
                   </Link>
                   <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
-                    <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-600 transition whitespace-nowrap">
+                    <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-100 hover:text-secondary transition whitespace-nowrap">
                       <FaUser className="text-lg hover:text-secondary" />
                       <span>ثبت نام سرویس کاران</span>
                     </ButtonCom>

@@ -97,17 +97,17 @@ import { ProgressBar } from "devextreme-react/progress-bar";
 import logo from "../../assets/img/logo.png";
 import back from "../../assets/img/back2.png"
 
-const Timeline = ({ currentStep, steps, onStepChange }) => {
+const Timeline = ({ title, currentStep, steps, onStepChange }) => {
   const progressPercentage = (currentStep / (steps.length - 1)) * 100;
 
   return (
-    <div className="flex flex-col p-4 max-w-md mx-auto bg-white/50 backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
+    <div className="flex flex-col p-4 max-w-md mx-auto bg-white backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
       <div className="border-1 border-secondary rounded-lg p-2">
         {/* لوگو و اطلاعات کلی */}
         <div className="flex flex-row-reverse justify-between items-center lg:text-right mb-6">
           <img src={logo} alt="لوگو" className="w-28 lg:ml-0 lg:mr-auto mb-4" />
           <p className="text-2xl font-bold text-blue-900">
-            ثبت‌نام نصابان کولر
+            {title}
           </p>
         </div>
 

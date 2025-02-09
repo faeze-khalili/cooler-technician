@@ -11,18 +11,17 @@ import Chart, {
 } from "devextreme-react/chart";
 
 const chartData = [
-  { month: "فروردین", energy: 100 },
-  { month: "اردیبهشت", energy: 95 },
-  { month: "خرداد", energy: 90 },
-  { month: "تیر", energy: 85 },
-  { month: "مرداد", energy: 80 },
-  { month: "شهریور", energy: 75 },
-  { month: "مهر", energy: 70 },
-  { month: "آبان", energy: 65 },
-  { month: "آذر", energy: 60 },
-  { month: "دی", energy: 55 },
-  { month: "بهمن", energy: 50 },
-  { month: "اسفند", energy: 45 },
+  { month: "04 فروردین", energy: 100 },
+  { month: "04 اردیبهشت", energy: 95 },
+  { month: "04 خرداد", energy: 92 },
+  { month: "04 تیر", energy: 94 },
+  { month: "04 مرداد", energy: 80 },
+  { month: "04 شهریور", energy: 85 },
+  { month: "اردیبهشت 05", energy: 79 },
+  {  month: "05 خرداد", energy: 90 },
+  { month: "05 تیر", energy: 85 },
+  { month: "05 مرداد", energy: 80 },
+  { month: "05 شهریور", energy: 75 },
 ];
 
 const ChartComponent = () => {

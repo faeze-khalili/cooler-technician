@@ -47,7 +47,7 @@ const PaymentSuccess = () => {
           <p><span className="font-semibold"> شماره تماس:</span> {formData.phone}</p>
           <p><span className="font-semibold"> آدرس:</span> {formData.address}</p>
           <p><span className="font-semibold">زمان انتخابی شما:</span> <span className="text-blue-600 font-semibold">{formData.selectedTime}</span></p>
-          <p><span className="font-semibold"> کولر انتخابی:</span> {formData.coolerType}</p>
+          {/* <p><span className="font-semibold"> کولر انتخابی:</span> {formData.coolerType}</p> */}
           <p><span className="font-semibold"> مبلغ پرداخت شده:</span> <span className="text-green-600 font-bold">{formData.totalPrice?.toLocaleString()} تومان</span></p>
         </div>
 
