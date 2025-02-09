@@ -1,13 +1,13 @@
 /* 🎨 افکت Glassmorphism برای سایدبار */
 .sidebar-container {
     margin-top: 20px;
-    font-family: "Vazirmatn", sans-serif;
+    font-family: "Vazirmatn", sans-serif !important;
   }
   
   .sidebar-drawer {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(12px);
-    border-radius: 12px;
+    border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
     transition: all 0.3s ease-in-out;
@@ -17,8 +17,12 @@
   .sidebar-treeview {
     font-size: 16px;
     font-weight: 500;
-    color: #ffffff;
-  }
+    color: white !important;
+    }
+
+    .sidebar-treeview .dx-icon {
+      color: white !important;
+    }
   
   .sidebar-treeview .dx-treeview-item {
     padding: 10px 16px;

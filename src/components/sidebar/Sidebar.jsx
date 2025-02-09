@@ -28,7 +28,7 @@ const Sidebar = () => {
       expanded: true,
       items: [
         { id: "profile", text: "پروفایل", icon: "card", path: "/dashboard/profile" },
-        { id: "edit-user", text: "ویرایش اطلاعات", icon: "edit", path: "/dashboard/edit-user" },
+        { id: "edit-user", text: "ویرایش اطلاعات", icon: "edit", path: "/dashboard/settings" },
         { id: "upload", text: "آپلود تصویر", icon: "image", path: "/dashboard/upload" },
       ],
     },
@@ -55,7 +55,7 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="sidebar-container">
+    <div className="sidebar-container md:pt-20">
       {/* 🔥 دکمه باز کردن سایدبار در موبایل */}
       {isMobile && (
         <Toolbar className="mobile-toolbar">

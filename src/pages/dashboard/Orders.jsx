@@ -299,6 +299,8 @@
 // };
 
 // export default Orders;
+
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import DataGrid, {
@@ -311,6 +313,21 @@ import DataGrid, {
   Sorting,
 } from "devextreme-react/data-grid";
 import "devextreme/dist/css/dx.material.blue.light.css"; // استایل DevExtreme
+import {
+  FaPhoneAlt,
+  FaMapMarkerAlt,
+  FaRuler,
+  FaCheckCircle,
+  FaRoute,
+} from "react-icons/fa";
+
+
+const filteredOrders = sortedOrders.filter(
+  (order) =>
+    order.fullName.includes(searchQuery) ||
+    order.phoneNumber.includes(searchQuery) ||
+    order.address.includes(searchQuery)
+);
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -319,6 +336,8 @@ const Orders = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [userLocation, setUserLocation] = useState({ lat: null, lng: null });
   const [sortByDistance, setSortByDistance] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
 
   // 📌 بررسی اندازه صفحه برای تشخیص موبایل یا دسکتاپ
   useEffect(() => {
@@ -337,7 +356,9 @@ const Orders = () => {
         });
       },
       () => {
-        alert("⛔ موقعیت مکانی شما قابل دسترسی نیست. لطفاً دسترسی را فعال کنید.");
+        alert(
+          "⛔ موقعیت مکانی شما قابل دسترسی نیست. لطفاً دسترسی را فعال کنید."
+        );
         setUserLocation({ lat: 35.6892, lng: 51.389 }); // تهران (پیش‌فرض)
       }
     );
@@ -348,7 +369,9 @@ const Orders = () => {
     const fetchOrders = async () => {
       try {
         setLoading(true);
-        const response = await axios.get("http://localhost:8000/repairRequests");
+        const response = await axios.get(
+          "http://localhost:8000/repairRequests"
+        );
         setOrders(response.data);
       } catch (err) {
         console.error("❌ خطا در دریافت سفارشات:", err);
@@ -381,75 +404,133 @@ const Orders = () => {
     return R * c; // فاصله به کیلومتر
   };
 
-  // 📌 افزودن فیلد فاصله به سفارشات
-  const sortedOrders = [...orders]
-    .map((order) => ({
-      ...order,
-      distance: userLocation.lat
-        ? calculateDistance(userLocation.lat, userLocation.lng, order.location?.lat, order.location?.lng)
-        : null,
-    }))
-    .sort((a, b) => (sortByDistance ? (a.distance || Infinity) - (b.distance || Infinity) : 0));
+
 
   // 📌 مسیریابی با نشان
   const openNavigation = (lat, lng) => {
     if (lat && lng) {
-      window.open(`https://neshan.org/maps/routes/destination=${lat},${lng}`, "_blank");
+      window.open(
+        `https://neshan.org/maps/routes/destination=${lat},${lng}`,
+        "_blank"
+      );
     } else {
       alert("⛔ مختصات این سفارش موجود نیست.");
     }
   };
 
-  if (loading) return <p className="text-center text-lg">⏳ در حال بارگذاری...</p>;
+  if (loading)
+    return <p className="text-center text-lg">⏳ در حال بارگذاری...</p>;
   if (error) return <p className="text-red-500 text-center">{error}</p>;
-  if (orders.length === 0) return <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>;
+  if (orders.length === 0)
+    return <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>;
+
+// 📌 افزودن فیلد فاصله به سفارشات
+const sortedOrders = [...orders]
+  .map((order) => ({
+    ...order,
+    distance: userLocation.lat
+      ? calculateDistance(
+          userLocation.lat,
+          userLocation.lng,
+          order.location?.lat,
+          order.location?.lng
+        )
+      : null,
+  }))
+  .sort((a, b) =>
+    sortByDistance ? (a.distance || Infinity) - (b.distance || Infinity) : 0
+  );
+
+// 🔥 فیلتر کردن سفارشات بر اساس جستجو
+const filteredOrders = sortedOrders.filter(
+  (order) =>
+    order.fullName.includes(searchQuery) ||
+    order.phoneNumber.includes(searchQuery) ||
+    order.address.includes(searchQuery)
+);
+
 
   return (
     <div className="p-4">
-      <h1 className="text-2xl font-bold mb-6 text-center">📋 لیست سفارشات</h1>
+      <h1 className="text-2xl font-bold mb-6 text-center text-blue-900">
+        لیست سفارشات
+      </h1>
 
       {/* ✅ دکمه مرتب‌سازی بر اساس فاصله */}
       <div className="text-center mb-4">
         <button
           onClick={() => setSortByDistance(!sortByDistance)}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
         >
-          {sortByDistance ? "🔄 نمایش عادی" : " مرتب‌سازی بر اساس مسافت"}
+          {sortByDistance ? "🔄 نمایش عادی" : "مرتب‌سازی بر اساس مسافت"}
         </button>
+      </div>
+      <div className="mb-4">
+        <input
+          type="text"
+          placeholder=" جستجو بر اساس نام، شماره یا آدرس..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
+        />
       </div>
 
       {/* 📌 نمایش `DataGrid` در دسکتاپ */}
       {!isMobile && (
         <DataGrid
-          dataSource={sortedOrders}
+          dataSource={filteredOrders}
           keyExpr="id"
           showBorders={true}
           columnAutoWidth={true}
           rowAlternationEnabled={true}
           wordWrapEnabled={true}
+          className="shadow-md"
         >
-          <SearchPanel visible={true} highlightCaseSensitive={false} />
+          {/* <SearchPanel visible={false} highlightCaseSensitive={false} /> */}
           <FilterRow visible={true} />
           <HeaderFilter visible={true} />
           <Sorting mode="multiple" />
 
-          <Column dataField="fullName" caption="نام" />
-          <Column dataField="phoneNumber" caption="شماره تماس" />
-          <Column dataField="address" caption="آدرس" />
-          <Column dataField="device.label" caption="دستگاه" />
-          <Column dataField="distance" caption="فاصله (کیلومتر)" />
+          <Column dataField="fullName" caption="نام" alignment="center" />
+          <Column
+            dataField="phoneNumber"
+            caption="شماره تماس"
+            alignment="center"
+          />
+          <Column dataField="address" caption="آدرس" alignment="center" />
+          <Column
+            dataField="device.label"
+            caption="دستگاه"
+            alignment="center"
+          />
+          <Column
+            dataField="distance"
+            caption="فاصله (کیلومتر)"
+            alignment="center"
+          />
 
-          <Column caption="عملیات"
+          <Column
+            caption="عملیات"
+            alignment="center"
             cellRender={(data) => (
-              <>
-                <button onClick={() => openNavigation(data.data.location?.lat, data.data.location?.lng)}
-                  className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-800 mr-2">
-                   مسیر‌یابی
+              <div className="flex gap-2">
+                <button
+                  onClick={() =>
+                    openNavigation(
+                      data.data.location?.lat,
+                      data.data.location?.lng
+                    )
+                  }
+                  className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-800 flex items-center gap-2"
+                >
+                  <FaRoute />
+                  مسیر‌یابی
                 </button>
-                <button className="bg-blue-800 text-white px-3 py-1 rounded hover:bg-blue-900">
-                   تکمیل
+                <button className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 flex items-center gap-2">
+                  <FaCheckCircle />
+                  تکمیل
                 </button>
-              </>
+              </div>
             )}
           />
 
@@ -462,11 +543,39 @@ const Orders = () => {
       {isMobile && (
         <div className="flex flex-col space-y-4">
           {sortedOrders.map((order) => (
-            <div key={order.id} className="bg-white p-4 rounded-lg shadow-md border">
-              <h2 className="text-lg font-bold text-blue-600">{order.fullName}</h2>
-              <p> {order.phoneNumber}</p>
-              <p> {order.address}</p>
-              <p> فاصله: {order.distance ? `${order.distance.toFixed(2)} km` : "نامشخص"}</p>
+            <div
+              key={order.id}
+              className="bg-white p-4 rounded-lg shadow-md border border-gray-300"
+            >
+              <h2 className="text-lg font-bold text-blue-600">
+                {order.fullName}
+              </h2>
+              <p className="flex items-center gap-2 text-gray-700">
+                <FaPhoneAlt /> {order.phoneNumber}
+              </p>
+              <p className="flex items-center gap-2 text-gray-700">
+                <FaMapMarkerAlt /> {order.address}
+              </p>
+              <p className="flex items-center gap-2 text-gray-700">
+                <FaRuler /> فاصله:{" "}
+                {order.distance ? `${order.distance.toFixed(2)} km` : "نامشخص"}
+              </p>
+
+              <div className="flex gap-2 mt-3">
+                <button
+                  onClick={() =>
+                    openNavigation(order.location?.lat, order.location?.lng)
+                  }
+                  className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-800 flex items-center gap-2"
+                >
+                  <FaRoute />
+                  مسیر‌یابی
+                </button>
+                <button className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 flex items-center gap-2">
+                  <FaCheckCircle />
+                  تکمیل
+                </button>
+              </div>
             </div>
           ))}
         </div>

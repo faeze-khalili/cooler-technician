@@ -19,10 +19,10 @@ const Layout = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-blue-50">
       {/* سایدبار */}
       <div
-        className={`fixed top-0 right-0 h-full bg-gray-800 z-30 transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full  bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg z-30 transition-transform duration-300 ${
           isSidebarOpen ? "translate-x-0" : "translate-x-full"
         } md:translate-x-0 md:w-64`}
       >
@@ -32,7 +32,7 @@ const Layout = () => {
       {/* Overlay برای موبایل */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black opacity-50 z-20 md:hidden"
+          className="fixed inset-0 bg-gradient-to-r from-blue-950 to-blue-900 opacity-50 z-20 md:hidden"
           onClick={toggleSidebar}
         ></div>
       )}
@@ -45,7 +45,7 @@ const Layout = () => {
         <HeaderDashboard toggleSidebar={toggleSidebar} onLogout={handleLogout} />
 
         {/* محتوای اصلی */}
-        <main className="flex-1 p-6 mt-16 overflow-y-auto">
+        <main className="flex-1 p-6 mt-4 overflow-y-auto">
           <Outlet />
         </main>
       </div>
