@@ -44,7 +44,7 @@ const FinalSubmit = ({ onNext }) => {
   };
 
   return (
-    <div className="p-6 bg-white rounded-lg max-w-lg mx-auto text-center">
+    <div className="p-6 bg-white max-w-lg mx-auto text-center">
       <h2 className="text-2xl font-semibold text-gray-800 mb-4">تایید و پرداخت</h2>
 
       <p className="text-gray-600">مبلغ نهایی: <strong>{formData.totalPrice} تومان</strong></p>

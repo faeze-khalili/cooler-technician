@@ -1,13 +1,77 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaCheckCircle } from "react-icons/fa";
+import axios from "axios";
 
 
 const PaymentSuccess = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const formData = location.state?.formData || {}; // دریافت اطلاعات از `state`
+  const [transactionId, setTransactionId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
+  const formData = location.state?.formData || JSON.parse(localStorage.getItem("pendingFormData")) || {};
+
+  useEffect(() => {
+    const storedTransactionId = localStorage.getItem("pendingTransaction");
+    if (!storedTransactionId) {
+      setError("شناسه تراکنش یافت نشد!");
+      return;
+    }
+    
+    setTransactionId(storedTransactionId);
+
+
+    const verifyPayment = async () => {
+      try {
+        console.log("📢 شروع فرآیند 111 ارسال درخواست تأیید پرداخت");
+
+
+       
+
+        // 🚀 ارسال درخواست به سرور برای بررسی پرداخت (بدون `transactionId` در `localStorage`)
+        const response = await axios.post(
+          "http://localhost:8000/verify-payment",
+          { transactionId: storedTransactionId },
+          // { withCredentials: true } // ارسال کوکی HTTPOnly
+        );
+        console.log("✅ پاسخ از سرور برای تأیید پرداخت:", response.data);
+
+        if (response.data.status === "paid") {
+          console.log("✅ پرداخت تأیید شد!");
+          alert("پرداخت شما تأیید شد! 🎉");
+
+           // ارسال اطلاعات نهایی فرم فقط در صورت تأیید پرداخت
+           await axios.post(
+            "http://localhost:8000/formSubmit",
+            { ...formData, transactionId: storedTransactionId },
+            { withCredentials: true }
+          );
+          alert("فرم با موفقیت ارسال شد!");
+          console.log("✅ پاسخ سرور:", response.data);
+
+
+          // ✅ بعد از ارسال موفق، اطلاعات رو از `localStorage` پاک کن
+          localStorage.removeItem("pendingTransaction");
+          localStorage.removeItem("pendingFormData");
+
+        } else {
+          throw new Error("❌ پرداخت هنوز تأیید نشده است.");
+        }
+
+        // 🚀 هدایت به داشبورد یا صفحه‌ی تأیید
+        // navigate("/dashboard");
+      } catch (err) {
+        console.error("❌ خطا در تأیید پرداخت:", err);
+        setError("مشکلی در تأیید پرداخت وجود دارد.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    verifyPayment();
+  }, [navigate]);
 
   //بعدا روشنش کن
 
@@ -16,7 +80,11 @@ const PaymentSuccess = () => {
 //       try {
 //         const response = await axios.post("http://localhost:8000/confirm-payment", {
 //           transactionId: formData.transactionId, //  ارسال ID تراکنش
-//         });
+//         },
+//          { withCredentials: true } // ارسال کوکی HTTPOnly
+
+// 
+// );
   
 //         console.log(" پرداخت تأیید شد:", response.data);
 //       } catch (err) {

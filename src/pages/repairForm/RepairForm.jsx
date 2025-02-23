@@ -406,7 +406,7 @@ import FinalSubmit from "../../components/registerStep/FinalSubmit";
 import PaymentSuccess from "../../components/repairSteps/PaymentSucces";
 import TimePicker from "../../components/repairSteps/TimePicker";
 import Summary from "../../components/repairSteps/Summary";
-import { RepairProvider, useRepairContext } from "../../context/RepairContext";
+import { useRepairContext } from "../../context/RepairContext";
 import fill from "../../assets/img/fillform.png"
 import fillform from "../../assets/img/backform.jpg";
 
@@ -482,7 +482,6 @@ const RepairForm = () => {
      <div className="container shadow-2xl shadow-blue-100 relative bg-gradient-to-r from-blue-950 to-blue-900
            mx-auto bg-cover bg-center" style={{ backgroundImage: `url(${fillform})` }}>
           <img src={fill} alt="تصویر تعمیرات" className="absolute hidden md:block h-auto object-cover animate-float" />
-      <RepairProvider>
         {/* نوار پیشرفت مراحل */}
         <Timeline currentStep={currentStep} steps={steps} title="ثبت درخواست"  />
 
@@ -554,7 +553,6 @@ const RepairForm = () => {
           )} */}
           
         </div>
-      </RepairProvider>
     </div>
   );
 };

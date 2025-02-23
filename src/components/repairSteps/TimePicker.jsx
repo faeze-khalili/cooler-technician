@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useFormContext } from "../../context/FormContext";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 
@@ -21,8 +20,7 @@ const schema = yup.object().shape({
   selectedTime: yup.string().required("لطفاً یک زمان را انتخاب کنید."),
 });
 
-const TimePicker = ({ onNext, onPrevious }) => {
-  const { formData, updateFormData } = useFormContext();
+const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
   const {
     control,
     handleSubmit,
@@ -49,7 +47,7 @@ const TimePicker = ({ onNext, onPrevious }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-md max-w-lg mx-auto h-[70vh] pb-20 shadow-md">
+    <div className="p-4 bg-white max-w-md mx-auto h-[70vh] pb-20 shadow-md">
       <h2 className="text-lg font-bold mb-4 text-center">چه زمانی به این سرویس نیاز دارید؟</h2>
 
       {/* انتخاب تاریخ */}

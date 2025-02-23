@@ -3,6 +3,12 @@ import { Outlet, Link } from "react-router-dom";
 import { useReadiness } from "../../context/ReadinessContext";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
+import DashboardSummary from "./DashboardSummary";
+import { useDashboard } from "../../context/DashboardContext";
+import Notifications from "../../components/notifications/Notifications";
+import TechnicianStats from "./TechnicianStats";
+
+// import NewOrders from "../components/NewOrders";
 
 
 const DashboardHome = () => {
@@ -15,10 +21,17 @@ const DashboardHome = () => {
   // const toggleReadiness = () => {
   //   setIsReady((prevState) => !prevState);
   // };
+  const { notifications } = useDashboard();
+
+  console.log("📢 اعلان‌ها در داشبورد:", notifications); // ✅ باید مقدار داشته باشه
 
   return (
     <div className="p-6">
       <h1 className="text-3xl mx-auto font-bold mb-6">داشبورد کاربری</h1>
+      <DashboardSummary />
+      <Notifications />
+
+      {/* <NewOrders /> */}
 
       {/* گزینه آمادگی
       <div className="flex items-center justify-between mb-6 bg-white p-4 shadow rounded-lg">

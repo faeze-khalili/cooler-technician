@@ -173,7 +173,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg max-w-md mx-auto shadow-md h-[70vh] flex flex-col">
+    <div className="p-4 bg-white max-w-md mx-auto shadow-md h-[70vh] flex flex-col">
       <h2 className="text-lg font-bold mb-4 text-center">سایز و تعداد کولر را انتخاب کنید</h2>
 
       <form onSubmit={handleSubmit(onSubmit)}>

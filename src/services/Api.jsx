@@ -1,223 +1,159 @@
-// import axios from "axios";
-// import Cookie from "js-cookie";
-
-// // ذخیره توکن در حافظه (Memory) به‌جای کوکی
-// let accessTokenMemory = null;
-
-// const setAccessToken = (token) => {
-//   accessTokenMemory = token;
-// };
-
-
-
-// // دریافت `baseURL` از متغیر محیطی
-// export const Api = axios.create({
-//   baseURL: process.env.REACT_APP_API_URL || "http://localhost:8000",
-//   timeout: 10000,
-//   withCredentials: true,
-// });
-// // اضافه کردن `Access Token` به همه درخواست‌ها
-// Api.interceptors.request.use((config) => {
-//   if (accessTokenMemory) {
-//     config.headers.Authorization = `Bearer ${accessTokenMemory}`;
-//   }
-//   return config;
-// });
-
-// // تابع خروج از حساب
-// const logout = () => {
-//   Cookie.remove("accessToken");
-//   Cookie.remove("refreshToken");
-//   window.location.href = "/login";
-// };
-
-// // اینترسپتور برای اضافه کردن Access Token به همه درخواست‌ها
-// // Api.interceptors.request.use(
-// //   (config) => {
-// //     const accessToken = Cookie.get("accessToken");
-// //     if (accessToken) {
-// //       config.headers.Authorization = `Bearer ${accessToken}`;
-// //     }
-// //     return config;
-// //   },
-// //   (error) => Promise.reject(error)
-// // );
-
-
-
-
-// // اینترسپتور برای مدیریت خطای 401 و تمدید Access Token
-// Api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     if (error.response?.status === 401) {
-//       console.log("⏳ توکن منقضی شد، در حال دریافت توکن جدید...");
-//       try {
-//         const refreshToken = Cookie.get("refreshToken");
-
-//         if (!refreshToken) {
-//           console.log("⚠️ ریفرش توکن یافت نشد، خروج از حساب...");
-//           logout();
-//           return Promise.reject(error);
-//         }
-
-//         // ارسال درخواست برای دریافت توکن جدید
-//         const response = await axios.post("http://localhost:8000/auth/refresh", {
-//           refreshToken,
-//         });
-
-//         const newAccessToken = response.data.accessToken;
-//         Cookie.set("accessToken", newAccessToken, { expires: 1 });
-
-//         // ارسال مجدد درخواست اصلی با توکن جدید
-//         error.config.headers.Authorization = `Bearer ${newAccessToken}`;
-//         return axios(error.config);
-//       } catch (err) {
-//         console.log("❌ رفرش توکن نامعتبر است، خروج از حساب...");
-//         logout();
-//         return Promise.reject(err);
-//       }
-//     }
-//     return Promise.reject(error);
-//   }
-// );
-
-// // تابع برای ارسال فرم
-// export const submitForm = async (formData) => {
-//   try {
-//     const response = await Api.post("/submit-form", formData);
-//     return response.data;
-//   } catch (error) {
-//     throw new Error(error.response ? error.response.data.message : "خطا در ارسال اطلاعات");
-//   }
-// };
-
-// // تابع برای ارسال کد تایید به سرور (اصلاح شده)
-// export const sendPhoneVerificationCode = async (phoneNumber) => {
-//   try {
-//     const response = await Api.post("/send-verification-code", {
-//       phone: phoneNumber, // ارسال شماره تلفن کاربر به سرور
-//     });
-//     return response.data;
-//   } catch (error) {
-//     throw new Error("خطا در ارسال کد تایید. لطفا دوباره تلاش کنید.");
-//   }
-// };
-
-// // تابع برای آپلود فایل (صورتحساب الکترونیکی)
-// export const uploadElectronicBill = async (formData) => {
-//   try {
-//     const response = await Api.post("/upload-bill", formData, {
-//       headers: {
-//         "Content-Type": "multipart/form-data",
-//       },
-//     });
-//     return response.data;
-//   } catch (error) {
-//     throw new Error("خطا در آپلود فایل. لطفاً دوباره تلاش کنید.");
-//   }
-// };
-
-// // خروجی گرفتن از API
-// export default { Api, submitForm, sendPhoneVerificationCode, uploadElectronicBill };
 import axios from "axios";
-import Cookie from "js-cookie";
 
-// ذخیره توکن در حافظه (Memory) به‌جای کوکی
-let accessTokenMemory = null;
+const API_BASE_URL = "http://localhost:8000";
 
-const setAccessToken = (token) => {
-  accessTokenMemory = token;
-};
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
-
-export const Api = axios.create({
-  baseURL: API_URL,  // مقدار صحیح
-  timeout: 10000,
-  withCredentials: true,
+const Api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: { "Content-Type": "application/json" },
+  // withCredentials: true, // ارسال کوکی‌های HTTPOnly// حتما حتما فعال شود
+  
 });
-// اضافه کردن `Access Token` به همه درخواست‌ها
-Api.interceptors.request.use((config) => {
-  if (accessTokenMemory) {
-    config.headers.Authorization = `Bearer ${accessTokenMemory}`;
+
+// 📌 مدیریت خودکار توکن در درخواست‌ها
+Api.interceptors.request.use(async (config) => {
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
-});
+}, (error) => Promise.reject(error));
 
-// تابع خروج از حساب
-const logout = () => {
-  Cookie.remove("accessToken");
-  Cookie.remove("refreshToken");
-  window.location.href = "/login";
-};
-
-// مدیریت خطای 401 و دریافت توکن جدید
+// 📌 هندل کردن خطاهای 401 (عدم احراز هویت) و دریافت توکن جدید
 Api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
-      console.log("⏳ توکن منقضی شد، در حال دریافت توکن جدید...");
-      try {
-        const response = await Api.post("/auth/refresh");
-        const newAccessToken = response.data.accessToken;
-        
-        // ذخیره در حافظه (Memory)
-        setAccessToken(newAccessToken);
+    const originalRequest = error.config;
 
-        // ارسال مجدد درخواست اصلی با توکن جدید
-        error.config.headers.Authorization = `Bearer ${newAccessToken}`;
-        return axios(error.config);
+    // اگر خطا 401 بود و قبلاً درخواست رفرش توکن ارسال نشده:
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      try {
+        const response = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        localStorage.setItem("accessToken", response.data.accessToken);
+        originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+        return Api(originalRequest); // ارسال مجدد درخواست با توکن جدید
       } catch (err) {
-        console.log("❌ رفرش توکن نامعتبر است، خروج از حساب...");
-        logout();
+        console.error("❌ خطای رفرش توکن:", err);
+        localStorage.removeItem("accessToken"); // حذف توکن نامعتبر
+        window.location.href = "/login"; // هدایت به صفحه ورود
         return Promise.reject(err);
       }
     }
+
+    // مدیریت سایر خطاهای سرور
+    if (error.response?.status === 403) {
+      console.warn("⛔ دسترسی غیرمجاز!");
+    } else if (error.response?.status === 500) {
+      console.error("💥 خطای داخلی سرور!");
+    }
+
     return Promise.reject(error);
   }
 );
 
-// ارسال فرم
+
+// 🚀 جلوگیری از درخواست بی‌نهایت برای رفرش توکن
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+const onTokenRefreshed = (newToken) => {
+  refreshSubscribers.forEach((callback) => callback(newToken));
+  refreshSubscribers = [];
+};
+
+const addRefreshSubscriber = (callback) => {
+  refreshSubscribers.push(callback);
+};
+
+Api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        return new Promise((resolve) => {
+          addRefreshSubscriber((newToken) => {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            resolve(Api(originalRequest));
+          });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const response = await axios.post(
+          `${API_BASE_URL}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+
+        const newToken = response.data.accessToken;
+        localStorage.setItem("accessToken", newToken);
+        Api.defaults.headers.Authorization = `Bearer ${newToken}`;
+        onTokenRefreshed(newToken);
+        return Api(originalRequest);
+      } catch (err) {
+        localStorage.removeItem("accessToken");
+        window.location.href = "/login";
+        return Promise.reject(err);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+
+
+
+// 📌 ارسال OTP برای ورود یا ثبت‌نام
+export const sendOtp = async (phone) => {
+  try {
+    const response = await Api.post("/auth/send-otp", { phone });
+    return response.data; // مقدار برگشتی از سرور را برگردان
+  } catch (error) {
+    throw new Error("❌ خطا در ارسال OTP.");
+  }
+};
+
+// 📌 بررسی شماره موبایل (قبلاً ثبت‌نام کرده یا نه)
+export const checkUser = async (phone) => {
+  try {
+    const response = await Api.post("/check-user", { phone });
+    return response.data.exists; // مقدار صحیح برگردانده شود
+  } catch (error) {
+    throw new Error("❌ خطا در بررسی شماره موبایل.");
+  }
+};
+
+// 📌 ارسال فرم
+let isSubmitting = false;
+
 export const submitForm = async (formData) => {
+  if (isSubmitting) {
+    throw new Error("⏳ در حال پردازش، لطفاً منتظر بمانید.");
+  }
+
+  isSubmitting = true;
   try {
-    const response = await Api.post("/submit-form", formData);
+    const response = await Api.post("/formSubmit", formData);
     return response.data;
   } catch (error) {
-    throw new Error(error.response ? error.response.data.message : "خطا در ارسال اطلاعات");
+    throw new Error("❌ مشکلی در ارسال اطلاعات وجود دارد.");
+  } finally {
+    isSubmitting = false;
   }
 };
 
-// ارسال شماره موبایل برای دریافت OTP
-export const sendPhoneVerificationCode = async (phoneNumber) => {
-  try {
-    const response = await Api.post("/send-verification-code", { phone: phoneNumber });
-    return response.data;
-  } catch (error) {
-    throw new Error("خطا در ارسال کد تایید. لطفا دوباره تلاش کنید.");
-  }
-};
 
-// آپلود فایل (بررسی نوع و حجم فایل)
-export const uploadElectronicBill = async (formData) => {
-  const file = formData.get("file");
-
-  if (!file || file.size > 5 * 1024 * 1024) { // حداکثر 5MB
-    throw new Error("حجم فایل بیش از حد مجاز است.");
-  }
-
-  if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
-    throw new Error("فرمت فایل معتبر نیست.");
-  }
-
-  try {
-    const response = await Api.post("/upload-bill", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    return response.data;
-  } catch (error) {
-    throw new Error("خطا در آپلود فایل. لطفاً دوباره تلاش کنید.");
-  }
-};
-
-// خروجی گرفتن از API
-export default { Api, submitForm, sendPhoneVerificationCode, uploadElectronicBill };
+export default Api;

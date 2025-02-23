@@ -161,12 +161,12 @@
 
 // export default StepOne;
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import axios from "axios";
-import Cookie from "js-cookie"; // برای ذخیره کوکی‌ها
+import { AuthContext } from "../../context/AuthContext"; // هماهنگی با AuthContext
+import { sendOtp } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
@@ -181,13 +181,15 @@ const schema = yup.object().shape({
 });
 
 const StepOne = ({ onNext, formData, updateFormData }) => {
+  const { login } = useContext(AuthContext); // اتصال به AuthContext
   const [otpSent, setOtpSent] = useState(false); // وضعیت ارسال OTP
   const [loading, setLoading] = useState(false); // وضعیت لودینگ
   const [error, setError] = useState(null); // پیام خطا
   const [otp, setOtp] = useState(["", "", "", ""]); // آرایه برای ۴ رقم OTP
   const [otpError, setOtpError] = useState(""); // خطا در تایید OTP
   const [timer, setTimer] = useState(120); // تایمر برای OTP
-  const [timerActive, setTimerActive] = useState(false); // وضعیت تایمر
+  const [isTimerActive, setIsTimerActive] = useState(false);
+  const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]); // برای مدیریت فوکوس بین فیلدها
 
   // اتصال فرم به `react-hook-form` و `yup`
@@ -201,72 +203,69 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     resolver: yupResolver(schema),
   });
 
-  // مدیریت تایمر
+  // 📌 **مدیریت تایمر OTP**
   useEffect(() => {
     let interval;
-    if (timerActive) {
+    if (isTimerActive && timer > 0) {
       interval = setInterval(() => {
-        setTimer((prev) => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            return 0;
-          }
-          return prev - 1;
-        });
+        setTimer((prev) => prev - 1);
       }, 1000);
+    } else if (timer === 0) {
+      setResendDisabled(false); // وقتی تایمر تموم شد، دکمه ارسال مجدد فعال بشه
+      setIsTimerActive(false);
     }
     return () => clearInterval(interval);
-  }, [timerActive]);
+  }, [isTimerActive, timer]);
 
-  // ارسال OTP
-  const sendOtp = async (data) => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await axios.post("http://localhost:8000/otpRequests", {
-        phone: data.phone,
-      });
 
-      updateFormData("phone", data.phone); // ذخیره شماره در context
-      setOtpSent(true); // فرم تایید OTP نمایش داده شود
-      setTimerActive(true); // شروع تایمر
-    } catch (err) {
-      setError("ارسال پیامک با خطا مواجه شد.");
+
+  // 📌 **ارسال OTP و غیرفعال کردن دکمه برای جلوگیری از درخواست‌های زیاد**
+  const handleSendOtp = async (data) => {
+    if (!data.phone) {
+      setError("شماره موبایل الزامی است!");
+      return;
     }
-    setLoading(false);
-  };
 
-  // تایید OTP
-  const verifyOtp = async () => {
-    const otpCode = otp.join(""); // تبدیل آرایه OTP به یک عدد ۴ رقمی
-    if (otpCode.length < 4) {
-      setOtpError("لطفاً کد کامل را وارد کنید.");
+    if (resendDisabled && isTimerActive) {
+      setError("⏳ لطفاً تا پایان تایمر صبر کنید.");
       return;
     }
 
     setLoading(true);
-    setOtpError("");
+    setError(null);
+
+    //این قسمت بعد از وصل شدن بک اند حذف بشه
+    if (process.env.NODE_ENV === "development") {
+      console.log("📢 حالت تست: ارسال فیک OTP...");
+      setTimeout(() => {
+        updateFormData("phone", data.phone);
+        setOtpSent(true);
+        setTimer(120);
+        setResendDisabled(true);
+        setIsTimerActive(true);
+        setLoading(false);
+      }, 1000);
+      return;
+    }
+
+    //تا اینجا
+
 
     try {
-      const response = await axios.post("http://localhost:8000/otpVerify", {
-        phone: formData.phone,
-        otp: otp.join(""),
-      });
+      await sendOtp(data.phone);
+      updateFormData("phone", data.phone);
+      setOtpSent(true);
+      setTimer(120);
+      setResendDisabled(true);
+      setIsTimerActive(true); // تایمر را فعال کن
 
-      const { accessToken, refreshToken } = response.data;
-
-      // ذخیره توکن‌ها در کوکی
-      Cookie.set("accessToken", accessToken, { expires: 1 }); // اعتبار یک روزه
-      Cookie.set("refreshToken", refreshToken, { expires: 7 }); // اعتبار هفت روزه
-
-      // هدایت به مرحله بعد
-      onNext();
-    } catch (err) {
-      setOtpError("کد OTP اشتباه است یا منقضی شده است.");
+    } catch {
+      setError("❌ خطا در ارسال پیامک OTP.");
     } finally {
       setLoading(false);
     }
   };
+
   // const rateLimit = require("express-rate-limit");
   // const otpLimiter = rateLimit({
   //   windowMs: 15 * 60 * 1000, // 15 دقیقه
@@ -288,13 +287,14 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     setOtp(newOtp);
 
     if (value && index < 3) {
-      setTimeout(() => inputsRef.current[index + 1]?.focus(), 10); // ⬅ فوکوس بعد از مقداردهی
+      inputsRef.current[index + 1]?.focus();
     }
 
     if (newOtp.every((digit) => digit !== "")) {
-      verifyOtp();
+      handleVerify(newOtp.join(""));
     }
   };
+
   // کنترل `Backspace` برای برگشت به فیلد قبلی
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace") {
@@ -303,24 +303,56 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
         newOtp[index] = ""; // اگر مقدار در فیلد فعلی هست، آن را پاک کن
       } else if (index > 0) {
         newOtp[index - 1] = ""; // اگر فیلد خالی است، به قبلی برو و آن را پاک کن
-        setTimeout(() => inputsRef.current[index - 1]?.focus(), 10); // ⬅ فوکوس بعد از پاک شدن مقدار
+        inputsRef.current[index - 1]?.focus();
       }
       setOtp(newOtp);
     }
   };
+  // 📌 **تایید OTP و ورود کاربر**
+  const handleVerify = async (enteredOtp) => {
+    if (otp.includes("")) {
+      setOtpError("لطفاً کد کامل را وارد کنید.");
+      return;
+    }
 
+    setLoading(true);
+    setOtpError("");
+
+//این قسمت هم حذف بشه
+    if (process.env.NODE_ENV === "development") {
+      console.log("📢 حالت تست: تایید فیک OTP...");
+      setTimeout(() => {
+        updateFormData("phone", formData.phone);
+        console.log("✅ OTP فیک تایید شد! ورود به مرحله بعد...");
+        onNext();
+        setLoading(false);
+      }, 1000);
+      return;
+    }
+
+//تا اینجا
+    try {
+      await login(formData.phone, enteredOtp);
+      updateFormData("phone", formData.phone); 
+      onNext(); // رفتن به مرحله بعدی ثبت‌نام
+    } catch {
+      setOtpError("❌ کد اشتباه است یا منقضی شده.");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
       <div className=" my-4 flex-grow">
         {/* نمایش تایمر */}
-        {timerActive && (
+        {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-9">
             زمان باقی‌مانده: {Math.floor(timer / 60)}:{timer % 60}
           </p>
         )}
 
         {!otpSent ? (
-          <form onSubmit={handleSubmit(sendOtp)} className="space-y-4">
+          <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-4">
             {/* ورودی شماره تماس */}
             <div>
               {/* <label className="block mb-4 text-gray-700 font-medium">شماره تماس</label> */}
@@ -364,7 +396,6 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                   onClick={() => {
                     setOtp(["", "", "", ""]);
                     setTimer(120);
-                    setTimerActive(true);
                     sendOtp({ phone: formData.phone }); // ✅ ارسال مجدد OTP
                   }}
                   className="text-blue-500 underline text-sm"
@@ -393,13 +424,13 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
           //   </div>
           <div className="space-y-4">
             <div className="flex gap-2 justify-center otp-container">
-              {otp.map((value, index) => (
+              {otp.map((digit, index) => (
                 <input
                   key={index}
                   type="text"
                   maxLength="1"
                   dir="ltr" // ✅ اضافه کردن این خط برای چپ‌چین کردن ورود داده‌ها
-                  value={value}
+                  value={digit}
                   onChange={(e) => handleOtpChange(e, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   ref={(el) => (inputsRef.current[index] = el)}
@@ -420,7 +451,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 صفحه اصلی
               </Button>
               <Button
-                onClick={verifyOtp}
+                onClick={() => handleVerify(otp.join(""))}
                 className="rounded w-[45%]"
                 disabled={loading || timer <= 0}
               >

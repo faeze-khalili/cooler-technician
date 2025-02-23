@@ -150,7 +150,10 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
         }),
       ],
       view: new View({
-        center: fromLonLat([location.lng, location.lat]),
+        center: fromLonLat([
+          formData.location?.lng || 51.389,
+          formData.location?.lat || 35.6892,
+        ]),
         zoom: 13,
       }),
     });
@@ -226,15 +229,17 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
               ? "در حال دریافت آدرس..."
               : formData.address || "آدرس نامشخص"
           }
+          onChange={(e) => updateFormData("address", e.target.value)}
           className="h-20"
         />
       </div>
 
       {/* مختصات */}
-      <p className="mt-4">
-        {`Latitude: ${formData.location?.lat.toFixed(
-          4
-        )}, Longitude: ${formData.location?.lng.toFixed(4)}`}
+
+      <p className="mt-4 font-bold text-blue-900">
+        مختصات انتخاب‌شده: <br />
+        Latitude: {formData.location?.lat?.toFixed(6)} | Longitude:{" "}
+        {formData.location?.lng?.toFixed(6)}
       </p>
 
       {error && <p className="text-red-500 text-sm">{error}</p>}

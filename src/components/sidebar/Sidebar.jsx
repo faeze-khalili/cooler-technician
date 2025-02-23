@@ -43,7 +43,7 @@ const Sidebar = () => {
       ],
     },
     { id: "support", text: "پشتیبانی", icon: "customer", path: "/dashboard/support" },
-    { id: "analytics", text: "داده‌ها و تحلیل‌ها", icon: "chart", path: "/dashboard/analytics" },
+    { id: "analytics", text: "داده‌ها و تحلیل‌ها", icon: "chart", path: "/dashboard/stats" },
   ];
 
   // 🔹 مدیریت کلیک روی آیتم‌های سایدبار
@@ -55,10 +55,10 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="sidebar-container md:pt-20">
+    <div className="sidebar-container md:pt-20 bg-blue-900">
       {/* 🔥 دکمه باز کردن سایدبار در موبایل */}
       {isMobile && (
-        <Toolbar className="mobile-toolbar">
+        <Toolbar className="mobile-toolbar ">
           <Button icon="menu" onClick={() => setIsDrawerOpen(!isDrawerOpen)} className="menu-button" />
         </Toolbar>
       )}

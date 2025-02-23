@@ -1,5 +1,25 @@
 import express from 'express';  // تغییر به import
 import jsonServer from 'json-server'; // تغییر به import
+const cors = require("cors");
+app.use(
+  cors({
+    origin: "http://localhost:5173", // فرانت‌اند
+    credentials: true, // ارسال کوکی‌ها
+  })
+);
+
+const cors = require("cors");
+const express = require("express");
+const app = express();
+
+app.use(cors({
+  origin: "http://localhost:5173", // اجازه درخواست از این دامنه
+  credentials: true, // ارسال کوکی و هدرهای احراز هویت
+  methods: "GET,POST,PUT,DELETE", // متدهای مجاز
+  allowedHeaders: "Content-Type,Authorization"
+}));
+
+app.listen(8000, () => console.log("Server is running on port 8000"));
 
 
 const server = express();

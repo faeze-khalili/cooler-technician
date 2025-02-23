@@ -301,43 +301,283 @@
 // export default Orders;
 
 
+// import React, { useEffect, useState } from "react";
+// import { useOrders } from "../../context/OrdersContext";
+// import DataGrid, { Column, Paging, Pager, FilterRow, HeaderFilter, Sorting } from "devextreme-react/data-grid";
+// import "devextreme/dist/css/dx.material.blue.light.css";
+// import {
+//   FaCheckCircle,
+//   FaMapMarkerAlt,
+//   FaPhone,
+//   FaMoneyBillWave,
+//   FaSnowflake,
+//   FaListAlt,
+//   FaChevronDown,
+//   FaChevronUp,
+//   FaRoute,
+// } from "react-icons/fa";
+// import Api from "../../services/Api";
+// import { motion, AnimatePresence } from "framer-motion";
+
+
+// const Orders = () => {
+//   const { orders, completedOrders, loading, error } = useOrders();
+
+//   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+//   const [expandedOrder, setExpandedOrder] = useState(null);
+//   const [userLocation, setUserLocation] = useState(null);
+//   const [sortByDistance, setSortByDistance] = useState(false);
+//   const [searchQuery, setSearchQuery] = useState("");
+//   const { sendNotification } = useDashboard();
+//   const navigate = useNavigate(); // برای هدایت کاربر
+
+
+//   console.log("📦 لیست سفارشات:", orders);
+
+
+//   // 📌 بررسی اندازه صفحه برای تشخیص موبایل یا دسکتاپ
+//   useEffect(() => {
+//     const handleResize = () => setIsMobile(window.innerWidth < 768);
+//     window.addEventListener("resize", handleResize);
+//     return () => window.removeEventListener("resize", handleResize);
+//   }, []);
+
+//   // 📌 دریافت موقعیت مکانی کاربر
+//   useEffect(() => {
+//     navigator.geolocation.getCurrentPosition(
+//       (position) => {
+//         const currentLocation = {
+//           lat: position.coords.latitude,
+//           lng: position.coords.longitude,
+//         };
+//         setUserLocation(currentLocation);
+//         console.log("📍 موقعیت فعلی کاربر:", currentLocation); // ✅ تست مقدار لوکیشن
+//       },
+//       (error) => {
+//         console.warn("⚠️ خطا در دریافت موقعیت مکانی:", error.message);
+//       }
+//     );
+//   }, []);
+  
+//    // 📌 مرتب‌سازی بر اساس فاصله
+//    const calculateDistance = (lat1, lng1, lat2, lng2) => {
+//     if (!lat1 || !lng1 || !lat2 || !lng2) return null;
+//     const toRadians = (degree) => (degree * Math.PI) / 180;
+//     const R = 6371;
+//     const dLat = toRadians(lat2 - lat1);
+//     const dLng = toRadians(lng2 - lng1);
+
+//     const a =
+//       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+//       Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * 
+//       Math.sin(dLng / 2) * Math.sin(dLng / 2);
+
+//     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+//     return R * c;
+//   };
+  
+
+//   // 📌 پردازش داده‌ها
+//   const processedOrders = orders
+//     .map((order) => ({
+//       ...order,
+//       distance: userLocation
+//         ? calculateDistance(userLocation.lat, userLocation.lng, order.location?.lat, order.location?.lng)
+//         : null,
+//     }))
+//     .sort((a, b) => (sortByDistance ? (a.distance ?? Infinity) - (b.distance ?? Infinity) : 0))
+//     .filter((order) =>
+//       (order.fullName?.includes(searchQuery) || "") ||
+//     (order.phoneNumber?.includes(searchQuery) || "") ||
+//     (order.address?.includes(searchQuery) || "")
+//     );
+
+//     // 📌 فیلتر کردن سفارشات بر اساس جستجو
+//   const filteredOrders = processedOrders.filter((order) => 
+//     (order.fullName?.includes(searchQuery) || "") ||
+//     (order.phoneNumber?.includes(searchQuery) || "") ||
+//     (order.address?.includes(searchQuery) || "")
+//   );
+
+
+//   // 📌 تکمیل سفارش
+//   const completeOrder = async (id) => {
+//     try {
+//       await Api.put(`/completeOrder/${id}`);
+//       setOrders((prevOrders) => prevOrders.filter((order) => order.id !== id));
+//       setCompletedOrders((prevCompleted) => [...prevCompleted, orders.find((order) => order.id === id)]);
+//       alert("✅ سفارش با موفقیت تکمیل شد!");
+//     } catch (err) {
+//       console.error("❌ خطا در تکمیل سفارش:", err);
+//       alert("⛔ مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
+//     }
+//   };
+
+//   // 📌 ارسال لوکیشن مبدا و مقصد به نشان
+//   const openNavigation = (lat, lng) => {
+//     if (lat && lng && userLocation?.lat && userLocation?.lng) {
+//           console.log("🗺️ مقصد سفارش:", { lat, lng }); // ✅ تست مقدار مقصد
+//           console.log("📍 موقعیت فعلی کاربر:", userLocation); // ✅ تست مقدار مبدا
+          
+//           const neshanUrl = `https://neshan.org/maps/directions?origin=${userLocation.lat},${userLocation.lng}&destination=${lat},${lng}`;
+//           window.open(neshanUrl, "_blank");
+//         } else {
+//           alert("⛔ مختصات این سفارش یا موقعیت کاربر موجود نیست.");
+//         }
+//       };
+
+  
+
+//   if (loading) return <p className="text-center text-lg">⏳ در حال بارگذاری...</p>;
+//   if (error) return <p className="text-red-500 text-center">{error}</p>;
+//   if (orders.length === 0) return <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>;
+//   const completeOrder = async (id) => {
+//     try {
+//       await Api.put(`/completeOrder/${id}`);
+//       sendNotification("✅ سفارش شما تکمیل شد! لطفاً مدارک را ارسال نمایید.", "success");
+//       navigate(`/upload-documents/${id}`); // ✅ هدایت به صفحه آپلود مدارک
+//     } catch (err) {
+//       console.error("❌ خطا در تکمیل سفارش:", err);
+//       alert("⛔ مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
+//     }
+//   };
+//   return (
+//     <div className="p-6">
+//       <h1 className="text-2xl font-bold text-center text-blue-900 mb-6">لیست سفارشات</h1>
+//        {/* 📌 نوار جستجو و مرتب‌سازی */}
+//        <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+//         <button
+//           onClick={() => setSortByDistance(!sortByDistance)}
+//           className="flex items-center bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+//         >
+//           <FaFilter className="mr-2" />
+//           {sortByDistance ? "🔄 نمایش عادی" : "مرتب‌سازی بر اساس مسافت"}
+//         </button>
+
+//         <div className="relative w-full sm:w-auto">
+//           <input
+//             type="text"
+//             placeholder="جستجو بر اساس نام، شماره یا آدرس..."
+//             value={searchQuery}
+//             onChange={(e) => setSearchQuery(e.target.value)}
+//             className="w-full p-3 pl-10 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
+//           />
+//           <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+//         </div>
+//       </div>
+
+//       {/* 📌 نمایش `DataGrid` در دسکتاپ */}
+//       {!isMobile && (
+//         <div className="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+//           <DataGrid dataSource={orders} keyExpr="id" showBorders={false}>
+//             <FilterRow visible={true} />
+//             <HeaderFilter visible={true} />
+//             <Sorting mode="multiple" />
+//             <Column dataField="fullName" caption="نام" alignment="center" />
+//             <Column dataField="phoneNumber" caption="شماره تماس" alignment="center" />
+//             <Column dataField="address" caption="آدرس" alignment="center" />
+//             <Column
+//               caption="عملیات"
+//               cellRender={({ data }) => (
+//                 <div className="flex gap-3 justify-center">
+//                   <button onClick={() => completeOrder(data.id)} className="text-green-500 hover:text-green-700 transition">
+//                     <FaCheckCircle />
+//                   </button>
+//                   <button onClick={() => openNavigation(data.location?.lat, data.location?.lng)} className="text-blue-500 hover:text-blue-700 transition">
+//                     <FaRoute />
+//                   </button>
+//                 </div>
+//               )}
+//             />
+//             <Paging defaultPageSize={5} />
+//             <Pager showPageSizeSelector={true} allowedPageSizes={[5, 10, 20]} />
+//           </DataGrid>
+//         </div>
+//       )}
+
+//       {/* 📌 نمایش کارت‌ها در موبایل */}
+//       {isMobile && (
+//         <div className="space-y-4">
+//           {orders.map((order) => (
+//             <div key={order.id} className="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+//               <p className="text-lg font-semibold">{order.fullName}</p>
+//               <p className="text-gray-600">{order.phoneNumber}</p>
+//               <p className="text-gray-500">{order.address}</p>
+
+//               {/* دکمه‌های عملیات */}
+//               <div className="flex justify-between items-center mt-4">
+//                 <button
+//                   onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}
+//                   className="bg-gray-100 text-gray-700 px-3 py-1 rounded hover:bg-gray-200 transition flex items-center gap-2"
+//                 >
+//                   <FaSearch />
+//                   مشاهده بیشتر
+//                 </button>
+
+//                 <button
+//                   onClick={() => completeOrder(order.id)}
+//                   className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition flex items-center gap-2"
+//                 >
+//                   <FaCheckCircle />
+//                   تکمیل سفارش
+//                 </button>
+//               </div>
+
+//               {/* اطلاعات بیشتر */}
+//               {expandedOrder === order.id && (
+//                 <div className="mt-4 bg-gray-50 p-3 rounded">
+//                   <p className="text-gray-600">🔹 نوع تعمیر: {order.repairType}</p>
+//                   <p className="text-gray-600">🔹 توضیحات: {order.description}</p>
+//                   <p className="text-gray-600">🔹 هزینه: {order.price} تومان</p>
+//                   <button
+//                     onClick={() => openNavigation(order.location?.lat, order.location?.lng)}
+//                     className="mt-2 bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition flex items-center gap-2"
+//                   >
+//                     <FaRoute />
+//                     مسیریابی
+//                   </button>
+//                 </div>
+//               )}
+//             </div>
+//           ))}
+//         </div>
+//       )}
+//     </div>
+//   );
+// };
+
+// export default Orders;
+
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import DataGrid, {
-  Column,
-  Paging,
-  Pager,
-  SearchPanel,
-  FilterRow,
-  HeaderFilter,
-  Sorting,
-} from "devextreme-react/data-grid";
-import "devextreme/dist/css/dx.material.blue.light.css"; // استایل DevExtreme
+import { useOrders } from "../../context/OrdersContext";
+import { useDashboard } from "../../context/DashboardContext";
+import { useNavigate } from "react-router-dom";
 import {
-  FaPhoneAlt,
-  FaMapMarkerAlt,
-  FaRuler,
   FaCheckCircle,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaMoneyBillWave,
+  FaSnowflake,
+  FaListAlt,
+  FaChevronDown,
+  FaChevronUp,
   FaRoute,
+  FaFilter,
+  FaSearch,
 } from "react-icons/fa";
-
-
-const filteredOrders = sortedOrders.filter(
-  (order) =>
-    order.fullName.includes(searchQuery) ||
-    order.phoneNumber.includes(searchQuery) ||
-    order.address.includes(searchQuery)
-);
+import Api from "../../services/Api";
+import { motion, AnimatePresence } from "framer-motion";
 
 const Orders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [userLocation, setUserLocation] = useState({ lat: null, lng: null });
+  const { orders, loading, error, completeOrder } = useOrders();
+  const { addCompletedOrder, sendNotification } = useDashboard();
+  const navigate = useNavigate();
+
+  const [expandedOrder, setExpandedOrder] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
   const [sortByDistance, setSortByDistance] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   // 📌 بررسی اندازه صفحه برای تشخیص موبایل یا دسکتاپ
   useEffect(() => {
@@ -355,233 +595,171 @@ const Orders = () => {
           lng: position.coords.longitude,
         });
       },
-      () => {
-        alert(
-          "⛔ موقعیت مکانی شما قابل دسترسی نیست. لطفاً دسترسی را فعال کنید."
-        );
-        setUserLocation({ lat: 35.6892, lng: 51.389 }); // تهران (پیش‌فرض)
+      (error) => {
+        console.warn("⚠️ خطا در دریافت موقعیت مکانی:", error.message);
       }
     );
   }, []);
 
-  // 📌 دریافت اطلاعات سفارشات
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get(
-          "http://localhost:8000/repairRequests"
-        );
-        setOrders(response.data);
-      } catch (err) {
-        console.error("❌ خطا در دریافت سفارشات:", err);
-        setError("خطا در دریافت اطلاعات سفارشات.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
-  }, []);
-
-  // 📌 محاسبه فاصله با فرمول هاروسین
+  // 📌 محاسبه فاصله بین دو نقطه جغرافیایی
   const calculateDistance = (lat1, lng1, lat2, lng2) => {
     if (!lat1 || !lng1 || !lat2 || !lng2) return null;
-
     const toRadians = (degree) => (degree * Math.PI) / 180;
-    const R = 6371; // شعاع زمین به کیلومتر
+    const R = 6371;
     const dLat = toRadians(lat2 - lat1);
     const dLng = toRadians(lng2 - lng1);
 
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(toRadians(lat1)) *
-        Math.cos(toRadians(lat2)) *
-        Math.sin(dLng / 2) *
-        Math.sin(dLng / 2);
+      Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // فاصله به کیلومتر
+    return R * c;
   };
 
+  // 📌 پردازش و مرتب‌سازی سفارشات
+  const processedOrders = orders
+    .map((order) => ({
+      ...order,
+      distance: userLocation
+        ? calculateDistance(userLocation.lat, userLocation.lng, order.location?.lat, order.location?.lng)
+        : null,
+    }))
+    .sort((a, b) => (sortByDistance ? (a.distance ?? Infinity) - (b.distance ?? Infinity) : 0))
+    .filter((order) =>
+      order.fullName?.includes(searchQuery) ||
+      order.phoneNumber?.includes(searchQuery) ||
+      order.address?.includes(searchQuery)
+    );
 
-
-  // 📌 مسیریابی با نشان
-  const openNavigation = (lat, lng) => {
-    if (lat && lng) {
-      window.open(
-        `https://neshan.org/maps/routes/destination=${lat},${lng}`,
-        "_blank"
-      );
-    } else {
-      alert("⛔ مختصات این سفارش موجود نیست.");
+  // 📌 تکمیل سفارش
+  const handleCompleteOrder = async (order) => {
+    try {
+      await Api.put(`/completeOrder/${order.id}`);
+      completeOrder(order.id);
+      addCompletedOrder(order);
+      sendNotification("✅ سفارش شما تکمیل شد! لطفاً مدارک را ارسال نمایید.", "success");
+      navigate(`/upload-documents/${order.id}`);
+    } catch (err) {
+      console.error("❌ خطا در تکمیل سفارش:", err);
+      alert("⛔ مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
     }
   };
 
-  if (loading)
-    return <p className="text-center text-lg">⏳ در حال بارگذاری...</p>;
+  // 📌 ارسال لوکیشن مبدا و مقصد به نشان
+  const openNavigation = (lat, lng) => {
+    if (lat && lng && userLocation?.lat && userLocation?.lng) {
+      const neshanUrl = `https://neshan.org/maps/directions?origin=${userLocation.lat},${userLocation.lng}&destination=${lat},${lng}`;
+      window.open(neshanUrl, "_blank");
+    } else {
+      alert("⛔ مختصات این سفارش یا موقعیت کاربر موجود نیست.");
+    }
+  };
+
+  if (loading) return <p className="text-center text-lg">⏳ در حال بارگذاری...</p>;
   if (error) return <p className="text-red-500 text-center">{error}</p>;
-  if (orders.length === 0)
-    return <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>;
-
-// 📌 افزودن فیلد فاصله به سفارشات
-const sortedOrders = [...orders]
-  .map((order) => ({
-    ...order,
-    distance: userLocation.lat
-      ? calculateDistance(
-          userLocation.lat,
-          userLocation.lng,
-          order.location?.lat,
-          order.location?.lng
-        )
-      : null,
-  }))
-  .sort((a, b) =>
-    sortByDistance ? (a.distance || Infinity) - (b.distance || Infinity) : 0
-  );
-
-// 🔥 فیلتر کردن سفارشات بر اساس جستجو
-const filteredOrders = sortedOrders.filter(
-  (order) =>
-    order.fullName.includes(searchQuery) ||
-    order.phoneNumber.includes(searchQuery) ||
-    order.address.includes(searchQuery)
-);
-
+  if (orders.length === 0) return <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-6 text-center text-blue-900">
-        لیست سفارشات
-      </h1>
-
-      {/* ✅ دکمه مرتب‌سازی بر اساس فاصله */}
-      <div className="text-center mb-4">
+    <div className="p-6">
+      <h1 className="text-3xl font-bold text-center text-blue-900 mb-6">لیست سفارشات</h1>
+  
+      {/* 📌 نوار جستجو و مرتب‌سازی */}
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
         <button
           onClick={() => setSortByDistance(!sortByDistance)}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+          className="flex items-center bg-blue-600 text-white px-5 py-2 rounded-lg shadow-md hover:bg-blue-700 transition duration-300"
         >
+          <FaFilter className="mr-2" />
           {sortByDistance ? "🔄 نمایش عادی" : "مرتب‌سازی بر اساس مسافت"}
         </button>
-      </div>
-      <div className="mb-4">
-        <input
-          type="text"
-          placeholder=" جستجو بر اساس نام، شماره یا آدرس..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-
-      {/* 📌 نمایش `DataGrid` در دسکتاپ */}
-      {!isMobile && (
-        <DataGrid
-          dataSource={filteredOrders}
-          keyExpr="id"
-          showBorders={true}
-          columnAutoWidth={true}
-          rowAlternationEnabled={true}
-          wordWrapEnabled={true}
-          className="shadow-md"
-        >
-          {/* <SearchPanel visible={false} highlightCaseSensitive={false} /> */}
-          <FilterRow visible={true} />
-          <HeaderFilter visible={true} />
-          <Sorting mode="multiple" />
-
-          <Column dataField="fullName" caption="نام" alignment="center" />
-          <Column
-            dataField="phoneNumber"
-            caption="شماره تماس"
-            alignment="center"
+  
+        <div className="relative w-full sm:w-auto">
+          <input
+            type="text"
+            placeholder="جستجو بر اساس نام، شماره یا آدرس..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full p-3 pl-12 border border-gray-300 rounded-lg shadow-md focus:ring-2 focus:ring-blue-500"
           />
-          <Column dataField="address" caption="آدرس" alignment="center" />
-          <Column
-            dataField="device.label"
-            caption="دستگاه"
-            alignment="center"
-          />
-          <Column
-            dataField="distance"
-            caption="فاصله (کیلومتر)"
-            alignment="center"
-          />
-
-          <Column
-            caption="عملیات"
-            alignment="center"
-            cellRender={(data) => (
-              <div className="flex gap-2">
-                <button
-                  onClick={() =>
-                    openNavigation(
-                      data.data.location?.lat,
-                      data.data.location?.lng
-                    )
-                  }
-                  className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-800 flex items-center gap-2"
-                >
-                  <FaRoute />
-                  مسیر‌یابی
-                </button>
-                <button className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 flex items-center gap-2">
-                  <FaCheckCircle />
-                  تکمیل
-                </button>
-              </div>
-            )}
-          />
-
-          <Paging defaultPageSize={5} />
-          <Pager showPageSizeSelector={true} allowedPageSizes={[5, 10, 20]} />
-        </DataGrid>
-      )}
-
-      {/* 📌 نمایش کارت‌ها در موبایل */}
-      {isMobile && (
-        <div className="flex flex-col space-y-4">
-          {sortedOrders.map((order) => (
-            <div
-              key={order.id}
-              className="bg-white p-4 rounded-lg shadow-md border border-gray-300"
-            >
-              <h2 className="text-lg font-bold text-blue-600">
-                {order.fullName}
-              </h2>
-              <p className="flex items-center gap-2 text-gray-700">
-                <FaPhoneAlt /> {order.phoneNumber}
-              </p>
-              <p className="flex items-center gap-2 text-gray-700">
-                <FaMapMarkerAlt /> {order.address}
-              </p>
-              <p className="flex items-center gap-2 text-gray-700">
-                <FaRuler /> فاصله:{" "}
-                {order.distance ? `${order.distance.toFixed(2)} km` : "نامشخص"}
-              </p>
-
-              <div className="flex gap-2 mt-3">
-                <button
-                  onClick={() =>
-                    openNavigation(order.location?.lat, order.location?.lng)
-                  }
-                  className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-800 flex items-center gap-2"
-                >
-                  <FaRoute />
-                  مسیر‌یابی
-                </button>
-                <button className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 flex items-center gap-2">
-                  <FaCheckCircle />
-                  تکمیل
-                </button>
-              </div>
-            </div>
-          ))}
+          <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500" />
         </div>
-      )}
+      </div>
+  
+      {/* 📌 نمایش کارت‌ها در دو ستون زیبا */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {processedOrders.map((order) => (
+          <div key={order.id} className="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+            {/* اطلاعات اولیه */}
+            <div className="flex justify-between items-center">
+              <h3 className="text-xl font-semibold">{order.fullName}</h3>
+              <button
+                onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}
+                className="text-gray-600 hover:text-blue-500 transition"
+              >
+                {expandedOrder === order.id ? <FaChevronUp size={20} /> : <FaChevronDown size={20} />}
+              </button>
+            </div>
+  
+            <p className="text-gray-600 mt-2 flex items-center">
+              <FaPhone className="mr-2 text-blue-500" /> {order.phoneNumber}
+            </p>
+  
+            <p className="text-gray-600 mt-2 flex items-center">
+              <FaMapMarkerAlt className="mr-2 text-red-500" /> {order.address.split(",")[0]}{" "}
+              {/* فقط شهر و منطقه نمایش داده بشه */}
+            </p>
+  
+            {/* اطلاعات بیشتر */}
+            <AnimatePresence>
+              {expandedOrder === order.id && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="bg-gray-50 p-4 rounded-lg mt-4 border border-gray-200"
+                >
+                  <p className="text-gray-700 flex items-center">
+                    <FaListAlt className="mr-2 text-indigo-500" /> نوع کولر: {order.coolerType}
+                  </p>
+                  <p className="text-gray-700 flex items-center mt-2">
+                    <FaSnowflake className="mr-2 text-blue-400" /> تعداد کولر: {order.coolerCount}
+                  </p>
+                  <p className="text-gray-700 flex items-center mt-2">
+                    <FaMoneyBillWave className="mr-2 text-green-500" /> مبلغ: {order.price} تومان
+                  </p>
+                  <p className="text-gray-700 flex items-center mt-2">
+                    <FaMapMarkerAlt className="mr-2 text-red-400" /> آدرس کامل: {order.address}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+  
+            {/* دکمه‌ها */}
+            <div className="flex justify-between items-center mt-4">
+              <button
+                onClick={() => openNavigation(order.location?.lat, order.location?.lng)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 transition duration-300"
+              >
+                <FaRoute />
+                مسیریابی
+              </button>
+  
+              <button
+                onClick={() => handleCompleteOrder(order)}
+                className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg shadow-md hover:bg-green-600 transition duration-300"
+              >
+                <FaCheckCircle />
+                تکمیل سفارش
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
+  
 };
 
 export default Orders;

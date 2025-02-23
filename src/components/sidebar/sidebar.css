@@ -1,17 +1,20 @@
 /* 🎨 افکت Glassmorphism برای سایدبار */
+
 .sidebar-container {
+  
     margin-top: 20px;
-    font-family: "Vazirmatn", sans-serif !important;
   }
   
   .sidebar-drawer {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); /* برای Safari */
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
     transition: all 0.3s ease-in-out;
   }
+  
   
   /* ✅ تنظیم فونت و ظاهر TreeView */
   .sidebar-treeview {
@@ -28,8 +31,11 @@
     padding: 10px 16px;
     border-radius: 8px;
     transition: background 0.3s;
+    overflow: hidden;
   }
   
+  
+
   .sidebar-treeview .dx-treeview-item:hover {
     background: rgba(255, 255, 255, 0.2);
   }
@@ -40,6 +46,7 @@
     justify-content: flex-start;
     background: rgba(0, 0, 0, 0.7);
     padding: 10px;
+    margin-top: 0px;
   }
   
   .menu-button {
@@ -51,5 +58,9 @@
   
   .menu-button:hover {
     background: rgba(255, 255, 255, 0.3);
+  }
+  
+  .sidebar-treeview .dx-treeview-item .dx-icon {
+    color: inherit !important;
   }
   

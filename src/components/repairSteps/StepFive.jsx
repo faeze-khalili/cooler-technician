@@ -93,45 +93,51 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
 
   // دریافت مبلغ از json-server
 
-  useEffect(() => {
-    const fetchPrice = async () => {
-      try {
-        console.log("📌 مقدار formData.coolerType:", formData.coolerType);
+  
 
+
+  const fetchPrice = async () => {
+    try {
+        console.log("📌 مقدار formData.coolerType:", formData.coolerType);
         const response = await axios.get("http://localhost:8000/prices");
         console.log("📌 لیست قیمت‌های دریافتی از سرور:", response.data);
 
         let total = 0;
 
-        // 🚀 حالا همیشه روی یه آرایه حلقه می‌زنیم
-        formData.coolerType.forEach((selectedCooler) => {
-          const foundCooler = response.data.find(
-            (item) =>
-              String(item.coolerType).trim() ===
-              String(selectedCooler.size).trim()
-          );
+        if (!Array.isArray(formData.coolerType) || formData.coolerType.length === 0) {
+            console.warn("⚠️ هیچ کولری انتخاب نشده است.");
+            return;
+        }
 
-          if (foundCooler) {
-            total += foundCooler.price * selectedCooler.count;
-          }
+        formData.coolerType.forEach((selectedCooler) => {
+            const foundCooler = response.data.find(
+                (item) => String(item.coolerType).trim() === String(selectedCooler.size).trim()
+            );
+
+            if (foundCooler) {
+                total += foundCooler.price * selectedCooler.count;
+            }
         });
 
         if (total > 0) {
-          setTotalPrice(total);
-          updateFormData("totalPrice", total);
+            console.log("✅ مبلغ نهایی محاسبه شده:", total);
+            setTotalPrice(total);
+            updateFormData("totalPrice", total);
         } else {
-          setError("❌ قیمت کولر انتخابی یافت نشد.");
+            console.error("❌ قیمت کولر انتخابی یافت نشد.");
         }
-      } catch (err) {
-        console.error("خطا در دریافت قیمت:", err);
+    } catch (err) {
+        console.error("❌ خطا در دریافت قیمت:", err);
         setError("مشکلی در دریافت قیمت وجود دارد.");
-      } finally {
+    } finally {
         setLoading(false);
-      }
-    };
+    }
+};
 
-    fetchPrice();
-  }, [formData.coolerType, updateFormData]);
+useEffect(() => {
+  fetchPrice();
+}, [JSON.stringify(formData.coolerType)]); // 🚀 جلوگیری از اجرای زیاد
+
 
   // ارسال پرداخت به json-server
   const handlePayment = async () => {
@@ -139,6 +145,7 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
       alert("لطفاً مبلغ را تأیید کنید.");
       return;
     }
+    console.log("📌 اطلاعات فرم قبل از ارسال:", formData);
 
     try {
       setLoading(true);
@@ -146,11 +153,23 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
         totalPrice,
         paymentMethod,
         userId: formData.userId,
-        status: "pending", // شبیه‌سازی پرداخت معلق
-      });
+      },
+      // { withCredentials: true } // ارسال کوکی HTTPOnly
 
-      console.log("پرداخت ثبت شد:", response.data);
+    );
+    const transactionId = response.data.transactionId;
+
+
+     // 🚀 ذخیره `formData` در `localStorage`
+     localStorage.setItem("pendingTransaction", transactionId);
+     localStorage.setItem("pendingFormData", JSON.stringify(formData));
+
+
+    console.log("✅ تراکنش ثبت شد، ID تراکنش:", response.data.transactionId);
       alert("پرداخت شما ثبت شد! حالا باید هدایت به درگاه شبیه‌سازی شود.");
+     
+     //    window.location.href = `http://payment-gateway.com/pay?transactionId=${response.data.transactionId}&amount=${totalPrice}`;
+
       // شبیه‌سازی هدایت به درگاه
       setTimeout(() => {
         navigate("/payment-success", { state: { formData } }); // ارسال اطلاعات به صفحه جدید
@@ -222,7 +241,7 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
 
   // export default StepFive;
   return (
-    <div className="p-6 bg-white rounded-lg max-w-md mx-auto shadow-md h-auto flex flex-col">
+    <div className="p-6 bg-white max-w-md mx-auto shadow-md h-auto flex flex-col">
       {loading ? (
         <p className="text-gray-600 text-center">⏳ در حال دریافت اطلاعات...</p>
       ) : error ? (

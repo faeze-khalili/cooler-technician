@@ -1,141 +1,145 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useContext } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
-import { Api, sendPhoneVerificationCode } from "../../services/Api";
+import OTPVerify from "./OTPVerify";
 import Container from "../container/Container";
 import repairman from "../../assets/img/repairman.png";
-import Cookie from "js-cookie";
-import { ClipLoader } from "react-spinners";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import InputComponent from "../registerStep/InputComponent"
+import Button from "../button/ButtonCom"
+import { AuthContext } from "../../context/AuthContext";
+import { sendOtp, checkUser } from "../../services/Api";
+
+
+
+const schema = yup.object().shape({
+  phone: yup
+    .string()
+    .matches(/^09\d{9}$/, "❌ شماره موبایل معتبر نیست.")
+    .required("شماره موبایل الزامی است."),
+  acceptTerms: yup
+    .boolean()
+    .oneOf([true], "⚠️ شما باید قوانین و مقررات را بپذیرید."),
+});
 
 const Login = () => {
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [timer, setTimer] = useState(0);
+  const { user } = useContext(AuthContext);
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [step, setStep] = useState("sendOTP");
+  const [timer, setTimer] = useState(30);
+  const [isButtonDisabled, setIsButtonDisabled] = useState(false);
+
   const navigate = useNavigate();
 
-  // ارسال OTP به شماره تلفن
-  const handleSendOTP = async (e) => {
-    e.preventDefault();
-    if (timer > 0) return;
+  const { 
+    register, 
+    handleSubmit, 
+    formState: { errors }, 
+    getValues 
+  } = useForm({
+    resolver: yupResolver(schema),
+  });
 
+  // بررسی شماره موبایل و ارسال OTP
+  const checkAndSendOtp = async (data) => {
     setLoading(true);
     setError(null);
+    setIsButtonDisabled(true);
+    setTimer(30);
     try {
-      await sendPhoneVerificationCode(phone);
-      alert("✅ کد OTP ارسال شد!");
-      setTimer(120);
-      setStep("verifyOTP");
-    } catch (err) {
-      setError("❌ خطا در ارسال کد");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // تایید کد OTP و ورود به حساب
-  const handleVerifyOTP = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await Api.post("/verify-otp", { phone, otp });
-      const { accessToken, refreshToken, user } = response.data;
-
-      if (accessToken && refreshToken) {
-        Cookie.set("accessToken", accessToken, { expires: 1 });
-        Cookie.set("refreshToken", refreshToken, { expires: 7 });
-
-        alert(`✅ ورود موفقیت‌آمیز! خوش آمدید ${user.name}`);
-        navigate("/dashboard");
+      const exists = await checkUser(data.phone);
+      if (exists) {
+        await sendOtp(data.phone, "login");
+        setOtpSent(true);
       } else {
-        setError("❌ کد وارد شده اشتباه است.");
+        setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
       }
     } catch (err) {
-      setError("❌ خطا در تأیید کد");
+      setError("❌ خطا در ارسال OTP.");
+      setIsButtonDisabled(false);
     } finally {
       setLoading(false);
     }
   };
 
-  // تایمر برای ارسال مجدد OTP
-  useEffect(() => {
-    if (timer > 0) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
-      return () => clearInterval(interval);
-    }
-  }, [timer]);
+  const handleSuccess = () => navigate("/dashboard");
 
   return (
-    <div className="bg-gray-100 flex items-center justify-center min-h-screen">
-      <Container>
-        <div className="lg:border-gray-200 rounded-lg p-5 lg:p-8 flex flex-col items-center justify-center shadow-lg bg-white max-w-md mx-auto">
-          <h1 className="text-2xl font-bold text-center mb-6">ورود به حساب</h1>
-          <form onSubmit={step === "sendOTP" ? handleSendOTP : handleVerifyOTP} className="w-full flex flex-col items-center">
-            <img src={repairman} alt="Login" className="mb-6 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto" />
-            <h2 className="text-xl font-bold mb-4">ورود همکاران</h2>
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4">
+    <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 border border-gray-200">
+      <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">ورود به حساب</h1>
+    <img
+          src={repairman}
+          alt="Login"
+          className="mb-4 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
+        />
+        <h2 className="text-xl font-bold mb-4 text-gray-700 text-center">
+          ورود همکاران
+        </h2>
 
-            {step === "sendOTP" ? (
-              <>
-                <p className="text-gray-600 mb-4 text-center">لطفا شماره تلفن همراه خود را وارد کنید تا کد تایید برای شما ارسال گردد.</p>
-                <input
-                  type="tel"
-                  placeholder="شماره موبایل"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full mb-3 p-3 border rounded focus:border-blue-500"
-                  required
-                />
-                <button type="submit" className="bg-blue-500 text-white w-full py-2 rounded hover:bg-blue-600 transition" disabled={loading || timer > 0}>
-                  {timer > 0 ? `صبر کنید ${timer} ثانیه` : loading ? <ClipLoader size={20} color="#fff" /> : "ارسال کد"}
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="text-gray-600 mb-4 text-center">لطفا کد تایید ارسال شده به شماره {phone} را وارد کنید.</p>
-                <input
-                  type="text"
-                  placeholder="کد تایید"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  className="w-full mb-3 p-3 border rounded focus:border-blue-500"
-                  required
-                />
-                <button type="submit" className="bg-blue-500 text-white w-full py-2 rounded hover:bg-blue-600 transition" disabled={loading}>
-                  {loading ? <ClipLoader size={20} color="#fff" /> : "تایید کد"}
-                </button>
-
-                {/* دکمه ارسال مجدد OTP */}
-                {timer <= 0 && (
-                  <button onClick={() => setStep("sendOTP")} className="text-blue-500 underline text-sm text-center block mt-4">
-                    ارسال مجدد OTP
-                  </button>
-                )}
-              </>
+        {!otpSent ? (
+          <form
+            onSubmit={handleSubmit(checkAndSendOtp)}
+            className="w-full flex flex-col"
+          >
+            {/* فیلد شماره موبایل */}
+            <InputComponent
+              type="tel"
+              placeholder="شماره موبایل"
+              label="شماره تماس"
+              {...register("phone")}
+              className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
+            />
+            {errors.phone && (
+              <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
             )}
 
-            {error && <p className="text-red-500 mt-4 text-center">{error}</p>}
+            {/* تیک پذیرش قوانین و مقررات */}
+            <div className="flex items-center gap-2 mt-4">
+              <input
+                type="checkbox"
+                {...register("acceptTerms")}
+                className="w-4 h-4 accent-blue-600"
+              />
+              <label className="text-gray-700 text-sm">
+                با{" "}
+                <a href="/terms" className="text-blue-600 hover:underline">
+                  شرایط و قوانین
+                </a>{" "}
+                موافقم.
+              </label>
+            </div>
+            {errors.acceptTerms && (
+              <p className="text-red-500 text-sm mt-1">{errors.acceptTerms.message}</p>
+            )}
 
-            <p className="text-gray-600 mt-6">
-              قبلا ثبت نام نکرده‌اید؟{" "}
-              <span onClick={() => navigate("/register")} className="text-blue-500 hover:underline cursor-pointer">
-                ثبت نام کنید
-              </span>
-            </p>
-            <p className="text-gray-600 mt-4">
-              ورود شما به معنای پذیرش{" "}
-              <span onClick={() => navigate("/privacy-policy")} className="text-blue-500 hover:underline cursor-pointer">
-                شرایط و قوانین حریم خصوصی
-              </span>{" "}
-              است.
-            </p>
+            {/* دکمه ارسال OTP */}
+            <Button type="submit" disabled={isButtonDisabled} className="w-full mt-4">
+            {loading ? "در حال ارسال..." : isButtonDisabled ? `ارسال مجدد (${timer})` : "ارسال کد تأیید"}
+            </Button>
+
+            {error && (
+              <p className="mt-4 text-center text-red-500">{error}</p>
+            )}
           </form>
-        </div>
-      </Container>
-    </div>
-  );
+        ) : (
+          <OTPVerify phone={getValues("phone")} onSuccess={handleSuccess} />
+        )}
+
+        {/* پیام برای ثبت‌نام نکرده‌ها */}
+        {!otpSent && (
+          <p className="text-gray-700 mt-4 text-center">
+            حساب کاربری ندارید؟{" "}
+            <a href="/register" className="text-blue-600 font-semibold hover:underline">
+              ثبت‌نام کنید
+            </a>
+          </p>
+        )}
+      </div>
+  </div>
+);
 };
 
 export default Login;

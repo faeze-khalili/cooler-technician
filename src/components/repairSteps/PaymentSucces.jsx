@@ -8,6 +8,7 @@ const PaymentSuccess = ({ formData, updateFormData, onNext }) => {
   const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  console.log("formdata",formData)
 
   useEffect(() => {
     // گرفتن پارامترهای پرداخت از URL
@@ -30,9 +31,10 @@ const PaymentSuccess = ({ formData, updateFormData, onNext }) => {
 
         if (response.data.status === "success") {
           setPaymentStatus("success");
+          updateFormData("paymentStatus", "paid");
 
           // ذخیره وضعیت نهایی پرداخت در داده‌ها
-          updateFormData("paymentStatus", "paid");
+          await sendFormDataToServer();
 
           // انتقال به مرحله انتخاب زمان پس از چند ثانیه
           setTimeout(() => {
@@ -51,6 +53,21 @@ const PaymentSuccess = ({ formData, updateFormData, onNext }) => {
 
     checkPaymentStatus();
   }, [location, onNext, updateFormData]);
+   // 📌 ارسال اطلاعات کامل فرم به سرور بعد از پرداخت موفق
+   const sendFormDataToServer = async () => {
+    try {
+      console.log("📤 اطلاعاتی که به سرور ارسال می‌شود:", formData); 
+      if (!formData || Object.keys(formData).length === 0) {
+        console.error("⚠️ `formData` خالی است! ارسال انجام نشد.");
+        return;
+      }
+
+      const response = await axios.post("http://localhost:8000/repairRequests", formData);
+      console.log("✅ اطلاعات فرم با موفقیت ثبت شد:", response.data);
+    } catch (err) {
+      console.error("❌ خطا در ارسال اطلاعات به سرور:", err);
+    }
+  };
 
   return (
     <div className="p-6 bg-white rounded-lg max-w-lg mx-auto text-center">

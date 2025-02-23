@@ -46,6 +46,16 @@
   .otp-container {
     direction: ltr !important;
   }
+
+  /* 🚀 تغییر فونت کل DevExtreme */
+.dx-widget, 
+.dx-button, 
+.dx-textbox, 
+.dx-texteditor, 
+.dx-datagrid, 
+.dx-treeview {
+  font-family: "Vazir", sans-serif !important;
+}
   
   .otp-container input {
     text-align: center !important; /* وسط‌چین کردن */
@@ -77,6 +87,27 @@
     font-family: "Vazirmatn", sans-serif !important;
   }
   
- 
-  @import "devextreme/dist/css/dx.light.css"; /* یا هر تم دیگر */
-  
+
+
+
+  @import "devextreme/dist/css/dx.light.css"; 
+
+
+  /* h1, h2, h3 {
+    position: relative;
+} */
+
+/* h1::before,
+h2::before,
+h3::before{
+    content: '';
+    display: block;
+    position: absolute;
+    right: -0.5em;
+    top: -0.2em;
+    background: #F96E2A;
+    width: 1.2em;  
+    height: 1.2em; 
+    border-radius: 100%;
+    z-index: -1;
+} */

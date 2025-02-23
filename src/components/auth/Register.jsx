@@ -494,7 +494,7 @@
 // export default App;
 // src/App.jsx
 import React, { useState } from "react";
-import { FormProvider, useFormContext } from "../../context/FormContext";
+import { useFormContext } from "../../context/FormContext";
 import { useNavigate } from "react-router-dom";
 import fillform from "../../assets/img/backform.jpg";
 import Timeline from "../registerStep/Timeline";
@@ -538,15 +538,10 @@ const Register = () => {
     if (currentStep > 0) setCurrentStep(currentStep - 1);
   };
 
-  const handleFinish = () => {
-    console.log("داده‌های نهایی فرم:", formData);
-    alert("فرم با موفقیت ارسال شد! به داشبورد هدایت می‌شوید.");
-    navigate("/dashboard");
-  };
-
+ 
 
   return (
-    <FormProvider>
+    
       <div className="container relative bg-gradient-to-r from-blue-950 to-blue-900
        mx-auto bg-cover bg-center" style={{ backgroundImage: `url(${fillform})` }}>
       <img src={fill} alt="تصویر تعمیرات" className="absolute hidden md:block h-auto object-cover animate-float" />
@@ -557,17 +552,17 @@ const Register = () => {
         {/* Step Content */}
         <div className="flex justify-center items-center mt-0">
           <div className="w-full md:w-1/2">
-            {currentStep === 0 && <StepOne onNext={handleNext} formData={formData} updateFormData={updateFormData} />}
+            {currentStep === 0 && <StepOne onNext={handleNext} formData={formData} updateFormData={updateFormData} mode="register" />}
             {currentStep === 1 && <StepTwo onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
             {currentStep === 2 && <StepThree onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
             {currentStep === 3 && <StepFour onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
             {currentStep === 4 && <StepFive onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />} 
-            {currentStep === 5 && <FinalSubmit onPrevious={handlePrevious} onNext={handleFinish} formData={formData} />}
+            {currentStep === 5 && <FinalSubmit onPrevious={handlePrevious}  />}
           </div>
           {/* <img src={repairmanRegister} alt="تصویر تعمیرات" className="hidden md:block w-1/4 h-auto object-cover rounded-lg shadow-lg" /> */}
         </div>
       </div>
-    </FormProvider>
+ 
   );
 };
 

@@ -2,7 +2,7 @@ import React from "react";
 
 const Header = ({ toggleSidebar, onLogout }) => {
   return (
-    <header className="backdrop-blur-lg bg-zinc-950 shadow-lg border border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4">
+    <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4">
       
       {/* دکمه منو برای موبایل */}
       <button
