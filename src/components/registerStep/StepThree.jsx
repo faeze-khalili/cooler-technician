@@ -118,13 +118,12 @@ import axios from "axios";
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import { API_BASE_URL, Api } from "../../services/Api";
 
 const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
   const mapRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  const API_KEY = "service.53fddd7cecd5488dad96cd4ca462e0ee"; // کلید API نشان
 
   // مقدار اولیه (مختصات تهران اگر مقدار نداشت)
   const defaultLocation = { lat: 35.6892, lng: 51.389 };
@@ -145,7 +144,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
             // url: "https://api.neshan.org/v1/map/tiles/{z}/{x}/{y}", // نقشه نشان
             url: "https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png", // OpenStreetMap tiles
 
-            attributions: "© Neshan Map",
+            // attributions: "© Neshan Map",
           }),
         }),
       ],
@@ -173,26 +172,59 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
   }, [location, updateFormData]);
 
   // دریافت آدرس از API نقشه نشان براساس مختصات
+  // const fetchAddress = async (lat, lng) => {
+  //   if (!lat || !lng) return;
+  //   setLoading(true);
+  //   setError(null);
+
+  //   try {
+  //     const response = await Api.get(
+  //       `${API_BASE_URL}/Customer/address-format?lat=${lat}&lng=${lng}`//از بک اند بگیرم
+  //     );
+  //     console.log(response)
+  //     const rawAddress = response.data.formatted_address;
+  //     updateFormData("address", rawAddress || "آدرس یافت نشد");
+  //     console.log(rawAddress)
+  //   } catch (error) {
+  //     console.error("خطا در دریافت آدرس :", error);
+  //     setError("خطا در دریافت آدرس");
+  //     updateFormData("address", "خطا در دریافت آدرس");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const fetchAddress = async (lat, lng) => {
     if (!lat || !lng) return;
     setLoading(true);
     setError(null);
-
+  
     try {
-      const response = await axios.get(
-        `https://api.neshan.org/v4/reverse?lat=${lat}&lng=${lng}`,
-        { headers: { "Api-Key": API_KEY } }
+      const response = await Api.get(
+        `${API_BASE_URL}/Customer/address-format?lat=${lat}&lng=${lng}`
       );
-      const rawAddress = response.data.formatted_address;
-      updateFormData("address", rawAddress || "آدرس یافت نشد");
+  
+      console.log("🔍 داده دریافتی از API:", response.data); // بررسی لاگ
+  
+      const addressData = response.data;
+      if (!addressData || !addressData.address) {
+        throw new Error("آدرس معتبر دریافت نشد");
+      }
+  
+      // فرمت نهایی آدرس را بساز
+      const formattedAddress = `${addressData.address}, ${addressData.city}, ${addressData.state}`;
+  
+      console.log("✅ آدرس نهایی:", formattedAddress); // بررسی مقدار آدرس
+  
+      updateFormData("address", formattedAddress);
     } catch (error) {
-      console.error("خطا در دریافت آدرس از نشان:", error);
+      console.error("❌ خطا در دریافت آدرس:", error);
       setError("خطا در دریافت آدرس");
       updateFormData("address", "خطا در دریافت آدرس");
     } finally {
       setLoading(false);
     }
   };
+  
 
   const handleNextStep = () => {
     if (
@@ -227,7 +259,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
           value={
             loading
               ? "در حال دریافت آدرس..."
-              : formData.address || "آدرس نامشخص"
+              : formData.address || "آدرس یافت نشد"
           }
           onChange={(e) => updateFormData("address", e.target.value)}
           className="h-20"

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import Header from "../../components/navbar/Navbar.jsx";
 import Footer from "../../components/footer/Footer.jsx";
@@ -11,11 +11,12 @@ import {
 } from "react-icons/ai";
 import { FaCheckCircle, FaPhoneAlt } from "react-icons/fa";
 import Document from "../../components/FAQSection/Document";
-import MainImage from "../../assets/img/reprep.png";
 import cold from "../../assets/img/cold.png";
 import Main from "../../assets/img/mainrule.png";
 import TimelineSection from "../../components/timeline/TimelineSection.jsx";
 import FAQSection from "../../components/FAQSection/FAQSection";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const faqsData = [
   {
@@ -63,13 +64,21 @@ const documents = [
 ];
 
 const Rules = () => {
+  useEffect(() => {
+    AOS.init({
+      duration: 1000, // مدت زمان انیمیشن (۱ ثانیه)
+      offset: 100, // وقتی 100px پایین بیاد، انیمیشن فعال بشه
+      once: false, // فقط یکبار اجرا بشه
+    });
+  }, []);
   return (
     <>
       <Header />
       <div className="container mx-auto bg-blue-50">
         {/* ✅ بنر صفحه */}
         <PageBanner
-          title="شرایط همکاری و عقد قرارداد با مای ویز"
+          title="شرایط همکاری"
+          description="شرایط عقد قرارداد و همکاری نصابان و تکنسین های محترم"
           breadcrumbs={[
             { id: 1, text: "خانه", icon: <AiOutlineHome /> },
             { id: 2, text: "قوانین و مقررات", icon: <AiOutlineCloud /> },
@@ -79,10 +88,16 @@ const Rules = () => {
 
         <Container>
           {/* ✅ سکشن با افکت گلس‌مورفیسم */}
-          <section className="relative py-16 flex flex-col items-center">
-            <h2 className="text-2xl font-bold text-blue-900 text-center mb-6">
-              مراحل همکاری با نصابان
-            </h2>
+          <section className="relative py-16 flex flex-col items-center justify-between">
+            <div className="w-full relative flex items-center justify-start gap-12">
+              {/* عنوان */}
+              <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
+                مراحل همکاری با تکنسین های محترم{" "}
+              </h2>
+              <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+
+              {/* خط عمودی کنار عنوان */}
+            </div>
 
             {/* 🔹 تصویر پس‌زمینه */}
             <img
@@ -91,90 +106,51 @@ const Rules = () => {
               className="absolute bottom-[-20px] left-[-20px] w-40 md:w-60 animate-float hidden md:block"
             />
 
-            <div className="relative mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-white bg-opacity-20 backdrop-blur-lg rounded-lg shadow-lg p-6 md:p-8 border border-white/30">
+            <div className="relative mx-auto grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-x-20 items-center bg-white bg-opacity-20 backdrop-blur-lg rounded-lg shadow-lg p-6 md:p-8 border border-white/30">
               {/* ✅ ستون چپ: تایم‌لاین */}
-              <div className="w-full flex justify-center">
+              <div
+                className="w-full flex justify-center"
+                data-aos="fade-up" // انیمیشن AOS
+              >
                 <Timeline />
               </div>
 
               {/* ✅ ستون راست: تصویر اصلی */}
-              <div className="w-full flex justify-center border-double border-4 border-blue-900 rounded-lg shadow-md transition-all duration-300 hover:scale-105 hover:shadow-xl">
+              <div
+                className="max-w-[400px] flex justify-end left-0 rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 transition-all duration-300 hover:scale-105 hover:shadow-xl"
+                data-aos="fade-up" // انیمیشن AOS
+              >
                 <img
                   src={Main}
                   alt="Illustration"
-                  className="w-3/4 md:w-full max-w-md object-contain"
+                  className="w-full max-w-[400px] h-auto object-contain animate-float"
                 />
               </div>
             </div>
 
             {/* 🔹 تصویر زیبایی (ابر) */}
-            <img
+            {/* <img
               src={cold}
               alt="Wind Effect"
               className="absolute -top-10 right-0 w-40 md:w-60 animate-float hidden md:block"
-            />
+            /> */}
           </section>
 
-          {/* ✅ سکشن اطلاعات و تماس */}
-          <div className="relative w-full flex flex-col md:flex-row justify-center px-2 py-2 md:p-8 rounded-md bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 border-white">
-            {/* ✅ تصویر و اطلاعات در یک `div` قرار گرفته‌اند */}
-            <div className="w-full flex flex-col border-2 border-white md:flex-row items-center p-6 gap-8">
-              {/* ✅ تصویر سمت راست (در موبایل بالا قرار می‌گیرد) */}
-              <div className="hidden md:flex w-full md:w-1/3 justify-center overflow-visible">
-                <img
-                  src={MainImage}
-                  alt="Business Growth"
-                  className="w-[300px] md:w-[300px] lg:w-[350px] absolute bottom-0 right-0 drop-shadow-lg overflow-visible"
-                />
-              </div>
-              {/* ✅ متن و اطلاعات */}
-              <div className="w-full md:w-2/3 text-white flex flex-col items-center md:items-start">
-                <h2 className="text-2xl md:text-3xl font-bold text-blue-400 text-center md:text-right">
-                  قبل از ثبت نام حتما مدارک مورد نیاز را آماده کنید
-                </h2>
-                <p className="mt-2 text-gray-300 text-center md:text-right">
-                  مدارک لازم جهت ثبت نام نصابان و تکنسین‌های محترم شامل موارد
-                  زیر می‌باشد:
-                </p>
-
-                {/* ✅ لیست ویژگی‌ها */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 w-full">
-                  {features.map((feature, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center space-x-reverse space-x-2"
-                    >
-                      <FaCheckCircle className="text-blue-400 text-lg" />
-                      <span>{feature}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* ✅ بخش تماس */}
-                <div className="flex flex-col md:flex-row items-center justify-center md:justify-start mt-6 gap-4">
-                  <div className="flex items-center space-x-reverse space-x-2 bg-[#14153D] px-6 py-3 rounded-lg">
-                    <span className="text-lg font-bold">021-123456789</span>
-                    <FaPhoneAlt className="text-secondary text-xl" />
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div
+            className="mx-auto bg-opacity-20"
+            data-aos="fade-up" // انیمیشن AOS
+          >
+            <FAQSection faqs={faqsData} />
           </div>
 
           {/* ✅ سوالات متداول */}
           <section className="relative">
-            <div className="mx-auto bg-white bg-opacity-20 backdrop-blur-lg shadow-lg rounded-xl  border border-white/30">
-              {/* <h2 className="text-2xl font-bold text-blue-900 text-center mb-6">
-                سوالات متداول
-              </h2> */}
-              <FAQSection faqs={faqsData} />
-            </div>
-
             {/* ✅ تایم‌لاین زیگزاگی */}
             <div className="mt-12">
               <TimelineSection />
             </div>
           </section>
+         
         </Container>
       </div>
       <Footer />

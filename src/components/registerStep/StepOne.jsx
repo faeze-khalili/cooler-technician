@@ -172,6 +172,7 @@ import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa"; // آیکون‌های فلش
 
+
 // تعریف schema برای ولیدیشن
 const schema = yup.object().shape({
   phone: yup
@@ -191,7 +192,12 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]); // برای مدیریت فوکوس بین فیلدها
-
+  useEffect(() => {
+    if (otp.every((digit) => digit !== "")) {
+      setTimeout(() => handleVerify(otp.join("")), 500);
+    }
+  }, [otp]);
+  
   // اتصال فرم به `react-hook-form` و `yup`
   const {
     register,
@@ -213,11 +219,10 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     } else if (timer === 0) {
       setResendDisabled(false); // وقتی تایمر تموم شد، دکمه ارسال مجدد فعال بشه
       setIsTimerActive(false);
+      setOtp(["", "", "", ""]); // ❗ پاک کردن OTP تا کاربر مجبور شود کد جدید دریافت کند
     }
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
-
-
 
   // 📌 **ارسال OTP و غیرفعال کردن دکمه برای جلوگیری از درخواست‌های زیاد**
   const handleSendOtp = async (data) => {
@@ -250,7 +255,6 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
 
     //تا اینجا
 
-
     try {
       await sendOtp(data.phone);
       updateFormData("phone", data.phone);
@@ -258,7 +262,6 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
       setTimer(120);
       setResendDisabled(true);
       setIsTimerActive(true); // تایمر را فعال کن
-
     } catch {
       setError("❌ خطا در ارسال پیامک OTP.");
     } finally {
@@ -310,6 +313,12 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
   };
   // 📌 **تایید OTP و ورود کاربر**
   const handleVerify = async (enteredOtp) => {
+
+    if (timer <= 0) {
+      setOtpError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      return;
+    }
+
     if (otp.includes("")) {
       setOtpError("لطفاً کد کامل را وارد کنید.");
       return;
@@ -318,7 +327,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     setLoading(true);
     setOtpError("");
 
-//این قسمت هم حذف بشه
+    //این قسمت هم حذف بشه
     if (process.env.NODE_ENV === "development") {
       console.log("📢 حالت تست: تایید فیک OTP...");
       setTimeout(() => {
@@ -330,10 +339,10 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
       return;
     }
 
-//تا اینجا
+    //تا اینجا
     try {
       await login(formData.phone, enteredOtp);
-      updateFormData("phone", formData.phone); 
+      updateFormData("phone", formData.phone);
       onNext(); // رفتن به مرحله بعدی ثبت‌نام
     } catch {
       setOtpError("❌ کد اشتباه است یا منقضی شده.");
@@ -385,7 +394,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 disabled={loading}
               >
                 {loading ? (
-                  <ClipLoader size={20} color="#fff" />
+                  <ClipLoader size={20} color="#000123" />
                 ) : (
                   "ارسال کد OTP"
                 )}
@@ -435,6 +444,9 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   ref={(el) => (inputsRef.current[index] = el)}
                   className="w-12 h-12 text-center text-lg border border-gray-300 rounded focus:border-blue-500 focus:outline-none"
+                  inputMode="numeric"
+                  disabled={timer <= 0} // ❗ بعد از اتمام تایمر، این فیلدها غیرفعال می‌شوند
+                  autoComplete="one-time-code" // ✅ اضافه کردن ویژگی پر شدن خودکار
                 />
               ))}
             </div>
@@ -456,7 +468,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 disabled={loading || timer <= 0}
               >
                 {loading ? (
-                  <ClipLoader size={20} color="#fff" />
+                  <ClipLoader size={20} color="#000123" />
                 ) : (
                   "تایید کد OTP"
                 )}

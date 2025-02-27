@@ -6,7 +6,7 @@ const Button = ({ type, onClick, className, children }) => {
     <button
       type={type}
       onClick={onClick}
-      className={`flex gap-2 items-center justify-center font-custom font-semibold px-6 py-3 border border-secondary rounded-lg text-blue-900 hover:border-blue-900 hover:shadow-2xl duration-300 ease-in-out text-sm md:text-base md:px-6 md:py-3 transition ${className}`}
+      className={`flex gap-2 items-center justify-center font-custom font-semibold px-6 py-3 border-2 border-secondary rounded-lg text-blue-900 hover:border-blue-500 hover:border-2 hover:shadow-2xl duration-300 ease-in-out text-sm md:text-base md:px-6 md:py-3 transition ${className}`}
     >
      {children}
     </button>

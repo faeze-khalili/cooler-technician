@@ -14,6 +14,8 @@ import FAQSection from "../../components/FAQSection/FAQSection";
 import repairman from "../../assets/img/repair1.webp";
 import FeaturesSection1 from "../../components/features1/FeaturesSection1";
 
+import { API_BASE_URL, Api } from "../../services/Api";
+
 
 
 const faqsData = [
@@ -66,6 +68,7 @@ function Home() {
 }
 
 export default Home;
+
 // import { useEffect, useRef } from "react";
 // import { Map } from "@neshan-maps-platform/ol";
 // import NeshanMap from "@neshan-maps-platform/react-openlayers";

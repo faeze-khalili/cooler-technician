@@ -1,6 +1,6 @@
 import React, { createContext, useState } from "react";
 import axios from "axios";
-
+import {API_BASE_URL} from "../services/Api"
 // ایجاد کانتکست
 export const LocationContext = createContext();
 
@@ -11,7 +11,6 @@ export const LocationProvider = ({ children }) => {
   const [loading, setLoading] = useState(false); // وضعیت بارگذاری
   const [error, setError] = useState(null); // مدیریت خطاها
 
-  const API_KEY = "service.53fddd7cecd5488dad96cd4ca462e0ee"; // کلید API نشان
 
   // فرمت آدرس دریافتی
   const formatAddress = (rawAddress) => {
@@ -30,13 +29,10 @@ export const LocationProvider = ({ children }) => {
     setLoading(true);
     try {
       const response = await axios.get(
-        `https://api.neshan.org/v4/reverse?lat=${lat}&lng=${lng}`,
-        {
-          headers: {
-            "Api-Key": API_KEY,
-          },
-        }
+        `${API_BASE_URL}/Customer/address-format?lat=${lat}&lng=${lng}`//از بک اند بگیرم
+      
       );
+      console.log(response)
       const rawAddress = response.data.formatted_address;
       setAddress(formatAddress(rawAddress));
     } catch (error) {

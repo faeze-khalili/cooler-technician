@@ -10,8 +10,13 @@ export const FormProvider = ({ children }) => {
     lastName: "",
     phone: "",
     otp: "",
-    location: { lat: 35.6892, lng: 51.389 }, // پیش‌فرض: تهران
+    location: { lat: null, lng: null },
     address: "",
+    birthDate: "",
+    nationalCode: "",
+    bondDetails: "",
+    safteImage: null,
+    regions: []
   });
 
   const updateFormData = (key, value) => {

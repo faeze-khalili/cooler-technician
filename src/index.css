@@ -32,12 +32,12 @@
          url('./assets/fonts/Vazir.ttf') format('truetype'); 
     font-weight: normal;
     font-style: normal;
+    font-display: swap;
   }
-  @import '@fontsource/vazir';
 
   body{
     direction: rtl;
-    font-family: 'vazir' !important;
+    font-family: 'Vazir' !important;
     margin: 0px;
     padding: 0px;
     /* background-color: #EFF6FF; */
@@ -84,7 +84,7 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
   .sidebar-container {
-    font-family: "Vazirmatn", sans-serif !important;
+    font-family: "Vazir" !important;
   }
   
 
@@ -111,3 +111,25 @@ h3::before{
     border-radius: 100%;
     z-index: -1;
 } */
+
+::-webkit-scrollbar {
+  width: 8px; /* عرض اسکرول */
+  height: 8px; /* برای اسکرول افقی */
+}
+
+/* استایل بک‌گراند اسکرول */
+::-webkit-scrollbar-track {
+  background: #000;
+  border-radius: 10px;
+}
+
+/* استایل اسکرول */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(45deg, #007bff, #00c6ff);
+  border-radius: 10px;
+}
+
+/* تغییر استایل هنگام هاور */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(45deg, #0056b3, #000);
+}

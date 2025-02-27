@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react"; // توجه به وارد کردن useContext
 import axios from "axios";
+import { DashboardContext } from "../../context/DashboardContext"; // Import DashboardContext
+
 
 const CompletedOrders = () => {
+  const { sendNotification } = useContext(DashboardContext); // دسترسی به sendNotification
   const [completedOrders, setCompletedOrders] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState({});
   const [errors, setErrors] = useState({});
@@ -64,6 +67,7 @@ const CompletedOrders = () => {
       await axios.post(`http://localhost:8000/upload/${orderId}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      sendNotification(`✅ مستندات سفارش ${orderId} با موفقیت آپلود شد!`);
 
       alert("فایل با موفقیت آپلود شد.");
     } catch (error) {
@@ -77,22 +81,22 @@ const CompletedOrders = () => {
     return <p className="text-gray-500">هیچ سفارش تکمیل‌شده‌ای وجود ندارد.</p>;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">سفارشات تکمیل‌شده</h1>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-white border border-gray-300 text-left">
-          <thead className="bg-blue-600 text-white">
+    <div className="p-6 max-w-7xl mx-auto">
+      <h1 className="text-3xl font-semibold text-blue-900 mb-6">سفارشات تکمیل‌شده</h1>
+      <div className="overflow-x-auto bg-white shadow-lg rounded-lg">
+        <table className="min-w-full table-auto">
+          <thead className="bg-blue-900 text-white">
             <tr>
-              <th className="px-6 py-3 border">نام</th>
-              <th className="px-6 py-3 border">شماره تماس</th>
-              <th className="px-6 py-3 border">آدرس</th>
-              <th className="px-6 py-3 border">تاریخ تکمیل</th>
-              <th className="px-6 py-3 border">آپلود مستندات</th>
+              <th className="px-6 py-3 text-left">نام</th>
+              <th className="px-6 py-3 text-left">شماره تماس</th>
+              <th className="px-6 py-3 text-left">آدرس</th>
+              <th className="px-6 py-3 text-left">تاریخ تکمیل</th>
+              <th className="px-6 py-3 text-left">آپلود مستندات</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="text-gray-700">
             {completedOrders.map((order) => (
-              <tr key={order.id} className="border-b">
+              <tr key={order.id} className="border-b hover:bg-gray-100">
                 <td className="px-6 py-4">{order.fullName}</td>
                 <td className="px-6 py-4">{order.phoneNumber}</td>
                 <td className="px-6 py-4">{order.address}</td>
@@ -102,23 +106,23 @@ const CompletedOrders = () => {
                     : "نامشخص"}
                 </td>
                 <td className="px-6 py-4">
-                  <input
-                    type="file"
-                    onChange={(e) => handleFileUpload(e, order.id)}
-                    className="p-2 border rounded w-full sm:w-auto"
-                  />
-                  {errors[order.id] && (
-                    <p className="text-red-500 text-sm mt-2">{errors[order.id]}</p>
-                  )}
-                  <button
-                    onClick={() => handleSubmitFiles(order.id)}
-                    disabled={!!errors[order.id]}
-                    className={`bg-blue-500 text-white px-4 py-2 rounded mt-2 w-full sm:w-auto hover:bg-blue-600 ${
-                      errors[order.id] ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                  >
-                    آپلود
-                  </button>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-x-4">
+                    <input
+                      type="file"
+                      onChange={(e) => handleFileUpload(e, order.id)}
+                      className="p-2 border rounded w-full sm:w-auto"
+                    />
+                    {errors[order.id] && (
+                      <p className="text-red-500 text-sm mt-2">{errors[order.id]}</p>
+                    )}
+                    <button
+                      onClick={() => handleSubmitFiles(order.id)}
+                      disabled={!!errors[order.id]}
+                      className={`bg-blue-900 text-white px-4 py-2 rounded mt-2 sm:mt-0 sm:w-auto hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300 ${errors[order.id] ? "opacity-50 cursor-not-allowed" : ""}`}
+                    >
+                      آپلود
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

@@ -7,7 +7,7 @@ const InstallmentPayment = () => {
       <h2 className="text-xl font-bold text-blue-900 mb-4 flex items-center gap-2">
         <FaUniversity className="text-[#F96E2A]" /> پرداخت اقساطی
       </h2>
-      <p className="text-gray-700 mb-4 text-sm leading-relaxed">
+      <p className="text-gray-700 text-right mb-4 text-sm leading-relaxed">
         در روش پرداخت اقساطی، کاربران می‌توانند با دریافت اعتبار از بانک‌های طرف قرارداد، هزینه تعویض موتور کولر را به‌صورت اقساطی پرداخت کنند.
       </p>
 

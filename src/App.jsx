@@ -1,62 +1,11 @@
-// import "./App.css";
-// import { useEffect, lazy, Suspense } from "react";
-// import {
-//   BrowserRouter as Router,
-//   Route,
-//   Routes,
-//   Navigate,
-// } from "react-router-dom";
-// import { AuthProvider } from "./context/AuthContext";
-// import { LoadingProvider, useLoading } from "./context/LoadingContext";
-// import PageLoader from "./components/spinner/PageLoader";
-// import GlobalLoader from "./components/spinner/GlobalLoader";
-// import Home from "./pages/home/Home";
-// import RepairForm from "./pages/repairForm/RepairForm";
-// import Login from "./components/auth/Login";
-// import Register from "./components/auth/Register";
-// import OTPVerify from "./components/auth/OTPVerify";
-// import PaymentSuccess from "./components/payment/PaymentSuccess";
-// import Dashboard from "./pages/dashboard/DashboardHome";
-// // import ProtectedRoute from './components/protectedRoute/ProtectedRoute';
-// import { CityProvider } from "./context/CityContext";
-// import { LocationProvider } from "./context/LocationContext";
-// import Profile from "./pages/dashboard/Profile";
-// import Settings from "./pages/dashboard/Settings";
-// import Orders from "./pages/dashboard/Orders";
-// import Support from "./pages/dashboard/Support";
-// import Notifications from "./components/notifications/Notifications";
-// import DashboardSummary from "./pages/dashboard/DashboardSummary";
-// import TechnicianStats from "./pages/dashboard/TechnicianStats";
-// import Layout from "./components/layouts/Layout";
-// import { ReadinessProvider } from "./context/ReadinessContext";
-// import CompletedOrders from "./pages/dashboard/CompletedOrders";
-// import { FormProvider } from "./context/FormContext";
-// import { RepairProvider } from "./context/RepairContext";
-// import { DashboardProvider } from "./context/DashboardContext";
-// import Rules from "./pages/rules/Rules";
-// import PaymentGuide from "./pages/payment/PaymentGuide";
-// import { OrdersProvider } from "./context/OrdersContext";
-// import AOS from "aos";
-// import "aos/dist/aos.css";
+import "./index.css"; 
 import "./App.css";
 import { useEffect, lazy, Suspense } from "react";
-import {
-  BrowserRouter as Router,
-  Route,
-  Routes,
-  Navigate,
-} from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
-import { LoadingProvider } from "./context/LoadingContext";
+import { Route, Routes, Navigate } from "react-router-dom"; // ✅ اصلاح `import`
+import Providers from "./Providers.jsx"; 
+import ProtectedRoute from "./components/protectedRoute/ProtectedRoute"; 
 import PageLoader from "./components/spinner/PageLoader";
 import GlobalLoader from "./components/spinner/GlobalLoader";
-import { CityProvider } from "./context/CityContext";
-import { LocationProvider } from "./context/LocationContext";
-import { ReadinessProvider } from "./context/ReadinessContext";
-import { FormProvider } from "./context/FormContext";
-import { RepairProvider } from "./context/RepairContext";
-import { DashboardProvider } from "./context/DashboardContext";
-import { OrdersProvider } from "./context/OrdersContext";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
@@ -66,93 +15,43 @@ const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
 const Register = lazy(() => import("./components/auth/Register"));
 const OTPVerify = lazy(() => import("./components/auth/OTPVerify"));
-const PaymentSuccess = lazy(() => import("./components/repairSteps/PaymentSucces"));
+const PaymentSuccess = lazy(() => import("./components/payment/PaymentSuccess"));
 const DashboardRoutes = lazy(() => import("./DashboardRoutes"));
 const Rules = lazy(() => import("./pages/rules/Rules"));
-const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide"));
-
+const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide.jsx"));
+const Projects = lazy(() => import("./pages/projects/Projects.jsx"));
 
 function App() {
   useEffect(() => {
-    AOS.init();
+    AOS.init({ duration: 1000, once: true }); 
   }, []);
+  
 
   return (
-    <>
-      <AuthProvider>
-        <LoadingProvider>
-          <DashboardProvider>
-            <OrdersProvider>
-                  <FormProvider>
-                    <RepairProvider>
-                      <PageLoader />
-                      <GlobalLoader />
-                      {/* <Routes>
-                        <Route path="" element={<Home />} />
-                        <Route path="/repair" element={<RepairForm />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route
-                          path="/payment-success"
-                          element={<PaymentSuccess />}
-                        />
-                        <Route path="/rules" element={<Rules />} />
-                        <Route
-                          path="/paymentguide"
-                          element={<PaymentGuide />}
-                        />
-                        <Route path="/verify-otp" element={<OTPVerify />} />
-                        <Route
-                          path="/dashboard/*"
-                          element={
-                            // <ProtectedRoute>
-                            <DashboardRoutes />
-                            // </ProtectedRoute>
-                          }
-                        />
-                      </Routes> */}
-                       <Suspense fallback={<div className="loading">⏳ در حال بارگذاری...</div>}>
-                      <Routes>
-                        <Route path="" element={<Home />} />
-                        <Route path="/repair" element={<RepairForm />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/payment-success" element={<PaymentSuccess />} />
-                        <Route path="/rules" element={<Rules />} />
-                        <Route path="/paymentguide" element={<PaymentGuide />} />
-                        <Route path="/verify-otp" element={<OTPVerify />} />
-                        <Route path="/dashboard/*" element={<DashboardRoutes />} />
-                      </Routes>
-                    </Suspense>
-                    </RepairProvider>
-                  </FormProvider>
-            </OrdersProvider>
-          </DashboardProvider>
-        </LoadingProvider>
-      </AuthProvider>
-    </>
+    <Providers>
+      <GlobalLoader /> {/* ✅ `GlobalLoader` همچنان اینجا هست */}
+      <Suspense fallback={<div className="text-center text-lg py-10">⏳ لـودینـگ...</div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/repair" element={<RepairForm />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/rules" element={<Rules />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/paymentguide" element={<PaymentGuide />} />
+          <Route path="/verify-otp" element={<OTPVerify />} />
+
+          <Route path="/dashboard/*" element={<ProtectedRoute />}>
+            <Route path="*" element={<DashboardRoutes />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Suspense>
+      <GlobalLoader />
+    </Providers>
   );
 }
-
-// const DashboardRoutes = () => {
-//   return (
-//     <ReadinessProvider>
-//       <Routes>
-//         <Route path="/" element={<Layout />}>
-//           <Route index element={<Dashboard />} />
-//           <Route path="notifications" element={<Notifications />} />
-//           <Route path="dashboardSummary" element={<DashboardRoutes />} />
-//           <Route path="profile" element={<Profile />} />
-//           <Route path="orders" element={<Orders />} />
-//           <Route path="completed-orders" element={<CompletedOrders />} />
-//           <Route path="settings" element={<Settings />} />
-//           <Route path="support" element={<Support />} />
-//           <Route path="stats" element={<TechnicianStats />} />
-//           <Route path="*" element={<Navigate to="/dashboard" />} />
-//         </Route>
-//       </Routes>
-//     </ReadinessProvider>
-//   );
-// };
 
 export default App;

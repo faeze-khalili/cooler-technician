@@ -102,7 +102,7 @@ const Timeline = ({ title, currentStep, steps, onStepChange }) => {
 
   return (
     <div className="flex flex-col p-4 max-w-md mx-auto bg-white backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
-      <div className="border-1 border-secondary rounded-lg p-2">
+      <div className="border-secondary rounded-lg p-2">
         {/* لوگو و اطلاعات کلی */}
         <div className="flex flex-row-reverse justify-between items-center lg:text-right mb-6">
           <img src={logo} alt="لوگو" className="w-28 lg:ml-0 lg:mr-auto mb-4" />

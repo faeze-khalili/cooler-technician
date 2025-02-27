@@ -7,7 +7,7 @@ const Breadcrumbs = ({ items }) => {
       {items.map((item, index) => (
         <div key={item.id} className="flex items-center">
           <span className="hover:underline cursor-pointer flex items-center">
-            {item.icon && <span className="mr-1 p-2">{item.icon}</span>}
+            {item.icon && <span className="mr-1 p-2 text-secondary">{item.icon}</span>}
             {item.text}
           </span>
           {index < items.length - 1 && (

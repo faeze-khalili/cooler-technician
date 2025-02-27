@@ -196,7 +196,9 @@ import {
   FaProjectDiagram,
   FaInfoCircle,
   FaPhoneAlt,
+  FaCalculator, FaBook
 } from "react-icons/fa"; // 📌 آیکن‌ها اضافه شدند
+
 import Container from "../container/Container";
 import logo from "../../assets/img/logosefid.png";
 
@@ -278,21 +280,21 @@ const Navbar = () => {
                 className="text-lg text-white hover:text-secondary"
                 onClick={() => setMenuOpen(false)}
               >
-                پروژه‌ها
+                معرفی پروژه
               </NavLink>
               <NavLink
-                to="/about"
+                to="/paymentguide"
                 className="text-lg text-white hover:text-secondary"
                 onClick={() => setMenuOpen(false)}
               >
-                درباره ما
+                محاسبه آنلاین
               </NavLink>
               <NavLink
-                to="/contact"
+                to="/rules"
                 className="text-lg text-white hover:text-secondary"
                 onClick={() => setMenuOpen(false)}
               >
-                تماس
+                قوانین
               </NavLink>
 
               {/* ✅ دکمه ورود/ناحیه کاربری در موبایل */}
@@ -342,11 +344,11 @@ const Navbar = () => {
                 { to: "/", label: "صفحه اصلی", icon: <FaHome /> },
                 {
                   to: "/projects",
-                  label: "پروژه‌ها",
+                  label: "معرفی پروژه",
                   icon: <FaProjectDiagram />,
                 },
-                { to: "/about", label: "درباره ما", icon: <FaInfoCircle /> },
-                { to: "/contact", label: "تماس", icon: <FaPhoneAlt /> },
+                { to: "/paymentguide", label: "محاسبه آنلاین", icon: <FaCalculator /> },
+                { to: "/rules", label: "قوانین", icon: <FaBook /> },
               ].map(({ to, label, icon }) => (
                 <NavLink
                   key={to}
@@ -357,7 +359,7 @@ const Navbar = () => {
                   {label}
                   {/* 📌 خط انیمیشنی زیر لینک */}
                   <span className="absolute right-0 bottom-[-4px] w-0 h-0.5 bg-secondary transition-all duration-300 group-hover:w-full"></span>
-                  </NavLink>
+                </NavLink>
               ))}
             </nav>
 

@@ -1,3 +1,105 @@
+// import React, { createContext, useContext, useEffect, useState } from "react";
+// import Api from "../services/Api";
+// import { AuthContext } from "./AuthContext"; // اطلاعات لاگین
+
+// export const DashboardContext = createContext();
+
+// export const DashboardProvider = ({ children }) => {
+//   const { user, loading: authLoading } = useContext(AuthContext);
+//   const [orders, setOrders] = useState([]);
+//   const [completedOrders, setCompletedOrders] = useState([]);
+//   const [totalIncome, setTotalIncome] = useState(0);
+//   const [notifications, setNotifications] = useState([]); // اعلان‌ها
+//   const [loading, setLoading] = useState(true);
+//   const [seenNotifications, setSeenNotifications] = useState([]);
+
+
+//   const addCompletedOrder = (order) => {
+//     setCompletedOrders((prevOrders) => [...prevOrders, order]); // اضافه کردن سفارش تکمیل‌شده به لیست
+//     sendNotification(`✅ شما یک سفارش را تکمیل کرده‌اید: ${order.id}`); // ارسال نوتیفیکیشن
+//   };
+
+
+// // ✅ تابع برای آپلود مستندات یک سفارش
+// const uploadDocument = (orderId) => {
+//   sendNotification(`📤 مستندات برای سفارش شماره ${orderId} بارگذاری شد!`, "info");
+// };
+
+//   useEffect(() => {
+//     const user = { id: 1, fullName: "ویانا افسری", phone: "09123456789" };
+//     const authLoading = false;
+
+//     if (!user || authLoading) {
+//       setLoading(false);
+//       return;
+//     }
+
+
+
+    
+//     const fetchData = async () => {
+//       try {
+//         const [ordersRes, completedRes, paymentsRes] = await Promise.all([
+//           Api.get("/formSubmit"),
+//           Api.get("/completedOrders"),
+//           Api.get("/payments"),
+//         ]);
+
+//         setOrders(ordersRes.data || []);
+//         setCompletedOrders(completedRes.data || []);
+//         setTotalIncome(
+//           paymentsRes.data.reduce((acc, payment) => acc + payment.totalPrice, 0)
+//         );
+
+//         // مقداردهی اعلان‌های تستی
+//         const fakeNotifications = [
+//           { id: 1, type: "success", message: "✅ سفارش شماره ۱۲۳۴ تکمیل شد!" },
+//           { id: 2, type: "info", message: "ℹ️ یک سفارش جدید اضافه شد." },
+//           {
+//             id: 3,
+//             type: "warning",
+//             message: "⚠️ مدارک سفارش ۹۸۷۶ ارسال نشده!",
+//           },
+//         ];
+
+//         setNotifications(fakeNotifications); // مقداردهی اعلان‌ها
+//       } catch (error) {
+//         console.error("خطا در دریافت اطلاعات داشبورد:", error);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+
+//     fetchData(); // 🚀 اینجا اجرا بشه
+//   }, [user, authLoading]); // ✅ وابستگی به user و authLoading
+
+
+//   // ✅ تابع ارسال نوتیفیکیشن
+//   const sendNotification = (message, type = "info") => {
+//     const newNotification = { id: Date.now(), message, type, seen: false };
+//     setNotifications((prev) => [...prev, newNotification]);
+//   };
+
+//   const markAsSeen = (notificationId) => {
+//     // انتقال اعلان از "دیده نشده" به "دیده‌شده"
+//     setNotifications((prev) => prev.filter((notif) => notif.id !== notificationId));
+//     const notification = notifications.find((notif) => notif.id === notificationId);
+//     if (notification) {
+//       setSeenNotifications((prev) => [notification, ...prev]);
+//     }
+//   };
+
+//   return (
+//     <DashboardContext.Provider
+//     value={{ orders, completedOrders, totalIncome, notifications, seenNotifications, sendNotification, loading, addCompletedOrder, markAsSeen
+//     }}
+//     >
+//       {children}
+//     </DashboardContext.Provider>
+//   );
+// };
+
+// export const useDashboard = () => useContext(DashboardContext);
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Api from "../services/Api";
 import { AuthContext } from "./AuthContext"; // اطلاعات لاگین
@@ -9,13 +111,18 @@ export const DashboardProvider = ({ children }) => {
   const [orders, setOrders] = useState([]);
   const [completedOrders, setCompletedOrders] = useState([]);
   const [totalIncome, setTotalIncome] = useState(0);
-  const [notifications, setNotifications] = useState([]); // اعلان‌ها
+  const [notifications, setNotifications] = useState([
+    { id: 1, type: "success", message: "✅ سفارش شماره ۱۲۳۴ تکمیل شد!" },
+    { id: 2, type: "info", message: "ℹ️ یک سفارش جدید اضافه شد." },
+    { id: 3, type: "warning", message: "⚠️ مدارک سفارش ۹۸۷۶ ارسال نشده!" },
+  ]);
+   const [seenNotifications, setSeenNotifications] = useState([]); // اعلانات دیده‌شده
   const [loading, setLoading] = useState(true);
 
+  // ✅ دریافت اطلاعات از API
   useEffect(() => {
     const user = { id: 1, fullName: "ویانا افسری", phone: "09123456789" };
     const authLoading = false;
-
     if (!user || authLoading) {
       setLoading(false);
       return;
@@ -23,10 +130,12 @@ export const DashboardProvider = ({ children }) => {
 
     const fetchData = async () => {
       try {
-        const [ordersRes, completedRes, paymentsRes] = await Promise.all([
-          Api.get("/formSubmit"),
-          Api.get("/completedOrders"),
-          Api.get("/payments"),
+        const [ordersRes, completedRes, paymentsRes, unseenNotifsRes, seenNotifsRes] = await Promise.all([
+          // Api.get("/formSubmit"),
+          // Api.get("/orders/completed"),
+          // Api.get("/payments"),
+          // Api.get("/notifications/unseen"), // 📌 دریافت اعلانات دیده‌نشده
+          // Api.get("/notifications/seen"), // 📌 دریافت اعلانات دیده‌شده
         ]);
 
         setOrders(ordersRes.data || []);
@@ -35,40 +144,75 @@ export const DashboardProvider = ({ children }) => {
           paymentsRes.data.reduce((acc, payment) => acc + payment.totalPrice, 0)
         );
 
-        // مقداردهی اعلان‌های تستی
-        const fakeNotifications = [
-          { id: 1, type: "success", message: "✅ سفارش شماره ۱۲۳۴ تکمیل شد!" },
-          { id: 2, type: "info", message: "ℹ️ یک سفارش جدید اضافه شد." },
-          {
-            id: 3,
-            type: "warning",
-            message: "⚠️ مدارک سفارش ۹۸۷۶ ارسال نشده!",
-          },
-        ];
+   
 
-        setNotifications(fakeNotifications); // مقداردهی اعلان‌ها
+        setNotifications(unseenNotifsRes.data.length ? unseenNotifsRes.data : notifications);
+
+        setNotifications(unseenNotifsRes.data || []); // اعلانات دیده‌نشده
+        setSeenNotifications(seenNotifsRes.data || []); // اعلانات دیده‌شده
       } catch (error) {
-        console.error("خطا در دریافت اطلاعات داشبورد:", error);
+        console.error("❌ خطا در دریافت اطلاعات داشبورد:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData(); // 🚀 اینجا اجرا بشه
-  }, [user, authLoading]); // ✅ وابستگی به user و authLoading
+    fetchData(); // 🚀 دریافت داده‌ها از API
+  }, [user, authLoading]); // ✅ هر وقت لاگین تغییر کرد، اطلاعات آپدیت بشه
 
 
-  // ✅ تابع ارسال نوتیفیکیشن
-  const sendNotification = (message, type = "info") => {
-    const newNotification = { id: Date.now(), message, type };
-    setNotifications((prev) => [...prev, newNotification]);
+  // ✅ ارسال نوتیفیکیشن جدید به API و ذخیره در لیست
+  const sendNotification = async (message, type = "info") => {
+    try {
+      const newNotification = { message, type, seen: false };
+      const response = await Api.post("/notifications/new", newNotification); // ذخیره در سرور
+      setNotifications((prev) => [...prev, response.data]); // اضافه به لیست لوکال
+    } catch (error) {
+      console.error("❌ خطا در ارسال نوتیفیکیشن:", error);
+    }
   };
 
+  // ✅ تغییر وضعیت اعلان به "دیده‌شده" و ارسال به API
+  const markAsSeen = async (notificationId) => {
+    try {
+      await Api.post("/notifications/mark-as-seen", { id: notificationId }); // ارسال به سرور
 
+      // انتقال اعلان از "دیده نشده" به "دیده شده"
+      setNotifications((prev) => prev.filter((notif) => notif.id !== notificationId));
+      const notification = notifications.find((notif) => notif.id === notificationId);
+      if (notification) {
+        setSeenNotifications((prev) => [notification, ...prev]);
+      }
+    } catch (error) {
+      console.error("❌ خطا در تغییر وضعیت اعلان:", error);
+    }
+  };
+
+  // ✅ ثبت سفارش تکمیل‌شده
+  const addCompletedOrder = (order) => {
+    setCompletedOrders((prevOrders) => [...prevOrders, order]); // اضافه کردن سفارش تکمیل‌شده به لیست
+    sendNotification(`✅ شما یک سفارش را تکمیل کرده‌اید: ${order.id}`); // ارسال نوتیفیکیشن
+  };
+
+  // ✅ تابع برای آپلود مستندات یک سفارش
+  const uploadDocument = (orderId) => {
+    sendNotification(`📤 مستندات برای سفارش شماره ${orderId} بارگذاری شد!`, "info");
+  };
 
   return (
     <DashboardContext.Provider
-    value={{ orders, completedOrders, totalIncome, notifications, sendNotification, loading }}
+      value={{
+        orders,
+        completedOrders,
+        totalIncome,
+        notifications,
+        seenNotifications,
+        sendNotification,
+        markAsSeen,
+        loading,
+        addCompletedOrder,
+        uploadDocument,
+      }}
     >
       {children}
     </DashboardContext.Provider>

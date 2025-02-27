@@ -39,10 +39,11 @@ const Sidebar = () => {
       expanded: true,
       items: [
         { id: "all-orders", text: "همه سفارشات", icon: "todo", path: "/dashboard/orders" },
-        { id: "completed-orders", text: "سفارشات تکمیل‌شده", icon: "check", path: "/dashboard/CompletedOrders" },
+        { id: "completed-orders", text: "سفارشات تکمیل‌شده", icon: "check", path: "/dashboard/completed-orders" },
       ],
     },
-    { id: "support", text: "پشتیبانی", icon: "customer", path: "/dashboard/support" },
+    { id: "alerts", text: "اعلانات", icon: "bell", path: "/dashboard/Notifications" },
+    { id: "support", text: "پشتیبانی", icon: "call", path: "/dashboard/support" },
     { id: "analytics", text: "داده‌ها و تحلیل‌ها", icon: "chart", path: "/dashboard/stats" },
   ];
 

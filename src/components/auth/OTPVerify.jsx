@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-
+import Button from "../button/ButtonCom";
 import { AuthContext } from "../../context/AuthContext";
 import { sendOtp } from "../../services/Api";
 
@@ -12,6 +12,13 @@ const OTPVerify = ({ phone }) => {
   const [timer, setTimer] = useState(90);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
+
+  useEffect(() => {
+    if (otp.every((digit) => digit !== "")) {
+      setTimeout(() => handleVerify(otp.join("")), 500);
+    }
+  }, [otp]);
+  
 
   // 📌 **مدیریت تایمر ارسال مجدد OTP**
   useEffect(() => {
@@ -37,7 +44,7 @@ const OTPVerify = ({ phone }) => {
     }
 
     if (newOtp.every((digit) => digit !== "")) {
-      handleVerify(newOtp.join(""));
+      setTimeout(() => handleVerify(newOtp.join("")), 500);
     }
   };
 
@@ -54,6 +61,9 @@ const OTPVerify = ({ phone }) => {
       }
 
       setOtp(newOtp);
+    }
+    if (e.key === "Enter" && !otp.includes("")) {
+      handleVerify(otp.join("")); // ✅ ارسال OTP با دکمه Enter
     }
   };
 
@@ -83,15 +93,22 @@ const OTPVerify = ({ phone }) => {
   // 📌 **تأیید OTP و ورود کاربر**
   const handleVerify = async (enteredOtp) => {
     if (attempts >= 3) {
-      setError("⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید.");
+      setError(
+        "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
+      );
+      setResendDisabled(false);
       return;
     }
-
+    if (timer <= 0) {
+      setOtpError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
     try {
       await login(phone, enteredOtp);
+      navigate("/dashboard"); // ✅ هدایت خودکار بعد از ورود موفق
     } catch {
       setAttempts(attempts + 1);
       setError("❌ کد اشتباه است.");
@@ -118,23 +135,43 @@ const OTPVerify = ({ phone }) => {
             onPaste={handlePaste}
             ref={(el) => (inputsRef.current[index] = el)}
             className="w-12 h-12 text-center text-xl border border-gray-300 rounded focus:border-blue-500"
+            inputMode="numeric"
+           
+            disabled={timer <= 0} // ❗ بعد از اتمام تایمر، این فیلدها غیرفعال می‌شوند
+            autoComplete="one-time-code" // ✅ اضافه کردن ویژگی پر شدن خودکار
           />
         ))}
       </div>
 
-      <button onClick={() => handleVerify(otp.join(""))} disabled={loading || otp.includes("")} className="mt-4 bg-green-500 text-white px-6 py-2 rounded">
+      <Button
+        onClick={() => handleVerify(otp.join(""))}
+        disabled={loading || otp.includes("")}
+        className="mt-4 px-6 py-2 rounded"
+      >
         {loading ? "در حال بررسی..." : "تأیید و ورود"}
-      </button>
+      </Button>
 
       {error && <p className="mt-4 text-center text-red-500">{error}</p>}
+      {timer === 0 && (
+        <>
+          <p className="text-gray-700 mt-4 text-sm">
+            ارسال مجدد کد تا <span className="font-bold">{timer}</span> ثانیه
+            دیگر
+          </p>
 
-      <p className="text-gray-700 mt-4 text-sm">
-        ارسال مجدد کد تا <span className="font-bold">{timer}</span> ثانیه دیگر
-      </p>
-
-      <button onClick={handleResendOtp} disabled={resendDisabled} className={`mt-2 px-4 py-2 rounded ${resendDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-blue-500 text-white hover:bg-blue-600"}`}>
-        ارسال مجدد کد
-      </button>
+          <Button
+            onClick={handleResendOtp}
+            disabled={resendDisabled}
+            className={`mt-2 px-4 py-2 rounded ${
+              resendDisabled
+                ? "bg-gray-400 cursor-not-allowed"
+                : " hover:bg-blue-600"
+            }`}
+          >
+            ارسال مجدد کد
+          </Button>
+        </>
+      )}
     </div>
   );
 };

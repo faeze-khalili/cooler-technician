@@ -33,6 +33,7 @@ const Login = () => {
 
   const navigate = useNavigate();
 
+
   const { 
     register, 
     handleSubmit, 
@@ -57,7 +58,7 @@ const Login = () => {
         setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
       }
     } catch (err) {
-      setError("❌ خطا در ارسال OTP.");
+      setError("❌ مشکلی در ارتباط با سرور پیش آمد. لطفاً دوباره تلاش کنید.");
       setIsButtonDisabled(false);
     } finally {
       setLoading(false);

@@ -10,7 +10,7 @@ import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 const FinalSubmit = ({ onPrevious }) => {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
-  const { formData } = useFormContext();
+  const { formData = {} } = useFormContext();
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -19,12 +19,14 @@ const FinalSubmit = ({ onPrevious }) => {
 
   // ⬇️ نمایش پیش‌نمایش تصویر سفته
   useEffect(() => {
-    if (formData.safteImage && formData.safteImage instanceof File) {
+    if (formData?.safteImage && formData.safteImage instanceof File) {
       const url = URL.createObjectURL(formData.safteImage);
       setImageUrl(url);
       return () => URL.revokeObjectURL(url);
     }
   }, [formData.safteImage]);
+  console.log("📌 مناطق کاری انتخاب‌شده:", formData.regions);
+
 
   // ✅ ارسال فرم و لاگین کاربر
   const handleSubmit = async () => {
@@ -44,12 +46,18 @@ const FinalSubmit = ({ onPrevious }) => {
       Object.keys(formData).forEach((key) => {
         if (key === "safteImage" && formData.safteImage instanceof File) {
           data.append("safteImage", formData.safteImage);
+        } else if (Array.isArray(formData[key])) {
+          formData[key].forEach((item) => data.append(`${key}[]`, item)); // 🔥 پشتیبانی از آرایه (regions)
         } else {
           data.append(key, formData[key]);
         }
       });
-
       // 2️⃣ ارسال درخواست با `Content-Type: multipart/form-data`
+      console.log(
+        "📤 اطلاعات نهایی برای ارسال:",
+        Object.fromEntries(data.entries())
+      ); // 🔥 بررسی مقدار نهایی
+
       const response = await submitForm(data);
 
       if (response?.data?.accessToken && response?.data?.refreshToken) {
@@ -75,8 +83,10 @@ const FinalSubmit = ({ onPrevious }) => {
       <table className="w-full border-collapse border border-gray-300">
         <tbody>
           <tr>
-            <td className="border px-3 py-2 font-semibold">نام و نام خانوادگی</td>
-            <td className="border px-3 py-2">{formData.firstName} {formData.lastName}</td>
+            <td className="border px-3 py-2 font-semibold">نام</td>
+            <td className="border px-3 py-2">
+              {formData.firstName} {formData.lastName}
+            </td>
           </tr>
           <tr>
             <td className="border px-3 py-2 font-semibold">شماره تماس</td>
@@ -87,6 +97,14 @@ const FinalSubmit = ({ onPrevious }) => {
             <td className="border px-3 py-2">{formData.nationalCode}</td>
           </tr>
           <tr>
+            <td className="border px-3 py-2 font-semibold">مناطق کاری</td>
+            <td className="border px-3 py-2">
+              {formData.regions && formData.regions.length > 0
+                ? formData.regions.join(", ") // ✅ نمایش مناطق با کاما جدا شده
+                : "انتخاب نشده"}
+            </td>{" "}
+          </tr>
+          <tr>
             <td className="border px-3 py-2 font-semibold">آدرس</td>
             <td className="border px-3 py-2">{formData.address}</td>
           </tr>
@@ -94,7 +112,11 @@ const FinalSubmit = ({ onPrevious }) => {
             <td className="border px-3 py-2 font-semibold">تصویر سفته</td>
             <td className="border px-3 py-2">
               {imageUrl ? (
-                <img src={imageUrl} alt="Uploaded Safte Image" className="w-32 h-32 object-cover rounded-lg shadow-md" />
+                <img
+                  src={imageUrl}
+                  alt="Uploaded Safte Image"
+                  className="w-16 h-16 object-cover rounded-lg shadow-md"
+                />
               ) : (
                 "تصویری آپلود نشده است"
               )}
@@ -120,14 +142,20 @@ const FinalSubmit = ({ onPrevious }) => {
           <FaArrowRight />
           مرحله قبل
         </Button>
-        <Button className="rounded w-[45%]" onClick={handleSubmit} disabled={loading}>
+        <Button
+          className="rounded w-[45%]"
+          onClick={handleSubmit}
+          disabled={loading}
+        >
           {loading ? "در حال ارسال..." : "ارسال فرم"}
           <FaArrowLeft />
         </Button>
       </div>
 
       {error && <p className="text-red-500 mt-2">{error}</p>}
-      {success && <p className="text-green-500 mt-2">✅ فرم با موفقیت ارسال شد!</p>}
+      {success && (
+        <p className="text-green-500 mt-2">✅ فرم با موفقیت ارسال شد!</p>
+      )}
     </div>
   );
 };

@@ -578,6 +578,7 @@ const Orders = () => {
   const [sortByDistance, setSortByDistance] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [locationError, setLocationError] = useState(null); // اضافه کردن state برای خطای موقعیت مکانی
 
   // 📌 بررسی اندازه صفحه برای تشخیص موبایل یا دسکتاپ
   useEffect(() => {
@@ -596,6 +597,7 @@ const Orders = () => {
         });
       },
       (error) => {
+        setLocationError("⚠️ خطا در دریافت موقعیت مکانی. لطفاً دسترسی به موقعیت مکانی خود را بررسی کنید.");
         console.warn("⚠️ خطا در دریافت موقعیت مکانی:", error.message);
       }
     );
@@ -643,7 +645,7 @@ const Orders = () => {
       navigate(`/upload-documents/${order.id}`);
     } catch (err) {
       console.error("❌ خطا در تکمیل سفارش:", err);
-      alert("⛔ مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
+      sendNotification("⛔ مشکلی پیش آمد. لطفاً دوباره تلاش کنید.", "error"); // ارسال نوتیفیکیشن خطا
     }
   };
 
@@ -757,7 +759,13 @@ const Orders = () => {
           </div>
         ))}
       </div>
+        {/* 📌 خطای موقعیت مکانی */}
+     {locationError && (
+      <p className="text-red-600 text-center mt-6">{locationError}</p>
+    )}
     </div>
+   
+  
   );
   
 };

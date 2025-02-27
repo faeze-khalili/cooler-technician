@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Container from "../container/Container";
-import cloudLeft from "../../assets/img/3.png"; // تصویر ابر سمت چپ
-import cloudRight from "../../assets/img/3.png"; // تصویر ابر سمت راست
+import faqImage from "../../assets/img/quest1.png"; // تصویر ابر سمت چپ
 import { FaChevronDown } from "react-icons/fa"; // آیکون فلش برای باز/بسته شدن
 
 const FAQSection = ({ faqs }) => {
@@ -12,26 +11,27 @@ const FAQSection = ({ faqs }) => {
   };
 
   return (
-    <div className="relative w-full mt-10 bg-gradient-to-r from-blue-950 to-blue-900 py-12">
+    <div className="relative w-full mt-10 bg-gradient-to-r from-blue-950 to-blue-900 py-2 rounded-lg shadow-xl">
       <Container>
-        <div className="relative flex flex-col justify-center items-center min-h-[500px]">
-          {/* ✅ تصاویر معلق */}
-          <img
-            src={cloudLeft}
-            alt="Cloud Left"
-            className="absolute left-0 top-5 w-32 md:w-60 animate-float"
-          />
-          <img
-            src={cloudRight}
-            alt="Cloud Right"
-            className="absolute right-0 bottom-5 w-32 md:w-60 animate-float"
-          />
+        <div className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-x-16 min-h-[500px]">
+          {/* ✅ ستون چپ: تصویر */}
+          <div className="w-full flex justify-start">
+            <img
+              src={faqImage} // عکس رو ایمپورت کن و اینجا بذار
+              alt="FAQ Illustration"
+              className="w-full max-w-[400px] h-auto object-contain animate-float"
+            />
+          </div>
 
-          {/* ✅ سکشن اصلی سوالات متداول */}
+          {/* ✅ ستون راست: سوالات متداول */}
           <div className="w-full bg-white bg-opacity-30 backdrop-blur-lg rounded-lg shadow-xl p-6 md:p-10">
-            <h2 className="text-center text-2xl md:text-3xl font-bold text-gray-900">
-              سوالات متداول
-            </h2>
+            <div className="relative flex items-center justify-start">
+              {/* عنوان */}
+              <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
+                سوالات متداول
+              </h2>
+              <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+            </div>
             <div className="w-16 h-1 bg-blue-500 mx-auto my-4"></div>
 
             {/* ✅ لیست سوالات */}
@@ -48,16 +48,20 @@ const FAQSection = ({ faqs }) => {
                     >
                       <span className="font-medium">{faq.question}</span>
                       <FaChevronDown
-                        className={`transform transition-transform ${
+                        className={`transform transition-transform duration-300 ${
                           openIndex === index ? "rotate-180" : "rotate-0"
                         }`}
                       />
                     </button>
-                    {openIndex === index && (
-                      <div className="p-4 text-gray-700 bg-gray-50">
-                        {faq.answer}
-                      </div>
-                    )}
+
+                    {/* ✅ انیمیشن باز و بسته شدن با max-height */}
+                    <div
+                      className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                        openIndex === index ? "max-h-40 opacity-100 p-4" : "max-h-0 opacity-0 p-0"
+                      } bg-gray-50 text-gray-700`}
+                    >
+                      {faq.answer}
+                    </div>
                   </div>
                 ))
               ) : (

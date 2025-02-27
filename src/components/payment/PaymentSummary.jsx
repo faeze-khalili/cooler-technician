@@ -43,13 +43,13 @@ const PaymentSummary = () => {
 
   return (
 
-    <div className="max-w-3xl w-full p-6 bg-white shadow-lg rounded-xl border border-gray-200 font-vazir mb-8">
+    <div className="max-w-3xl w-full p-6 font-vazir mb-8">
       <h2 className="text-xl font-bold text-blue-900 mb-4">محاسبه هزینه</h2>
 
       {/* 🔹 فرم انتخاب موتور و تعداد */}
       <div className="space-y-4">
         {Object.keys(motorPrices).map((key) => (
-          <div key={key} className="flex items-center justify-between bg-gray-100 p-3 rounded-lg shadow-sm">
+          <div key={key} className="flex items-center justify-between bg-blue-50 border border-blue-300 p-3 rounded-lg shadow-lg">
             <div>
               <span className="text-gray-700 font-medium">موتور {key} BTU</span>
               <p className="text-xs text-gray-500">💰 قیمت: {motorPrices[key].toLocaleString()} تومان</p>
@@ -69,14 +69,14 @@ const PaymentSummary = () => {
               {/* دکمه اضافه کردن */}
               <button 
                 onClick={() => updateQuantity(key, 1)} 
-                className="w-8 h-8 flex items-center justify-center bg-blue-900 text-white rounded-full shadow-md hover:scale-110 transition"
+                className="w-8 h-8 flex items-center justify-center bg-blue-900 text-white rounded-full shadow-lg hover:scale-110 transition"
               >+</button>
             </div>
           </div>
         ))}
 
         {/* ✅ نمایش هزینه‌ها با آیکن‌های ریکت */}
-        <div className="mt-4 p-4 bg-blue-50 rounded-lg shadow-sm border border-blue-200">
+        <div className="mt-4 p-4 bg-blue-50 rounded-lg shadow-lg border border-blue-300">
           <p className="text-sm text-blue-900 flex items-center gap-2">
             <FaMoneyBillWave className="text-[#F96E2A]" /> هزینه موتور کولر: {totalMotorCost.toLocaleString()} تومان
           </p>

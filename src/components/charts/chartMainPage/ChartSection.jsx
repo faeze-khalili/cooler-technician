@@ -28,9 +28,9 @@ const ChartSection = () => {
               با تعویض به موقع موتور کولر های خود با قبض های نجومی برق در
               تابستان خداحافظی کنید{" "}
             </span>
-            <h1 className="font-custom text-4xl sm:text-4xl font-extrabold text-blue-950 mb-10">
+            <h2 className="font-custom text-4xl sm:text-4xl font-extrabold text-blue-950 mb-10">
               کاهش محسوس مصرف انرژی{" "}
-            </h1>
+            </h2>
             <p className="font-custom text-justify text-blue-900 mb-10">
               با کولر کم‌مصرف ما، هزینه‌های برق شما به شدت کاهش پیدا می‌کند.
               نمودار سمت راست، **کاهش مصرف انرژی در طول یک سال** را نشان می‌دهد.
