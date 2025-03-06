@@ -1,27 +1,29 @@
 import React from "react";
-import { motion } from "framer-motion";
+import "aos/dist/aos.css";
 
-const ProjectBenefitCard = ({ icon: Icon, title, description, color }) => {
+const ProjectBenefitCard = ({ icon, title, description }) => {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      whileHover={{ scale: 1.05 }}
-      className="relative bg-blue-900 mt-10 rounded-xl shadow-lg p-6 w-full max-w-xs text-center overflow-visible transition-all border-2 border-blue-100"
+    <div
+      className="relative bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl p-6 w-full max-w-sm text-center border border-gray-300 transition-all transform hover:scale-105 hover:shadow-2xl"
+      data-aos="fade-up"
+      data-aos-delay="200"
     >
-      {/* ✅ افکت نور بالای کارت */}
-      <div className={`absolute overflow-visible top-0 left-1/2 transform -translate-x-1/2 w-24 h-12 ${color} blur-lg opacity-50`} />
+      {/* ✅ افکت نور ملایم پشت کارت */}
+      <div className="absolute -top-14 left-1/2 -translate-x-1/2 w-28 h-28 bg-blue-200 blur-[60px] opacity-50 rounded-full" />
 
-      {/* ✅ آیکون */}
-      <div className={`w-16 h-16 border-2 border-blue-100 mt-[-50px] flex items-center justify-center mx-auto rounded-lg bg-blue-900`}>
-        <Icon className="text-3xl text-white z-50" />
+      {/* ✅ آیکون کمی بالاتر برای تعادل بهتر */}
+      <div className="w-20 h-20 bg-gray-100 bg-opacity-80 rounded-full flex items-center justify-center mx-auto shadow-inner border border-white/50 -mt-12">
+        <img src={icon} alt={title} className="w-14 h-14 object-contain" />
       </div>
 
       {/* ✅ عنوان و توضیحات */}
-      <h3 className="text-lg font-bold text-white mt-4">{title}</h3>
-      <p className="text-gray-400 text-sm mt-2">{description}</p>
-    </motion.div>
+      <h3 className="text-lg font-semibold text-gray-800 mt-6">{title}</h3>
+      <p
+        className="text-gray-600 text-sm mt-3 leading-relaxed transition-opacity duration-500 ease-in-out group-hover:opacity-100"
+      >
+        {description}
+      </p>
+    </div>
   );
 };
 

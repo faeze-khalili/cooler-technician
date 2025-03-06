@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Drawer, Toolbar, Button } from "devextreme-react";
-import { TreeView } from "devextreme-react/tree-view";
+import Drawer from "devextreme-react/drawer";
+import Toolbar from "devextreme-react/toolbar";
+import Button from "devextreme-react/button";
+import TreeView from "devextreme-react/tree-view";
+
 import { useNavigate } from "react-router-dom";
 import "devextreme/dist/css/dx.material.blue.dark.css"; // استایل DevExtreme
 import "./Sidebar.css"; // استایل سفارشی

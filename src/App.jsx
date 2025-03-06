@@ -6,8 +6,7 @@ import Providers from "./Providers.jsx";
 import ProtectedRoute from "./components/protectedRoute/ProtectedRoute"; 
 import PageLoader from "./components/spinner/PageLoader";
 import GlobalLoader from "./components/spinner/GlobalLoader";
-import AOS from "aos";
-import "aos/dist/aos.css";
+
 
 // ✅ Lazy Loading برای صفحات سنگین
 const Home = lazy(() => import("./pages/home/Home"));
@@ -22,14 +21,14 @@ const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide.jsx"));
 const Projects = lazy(() => import("./pages/projects/Projects.jsx"));
 
 function App() {
-  useEffect(() => {
-    AOS.init({ duration: 1000, once: true }); 
-  }, []);
+
+
+
   
 
   return (
     <Providers>
-      <GlobalLoader /> {/* ✅ `GlobalLoader` همچنان اینجا هست */}
+      <GlobalLoader />
       <Suspense fallback={<div className="text-center text-lg py-10">⏳ لـودینـگ...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -42,9 +41,14 @@ function App() {
           <Route path="/paymentguide" element={<PaymentGuide />} />
           <Route path="/verify-otp" element={<OTPVerify />} />
 
-          <Route path="/dashboard/*" element={<ProtectedRoute />}>
-            <Route path="*" element={<DashboardRoutes />} />
-          </Route>
+          <Route
+            path="/dashboard/*"
+            element={
+              // <ProtectedRoute>
+                <DashboardRoutes />
+              // </ProtectedRoute>
+            }
+          />
 
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

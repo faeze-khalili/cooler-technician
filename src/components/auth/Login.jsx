@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -6,12 +6,11 @@ import { useNavigate } from "react-router-dom";
 import OTPVerify from "./OTPVerify";
 import Container from "../container/Container";
 import repairman from "../../assets/img/repairman.png";
-import InputComponent from "../registerStep/InputComponent"
-import Button from "../button/ButtonCom"
+import InputComponent from "../registerStep/InputComponent";
+import Button from "../button/ButtonCom";
 import { AuthContext } from "../../context/AuthContext";
 import { sendOtp, checkUser } from "../../services/Api";
-
-
+import Api, { API_BASE_URL } from "../../services/Api";
 
 const schema = yup.object().shape({
   phone: yup
@@ -33,32 +32,85 @@ const Login = () => {
 
   const navigate = useNavigate();
 
-
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors }, 
-    getValues 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    getValues,
   } = useForm({
     resolver: yupResolver(schema),
   });
 
-  // بررسی شماره موبایل و ارسال OTP
+  // const checkAndSendOtp = async (data) => {
+  //   setLoading(true);
+  //   setError(null);
+  //   setIsButtonDisabled(true);
+  //   setTimer(30);
+  //   try {
+  //     const response = await checkUser(data.phone);
+  //     console.log("📌 پاسخ بک‌اند برای شماره:", response);
+
+  //     // if (response) {
+  //     //   await sendOtp(data.phone);
+  //     //   setOtpSent(true);
+  //     // } else {
+  //     //   setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
+  //     // }
+  //   } catch (err) {
+  //     console.error("❌ خطا در ارسال درخواست:", err.message);
+  //     setError("❌ مشکلی در ارتباط با سرور پیش آمد.");
+  //     setIsButtonDisabled(false);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  useEffect(() => {
+    if (isButtonDisabled && timer > 0) {
+      const interval = setInterval(() => {
+        setTimer((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            setIsButtonDisabled(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [isButtonDisabled, timer]);
+
   const checkAndSendOtp = async (data) => {
     setLoading(true);
     setError(null);
     setIsButtonDisabled(true);
     setTimer(30);
+
+    const token = localStorage.getItem("accessToken");
+    console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
+    console.log("📌 توکن ارسال‌شده در هدر:", token);
     try {
-      const exists = await checkUser(data.phone);
-      if (exists) {
-        await sendOtp(data.phone, "login");
+      const response = await Api.post(
+        `${API_BASE_URL}/Customer/send-verification-code`,
+        { phone: data.phone },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("📌 پاسخ کامل از سرور:", response.data);
+      if (response.data.exists) {
         setOtpSent(true);
       } else {
         setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
       }
     } catch (err) {
-      setError("❌ مشکلی در ارتباط با سرور پیش آمد. لطفاً دوباره تلاش کنید.");
+      console.error(
+        "❌ خطا در ارسال درخواست:",
+        err.response?.data || err.message
+      );
+      setError("❌ مشکلی در ارتباط با سرور پیش آمد.");
       setIsButtonDisabled(false);
     } finally {
       setLoading(false);
@@ -69,9 +121,11 @@ const Login = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4">
-    <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 border border-gray-200">
-      <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">ورود به حساب</h1>
-    <img
+      <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 border border-gray-200">
+        <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">
+          ورود به حساب
+        </h1>
+        <img
           src={repairman}
           alt="Login"
           className="mb-4 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
@@ -94,7 +148,9 @@ const Login = () => {
               className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
             />
             {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+              <p className="text-red-500 text-sm mt-1">
+                {errors.phone.message}
+              </p>
             )}
 
             {/* تیک پذیرش قوانین و مقررات */}
@@ -113,17 +169,25 @@ const Login = () => {
               </label>
             </div>
             {errors.acceptTerms && (
-              <p className="text-red-500 text-sm mt-1">{errors.acceptTerms.message}</p>
+              <p className="text-red-500 text-sm mt-1">
+                {errors.acceptTerms.message}
+              </p>
             )}
 
             {/* دکمه ارسال OTP */}
-            <Button type="submit" disabled={isButtonDisabled} className="w-full mt-4">
-            {loading ? "در حال ارسال..." : isButtonDisabled ? `ارسال مجدد (${timer})` : "ارسال کد تأیید"}
+            <Button
+              type="submit"
+              disabled={isButtonDisabled}
+              className="w-full mt-4"
+            >
+              {loading
+                ? "در حال ارسال..."
+                : isButtonDisabled
+                ? `ارسال مجدد (${timer})`
+                : "ارسال کد تأیید"}
             </Button>
 
-            {error && (
-              <p className="mt-4 text-center text-red-500">{error}</p>
-            )}
+            {error && <p className="mt-4 text-center text-red-500">{error}</p>}
           </form>
         ) : (
           <OTPVerify phone={getValues("phone")} onSuccess={handleSuccess} />
@@ -133,14 +197,17 @@ const Login = () => {
         {!otpSent && (
           <p className="text-gray-700 mt-4 text-center">
             حساب کاربری ندارید؟{" "}
-            <a href="/register" className="text-blue-600 font-semibold hover:underline">
+            <a
+              href="/register"
+              className="text-blue-600 font-semibold hover:underline"
+            >
               ثبت‌نام کنید
             </a>
           </p>
         )}
       </div>
-  </div>
-);
+    </div>
+  );
 };
 
 export default Login;

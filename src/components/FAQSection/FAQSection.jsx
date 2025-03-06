@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Container from "../container/Container";
-import faqImage from "../../assets/img/quest1.png"; // تصویر ابر سمت چپ
+import faqImage from "../../assets/img/quest1.webp"; // تصویر ابر سمت چپ
 import { FaChevronDown } from "react-icons/fa"; // آیکون فلش برای باز/بسته شدن
 
 const FAQSection = ({ faqs }) => {
@@ -13,27 +13,31 @@ const FAQSection = ({ faqs }) => {
   return (
     <div className="relative w-full mt-10 bg-gradient-to-r from-blue-950 to-blue-900 py-2 rounded-lg shadow-xl">
       <Container>
-        <div className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-x-16 min-h-[500px]">
+        <div
+          className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-x-16 min-h-[500px]"
+          data-aos="fade-up"
+        >
           {/* ✅ ستون چپ: تصویر */}
           <div className="w-full flex justify-start">
             <img
               src={faqImage} // عکس رو ایمپورت کن و اینجا بذار
               alt="FAQ Illustration"
-              className="w-full max-w-[400px] h-auto object-contain animate-float"
+              className="w-full max-w-[500px] h-auto object-contain animate-float"
+              loading="lazy"
+              width="500"
+              height="300"
             />
           </div>
 
           {/* ✅ ستون راست: سوالات متداول */}
-          <div className="w-full bg-white bg-opacity-30 backdrop-blur-lg rounded-lg shadow-xl p-6 md:p-10">
-            <div className="relative flex items-center justify-start">
+          <div className="w-full  bg-white bg-opacity-30 backdrop-blur-lg rounded-lg shadow-xl p-6 md:p-10">
+            <div className="relative my-6 flex items-center justify-start">
               {/* عنوان */}
               <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
                 سوالات متداول
               </h2>
               <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
             </div>
-            <div className="w-16 h-1 bg-blue-500 mx-auto my-4"></div>
-
             {/* ✅ لیست سوالات */}
             <div className="space-y-4">
               {faqs?.length > 0 ? (
@@ -57,7 +61,9 @@ const FAQSection = ({ faqs }) => {
                     {/* ✅ انیمیشن باز و بسته شدن با max-height */}
                     <div
                       className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                        openIndex === index ? "max-h-40 opacity-100 p-4" : "max-h-0 opacity-0 p-0"
+                        openIndex === index
+                          ? "max-h-40 opacity-100 p-4"
+                          : "max-h-0 opacity-0 p-0"
                       } bg-gray-50 text-gray-700`}
                     >
                       {faq.answer}

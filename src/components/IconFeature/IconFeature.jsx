@@ -6,8 +6,7 @@ import Icon3 from "../../assets/icons/collaps-lock.svg";
 import Icon4 from "../../assets/icons/collaps-speed.svg";
 import Icon5 from "../../assets/icons/collaps-support.svg";
 import { BiChevronDown } from "react-icons/bi";
-import AOS from "aos";
-import "aos/dist/aos.css";
+
 
 const featuresData = [
   { title: "قیمت ایده آل و مناسب", icon: Icon1 },
@@ -18,13 +17,7 @@ const featuresData = [
 ];
 
 const IconFeature = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000, // مدت زمان انیمیشن
-      offset: 100, // فعال شدن بعد از اسکرول 100 پیکسل
-      once: true, // فقط یکبار اجرا بشه
-    });
-  }, []);
+
 
   return (
     <Container>

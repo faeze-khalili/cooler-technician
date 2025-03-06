@@ -150,7 +150,7 @@ export const sendOtp = async (phone) => {
 
   isOtpSending = true;
   try {
-    const response = await Api.post("/auth/send-otp", { phone });
+    // const response = await Api.post("/auth/send-otp", { phone });
     return response.data;
   } catch (error) {
     throw new Error("❌ خطا در ارسال OTP.");

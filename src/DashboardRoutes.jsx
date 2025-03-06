@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { ReadinessProvider } from "./context/ReadinessContext";
 import Layout from "./components/layouts/Layout";
 
 // ✅ Lazy Loading برای صفحات داشبورد
@@ -15,8 +14,9 @@ const Support = lazy(() => import("./pages/dashboard/Support"));
 const TechnicianStats = lazy(() => import("./pages/dashboard/TechnicianStats"));
 
 const DashboardRoutes = () => {
+  const NotFound = () => <div>صفحه یافت نشد ❌</div>;
+
   return (
-    <ReadinessProvider>
       <Suspense fallback={<div className="loading">⏳ در حال بارگذاری...</div>}>
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -29,11 +29,10 @@ const DashboardRoutes = () => {
             <Route path="settings" element={<Settings />} />
             <Route path="support" element={<Support />} />
             <Route path="stats" element={<TechnicianStats />} />
-            <Route path="*" element={<Navigate to="/dashboard" />} />
-          </Route>
+            <Route path="*" element={<NotFound />} />
+            </Route>
         </Routes>
       </Suspense>
-    </ReadinessProvider>
   );
 };
 

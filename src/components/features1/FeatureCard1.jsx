@@ -1,6 +1,6 @@
 import React from "react";
 
-const FeatureCard = ({ title, description, icon }) => {
+const FeatureCard = ({ title, description, icon, width, height }) => {
   return (
     <div className="relative bg-white shadow-lg rounded-2xl p-6 flex items-center gap-4 transition-transform hover:scale-105">
       {/* نوار رنگی کناری */}
@@ -8,8 +8,15 @@ const FeatureCard = ({ title, description, icon }) => {
 
       {/* آیکن */}
       <div className="w-16 h-16 flex items-center justify-center bg-blue-200 rounded-full">
-      <img src={icon} alt={title} className="w-24 h-24 mb-4" />
-      </div>
+      <img
+        src={icon}
+        alt={title}
+        width={width}
+        height={height}
+        loading="lazy"
+        className="w-16 h-16 object-contain"
+      />
+            </div>
 
       {/* متن */}
       <div className="flex-1">

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 
-const CircularProgress = ({ value, max, title, unit }) => {
+const CircularProgress = ({ value, max, unit }) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const timeout = setTimeout(() => setProgress(value), 500);
+    const timeout = setTimeout(() => setProgress(value), 800); 
     return () => clearTimeout(timeout);
   }, [value]);
 
@@ -28,7 +28,7 @@ const CircularProgress = ({ value, max, title, unit }) => {
             strokeDasharray="282"
             strokeDashoffset={282 - (progress / max) * 282}
             strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 1s ease-in-out" }}
+            style={{ transition: "stroke-dashoffset 1.2s ease-in-out" }}
           />
           <defs>
             <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -44,7 +44,6 @@ const CircularProgress = ({ value, max, title, unit }) => {
           {unit}
         </div>
       </div>
-      <p className="mt-3 text-center text-blue-900 text-sm font-semibold">{title}</p>
     </div>
   );
 };

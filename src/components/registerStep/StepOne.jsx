@@ -396,7 +396,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 {loading ? (
                   <ClipLoader size={20} color="#000123" />
                 ) : (
-                  "ارسال کد OTP"
+                  "ارسال کد"
                 )}
                 <FaArrowLeft />
               </Button>
@@ -409,7 +409,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                   }}
                   className="text-blue-500 underline text-sm"
                 >
-                  ارسال مجدد OTP
+                  ارسال مجدد کد
                 </button>
               )}
             </div>
@@ -470,7 +470,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 {loading ? (
                   <ClipLoader size={20} color="#000123" />
                 ) : (
-                  "تایید کد OTP"
+                  "تایید کد"
                 )}
                 <FaArrowLeft />
               </Button>

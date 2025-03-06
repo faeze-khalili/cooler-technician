@@ -53,18 +53,28 @@ const Features = () => {
     <Container>
       <div className="text-center py-12">
         {/* عنوان کلی */}
-        <h2 className="text-3xl font-bold text-blue-900">
-          بهترین موتورهای کولر با کارایی بالا
+        <div className="w-full my-6 relative flex items-center justify-start gap-12">
+        {/* عنوان */}
+        <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
+          بهترین موتور کولرها با بالاترین کارایی{" "}
         </h2>
-        <div className="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
+        <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+
+        {/* خط عمودی کنار عنوان */}
+      </div>
 
         {/* لیست کارت‌ها */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-8">
+        <div
+          className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 px-4 md:px-8"
+          data-aos="fade-up"
+        >
           {featuresData.map((feature, index) => (
             <div
               key={index}
               className={`transition-transform duration-300 ease-in-out ${
-                feature.isHighlighted ? "scale-105 md:scale-110" : "hover:scale-105"
+                feature.isHighlighted
+                  ? "scale-105 md:scale-110"
+                  : "hover:scale-105"
               }`}
             >
               <FeatureCard {...feature} />

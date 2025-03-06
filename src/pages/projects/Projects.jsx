@@ -5,7 +5,6 @@ import Container from "../../components/container/Container.jsx";
 import ProjectBenefitCard from "../../components/projects/ProjectBenefitCard.jsx";
 import ProjectList from "../../components/projects/ProjectsList.jsx";
 import PageBanner from "../../components/banner/PageBanner.jsx";
-import { motion } from "framer-motion";
 import {
   AiOutlineHome,
   AiOutlineCloud,
@@ -17,44 +16,48 @@ import {
   FaMoneyBillWave,
   FaSnowflake,
   FaPhoneAlt,
+  FaCheckCircle,
 } from "react-icons/fa";
-// import { ReactComponent as tem } from "../../assets/icons/bb.svg";
+import elec from "../../assets/img/elec.png";
+import water from "../../assets/img/water.png";
+import cost from "../../assets/img/14.png";
+import cool from "../../assets/img/cool.png";
 import Button from "../../components/button/ButtonCom.jsx";
-import MainImage from "../../assets/img/banner.png";
+import MainImage from "../../assets/img/reprep.webp";
 
-const benefits = [
+const benefit = [
   {
-    icon: FaBolt,
+    icon: elec, 
     title: "کاهش مصرف برق",
     description: "مصرف برق تا ۳۰٪ کاهش پیدا می‌کند.",
     color: "bg-blue-500",
   },
   {
-    icon: FaTint,
+    icon: water,
     title: "کاهش مصرف آب",
     description: "سیستم خنک‌کننده جدید آب کمتری مصرف می‌کند.",
     color: "bg-blue-500",
   },
   {
-    icon: FaMoneyBillWave,
+    icon: cost,
     title: "کاهش هزینه خانوار",
     description: "هزینه‌های خانوار تا ۴۰٪ کاهش می‌یابد.",
     color: "bg-blue-500",
   },
   {
-    icon: FaSnowflake,
+    icon: cool,
     title: "خنک‌کنندگی بیشتر",
     description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
     color: "bg-blue-500",
   },
 ];
-// const features = [
-//   "سفته الکترونیک",
-//   "تصویر مدارک شناسایی",
-//   "گارانتی محصول",
-//   "انجام هماهنگی‌های لازم",
-//   "تجربه‌ای عالی",
-// ];
+const features = [
+  "سفته الکترونیک",
+  "تصویر مدارک شناسایی",
+  "گارانتی محصول",
+  "انجام هماهنگی‌های لازم",
+  "تجربه‌ای عالی",
+];
 
 const Projects = () => {
 
@@ -73,15 +76,11 @@ const Projects = () => {
           ]}
         />
 
-        {/* ✅ بخش توضیحات پروژه */}
         <Container>
-          <div className="flex flex-col md:flex-row items-center gap-28 py-8">
-            {/* ✅ بخش متن سمت چپ */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="w-full md:w-1/2"
+          <div className="flex flex-col md:flex-row items-center gap-28 p-8">
+            <div className="w-full md:w-1/2"
+                            data-aos="fade-up" // انیمیشن AOS
+
             >
               <span className="font-custom text-right text-secondary mb-8 border-b border-secondary border-opacity-50 inline-block">
                 معرفی پروژه{" "}
@@ -104,29 +103,22 @@ const Projects = () => {
               <Button className="mt-6 px-6 py-3 transition-all rounded-lg shadow-lg font-semibold">
                 اطلاعات بیشتر
               </Button>
-            </motion.div>
+            </div>
 
-            {/* ✅ بخش کارت‌ها سمت راست */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 gap-6"
+            <div className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 gap-6"                 data-aos="fade-up" // انیمیشن AOS
+
             >
-              {benefits.map((benefit, index) => (
-                <ProjectBenefitCard key={index} {...benefit} />
+              {benefit.map((item, index) => (
+                <ProjectBenefitCard key={index} {...item} />
               ))}
-            </motion.div>
+            </div>
           </div>
 
-          {/* ✅ سکشن اطلاعات و تماس */}
           <div className="relative w-full flex flex-col md:flex-row justify-center px-2 py-2 md:p-8 rounded-lg bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 border-white">
-            {/* ✅ تصویر و اطلاعات در یک `div` قرار گرفته‌اند */}
             <div
               className="w-full flex flex-col border-2 border-white md:flex-row items-center p-6 gap-8"
               data-aos="fade-up" // انیمیشن AOS
             >
-              {/* ✅ تصویر سمت راست (در موبایل بالا قرار می‌گیرد) */}
               <div className="hidden md:flex w-full md:w-1/3 justify-center overflow-visible">
                 <img
                   src={MainImage}
@@ -134,7 +126,6 @@ const Projects = () => {
                   className="w-[300px] md:w-[300px] lg:w-[300px] absolute bottom-0 right-0 drop-shadow-lg overflow-visible"
                 />
               </div>
-              {/* ✅ متن و اطلاعات */}
               <div
                 className="w-full md:w-2/3 text-white flex flex-col items-center md:items-start"
                 data-aos="fade-up" // انیمیشن AOS
@@ -148,7 +139,6 @@ const Projects = () => {
                   ها و نحوه پرداخت به صفحه محاسبه آنلاین مراجعه نمایید.
                 </p>
 
-                ✅ لیست ویژگی‌ها
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 w-full">
                   {features.map((feature, index) => (
                     <div
@@ -176,26 +166,8 @@ const Projects = () => {
           </div>
         </Container>
 
-        {/* ✅ بخش مزایای پروژه */}
-        <Container>
-          <div className="py-16">
-            <h2
-              className="text-3xl font-bold text-center text-blue-900"
-              data-aos="fade-up"
-            >
-              مزایای پروژه
-            </h2>
-            <div className="w-16 h-1 bg-blue-500 mx-auto my-4"></div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mt-8">
-              {benefits.map((benefit, index) => (
-                <ProjectBenefitCard key={index} {...benefit} />
-              ))}
-            </div>
-          </div>
-        </Container>
-
         {/* ✅ بخش آمار و ارقام */}
-        <Container>
+        <Container >
           <ProjectList />
         </Container>
 

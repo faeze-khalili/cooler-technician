@@ -200,7 +200,7 @@ import {
 } from "react-icons/fa"; // 📌 آیکن‌ها اضافه شدند
 
 import Container from "../container/Container";
-import logo from "../../assets/img/logosefid.png";
+import logo from "../../assets/img/logosefid.webp";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -249,6 +249,9 @@ const Navbar = () => {
                   src={logo}
                   alt="Logo"
                   className="h-12 w-auto sm:h-14 md:h-16 lg:h-19 object-contain"
+                  loading="lazy"
+                  width="196"
+                  height="66"
                 />
               </NavLink>
             </div>

@@ -11,12 +11,10 @@ import {
 } from "react-icons/ai";
 import { FaCheckCircle, FaPhoneAlt } from "react-icons/fa";
 import Document from "../../components/FAQSection/Document";
-import cold from "../../assets/img/cold.png";
-import Main from "../../assets/img/mainrule.png";
+import cold from "../../assets/img/cold.webp";
+import Main from "../../assets/img/mainrule.webp";
 import TimelineSection from "../../components/timeline/TimelineSection.jsx";
 import FAQSection from "../../components/FAQSection/FAQSection";
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 const faqsData = [
   {
@@ -64,13 +62,6 @@ const documents = [
 ];
 
 const Rules = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000, // مدت زمان انیمیشن (۱ ثانیه)
-      offset: 100, // وقتی 100px پایین بیاد، انیمیشن فعال بشه
-      once: false, // فقط یکبار اجرا بشه
-    });
-  }, []);
   return (
     <>
       <Header />
@@ -89,7 +80,7 @@ const Rules = () => {
         <Container>
           {/* ✅ سکشن با افکت گلس‌مورفیسم */}
           <section className="relative py-16 flex flex-col items-center justify-between">
-            <div className="w-full relative flex items-center justify-start gap-12">
+            <div className="w-full my-6 relative flex items-center justify-start gap-12">
               {/* عنوان */}
               <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
                 مراحل همکاری با تکنسین های محترم{" "}
@@ -104,36 +95,34 @@ const Rules = () => {
               src={cold}
               alt="Background"
               className="absolute bottom-[-20px] left-[-20px] w-40 md:w-60 animate-float hidden md:block"
+              loading="lazy"
+              width="160"
+              height="160"
             />
 
             <div className="relative mx-auto grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-x-20 items-center bg-white bg-opacity-20 backdrop-blur-lg rounded-lg shadow-lg p-6 md:p-8 border border-white/30">
               {/* ✅ ستون چپ: تایم‌لاین */}
               <div
-                className="w-full flex justify-center"
+                className="w-full flex justify-start"
                 data-aos="fade-up" // انیمیشن AOS
               >
                 <Timeline />
               </div>
 
-              {/* ✅ ستون راست: تصویر اصلی */}
               <div
-                className="max-w-[400px] flex justify-end left-0 rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                data-aos="fade-up" // انیمیشن AOS
+                className="flex justify-center rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 transition-all duration-300 hover:scale-105 hover:shadow-xl"
+                data-aos="fade-up"
               >
                 <img
                   src={Main}
                   alt="Illustration"
-                  className="w-full max-w-[400px] h-auto object-contain animate-float"
+                  className="w-full max-w-[400px] h-auto animate-float hidden md:block"
+                  loading="lazy"
+                  width="400"
+                  height="300"
                 />
               </div>
             </div>
-
-            {/* 🔹 تصویر زیبایی (ابر) */}
-            {/* <img
-              src={cold}
-              alt="Wind Effect"
-              className="absolute -top-10 right-0 w-40 md:w-60 animate-float hidden md:block"
-            /> */}
           </section>
 
           <div
@@ -150,7 +139,6 @@ const Rules = () => {
               <TimelineSection />
             </div>
           </section>
-         
         </Container>
       </div>
       <Footer />

@@ -1,52 +1,9 @@
-// import React, { useState } from "react";
-// import { DateBox } from "devextreme-react/date-box"; // کامپوننت تقویم
-// import moment from "jalali-moment"; // تبدیل تاریخ شمسی
 
-// const BirthDatePicker = ({ onDateChange }) => {
-//   const [selectedDate, setSelectedDate] = useState(null);
-
-//   // حداقل و حداکثر تاریخ‌ها
-//   const minDate = moment("1330/01/01", "jYYYY/jMM/jDD").toDate(); // تبدیل به میلادی
-//   const maxDate = moment("1385/12/29", "jYYYY/jMM/jDD").toDate(); // تبدیل به میلادی
-
-//   // مدیریت تغییر تاریخ
-//   const handleDateChange = (e) => {
-//     const miladiDate = e.value; // تاریخ میلادی
-//     const jalaliDate = moment(miladiDate).format("jYYYY/jMM/jDD"); // تبدیل به شمسی
-
-//     setSelectedDate(miladiDate); // ذخیره تاریخ انتخاب شده
-//     onDateChange(jalaliDate); // ارسال تاریخ شمسی به والد
-//   };
-
-//   return (
-//     <div className="p-4">
-//       <h3 className="text-gray-700 text-lg mb-2">تاریخ تولد:</h3>
-//       <DateBox
-//         type="date"
-//         value={selectedDate}
-//         onValueChanged={handleDateChange}
-//         min={minDate} // حداقل تاریخ
-//         max={maxDate} // حداکثر تاریخ
-//         displayFormat="yyyy/MM/dd" // نمایش تاریخ میلادی (می‌توان سفارشی کرد)
-//         calendarOptions={{
-//           firstDayOfWeek: 6, // شروع هفته از شنبه
-//         }}
-//       />
-//       {selectedDate && (
-//         <p className="mt-4 text-gray-600">
-//           تاریخ شمسی انتخاب‌شده:{" "}
-//           <strong>{moment(selectedDate).format("jYYYY/jMM/jDD")}</strong>
-//         </p>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default BirthDatePicker;
 import React, { useState } from "react";
-import DatePicker from "react-multi-date-picker";
+import DatePicker, { Calendar } from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian"; // تقویم شمسی
 import persian_fa from "react-date-object/locales/persian_fa"; // زبان فارسی
+import { IoCalendarOutline } from "react-icons/io5"; // آیکن تقویم
 
 const BirthDatePicker = ({ onDateChange }) => {
   const [selectedDate, setSelectedDate] = useState(null);
@@ -58,7 +15,7 @@ const BirthDatePicker = ({ onDateChange }) => {
 
   return (
     <div className="p-4">
-      <h3 className="text-gray-700 text-lg mb-2">تاریخ تولد:</h3>
+      <p className="text-[#2885b9] text-lg mb-2">تاریخ تولد:</p>
       <DatePicker
         value={selectedDate}
         onChange={handleDateChange}
@@ -68,6 +25,20 @@ const BirthDatePicker = ({ onDateChange }) => {
         maxDate="1385/12/29" // حداکثر تاریخ شمسی
         format="YYYY/MM/DD" // فرمت تاریخ خروجی
         className="border border-gray-300 rounded-md p-2"
+        render={(value, openCalendar) => (
+          <div
+            className="flex items-center border border-gray-300 rounded-md px-3 py-2 cursor-pointer"
+            onClick={openCalendar}
+          >
+            <input
+              type="text"
+              value={value}
+              readOnly
+              className="w-full focus:outline-none bg-transparent"
+            />
+            <IoCalendarOutline className="text-gray-500 text-xl ml-2" />
+          </div>
+        )}
       />
       {selectedDate && (
         <p className="mt-4 text-gray-600">

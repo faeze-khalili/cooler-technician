@@ -25,4 +25,11 @@ export default {
     },
   },
   plugins: [],
+  corePlugins: {
+    preflight: true, // اطمینان از اعمال استایل‌های پایه
+  },
+  safelist: [
+    "bg-primary", "text-primary", "bg-secondary", "text-secondary", 
+    "bg-neutral", "text-neutral", "font-vazir"
+  ], // جلوگیری از حذف کلاس‌های پرکاربرد
 }

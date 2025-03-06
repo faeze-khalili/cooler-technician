@@ -95,7 +95,7 @@ import React from "react";
 import { ProgressBar } from "devextreme-react/progress-bar";
 // import { Pager } from "devextreme-react/data-grid";
 import logo from "../../assets/img/logo.png";
-import back from "../../assets/img/back2.png"
+import back from "../../assets/img/back2.webp"
 
 const Timeline = ({ title, currentStep, steps, onStepChange }) => {
   const progressPercentage = (currentStep / (steps.length - 1)) * 100;
@@ -163,9 +163,9 @@ const Timeline = ({ title, currentStep, steps, onStepChange }) => {
           <p className="text-xl font-bold text-gray-700">
             {steps[currentStep].title}
           </p>
-          <p className="text-sm text-gray-500 mt-2">
+          {/* <p className="text-sm text-gray-500 mt-2">
             {steps[currentStep].description}
-          </p>
+          </p> */}
         </div>
 
         {/* Pager

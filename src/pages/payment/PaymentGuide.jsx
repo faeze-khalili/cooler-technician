@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import PaymentTabs from "../../components/payment/PaymentTabs";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import Header from "../../components/navbar/Navbar.jsx";
@@ -6,11 +6,8 @@ import Footer from "../../components/footer/Footer.jsx";
 import Container from "../../components/container/Container.jsx";
 import PaymentSummary from "../../components/payment/PaymentSummary.jsx";
 
-import Payment3D from "../../assets/img/banner123.png";
-import Installment3D from "../../assets/img/installment-3d.png";
-
-import AOS from "aos";
-import "aos/dist/aos.css";
+import Payment3D from "../../assets/img/banner123.webp";
+import Installment3D from "../../assets/img/installment-3d.webp";
 
 import {
   AiOutlineHome,
@@ -19,13 +16,7 @@ import {
 } from "react-icons/ai";
 
 const PaymentGuide = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000, // مدت زمان انیمیشن (۱ ثانیه)
-      offset: 100, // وقتی 100px پایین بیاد، انیمیشن فعال بشه
-      once: false, // فقط یکبار اجرا بشه
-    });
-  }, []);
+ 
 
   return (
     <>
@@ -43,7 +34,7 @@ const PaymentGuide = () => {
         />
 
         <Container className="flex-grow flex flex-col gap-12 p-12 my-10  bg-blue-100">
-        <div className="w-full relative flex items-center justify-start gap-12 my-10">
+          <div className="w-full relative flex items-center justify-start gap-12 my-10">
             {/* عنوان */}
             <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
               محاسبه آنلاین هزینه های تعویض موتور کولر های فرسوده{" "}
@@ -60,13 +51,15 @@ const PaymentGuide = () => {
             className="mx-auto flex flex-col md:flex-row-reverse items-center justify-between rounded-lg p-8"
             data-aos="fade-up" // انیمیشن AOS
           >
-            
             {/* تصویر */}
             <div className="w-full max-w-md md:w-1/2 flex justify-center rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2">
               <img
                 src={Payment3D}
                 alt="پرداخت نقدی"
                 className="w-full h-auto object-contain animate-float"
+                loading="lazy"
+                width="400"
+                height="300"
               />
             </div>
             {/* متن */}
@@ -79,18 +72,17 @@ const PaymentGuide = () => {
           <div className="w-full relative flex items-center justify-start gap-12 my-10">
             {/* عنوان */}
             <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
-            راهنمای پرداخت هزینه های به صورت نقدی و اقساطی{" "}
+              راهنمای پرداخت هزینه های به صورت نقدی و اقساطی{" "}
             </h2>
             <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
 
             {/* خط عمودی کنار عنوان */}
           </div>
           <p className="text-gray-700 text-lg leading-relaxed">
-          شرایط پرداخت نقدی و اقساطی را مطالعه کرده و سپس نسبت به شیوه پرداخت
+            شرایط پرداخت نقدی و اقساطی را مطالعه کرده و سپس نسبت به شیوه پرداخت
             تصمیم گرفته و اقدامات مقتضی را اعمال نمایید. در صورت پیش آمدن هر
             گونه سوال با همکاران ما در واحد پشتیبانی تماس حاصل نمایید.
           </p>
-          
 
           {/* ✅ سکشن ۲ - متن چپ، عکس راست */}
           <div
@@ -110,6 +102,9 @@ const PaymentGuide = () => {
                 src={Installment3D}
                 alt="پرداخت اقساطی"
                 className="w-full h-auto object-contain animate-float"
+                loading="lazy"
+                width="400"
+                height="300"
               />
             </div>
           </div>

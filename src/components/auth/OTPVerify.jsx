@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import Button from "../button/ButtonCom";
+import { useNavigate } from "react-router-dom"; 
 import { AuthContext } from "../../context/AuthContext";
 import { sendOtp } from "../../services/Api";
 
-const OTPVerify = ({ phone }) => {
+const OTPVerify = ({ phone, onSuccess }) => {
   const { login } = useContext(AuthContext);
+  const navigate = useNavigate(); 
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -12,6 +14,26 @@ const OTPVerify = ({ phone }) => {
   const [timer, setTimer] = useState(90);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
+  
+   // تابع sendOtp محلی
+   const sendOtp = async (phone) => {
+    const token = localStorage.getItem("accessToken");
+    try {
+      const response = await Api.post(
+        `${API_BASE_URL}/Customer/send-verification-code`,
+        { phone },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log("📌 OTP مجدداً ارسال شد:", response.data);
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  };
 
   useEffect(() => {
     if (otp.every((digit) => digit !== "")) {
@@ -100,7 +122,7 @@ const OTPVerify = ({ phone }) => {
       return;
     }
     if (timer <= 0) {
-      setOtpError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      setError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
       return;
     }
     setLoading(true);
@@ -108,8 +130,12 @@ const OTPVerify = ({ phone }) => {
 
     try {
       await login(phone, enteredOtp);
-      navigate("/dashboard"); // ✅ هدایت خودکار بعد از ورود موفق
-    } catch {
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate("/dashboard"); // هدایت کاربر پس از ورود موفق
+      }
+        } catch {
       setAttempts(attempts + 1);
       setError("❌ کد اشتباه است.");
     } finally {

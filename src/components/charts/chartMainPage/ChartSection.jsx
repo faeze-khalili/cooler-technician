@@ -1,22 +1,27 @@
 import React from "react";
 import ChartComponent from "./ChartComponent";
-import WindLeft from "../../../assets/img/wind.png";
+import WindLeft from "../../../assets/img/wind.webp";
 import Container from "../../container/Container";
 import Button from "../../button/ButtonCom";
 
-
 const ChartSection = () => {
   return (
-    <div className="relative flex flex-col items-center justify-center my-8">
+    <div
+      className="relative flex flex-col items-center justify-center my-8"
+      data-aos="fade-up"
+    >
       {/* ابر سمت چپ */}
       <img
         src={WindLeft}
-        alt="Cloud Left"
-        className="absolute left-0 top-10 w-30 md:w-[300px] animate-float"
+        alt="Cloud Right"
+        width={250}
+        height={150}
+        loading="lazy"
+        className="hidden absolute z-[-1] right-0 bottom-10 w-30 md:w-[300px] animate-float"
       />
       <Container>
         {/* محتوای سکشن */}
-        <div className="flex flex-col gap-10 sm:flex-row-reverse items-center justify-between w-full  bg-blue-50 bg-opacity-10 backdrop-blur-md rounded-lg overflow-hidden px-6 md:px-12 py-8">
+        <div className="flex flex-col gap-20 sm:flex-row-reverse items-center justify-between w-full  bg-blue-50 bg-opacity-10 backdrop-blur-md rounded-lg overflow-hidden px-6 py-8">
           {/* بخش نمودار */}
           <div className="w-full sm:w-1/2 flex justify-center float-left">
             <ChartComponent />
@@ -34,12 +39,9 @@ const ChartSection = () => {
             <p className="font-custom text-justify text-blue-900 mb-10">
               با کولر کم‌مصرف ما، هزینه‌های برق شما به شدت کاهش پیدا می‌کند.
               نمودار سمت راست، **کاهش مصرف انرژی در طول یک سال** را نشان می‌دهد.
-            
               <br></br>
-
               با کولر کم‌مصرف ما، هزینه‌های برق شما به شدت کاهش پیدا می‌کند.
               نمودار سمت راست، **کاهش مصرف انرژی در طول یک سال** را نشان می‌دهد.
-            
             </p>
 
             <Button className="mt-3 px-4 py-2 text-blue-900 rounded-md shadow-md  transition text-sm sm:text-base float-left">
@@ -53,7 +55,10 @@ const ChartSection = () => {
       <img
         src={WindLeft}
         alt="Cloud Right"
-        className="absolute z-[-1] right-0 bottom-10 w-30 md:w-[300px] animate-float"
+        width={250}
+        height={150}
+        loading="lazy"
+        className="hidden absolute z-[-1] right-0 bottom-10 w-30 md:w-[300px] animate-float"
       />
     </div>
   );

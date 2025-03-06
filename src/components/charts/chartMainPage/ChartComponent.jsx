@@ -11,7 +11,6 @@ import Chart, {
 } from "devextreme-react/chart";
 
 const chartData = [
-  { month: "04 فروردین", energy: 100 },
   { month: "04 اردیبهشت", energy: 95 },
   { month: "04 خرداد", energy: 92 },
   { month: "04 تیر", energy: 94 },
@@ -36,7 +35,7 @@ const ChartComponent = () => {
         <ArgumentAxis
           tick={{ color: "#1E3A8A", visible: true }} // ✅ تغییر رنگ Tick
         >
-          <Label font={{ size: 12, color: "#1E3A8A" }} /> {/* تغییر رنگ متن محور */}
+          <Label font={{ size: 10, color: "#1E3A8A" }} /> {/* تغییر رنگ متن محور */}
           <Grid visible={false} />
         </ArgumentAxis>
 

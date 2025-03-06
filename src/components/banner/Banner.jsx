@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import bannerImage from "../../assets/img/banner1.png"; // تصویر اصلی
-import bannerback from "../../assets/img/1.jpg"; // پس‌زمینه
+import React, { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import bannerImage from "../../assets/img/banner1.webp"; // تصویر اصلی
+import bannerback from "../../assets/img/1.webp"; // پس‌زمینه
 import img1 from "../../assets/img/small1.png"; // تصویر کوچک ۱
 import img2 from "../../assets/img/small2.png"; // تصویر کوچک ۲
 import img3 from "../../assets/img/small3.png"; // تصویر کوچک ۳
@@ -8,30 +9,37 @@ import img4 from "../../assets/img/small4.png"; // تصویر کوچک ۴
 import ButtonCom from "../button/ButtonCom";
 import Container from "../container/Container";
 import { FaWrench, FaUser } from "react-icons/fa";
-import { Link } from "react-router-dom";
 
 const Banner = () => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const mousePos = useRef({ x: 0, y: 0 });
 
-  // تابع برای گرفتن موقعیت موس
   const handleMouseMove = (e) => {
     const { clientX, clientY } = e;
-    setMousePos({ x: clientX, y: clientY });
+    mousePos.current = { x: clientX, y: clientY };
   };
+
   return (
-    <div>
+    <>
+      {/* 🔥 Preload تصاویر پس‌زمینه و اصلی */}
+      <link rel="preload" as="image" href={bannerback} />
+      <link rel="preload" as="image" href={bannerImage} />
+
       <section
-        className="relative mt-[-100px] flex items-center justify-center py-32 px-4 sm:px-6 lg:px-8 bg-opacity-100 md:min-h-screen"
+        className="relative mt-[-100px] flex items-center justify-center py-32 px-4 sm:px-6 lg:px-8 bg-opacity-100 md:min-h-screen sm:flex"
         style={{
           backgroundImage: `url(${bannerback})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
-          loading: "lazy",
-
+          backgroundRepeat: "no-repeat",
+          minHeight: "600px",
+          width: "100%",
         }}
       >
         <Container>
-          <div className="flex flex-wrap items-center justify-between mx-auto">
+          <div
+            className="flex flex-wrap items-center justify-between mx-auto"
+            data-aos="fade-up"
+          >
             {/* متن و دکمه‌ها */}
             <div className="w-full md:w-1/2 text-center md:text-right">
               <span className="font-custom text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
@@ -41,8 +49,9 @@ const Banner = () => {
                 طرح بزرگ تعویض موتور کولرهای ارج
               </h1>
               <p className="font-custom text-gray-300 mb-8 leading-relaxed">
-                در این طرح با قیمتی باورنکردنی و به‌صورت نقد و اقساط می‌توانید اقدام به تعویض کولرهای خود نمایید.
-                با شرکت در این طرح، بازدهی کولرهای خود را افزایش داده و با قبض‌های نجومی خداحافظی می‌کنید.
+                در این طرح با قیمتی باورنکردنی و به‌صورت نقد و اقساط می‌توانید
+                اقدام به تعویض کولرهای خود نمایید. با شرکت در این طرح، بازدهی
+                کولرهای خود را افزایش داده و با قبض‌های نجومی خداحافظی می‌کنید.
               </p>
 
               {/* دکمه‌ها */}
@@ -63,56 +72,51 @@ const Banner = () => {
             </div>
 
             {/* تصویر اصلی + تصاویر کوچکتر */}
-            <div className="relative w-full md:w-1/2 flex justify-center md:justify-end mt-10 md:mt-0">
-            <div className="relative" onMouseMove={handleMouseMove}>
-            <img
+            <div
+              className="relative w-full md:w-1/2 flex justify-center md:justify-end mt-10 md:mt-0"
+              data-aos="fade-up"
+            >
+              <div className="relative" onMouseMove={handleMouseMove}>
+                <img
                   src={bannerImage}
                   alt="Main"
                   loading="lazy"
+                  width="400"
+                  height="300"
                   className="max-w-xs sm:max-w-sm md:max-w-md w-full object-cover rounded-lg"
                   style={{
-                    transform: `translate(${(mousePos.x * -0.02)}px, ${(mousePos.y * -0.02)}px)`,
+                    transform: `translate(${mousePos.current.x * -0.02}px, ${
+                      mousePos.current.y * -0.02
+                    }px)`,
                   }}
                 />
 
                 <div className="md:flex absolute inset-0 justify-center items-center">
                   <div className="w-full h-full flex justify-center items-center relative">
-                    <img
-                      src={img1}
-                      alt="Small 1"
-                      loading="lazy"
-                      className="animate-float w-20 h-20 md:w-28 md:h-28 absolute top-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[-45%]"
-                      style={{
-                        transform: `translate(${(mousePos.x * -0.02)}px, ${(mousePos.y * -0.02)}px)`,
-                      }}
-                    />
-                    <img
-                      src={img2}
-                      alt="Small 2"
-                      loading="lazy"
-                      className="animate-float w-20 h-20 md:w-28 md:h-28 absolute top-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[-50%]"
-                      style={{
-                        transform: `translate(${(mousePos.x * -0.02)}px, ${(mousePos.y * -0.02)}px)`,
-                      }}
-                    />
-                    <img
-                      src={img3}
-                      alt="Small 3"
-                      loading="lazy"
-                      className="animate-float w-20 h-20 md:w-28 md:h-28 absolute bottom-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[50%]"
-                      style={{
-                        transform: `translate(${(mousePos.x * -0.02)}px, ${(mousePos.y * -0.02)}px)`,
-                      }}
-                    />
-                    <img
-                      src={img4}
-                      alt="Small 4"
-                      loading="lazy"
-                      className="animate-float w-20 h-20 md:w-28 md:h-28 absolute bottom-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[50%]"
-                      style={{
-                        transform: `translate(${(mousePos.x * -0.2)}px, ${(mousePos.y * -0.2)}px)`,
-                      }}
-                    />
+                    {[img1, img2, img3, img4].map((img, index) => (
+                      <img
+                        key={index}
+                        src={img}
+                        alt={`Small ${index + 1}`}
+                        loading="lazy"
+                        width="112"
+                        height="112"
+                        className={`animate-float w-20 h-20 md:w-28 md:h-28 absolute ${
+                          index === 0
+                            ? "top-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[-45%]"
+                            : index === 1
+                            ? "top-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[-50%]"
+                            : index === 2
+                            ? "bottom-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[50%]"
+                            : "bottom-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[50%]"
+                        }`}
+                        style={{
+                          transform: `translate(${
+                            mousePos.current.x * -0.02
+                          }px, ${mousePos.current.y * -0.02}px)`,
+                        }}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
@@ -120,7 +124,7 @@ const Banner = () => {
           </div>
         </Container>
       </section>
-    </div>
+    </>
   );
 };
 

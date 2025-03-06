@@ -14,6 +14,7 @@ export const RepairProvider = ({ children }) => {
     birthDate: "",      // تاریخ تولد
     location: { lat: 35.6892, lng: 51.389 }, // پیش‌فرض: تهران
     address: "",        // آدرس دقیق
+    zone: "",
     coolerSelection: [], // نوع و تعداد کولرها
     totalCost: 0,       // هزینه نهایی
     paymentStatus: false, // وضعیت پرداخت

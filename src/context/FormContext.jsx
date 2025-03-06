@@ -12,6 +12,7 @@ export const FormProvider = ({ children }) => {
     otp: "",
     location: { lat: null, lng: null },
     address: "",
+    zone: "",
     birthDate: "",
     nationalCode: "",
     bondDetails: "",

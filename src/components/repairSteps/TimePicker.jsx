@@ -1,18 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import Api, { API_BASE_URL } from "../../services/Api";
 
 // داده‌های تاریخ و زمان
-const dates = [
-  { id: 1, day: "امروز", date: "۲ بهمن" },
-  { id: 2, day: "فردا", date: "۳ بهمن" },
-  { id: 3, day: "پنج‌شنبه", date: "۴ بهمن" },
-  { id: 4, day: "جمعه", date: "۵ بهمن" },
-];
-const times = ["۱۰ الی ۱۲", "۱۲ الی ۱۴", "۱۴ الی ۱۶", "۱۶ الی ۱۸", "۱۸ الی ۲۰", "۲۰ الی ۲۲"];
+// const dates = [
+//   { id: 1, day: "امروز", date: "۲ بهمن" },
+//   { id: 2, day: "فردا", date: "۳ بهمن" },
+//   { id: 3, day: "پنج‌شنبه", date: "۴ بهمن" },
+//   { id: 4, day: "جمعه", date: "۵ بهمن" },
+// ];
+// const times = ["۱۰ الی ۱۲", "۱۲ الی ۱۴", "۱۴ الی ۱۶", "۱۶ الی ۱۸", "۱۸ الی ۲۰", "۲۰ الی ۲۲"];
 
 // **اعتبارسنجی فرم با Yup**
 const schema = yup.object().shape({
@@ -34,10 +35,63 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
       selectedTime: formData.selectedTime || null,
     },
   });
-
-  // مقادیر انتخاب‌شده را مشاهده کنید
+  const [availableDates, setAvailableDates] = useState([]);
+  const [availableTimes, setAvailableTimes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const selectedDate = watch("selectedDate");
   const selectedTime = watch("selectedTime");
+
+  useEffect(() => {
+    const fetchAvailableTimeSlots = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const token = localStorage.getItem("accessToken"); 
+
+        const response = await Api.get(
+          `${API_BASE_URL}/Customer/coolers-and-cities`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        console.log("📌 داده‌های دریافتی از بک‌اند:", response.data);
+        console.log("📌 داده‌های دریافتی از بک‌اند:", response.data.availableTimeSlots);
+
+
+        const { availableTimeSlots } = response.data;
+        if (!availableTimeSlots || !Array.isArray(availableTimeSlots)) {
+          throw new Error("فرمت داده‌های دریافتی نامعتبر است!");
+        }
+
+        const formattedDates = availableTimeSlots.map((slot, index) => ({
+          id: index + 1,
+          day: slot.day, 
+          date: slot.date,
+          times: slot.times || [],
+        }));
+
+        setAvailableDates(formattedDates);
+        setLoading(false);
+      } catch (err) {
+        console.error("❌ خطا در دریافت داده‌های زمان:", err);
+        setError("مشکلی در دریافت اطلاعات زمان از سرور رخ داده است.");
+        setLoading(false);
+      }
+    };
+
+    fetchAvailableTimeSlots();
+  }, []);
+
+  // **به‌روزرسانی زمان‌های قابل انتخاب بر اساس تاریخ انتخابی**
+  useEffect(() => {
+    if (selectedDate) {
+      setAvailableTimes(selectedDate.times || []);
+    }
+  }, [selectedDate]);
 
   // **ارسال فرم و ذخیره در `formData`**
   const onSubmit = (data) => {
@@ -48,52 +102,76 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   return (
     <div className="p-4 bg-white max-w-md mx-auto h-[70vh] pb-20 shadow-md">
-      <h2 className="text-lg font-bold mb-4 text-center">چه زمانی به این سرویس نیاز دارید؟</h2>
+      <h2 className="text-lg font-bold mb-4 text-center">
+        چه زمانی به این سرویس نیاز دارید؟
+      </h2>
 
-      {/* انتخاب تاریخ */}
-      <div className="flex justify-between gap-3 mb-4">
-        {dates.map((date) => (
-          <button
-            key={date.id}
-            onClick={() => setValue("selectedDate", date)}
-            className={`w-1/4 py-2 border rounded-lg text-sm text-center ${
-              selectedDate?.id === date.id ? "bg-primary-blue text-white" : "border-gray-300"
-            }`}
-          >
-            {date.day} <br />
-            {date.date}
-          </button>
-        ))}
-      </div>
-      {/* نمایش پیام خطای تاریخ */}
-      {errors.selectedDate && (
-        <p className="text-red-500 text-xs text-center">{errors.selectedDate.message}</p>
-      )}
+      {loading ? (
+        <p className="text-center text-blue-500">⏳ در حال دریافت اطلاعات...</p>
+      ) : error ? (
+        <p className="text-center text-red-500">{error}</p>
+      ) : (
+        <>
+          {/* انتخاب تاریخ */}
+          <div className="flex justify-between gap-3 mb-4">
+            {availableDates.map((date) => (
+              <button
+                key={date.id}
+                onClick={() => setValue("selectedDate", date)}
+                className={`w-1/4 py-2 border rounded-lg text-sm text-center ${
+                  selectedDate?.id === date.id
+                    ? "bg-primary-blue text-white"
+                    : "border-gray-300"
+                }`}
+              >
+                {date.day} <br />
+                {date.date}
+              </button>
+            ))}
+          </div>
+          {/* نمایش پیام خطای تاریخ */}
+          {errors.selectedDate && (
+            <p className="text-red-500 text-xs text-center">
+              {errors.selectedDate.message}
+            </p>
+          )}
 
-      {/* انتخاب زمان */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        {times.map((time, index) => (
-          <button
-            key={index}
-            onClick={() => setValue("selectedTime", time)}
-            className={`py-2 border rounded-lg text-sm ${
-              selectedTime === time ? "bg-green-500 text-white" : "border-gray-300"
-            }`}
-          >
-            {time}
-          </button>
-        ))}
-      </div>
-      {/* نمایش پیام خطای زمان */}
-      {errors.selectedTime && (
-        <p className="text-red-500 text-xs text-center">{errors.selectedTime.message}</p>
-      )}
+          {/* انتخاب زمان */}
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {availableTimes.length > 0 ? (
+              availableTimes.map((time, index) => (
+                <button
+                  key={index}
+                  onClick={() => setValue("selectedTime", time)}
+                  className={`py-2 border rounded-lg text-sm ${
+                    selectedTime === time
+                      ? "bg-green-500 text-white"
+                      : "border-gray-300"
+                  }`}
+                >
+                  {time}
+                </button>
+              ))
+            ) : (
+              <p className="text-center text-gray-500">
+                ⏳ ابتدا یک تاریخ را انتخاب کنید.
+              </p>
+            )}
+          </div>
+          {/* نمایش پیام خطای زمان */}
+          {errors.selectedTime && (
+            <p className="text-red-500 text-xs text-center">
+              {errors.selectedTime.message}
+            </p>
+          )}
 
-      {/* نمایش زمان انتخابی */}
-      {selectedDate && selectedTime && (
-        <p className="text-center text-blue-600 font-semibold mt-3">
-          زمان انتخابی شما: {selectedDate.date} - {selectedTime}
-        </p>
+          {/* نمایش زمان انتخابی */}
+          {selectedDate && selectedTime && (
+            <p className="text-center text-blue-600 font-semibold mt-3">
+              زمان انتخابی شما: {selectedDate.date} - {selectedTime}
+            </p>
+          )}
+        </>
       )}
 
       {/* دکمه‌های کنترلی */}
@@ -110,4 +188,3 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 };
 
 export default TimePicker;
-
