@@ -8,9 +8,10 @@ import IconFeature from "../../components/IconFeature/IconFeature";
 import PromoBanner from "../../components/banner/PromoBanner";
 import CallBanner from "../../components/banner/CallBanner";
 import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection"
-import FAQSection from "../../components/FAQSection/FAQSection";
+// import FAQSection from "../../components/FAQSection/FAQSection";
 import repairman from "../../assets/img/reprep.webp";
 import FeaturesSection1 from "../../components/features1/FeaturesSection1";
+import BackToTopButton  from "../../components/button/BackToTopButton"
 
 
 
@@ -58,6 +59,7 @@ function Home() {
         {/* <FAQSection faqs={faqsData} /> */}
     
         <Footer />
+        <BackToTopButton />
       </div>
     </>
   );

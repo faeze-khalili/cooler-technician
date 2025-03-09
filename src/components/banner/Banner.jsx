@@ -2,10 +2,10 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import bannerImage from "../../assets/img/banner1.webp"; // تصویر اصلی
 import bannerback from "../../assets/img/1.webp"; // پس‌زمینه
-import img1 from "../../assets/img/small1.png"; // تصویر کوچک ۱
-import img2 from "../../assets/img/small2.png"; // تصویر کوچک ۲
-import img3 from "../../assets/img/small3.png"; // تصویر کوچک ۳
-import img4 from "../../assets/img/small4.png"; // تصویر کوچک ۴
+import img1 from "../../assets/img/small1.webp"; // تصویر کوچک ۱
+import img2 from "../../assets/img/small2.webp"; // تصویر کوچک ۲
+import img3 from "../../assets/img/small3.webp"; // تصویر کوچک ۳
+import img4 from "../../assets/img/small4.webp"; // تصویر کوچک ۴
 import ButtonCom from "../button/ButtonCom";
 import Container from "../container/Container";
 import { FaWrench, FaUser } from "react-icons/fa";

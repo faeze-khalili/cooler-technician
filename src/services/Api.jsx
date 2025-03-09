@@ -18,6 +18,18 @@ Api.interceptors.request.use((config) => {
 }, (error) => Promise.reject(error));
 
 
+// افزودن توکن در هدر درخواست‌ها (در صورت موجود بودن)
+Api.interceptors.request.use(
+  async (config) => {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 // 📌 مدیریت خودکار توکن در درخواست‌ها
 Api.interceptors.request.use(async (config) => {
   const token = localStorage.getItem("accessToken");
@@ -55,10 +67,10 @@ Api.interceptors.response.use(
           { withCredentials: true }
         );
 
-        localStorage.setItem("accessToken", response.data.accessToken);
-        originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+        localStorage.setItem("accessToken", response.data);
+        originalRequest.headers.Authorization = `Bearer ${response.data}`;
         console.log("sssssssssssssssss")
-        console.log(`${response.data.accessToken}`)
+        console.log(`${response.data}`)
         console.log("sssssssssssssssss")
         return Api(originalRequest); // ارسال مجدد درخواست با توکن جدید
       } catch (err) {
@@ -145,29 +157,59 @@ let isOtpSending = false;
 
 export const sendOtp = async (phone) => {
   if (isOtpSending) {
-    throw new Error("⏳ لطفاً منتظر بمانید. در حال ارسال OTP...");
+    throw new Error("⏳ لطفاً منتظر بمانید. در حال ارسال کد...");
   }
 
   isOtpSending = true;
   try {
-    // const response = await Api.post("/auth/send-otp", { phone });
-    return response.data;
+    const response = await Api.post(`${API_BASE_URL}/Customer/send-verification-code`, { PhoneNumber: phone },
+      {headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }}
+    );
+    return response;
   } catch (error) {
-    throw new Error("❌ خطا در ارسال OTP.");
+    throw new Error(
+      error.response?.data?.Message || "❌ خطا در ارسال کد تایید."
+    );
   } finally {
     isOtpSending = false;
   }
 };
 
-// 📌 بررسی شماره موبایل (قبلاً ثبت‌نام کرده یا نه)
-export const checkUser = async (phone) => {
+// تایید OTP و ورود یا ثبت نام (در صورت نیاز نام کاربر هم ارسال می‌شود)
+export const loginOrRegister = async ({ phone, otp, name }) => {
   try {
-    const response = await Api.post("/check-user", { phone });
-    return response.data.exists; // مقدار صحیح برگردانده شود
+    console.log("📌3 شماره ارسال‌شده به سرور:", phone);
+      console.log("📌سوم ارسال شده", otp);
+    const response = await Api.post("/Customer/login-or-register",
+       {
+      PhoneNumber: phone,
+      Code: otp,
+      FullName: name, // در صورتی که ثبت‌نام است، نام کاربر ارسال می‌شود.
+    });
+    return response.data; // انتظار می‌رود شامل accessToken و اطلاعات کاربر باشد.
   } catch (error) {
-    throw new Error("❌ خطا در بررسی شماره موبایل.");
+    throw new Error(
+      error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
+    );
   }
 };
+
+// در services/Api.jsx
+export const verifyOtp = async (phone, otp, name) => {
+  try {
+    const response = await Api.post("/Customer/login-or-register", {
+      PhoneNumber: phone,
+      Code: otp,
+      FullName: name,
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.Message || "❌ خطا در تایید کد."
+    );
+  }
+};
+
 
 // 📌 ارسال فرم
 let isSubmitting = false;

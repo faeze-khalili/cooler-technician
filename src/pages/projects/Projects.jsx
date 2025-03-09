@@ -24,6 +24,8 @@ import cost from "../../assets/img/14.png";
 import cool from "../../assets/img/cool.png";
 import Button from "../../components/button/ButtonCom.jsx";
 import MainImage from "../../assets/img/reprep.webp";
+import BackToTopButton  from "../../components/button/BackToTopButton"
+
 
 const benefit = [
   {
@@ -172,6 +174,8 @@ const Projects = () => {
         </Container>
 
         <Footer />
+        < BackToTopButton />
+
       </div>
     </>
   );

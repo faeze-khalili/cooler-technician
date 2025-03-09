@@ -15,6 +15,7 @@ import cold from "../../assets/img/cold.webp";
 import Main from "../../assets/img/mainrule.webp";
 import TimelineSection from "../../components/timeline/TimelineSection.jsx";
 import FAQSection from "../../components/FAQSection/FAQSection";
+import BackToTopButton  from "../../components/button/BackToTopButton"
 
 const faqsData = [
   {
@@ -142,6 +143,8 @@ const Rules = () => {
         </Container>
       </div>
       <Footer />
+      <BackToTopButton />
+
     </>
   );
 };

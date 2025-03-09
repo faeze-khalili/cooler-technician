@@ -508,7 +508,7 @@ import fill from "../../assets/img/fillform.png"
 
 import {
   FaMobileAlt,
-  FaCar,
+  FaUser,
   FaMapMarkerAlt,
   FaRegBuilding,
   FaMap,
@@ -517,7 +517,7 @@ import {
 
 const steps = [
   { title: "مرحله اول", description: "ثبت‌نام و ورود اطلاعات", icon: <FaMobileAlt /> },
-  { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaCar /> },
+  { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaUser /> },
   { title: "مرحله سوم", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
   { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
   { title: "مرحله پنجم", description: "انتخاب مناطق کاری", icon: <FaMap /> }, // ⬅️ اضافه شد

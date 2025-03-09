@@ -9,7 +9,7 @@ import repairman from "../../assets/img/repairman.png";
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { AuthContext } from "../../context/AuthContext";
-import { sendOtp, checkUser } from "../../services/Api";
+import { sendOtp } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
 
 const schema = yup.object().shape({
@@ -90,28 +90,29 @@ const Login = () => {
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
     console.log("📌 توکن ارسال‌شده در هدر:", token);
     try {
-      const response = await Api.post(
-        `${API_BASE_URL}/Customer/send-verification-code`,
-        { phone: data.phone },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await sendOtp(data.phone);
+
+
       console.log("📌 پاسخ کامل از سرور:", response.data);
-      if (response.data.exists) {
+
+      setError(response.Message);
+
+      if (!response.UserExist) {
         setOtpSent(true);
       } else {
-        setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
+        setTimeout(() => {
+          setError(response.Message);
+          navigate("/register");
+        }, 2000);
       }
     } catch (err) {
       console.error(
         "❌ خطا در ارسال درخواست:",
         err.response?.data || err.message
       );
-      setError("❌ مشکلی در ارتباط با سرور پیش آمد.");
-      setIsButtonDisabled(false);
+      setError(
+        err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد."
+      );
     } finally {
       setLoading(false);
     }
@@ -120,8 +121,8 @@ const Login = () => {
   const handleSuccess = () => navigate("/dashboard");
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4">
-      <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 border border-gray-200">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4 lg:justify-center">
+      <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 lg:p-8 border border-gray-200 h">
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">
           ورود به حساب
         </h1>
@@ -133,12 +134,13 @@ const Login = () => {
         <h2 className="text-xl font-bold mb-4 text-gray-700 text-center">
           ورود همکاران
         </h2>
-
         {!otpSent ? (
           <form
             onSubmit={handleSubmit(checkAndSendOtp)}
             className="w-full flex flex-col"
           >
+            <p className="p-6 text-blue-900">لطفا شماره موبایل خود را وارد کنید</p>
+
             {/* فیلد شماره موبایل */}
             <InputComponent
               type="tel"
@@ -162,7 +164,7 @@ const Login = () => {
               />
               <label className="text-gray-700 text-sm">
                 با{" "}
-                <a href="/terms" className="text-blue-600 hover:underline">
+                <a href="/rules" className="text-blue-600 hover:underline">
                   شرایط و قوانین
                 </a>{" "}
                 موافقم.

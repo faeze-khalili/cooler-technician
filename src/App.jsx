@@ -6,9 +6,9 @@ import Providers from "./Providers.jsx";
 import ProtectedRoute from "./components/protectedRoute/ProtectedRoute"; 
 import PageLoader from "./components/spinner/PageLoader";
 import GlobalLoader from "./components/spinner/GlobalLoader";
+import ScrollToTop from "./services/ScrollToTop.jsx"
 
 
-// ✅ Lazy Loading برای صفحات سنگین
 const Home = lazy(() => import("./pages/home/Home"));
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
@@ -19,6 +19,8 @@ const DashboardRoutes = lazy(() => import("./DashboardRoutes"));
 const Rules = lazy(() => import("./pages/rules/Rules"));
 const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide.jsx"));
 const Projects = lazy(() => import("./pages/projects/Projects.jsx"));
+const NotFound = lazy(() => import("./pages/notFound/NotFound.jsx"));
+
 
 function App() {
 
@@ -28,8 +30,11 @@ function App() {
 
   return (
     <Providers>
+      <ScrollToTop />
       <GlobalLoader />
-      <Suspense fallback={<div className="text-center text-lg py-10">⏳ لـودینـگ...</div>}>
+      <Suspense 
+      fallback={<PageLoader />}
+      >
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/repair" element={<RepairForm />} />
@@ -50,10 +55,10 @@ function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<NotFound />} /> 
+
         </Routes>
       </Suspense>
-      <GlobalLoader />
     </Providers>
   );
 }

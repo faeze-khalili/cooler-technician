@@ -135,7 +135,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   return (
     <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[80vh]">
-      <p className="mb-4">لطفاً لوکیشن خود را انتخاب کنید:</p>
+      {/* <p className="mb-4">لطفاً لوکیشن خود را انتخاب کنید:</p> */}
 
       {/* نقشه */}
       <div className="flex justify-center">
