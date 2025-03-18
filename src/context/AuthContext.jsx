@@ -13,28 +13,24 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // تابع ورود کاربر با OTP
-  const login = async (phone, otp, name = "") => {
-    // if (process.env.NODE_ENV === "development") {
-    //   console.log("📢 حالت تست: ورود فیک انجام شد!");
-    //   setUser({ id: 1, name: "کاربر تستی", phone });
-    //   navigate("/dashboard");
-    //   return;
-    // }
-    
+  const login = async (phone, otp) => {
     try {
       console.log("📌 مرحله دوم شماره ارسال‌شده به سرور:", phone);
-      console.log("📌  مرحله دومه", otp);
-      const data = await loginOrRegister({ phone, otp, name });
-      console.log("✅ ورود موفق، اطلاعات کاربر:", response.data.user);
+      console.log("📌 مرحله دوم: OTP", otp);
+      const data = await loginOrRegister({ phone, otp });
+      console.log("✅ ورود موفق، اطلاعات کاربر:", data.user);
       setUser(data.user);
       localStorage.setItem("accessToken", data.accessToken);
-      Api.defaults.headers.Authorization = `Bearer ${data.accessToken}`; 
+      Api.defaults.headers.Authorization = `Bearer ${data.accessToken}`;
       navigate("/dashboard");
     } catch (error) {
       console.error("❌ خطا در ورود:", error.response?.data?.message || error.message);
       throw new Error("ورود ناموفق بود.");
     }
   };
+  
+
+  
 
   useEffect(() => {
     // می‌توان یک توکن مهمان دریافت کرد یا وضعیت ورود کاربر را بررسی نمود.
@@ -48,8 +44,8 @@ export const AuthProvider = ({ children }) => {
       console.log("🔄 درخواست توکن مهمان (قبلی نامعتبر بود)...");
       try {
         const response = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
-          UserName: "AdminAPI",
-          Password: "123456",
+          UserName: "09216083209",
+          Password: "",
         });
         console.log("✅ توکن مهمان دریافت شد:", response.data);
         localStorage.setItem("accessToken", response.data);

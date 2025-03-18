@@ -6,20 +6,17 @@ const RepairContext = createContext();
 // ارائه‌دهنده کانتکست
 export const RepairProvider = ({ children }) => {
   const [repairData, setRepairData] = useState({
-    phone: "",          // شماره موبایل
-    otp: "",            // کد تأیید پیامکی
-    firstName: "",      // نام
-    lastName: "",       // نام خانوادگی
-    nationalCode: "",   // کد ملی
-    birthDate: "",      // تاریخ تولد
-    location: { lat: 35.6892, lng: 51.389 }, // پیش‌فرض: تهران
-    address: "",        // آدرس دقیق
+    phone: "",          
+    fullName: "",            
+    location: { lat: 35.6892, lng: 51.389 }, 
+    address: "",       
     zone: "",
-    coolerSelection: [], // نوع و تعداد کولرها
-    totalCost: 0,       // هزینه نهایی
-    paymentStatus: false, // وضعیت پرداخت
-    selectedDate: null, // تاریخ سرویس
-    selectedTime: null, // بازه زمانی سرویس
+    totalCost: 0,       
+    paymentStatus: false,
+    CityId: null,  // 🔹 مقدار شهر
+    LocationId: null,  // 🔹 مقدار `LocationId`
+    coolerSelection: [], 
+    selectedTimeSlots: [], // بازه‌های زمانی انتخاب‌شده
   });
 
   // تابع برای به‌روزرسانی داده‌ها
@@ -45,10 +42,8 @@ export const RepairProvider = ({ children }) => {
 // هوک برای استفاده از کانتکست
 export const useRepairContext = () => {
   const context = useContext(RepairContext);
-
   if (!context) {
     throw new Error("useRepairContext باید در RepairProvider استفاده شود.");
   }
-
   return context;
 };

@@ -9,7 +9,7 @@ import { sendOtp } from "../../services/Api";
 const OTPVerify = ({ phone, onSuccess }) => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [otp, setOtp] = useState(["", "", "", ""]);
+  const [otp, setOtp] = useState(["", "", "", "",""]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [attempts, setAttempts] = useState(0);
@@ -42,7 +42,7 @@ const OTPVerify = ({ phone, onSuccess }) => {
     newOtp[index] = value;
     setOtp(newOtp);
 
-    if (value && index < 3) {
+    if (value && index < 4) {
       inputsRef.current[index + 1]?.focus();
     }
 
@@ -115,27 +115,34 @@ const OTPVerify = ({ phone, onSuccess }) => {
       setError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
       return;
     }
+    if (otp.join("").length !== 5) {
+      setError("❌ کد باید دقیقاً ۵ رقمی باشد.");
+      return;
+    }
+    
     setLoading(true);
     setError(null);
-
+    
     try {
       console.log("📌 شماره ارسال‌شده به سرور:", phone);
       console.log("📌 otpارسال شده", enteredOtp);
-
-      const response = await login(phone, enteredOtp);
-
-      if (userExists) {
+      
+      try {
+        await login(phone, enteredOtp);
         onSuccess?.();
-      } else {
-        navigate("/dashboard"); // هدایت کاربر پس از ورود موفق
+      } catch (err) {
+        setAttempts(attempts + 1);
+        setError("❌ کد اشتباه است.");
       }
-    } catch {
+      
+    } catch (err) {
       setAttempts(attempts + 1);
       setError("❌ کد اشتباه است.");
     } finally {
       setLoading(false);
     }
   };
+  
 
   return (
     <div className="flex flex-col items-center">

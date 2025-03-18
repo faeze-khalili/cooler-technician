@@ -15,16 +15,10 @@ const FinalSubmit = ({ onPrevious }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-  const [imageUrl, setImageUrl] = useState(null);
 
-  // ⬇️ نمایش پیش‌نمایش تصویر سفته
   useEffect(() => {
-    if (formData?.safteImage && formData.safteImage instanceof File) {
-      const url = URL.createObjectURL(formData.safteImage);
-      setImageUrl(url);
-      return () => URL.revokeObjectURL(url);
-    }
-  }, [formData.safteImage]);
+    console.log("📌 اطلاعات ذخیره شده در فرم کانتکست:", formData);
+  }, [formData]);
   console.log("📌 مناطق کاری انتخاب‌شده:", formData.regions);
 
 
@@ -107,20 +101,6 @@ const FinalSubmit = ({ onPrevious }) => {
           <tr>
             <td className="border px-3 py-2 font-semibold">آدرس</td>
             <td className="border px-3 py-2">{formData.address}</td>
-          </tr>
-          <tr>
-            <td className="border px-3 py-2 font-semibold">تصویر سفته</td>
-            <td className="border px-3 py-2">
-              {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  alt="Uploaded Safte Image"
-                  className="w-16 h-16 object-cover rounded-lg shadow-md"
-                />
-              ) : (
-                "تصویری آپلود نشده است"
-              )}
-            </td>
           </tr>
         </tbody>
       </table>

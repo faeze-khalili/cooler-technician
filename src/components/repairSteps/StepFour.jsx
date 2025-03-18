@@ -245,7 +245,8 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
     const selectedCoolers = availableCoolers
       .filter((cooler) => data.coolerCounts[cooler.Id] > 0)
       .map((cooler) => ({
-        size: cooler.Model, // در اینجا از Model به عنوان سایز استفاده شده
+        Id: cooler.Id,  // ✅ ذخیره `Id` کولر
+        Model: cooler.Model, // در اینجا از Model به عنوان سایز استفاده شده
         brand: cooler.Brand,
         count: data.coolerCounts[cooler.Id],
         price: cooler.Price,
@@ -316,10 +317,10 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
       )}
 
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-        <Button type="button" onClick={onPrevious} className="rounded w-[45%]">
+        <Button type="button" onClick={onPrevious} className="rounded w-[45%] border-blue-600">
           <FaArrowRight /> مرحله قبل
         </Button>
-        <Button type="submit" onClick={handleSubmit(onSubmit)} className="rounded w-[45%]">
+        <Button type="submit" onClick={handleSubmit(onSubmit)} className="rounded w-[45%] border-blue-600">
           مرحله بعدی <FaArrowLeft />
         </Button>
       </div>

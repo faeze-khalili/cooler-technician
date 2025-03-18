@@ -159,7 +159,7 @@ const Timeline = ({ title, currentStep, steps, onStepChange }) => {
         </div>
 
         {/* توضیحات مرحله فعلی */}
-        <div className="mt-6 p-4 text-center border-b-2 border-primary-blue rounded-xl w-[50%] mx-auto">
+        <div className="mt-6 p-4 text-center border-b-2 ">
           <p className="text-xl font-bold text-gray-700">
             {steps[currentStep].title}
           </p>

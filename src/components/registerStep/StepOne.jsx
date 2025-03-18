@@ -3,30 +3,34 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
-import { sendOtp } from "../../services/Api";
+import { sendOtp, loginOrRegisterT } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-
-const schema = yup.object().shape({
-  phone: yup
-    .string()
-    .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شده و 11 رقم باشد.")
-    .required("وارد کردن شماره موبایل اجباری است."),
-});
 
 const StepOne = ({ onNext, formData, updateFormData }) => {
   const { login } = useContext(AuthContext);
   const [otpSent, setOtpSent] = useState(false); // وضعیت ارسال OTP
   const [loading, setLoading] = useState(false); // وضعیت لودینگ
   const [error, setError] = useState(null); // پیام خطا
-  const [otp, setOtp] = useState(["", "", "", ""]); // آرایه برای ۴ رقم OTP
+  const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpError, setOtpError] = useState(""); // خطا در تایید OTP
   const [timer, setTimer] = useState(120); // تایمر برای OTP
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
+
+  const schema = yup.object().shape({
+    fullName: yup
+      .string()
+      .required("وارد کردن نام و نام خانوادگی اجباری است")
+      .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
+    phone: yup
+      .string()
+      .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شده و 11 رقم باشد.")
+      .required("وارد کردن شماره موبایل اجباری است."),
+  });
 
   // تنها یک useEffect برای نظارت بر تکمیل OTP (تکرار حذف شده)
   useEffect(() => {
@@ -40,11 +44,22 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm({
-    defaultValues: { phone: formData.phone || "" },
+    defaultValues: {
+      phone: formData.phone || "",
+      fullName: formData.fullName || "",
+    },
     resolver: yupResolver(schema),
   });
+
+  useEffect(() => {
+    if (formData.phone) {
+      console.log("✅ Setting phone value from formData:", formData.phone);
+      setValue("phone", formData.phone);
+    }
+  }, [formData.phone]);
 
   // مدیریت تایمر OTP
   useEffect(() => {
@@ -56,36 +71,80 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     } else if (timer === 0) {
       setResendDisabled(false); // دکمه ارسال مجدد فعال شود
       setIsTimerActive(false);
-      setOtp(["", "", "", ""]); // پاک کردن OTP برای دریافت کد جدید
+      setOtp(["", "", "", "", ""]);
     }
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
 
   // ارسال OTP اولیه
-  const handleSendOtp = async (data) => {
-    if (!data.phone) {
-      setError("شماره موبایل الزامی است!");
-      return;
-    }
+  // const handleSendOtp = async (data) => {
+  //   const phoneNumber = getValues("phone") || formData.phone;
+  //   if (!phoneNumber) {
+  //     setError("شماره موبایل الزامی است!");
+  //     return;
+  //   }
 
-    if (resendDisabled && isTimerActive) {
-      setError("⏳ لطفاً تا پایان تایمر صبر کنید.");
+  //   if (resendDisabled && isTimerActive) {
+  //     setError("⏳ لطفاً تا پایان تایمر صبر کنید.");
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   setError(null);
+
+  //   try {
+  //     const response = await sendOtp(data.phone);
+  //     console.log("OTP sent response:", response.data);
+  //     updateFormData("phone", data.phone);
+  //     setOtpSent(true);
+  //     setTimer(90);
+  //     setResendDisabled(true);
+  //     setIsTimerActive(true);
+  //   } catch {
+  //     setError("❌ خطا در ارسال پیامک OTP.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const handleSendOtp = async (data) => {
+    const phoneNumber = getValues("phone") || formData.phone;
+    console.log("🚀 شماره موبایل دریافت‌شده:", phoneNumber);
+    const fullName = getValues("fullName") || formData.fullName;
+
+    if (!phoneNumber) {
+      setError("شماره موبایل الزامی است!");
       return;
     }
 
     setLoading(true);
     setError(null);
 
+   if (process.env.NODE_ENV === "development") {
+    console.log("📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:", phoneNumber);
+    setOtpSent(true);
+    setTimer(90);
+    setResendDisabled(true);
+    setIsTimerActive(true);
+    setLoading(false);
+    return;
+  }
+
     try {
-      const response = await sendOtp(data.phone);
-      console.log("OTP sent response:", response.data);
-      updateFormData("phone", data.phone);
+      console.log("📢 در حال ارسال OTP به:", phoneNumber);
+      const response = await sendOtp(phoneNumber);
+
+      console.log("✅ OTP ارسال شد:", response);
+      updateFormData("phone", phoneNumber);
+      updateFormData("fullName", fullName);
+
       setOtpSent(true);
       setTimer(90);
       setResendDisabled(true);
       setIsTimerActive(true);
-    } catch {
-      setError("❌ خطا در ارسال پیامک OTP.");
+    } catch (err) {
+      console.error("❌ خطا در ارسال کد:", err.response?.data || err.message);
+      setError("❌ خطا در ارسال پیامک.");
     } finally {
       setLoading(false);
     }
@@ -131,8 +190,13 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
       return;
     }
 
-    if (otp.includes("")) {
-      setOtpError("لطفاً کد کامل را وارد کنید.");
+    if (!enteredOtp || enteredOtp.length !== 5) {
+      setOtpError("❌ کد تأیید باید ۵ رقم باشد.");
+      return;
+    }
+    const fullName = getValues("fullName") || formData.fullName;
+    if (!fullName) {
+      setOtpError("❌ نام و نام خانوادگی الزامی است.");
       return;
     }
 
@@ -152,7 +216,11 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     }
 
     try {
-      await login(formData.phone, enteredOtp);
+      await loginOrRegisterT({
+        phone: formData.phone,
+        otp: enteredOtp,
+        name: fullName, // ✅ ارسال مقدار درست
+      });
       updateFormData("phone", formData.phone);
       onNext();
     } catch {
@@ -167,15 +235,23 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
     setResendDisabled(true);
     setTimer(90);
     setOtpError("");
+    const phoneNumber = getValues("phone") || formData.phone;
+    if (!phoneNumber) {
+      setOtpError("❌ شماره موبایل یافت نشد. لطفاً دوباره وارد کنید.");
+      return;
+    }
     try {
-      const response = await sendOtp(formData.phone);
+      const response = await sendOtp(phoneNumber);
       console.log("OTP resent response:", response);
       if (response.Message) {
         setOtpError(response.Message);
       }
       setIsTimerActive(true);
     } catch (err) {
-      console.error("❌ خطا در ارسال مجدد کد:", err.response?.data || err.message);
+      console.error(
+        "❌ خطا در ارسال مجدد کد:",
+        err.response?.data || err.message
+      );
       setOtpError("❌ خطا در ارسال مجدد کد.");
       setResendDisabled(false);
     }
@@ -191,27 +267,55 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
         )}
 
         {!otpSent ? (
-          <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-4">
+          <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-8">
+            <InputComponent
+              type="text"
+              placeholder="نام و نام خانوادگی"
+              label="نام و نام خانوادگی"
+              {...register("fullName", {
+                onChange: (e) => updateFormData("fullName", e.target.value),
+              })}
+              className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500"
+            />
+            {errors.fullName && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.fullName.message}
+              </p>
+            )}
+
             <InputComponent
               type="tel"
               placeholder="شماره موبایل"
               label="شماره تماس"
-              {...register("phone")}
-              className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
+              {...register("phone", {
+                onChange: (e) => updateFormData("phone", e.target.value), // مقدار فرم را آپدیت کن
+              })}
+              className="w-full border border-gray-300 rounded m-4 mt-4 py-2 px-3 focus:border-blue-500"
             />
             {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+              <p className="text-red-500 text-sm mt-1">
+                {errors.phone.message}
+              </p>
             )}
+
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
               <Button
-                className="rounded w-[45%]"
+                className="rounded w-[45%] border-blue-600"
                 onClick={() => (window.location.href = "/")}
               >
                 <FaArrowRight />
                 صفحه اصلی
               </Button>
-              <Button type="submit" className="rounded w-[45%]" disabled={loading}>
-                {loading ? <ClipLoader size={20} color="#000123" /> : "ارسال کد"}
+              <Button
+                type="submit"
+                className="rounded w-[45%] border-blue-600"
+                disabled={loading}
+              >
+                {loading ? (
+                  <ClipLoader size={20} color="#000123" />
+                ) : (
+                  "ارسال کد"
+                )}
                 <FaArrowLeft />
               </Button>
             </div>
@@ -219,7 +323,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
         ) : (
           <div className="space-y-4">
             <div className="flex gap-2 justify-center otp-container">
-              {otp.map((digit, index) => (
+              {otp.slice(0, 5).map((digit, index) => (
                 <input
                   key={index}
                   type="text"
@@ -236,14 +340,16 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                 />
               ))}
             </div>
-            {otpError && <p className="text-red-500 text-sm mt-2">{otpError}</p>}
+            {otpError && (
+              <p className="text-red-500 text-sm mt-2">{otpError}</p>
+            )}
             {/* دکمه‌های OTP */}
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex flex-col gap-3">
               <div className="flex justify-between gap-4">
-              {timer > 0 ? (
+                {timer > 0 ? (
                   <>
                     <Button
-                      className="rounded w-[45%]"
+                      className="rounded w-[45%] border-blue-600"
                       onClick={() => (window.location.href = "/")}
                     >
                       <FaArrowRight />
@@ -251,15 +357,22 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
                     </Button>
                     <Button
                       onClick={() => handleVerify(otp.join(""))}
-                      className="rounded w-[45%]"
+                      className="rounded w-[45%] border-blue-600"
                       disabled={loading || timer <= 0}
                     >
-                      {loading ? <ClipLoader size={20} color="#000123" /> : "تأیید کد"}
+                      {loading ? (
+                        <ClipLoader size={20} color="#000123" />
+                      ) : (
+                        "تأیید کد"
+                      )}
                       <FaArrowLeft />
                     </Button>
                   </>
                 ) : (
-                  <Button onClick={handleResendOtp} className="rounded w-full text-blue-500 underline">
+                  <Button
+                    onClick={handleResendOtp}
+                    className="rounded w-full text-blue-500 underline border-blue-600"
+                  >
                     ارسال مجدد کد
                   </Button>
                 )}

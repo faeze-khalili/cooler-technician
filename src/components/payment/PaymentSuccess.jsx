@@ -110,14 +110,14 @@ const PaymentSuccess = () => {
         </p>
 
         {/* نمایش اطلاعات ثبت‌شده */}
-        <div className="bg-gray-50 p-4 rounded-lg shadow-inner text-gray-800 text-right text-sm border border-gray-200">
+        {/* <div className="bg-gray-50 p-4 rounded-lg shadow-inner text-gray-800 text-right text-sm border border-gray-200">
           <p><span className="font-semibold"> نام و نام خانوادگی:</span> {formData.firstName} {formData.lastName}</p>
           <p><span className="font-semibold"> شماره تماس:</span> {formData.phone}</p>
           <p><span className="font-semibold"> آدرس:</span> {formData.address}</p>
           <p><span className="font-semibold">زمان انتخابی شما:</span> <span className="text-blue-600 font-semibold">{formData.selectedTime}</span></p>
           {/* <p><span className="font-semibold"> کولر انتخابی:</span> {formData.coolerType}</p> */}
-          <p><span className="font-semibold"> مبلغ پرداخت شده:</span> <span className="text-green-600 font-bold">{formData.totalPrice?.toLocaleString()} تومان</span></p>
-        </div>
+          {/* <p><span className="font-semibold"> مبلغ پرداخت شده:</span> <span className="text-green-600 font-bold">{formData.totalPrice?.toLocaleString()} تومان</span></p>
+        </div> */} 
 
         {/* پیام تکمیلی */}
         <p className="text-sm text-gray-500 mt-4">

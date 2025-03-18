@@ -89,7 +89,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
       {/* دکمه‌های کنترل */}
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
       <Button
-          className="rounded w-[45%]"
+          className="rounded w-[45%] border-blue-600"
           onClick={onPrevious}
 
           >
@@ -98,7 +98,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
         </Button>
         <Button
           onClick={handleSubmit} // ذخیره اطلاعات و انتقال به مرحله بعد
-          className={`rounded w-[45%] ${
+          className={`rounded w-[45%] border-blue-600 ${
             loading
               // ? "bg-gray-400 text-gray-700 cursor-not-allowed"
               // : "bg-green-500 text-white hover:bg-green-600"

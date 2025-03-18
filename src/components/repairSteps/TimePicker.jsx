@@ -48,7 +48,7 @@
 //       setError(null);
 
 //       try {
-//         const token = localStorage.getItem("accessToken"); 
+//         const token = localStorage.getItem("accessToken");
 
 //         const response = await Api.get(
 //           `${API_BASE_URL}/Customer/coolers-and-cities`,
@@ -61,7 +61,6 @@
 //         console.log("📌 داده‌های دریافتی از بک‌اند:", response.data);
 //         console.log("📌 داده‌های دریافتی از بک‌اند:", response.data.availableTimeSlots);
 
-
 //         const { availableTimeSlots } = response.data;
 //         if (!availableTimeSlots || !Array.isArray(availableTimeSlots)) {
 //           throw new Error("فرمت داده‌های دریافتی نامعتبر است!");
@@ -69,7 +68,7 @@
 
 //         const formattedDates = availableTimeSlots.map((slot, index) => ({
 //           id: index + 1,
-//           day: slot.day, 
+//           day: slot.day,
 //           date: slot.date,
 //           times: slot.times || [],
 //         }));
@@ -199,15 +198,22 @@ import Api, { API_BASE_URL } from "../../services/Api";
 // اعتبارسنجی فرم: تنها فیلد selectedTimeSlot مورد نیاز است.
 const schema = yup.object().shape({
   selectedTimeSlot: yup
-    .object()
-    .required("لطفاً یک زمان انتخاب کنید."),
+    .array()
+    .of(yup.object())
+    .min(1, "لطفاً حداقل یک زمان انتخاب کنید."),
 });
 
 const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
-      selectedTimeSlot: formData.selectedTimeSlot || null,
+      selectedTimeSlot: formData.selectedTimeSlot || [],
     },
   });
 
@@ -248,11 +254,29 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   const selectedTimeSlot = watch("selectedTimeSlot");
 
+  const handleToggleTimeSlot = (slot) => {
+    const currentSelections = watch("selectedTimeSlot") || [];
+    const alreadySelected = currentSelections.some((s) => s.Id === slot.Id);
+    if (alreadySelected) {
+      // حذف زمان انتخاب شده
+      const newSelections = currentSelections.filter((s) => s.Id !== slot.Id);
+      setValue("selectedTimeSlot", newSelections);
+    } else {
+      // اضافه کردن زمان جدید به انتخاب‌ها
+      setValue("selectedTimeSlot", [...currentSelections, slot]);
+    }
+  };
+
   // ارسال فرم: ذخیره مقدار انتخاب شده و رفتن به مرحله بعدی.
+ 
   const onSubmit = (data) => {
-    updateFormData("selectedTimeSlot", data.selectedTimeSlot);
+    const timeSlotIds = data.selectedTimeSlot
+      .map((slot) => slot?.Id)
+      .filter((id) => id != null);
+    updateFormData("AvailableTimeSlotIds", timeSlotIds);
     onNext();
   };
+  
 
   return (
     <div className="p-4 bg-white max-w-md mx-auto h-[70vh] pb-20 shadow-md">
@@ -271,20 +295,19 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
               timeSlots.map((slot) => (
                 <button
                   key={slot.Id}
-                  onClick={() => setValue("selectedTimeSlot", slot)}
+                  onClick={() => handleToggleTimeSlot(slot)}
                   className={`py-2 border rounded-lg text-sm text-center ${
-                    selectedTimeSlot?.Id === slot.Id
-                      ? "bg-green-500 text-white"
-                      : "border-gray-300"
+                    selectedTimeSlot &&
+                    selectedTimeSlot.some((s) => s.Id === slot.Id)
+                      ? "bg-blue-500 text-white"
+                      : "border-blue-500"
                   }`}
                 >
                   {slot.TimeRange}
                 </button>
               ))
             ) : (
-              <p className="text-center text-gray-500">
-                ⏳ زمانی موجود نیست.
-              </p>
+              <p className="text-center text-gray-500">⏳ زمانی موجود نیست.</p>
             )}
           </div>
           {errors.selectedTimeSlot && (
@@ -292,9 +315,10 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
               {errors.selectedTimeSlot.message}
             </p>
           )}
-          {selectedTimeSlot && (
+          {selectedTimeSlot && selectedTimeSlot.length > 0 && (
             <p className="text-center text-blue-600 font-semibold mt-3">
-              زمان انتخابی شما: {selectedTimeSlot.TimeRange}
+              زمان‌های انتخابی شما:{" "}
+              {selectedTimeSlot.map((s) => s.TimeRange).join(", ")}
             </p>
           )}
         </>
@@ -302,10 +326,16 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 
       {/* دکمه‌های کنترلی */}
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-        <Button onClick={onPrevious} className="rounded sm:w-auto">
+        <Button
+          onClick={onPrevious}
+          className="rounded sm:w-auto border-blue-600"
+        >
           <FaArrowRight /> مرحله قبل
         </Button>
-        <Button onClick={handleSubmit(onSubmit)} className="rounded sm:w-auto">
+        <Button
+          onClick={handleSubmit(onSubmit)}
+          className="rounded sm:w-auto border-blue-600"
+        >
           مرحله بعدی <FaArrowLeft />
         </Button>
       </div>

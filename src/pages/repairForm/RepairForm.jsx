@@ -397,12 +397,12 @@
 
 import React, { useState } from "react";
 import Timeline from "../../components/registerStep/Timeline";
-import StepOne from "../../components/registerStep/StepOne";
+import StepOneT from "../../components/repairSteps/StepOneT";
 import StepTwo from "../../components/registerStep/StepTwo";
 import StepThree from "../../components/registerStep/StepThree";
 import StepFour from "../../components/repairSteps/StepFour";
 import StepFive from "../../components/repairSteps/StepFive";
-import FinalSubmit from "../../components/registerStep/FinalSubmit";
+import FinalSubmit from "../../components/registerStep/FinalSubmitSummary";
 import PaymentSuccess from "../../components/repairSteps/PaymentSucces";
 import TimePicker from "../../components/repairSteps/TimePicker";
 import Summary from "../../components/repairSteps/Summary";
@@ -429,11 +429,6 @@ const steps = [
     title: "ورود موبایل",
     description: "شماره موبایل را وارد کنید",
     icon: <FaMobileAlt />,
-  },
-  {
-    title: "اطلاعات شخصی",
-    description: "نام، نام خانوادگی و کد ملی",
-    icon: <FaUser />,
   },
   {
     title: "انتخاب لوکیشن",
@@ -488,21 +483,21 @@ const RepairForm = () => {
         {/* نمایش کامپوننت مربوط به هر مرحله */}
         <div className="mt-0">
           {currentStep === 0 && (
-            <StepOne
+            <StepOneT
               onNext={handleNext}
               formData={repairData}
               updateFormData={updateRepairData}
             />
           )}
-          {currentStep === 1 && (
+          {/* {currentStep === 1 && (
             <StepTwo
               onNext={handleNext}
               onPrevious={handlePrevious}
               formData={repairData}
               updateFormData={updateRepairData}
             />
-          )}
-          {currentStep === 2 && (
+          )} */}
+          {currentStep === 1 && (
             <StepThree
               onNext={handleNext}
               onPrevious={handlePrevious}
@@ -510,7 +505,7 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
-          {currentStep === 3 && (
+          {currentStep === 2 && (
             <StepFour
               onNext={handleNext}
               onPrevious={handlePrevious}
@@ -518,7 +513,7 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
-          {currentStep === 4 && (
+          {currentStep === 3 && (
             <TimePicker
               onNext={handleNext}
               onPrevious={handlePrevious}
@@ -526,7 +521,7 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
-          {currentStep === 5 && (
+          {currentStep === 4 && (
             <StepFive
               onNext={handleNext}
               onPrevious={handlePrevious}

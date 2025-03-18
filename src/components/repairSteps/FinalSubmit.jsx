@@ -50,7 +50,7 @@ const FinalSubmit = ({ onNext }) => {
       <p className="text-gray-600">مبلغ نهایی: <strong>{formData.totalPrice} تومان</strong></p>
 
       <div className="flex justify-between mt-8">
-        <Button onClick={handlePayment} disabled={loading} className="bg-green-500 text-white">
+        <Button onClick={handlePayment} disabled={loading} className="border-blue-600 text-white">
           {loading ? "در حال پردازش..." : "پرداخت و ادامه"}
         </Button>
       </div>

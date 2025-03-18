@@ -498,12 +498,13 @@ import { useFormContext } from "../../context/FormContext";
 import { useNavigate } from "react-router-dom";
 import fillform from "../../assets/img/backform.jpg";
 import Timeline from "../registerStep/Timeline";
-import StepOne from "../registerStep/StepOne";
+import StepOne from "../registerStep/StepOneInfo";
 import StepTwo from "../registerStep/StepTwo";
 import StepThree from "../registerStep/StepThree";
 import StepFour from "../registerStep/StepFour";
 import StepFive from "../registerStep/StepFive"; // ⬅️ اضافه شد
-import FinalSubmit from "../registerStep/FinalSubmit";
+import FinalSubmit from "../registerStep/FinalSubmitSummary";
+import OtpSubmit from "../registerStep/FinalSubmitOTP";
 import fill from "../../assets/img/fillform.png"
 
 import {
@@ -517,11 +518,13 @@ import {
 
 const steps = [
   { title: "مرحله اول", description: "ثبت‌نام و ورود اطلاعات", icon: <FaMobileAlt /> },
-  { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaUser /> },
-  { title: "مرحله سوم", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
-  { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
-  { title: "مرحله پنجم", description: "انتخاب مناطق کاری", icon: <FaMap /> }, // ⬅️ اضافه شد
-  { title: "پایان", description: "فرایند با موفقیت به پایان رسید!", icon: <FaCheckCircle /> },
+  // { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaUser /> },
+  { title: "مرحله دوم", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
+  // { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
+  { title: "مرحله سوم", description: "انتخاب مناطق کاری", icon: <FaMap /> }, // ⬅️ اضافه شد
+  { title: "اعتبار سنجی", description: "شماره همراه", icon: <FaCheckCircle /> },
+  { title: "اعتبار سنجی", description: "شماره همراه", icon: <FaCheckCircle /> },
+
 ];
 
 const Register = () => {
@@ -553,11 +556,13 @@ const Register = () => {
         <div className="flex justify-center items-center mt-0">
           <div className="w-full md:w-1/2">
             {currentStep === 0 && <StepOne onNext={handleNext} formData={formData} updateFormData={updateFormData} mode="register" />}
-            {currentStep === 1 && <StepTwo onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
-            {currentStep === 2 && <StepThree onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
-            {currentStep === 3 && <StepFour onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
-            {currentStep === 4 && <StepFive onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />} 
-            {currentStep === 5 && <FinalSubmit onPrevious={handlePrevious}  />}
+            {/* {currentStep === 1 && <StepTwo onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />} */}
+            {currentStep === 1 && <StepThree onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />}
+            {/* {currentStep === 2 && <StepFour onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />} */}
+            {currentStep === 2 && <StepFive onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData} />} 
+            {currentStep === 3 && <FinalSubmit onNext={handleNext} onPrevious={handlePrevious} formData={formData} updateFormData={updateFormData}  />}
+            {currentStep === 4 && <OtpSubmit onPrevious={handlePrevious}  />}
+
           </div>
           {/* <img src={repairmanRegister} alt="تصویر تعمیرات" className="hidden md:block w-1/4 h-auto object-cover rounded-lg shadow-lg" /> */}
         </div>

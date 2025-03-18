@@ -6,19 +6,15 @@ const FormContext = createContext();
 
 export const FormProvider = ({ children }) => {
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    phone: "",
-    otp: "",
-    location: { lat: null, lng: null },
-    address: "",
+    phone: "",          
+    fullName: "",            
+    location: { lat: 35.6892, lng: 51.389 }, 
+    address: "",       
     zone: "",
-    birthDate: "",
-    nationalCode: "",
     bondDetails: "",
     safteImage: null,
-    regions: []
-  });
+    ServiceAreaIds: [],
+      });
 
   const updateFormData = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));

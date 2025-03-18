@@ -85,38 +85,35 @@ const Login = () => {
     setError(null);
     setIsButtonDisabled(true);
     setTimer(30);
-
+  
     const token = localStorage.getItem("accessToken");
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
     console.log("📌 توکن ارسال‌شده در هدر:", token);
+    
     try {
       const response = await sendOtp(data.phone);
-
-
-      console.log("📌 پاسخ کامل از سرور:", response.data);
-
-      setError(response.Message);
-
-      if (!response.UserExist) {
+      const result = response.data;
+      console.log("📌 پاسخ کامل از سرور:", result);
+  
+      // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
+      if (result.UserExist === true) {
         setOtpSent(true);
       } else {
+        // اگر کاربر ثبت‌نام نشده باشد، پیام مربوطه نمایش داده شده و کاربر به صفحه ثبت‌نام هدایت می‌شود
+        setError(result.Message);
         setTimeout(() => {
-          setError(response.Message);
           navigate("/register");
         }, 2000);
       }
     } catch (err) {
-      console.error(
-        "❌ خطا در ارسال درخواست:",
-        err.response?.data || err.message
-      );
-      setError(
-        err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد."
-      );
+      console.error("❌ خطا در ارسال درخواست:", err.response?.data || err.message);
+      setError(err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد.");
+      setIsButtonDisabled(false);
     } finally {
       setLoading(false);
     }
   };
+  
 
   const handleSuccess = () => navigate("/dashboard");
 
@@ -124,12 +121,13 @@ const Login = () => {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4 lg:justify-center">
       <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 lg:p-8 border border-gray-200 h">
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">
-          ورود به حساب
+          ورود به حساب کاربری
         </h1>
         <img
           src={repairman}
           alt="Login"
           className="mb-4 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
+          loading="lazy"
         />
         <h2 className="text-xl font-bold mb-4 text-gray-700 text-center">
           ورود همکاران
@@ -139,8 +137,6 @@ const Login = () => {
             onSubmit={handleSubmit(checkAndSendOtp)}
             className="w-full flex flex-col"
           >
-            <p className="p-6 text-blue-900">لطفا شماره موبایل خود را وارد کنید</p>
-
             {/* فیلد شماره موبایل */}
             <InputComponent
               type="tel"
