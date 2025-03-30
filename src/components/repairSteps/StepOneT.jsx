@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
-import { sendOtp, loginOrRegisterT } from "../../services/Api";
+import { sendOtp, loginOrRegisterR } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
@@ -11,15 +11,15 @@ import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const { login } = useContext(AuthContext);
-  const [otpSent, setOtpSent] = useState(false); 
-  const [loading, setLoading] = useState(false); 
+  const [otpSent, setOtpSent] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // پیام خطا
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpError, setOtpError] = useState(""); // خطا در تایید OTP
   const [timer, setTimer] = useState(120); // تایمر برای OTP
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
- 
+
   const inputsRef = useRef([]);
 
   const schema = yup.object().shape({
@@ -59,8 +59,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setValue("phone", formData.phone);
     }
   }, [formData.phone]);
-
-
 
   useEffect(() => {
     let interval;
@@ -120,23 +118,25 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setLoading(true);
     setError(null);
 
-
     if (process.env.NODE_ENV === "development") {
-        console.log("📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:", phoneNumber);
-        setOtpSent(true);
-        setTimer(90);
-        setResendDisabled(true);
-        setIsTimerActive(true);
-        setLoading(false);
-        return;
-      }
+      console.log(
+        "📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:",
+        phoneNumber
+      );
+      setOtpSent(true);
+      setTimer(90);
+      setResendDisabled(true);
+      setIsTimerActive(true);
+      setLoading(false);
+      return;
+    }
 
     try {
       console.log("📢 در حال ارسال OTP به:", phoneNumber);
       const response = await sendOtp(phoneNumber);
 
       console.log("✅ OTP ارسال شد:", response);
-      
+
       updateFormData("phone", phoneNumber);
       updateFormData("fullName", fullName);
 
@@ -146,7 +146,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setIsTimerActive(true);
     } catch (err) {
       console.error("❌ خطا در ارسال OTP:", err.response?.data || err.message);
-      setError("❌ خطا در ارسال پیامک OTP.");
+      const msg = err.response?.data?.message || "❌ خطا در ارسال پیامک OTP.";
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -218,7 +219,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
 
     try {
-      await loginOrRegisterT({
+      await loginOrRegisterR({
         phone: formData.phone,
         otp: enteredOtp,
         name: fullName, // ✅ ارسال مقدار درست
@@ -226,7 +227,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("phone", formData.phone);
       onNext();
     } catch {
-      setOtpError("❌ کد اشتباه است یا منقضی شده.");
+      const msg =
+        err.response?.data?.message || "❌ کد اشتباه است یا منقضی شده.";
+      setOtpError(msg);
     } finally {
       setLoading(false);
     }
@@ -248,7 +251,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       if (response.Message) {
         setOtpError(response.Message);
       }
-      setIsTimerActive(true);
+      setTimeout(() => {
+        setIsTimerActive(true);
+      }, 100);
     } catch (err) {
       console.error(
         "❌ خطا در ارسال مجدد کد:",
@@ -259,9 +264,15 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
   };
 
+  const ErrorBox = ({ message }) => (
+    <div className="bg-red-100 text-red-700 text-sm rounded px-4 py-2 text-center mt-4 shadow-sm">
+      {message}
+    </div>
+  );
+
   return (
-    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
-      <div className="my-4 flex-grow">
+    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-[70vh]">
+      <div className="my-4 flex-grow ">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-9">
             زمان باقی‌مانده: {Math.floor(timer / 60)}:{timer % 60}
@@ -300,17 +311,10 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               </p>
             )}
 
-            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-              <Button
-                className="rounded w-[45%] border-blue-600"
-                onClick={() => (window.location.href = "/")}
-              >
-                <FaArrowRight />
-                صفحه اصلی
-              </Button>
+            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
               <Button
                 type="submit"
-                className="rounded w-[45%] border-blue-600"
+                className="rounded w-full"
                 disabled={loading}
               >
                 {loading ? (
@@ -320,6 +324,12 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                 )}
                 <FaArrowLeft />
               </Button>
+              <a
+                href="/"
+                className="text-gray-500 hover:text-blue-800 transition-all cursor-pointer text-sm text-center"
+              >
+                صفحه اصلی
+              </a>
             </div>
           </form>
         ) : (
@@ -342,24 +352,16 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                 />
               ))}
             </div>
-            {otpError && (
-              <p className="text-red-500 text-sm mt-2">{otpError}</p>
-            )}
+            {otpError && <ErrorBox message={otpError} />}
+
             {/* دکمه‌های OTP */}
-            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex flex-col gap-3">
-              <div className="flex justify-between gap-4">
+            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md p-4 bg-white flex flex-col gap-3">
+              <div className="flex flex-col justify-between gap-4">
                 {timer > 0 ? (
                   <>
                     <Button
-                      className="rounded w-[45%] border-blue-600"
-                      onClick={() => (window.location.href = "/")}
-                    >
-                      <FaArrowRight />
-                      صفحه اصلی
-                    </Button>
-                    <Button
                       onClick={() => handleVerify(otp.join(""))}
-                      className="rounded w-[45%] border-blue-600"
+                      className="rounded w-full"
                       disabled={loading || timer <= 0}
                     >
                       {loading ? (
@@ -369,11 +371,18 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                       )}
                       <FaArrowLeft />
                     </Button>
+                    <a
+                      href="/"
+                      className="text-gray-500 hover:text-blue-800 transition-all cursor-pointer text-sm text-center"
+                    >
+                      صفحه اصلی
+                    </a>
                   </>
                 ) : (
                   <Button
                     onClick={handleResendOtp}
                     className="rounded w-full text-blue-500 underline"
+                    disabled={resendDisabled || loading}
                   >
                     ارسال مجدد کد
                   </Button>
@@ -382,7 +391,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             </div>
           </div>
         )}
-        {error && <p className="text-red-500 mt-2">{error}</p>}
+        {error && <ErrorBox message={error} />}
       </div>
     </div>
   );

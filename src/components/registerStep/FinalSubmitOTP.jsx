@@ -119,7 +119,8 @@ const FinalSubmitOTP = ({ onPrevious }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-md mx-auto pb-20 shadow-md h-[80vh]">
+    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+      <div className="flex-grow overflow-y-auto">
       <h2 className="text-lg font-bold mb-4 text-center">
         کد ارسال شده را وارد کنید
       </h2>
@@ -176,6 +177,7 @@ const FinalSubmitOTP = ({ onPrevious }) => {
           </Button>
         )}
       </div>
+    </div>
     </div>
   );
 };

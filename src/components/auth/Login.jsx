@@ -121,17 +121,17 @@ const Login = () => {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4 lg:justify-center">
       <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 lg:p-8 border border-gray-200 h">
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">
-          ورود به حساب کاربری
+          ورود به حساب کاربری سرویس کاران
         </h1>
         <img
           src={repairman}
           alt="Login"
-          className="mb-4 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
+          className="mb-6 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
           loading="lazy"
         />
-        <h2 className="text-xl font-bold mb-4 text-gray-700 text-center">
-          ورود همکاران
-        </h2>
+        {/* <h3 className="text-xl font-bold mb-4 text-gray-700 text-center">
+          ورود سرویس کاران
+        </h3> */}
         {!otpSent ? (
           <form
             onSubmit={handleSubmit(checkAndSendOtp)}
@@ -141,7 +141,7 @@ const Login = () => {
             <InputComponent
               type="tel"
               placeholder="شماره موبایل"
-              label="شماره تماس"
+              label=" تلفن همراه"
               {...register("phone")}
               className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
             />

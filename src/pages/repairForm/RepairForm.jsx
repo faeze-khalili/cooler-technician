@@ -426,7 +426,7 @@ import {
 
 const steps = [
   {
-    title: "ورود موبایل",
+    title: "ثبت شماره همراه",
     description: "شماره موبایل را وارد کنید",
     icon: <FaMobileAlt />,
   },
@@ -440,7 +440,7 @@ const steps = [
     description: "نوع و تعداد کولر را مشخص کنید",
     icon: <FaTools />,
   },
-  { title: "انتخاب زمان", description: "انتخاب بازه زمانی", icon: <FaClock /> },
+  { title: "انتخاب بازه زمان", description: "انتخاب بازه زمانی", icon: <FaClock /> },
 
   {
     title: "پرداخت",

@@ -142,3 +142,20 @@ h3::before{
 .animate-glow {
   animation: glow 3s infinite ease-in-out;
 }
+
+.diamond {
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(45deg, #3b82f6, #60a5fa); /* گرادیانت آبی */
+  transform: rotate(45deg); /* چرخش برای لوزی */
+  display: inline-block;
+  margin-left: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* سایه */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* انیمیشن پالس هنگام هاور */
+.diamond:hover {
+  transform: rotate(45deg) scale(1.2); /* بزرگتر شدن */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* سایه بیشتر */
+}

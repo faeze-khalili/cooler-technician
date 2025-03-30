@@ -111,16 +111,16 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
       const formattedAddress = `${addressData.city} ,${addressData.state} ,${addressData.address}`;
       const ZoneSelected = addressData.municipality_zone;
       const citySelected = addressData.city;
-      const locationId = addressData.LocationId;  
+      const locationId = addressData.LocationId;
 
       console.log("✅ آدرس نهایی:", formattedAddress);
       console.log("✅ ناحیه انتخاب‌شده:", ZoneSelected);
-    console.log("✅ LocationId دریافت شد:", locationId);
+      console.log("✅ LocationId دریافت شد:", locationId);
 
       updateFormData("address", formattedAddress);
       updateFormData("zone", ZoneSelected);
       updateFormData("CityId", citySelected);
-      updateFormData("LocationId", locationId);  
+      updateFormData("LocationId", locationId);
 
       setZone(ZoneSelected);
       setCityID(citySelected);
@@ -134,7 +134,11 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   const handleNextStep = () => {
-    if (!formData.address || !formData.location?.lat || !formData.location?.lng) {
+    if (
+      !formData.address ||
+      !formData.location?.lat ||
+      !formData.location?.lng
+    ) {
       alert("لطفاً یک موقعیت و آدرس معتبر انتخاب کنید.");
       return;
     }
@@ -142,43 +146,61 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[90vh]">
-      {/* نقشه */}
-      <div className="flex justify-center">
-        <div
-          ref={mapRef}
-          className="rounded-lg overflow-hidden shadow-md"
-          style={{ height: "250px", width: "100%" }}
-        ></div>
-      </div>
+    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+      <div className="flex-grow overflow-y-auto">
+        {/* نقشه */}
+        <div className="flex justify-center">
+          <div
+            ref={mapRef}
+            className="rounded-lg overflow-hidden shadow-md"
+            style={{ height: "250px", width: "100%" }}
+          ></div>
+        </div>
 
-      {/* آدرس */}
-      <div className="mt-4">
-        <label className="block text-gray-600 mb-2">آدرس:</label>
-        <InputComponent
-          isTextarea={true}
-          value={loading ? "در حال دریافت آدرس..." : formData.address || "آدرس یافت نشد"}
-          onChange={(e) => updateFormData("address", e.target.value)}
-          className="h-20"
-        />
-      </div>
+        {/* آدرس */}
+        <div className="mt-2">
+          <label className="block text-gray-600 mb-2">آدرس:</label>
+          <InputComponent
+            isTextarea={true}
+            value={
+              loading
+                ? "در حال دریافت آدرس..."
+                : formData.address || "آدرس یافت نشد"
+            }
+            onChange={(e) => updateFormData("address", e.target.value)}
+            className="h-20"
+          />
+        </div>
 
-      {/* مختصات */}
-      <p className="mt-4 font-bold text-blue-900">ناحیه انتخاب شده: {zone || "نامشخص"}</p>
-      <p className="mt-4 font-bold text-blue-900">شهر انتخاب شده: {cityID || "نامشخص"}</p>
+        {/* مختصات */}
+        <p className="mt-4 font-bold text-blue-900">
+          ناحیه انتخاب شده: {zone || "نامشخص"}
+        </p>
+        <p className="mt-4 font-bold text-blue-900">
+          شهر انتخاب شده: {cityID || "نامشخص"}
+        </p>
 
-      {error && <p className="text-red-500 text-sm">{error}</p>}
+        {error && <p className="text-red-500 text-sm">{error}</p>}
 
-      {/* دکمه‌های کنترل */}
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-        <Button className="rounded w-[45%] border-blue-600" onClick={onPrevious}>
+        {/* دکمه‌های کنترل */}
+        <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
+          <Button className="rounded w-full " onClick={handleNextStep}>
+            مرحله بعد
+            <FaArrowLeft />
+          </Button>
+          {/* <Button className="rounded w-full" onClick={onPrevious}>
           <FaArrowRight />
           مرحله قبل
-        </Button>
-        <Button className="rounded w-[45%] border-blue-600" onClick={handleNextStep}>
-          مرحله بعد
-          <FaArrowLeft />
-        </Button>
+        </Button> */}
+          <a
+            onClick={onPrevious}
+            role="button"
+            className="rounded w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+          >
+            <FaArrowRight />
+            مرحله قبل
+          </a>
+        </div>
       </div>
     </div>
   );

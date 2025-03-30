@@ -15,8 +15,15 @@ const StepFive = ({ onNext, onPrevious }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // ✅ دریافت توکن از localStorage یا هر منبعی که در پروژه استفاده می‌شود
-    const token = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
+    const cachedRegions = localStorage.getItem("serviceAreas");
+    if (cachedRegions) {
+      setRegions(JSON.parse(cachedRegions));
+      setLoading(false);
+      return;
+    }
+    const token =
+      localStorage.getItem("accessToken") ||
+      sessionStorage.getItem("accessToken");
 
     if (!token) {
       setError("❌ توکن یافت نشد، لطفاً دوباره وارد شوید.");
@@ -35,6 +42,10 @@ const StepFive = ({ onNext, onPrevious }) => {
         );
         if (response.data && response.data.serviceArea) {
           setRegions(response.data.serviceArea);
+          localStorage.setItem(
+            "serviceAreas",
+            JSON.stringify(response.data.serviceArea)
+          );
         } else {
           setError("مشکلی در دریافت اطلاعات پیش آمده است.");
         }
@@ -70,51 +81,58 @@ const StepFive = ({ onNext, onPrevious }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-md mx-auto shadow-md h-[80vh] flex flex-col">
-      <p className="text-center mb-4 text-gray-600">
-        لطفاً مناطق کاری مورد نظر را انتخاب کنید:
-      </p>
+    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+      <div className="flex-grow overflow-y-auto">
+        <p className="text-center mb-4 text-gray-600">
+          لطفاً مناطق کاری مورد نظر را انتخاب کنید:
+        </p>
 
-      {/* ✅ نمایش خطا */}
-      {error && <p className="text-red-500 text-center mb-2">{error}</p>}
+        {/* ✅ نمایش خطا */}
+        {error && <p className="text-red-500 text-center mb-2">{error}</p>}
 
-      {/* ✅ نمایش لودینگ هنگام دریافت داده‌ها */}
-      {loading ? (
-        <p className="text-center text-gray-500">در حال دریافت اطلاعات...</p>
-      ) : (
-        <div className="grid grid-cols-3 gap-2 p-3 border rounded-lg shadow-inner flex-grow overflow-y-auto max-h-[50vh]">
-          {regions.map(({ Id, Name }) => (
-            <button
-              key={Id}
-              onClick={() => handleRegionChange(Id)}
-              className={`p-2 text-sm font-medium text-center rounded transition-all ${
-                selectedRegionIds.includes(Id)
-                  ? "bg-blue-500 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-            >
-              {Name}
-            </button>
-          ))}
+        {/* ✅ نمایش لودینگ هنگام دریافت داده‌ها */}
+        {loading ? (
+          <p className="text-center text-gray-500">در حال دریافت اطلاعات...</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2 p-3 border rounded-lg shadow-inner flex-grow overflow-y-auto">
+            {regions.map(({ Id, Name }) => (
+              <button
+                key={Id}
+                onClick={() => handleRegionChange(Id)}
+                className={`p-2 text-sm font-medium text-center rounded transition-all ${
+                  selectedRegionIds.includes(Id)
+                    ? "bg-primary-blue text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                {Name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* دکمه‌های مرحله قبل و بعد */}
+        <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
+          {/* <Button
+            type="button"
+            onClick={onPrevious}
+            className="rounded w-[45%] border-blue-600"
+          >
+            <FaArrowRight />
+            مرحله قبل
+          </Button> */}
+          <Button onClick={handleNext} className="rounded w-full">
+            مرحله بعدی <FaArrowLeft />
+          </Button>
+          <a
+            onClick={onPrevious}
+            role="button"
+            className="rounded w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+          >
+            <FaArrowRight />
+            مرحله قبل
+          </a>
         </div>
-      )}
-
-      {/* دکمه‌های مرحله قبل و بعد */}
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4">
-        <Button
-          type="button"
-          onClick={onPrevious}
-          className="rounded w-[45%] border-blue-600"
-        >
-          <FaArrowRight />
-          مرحله قبل
-        </Button>
-        <Button
-          onClick={handleNext}
-          className="rounded w-[45%] border-blue-600"
-        >
-          مرحله بعدی <FaArrowLeft />
-        </Button>
       </div>
     </div>
   );

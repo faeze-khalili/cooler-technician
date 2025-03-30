@@ -502,7 +502,7 @@ import StepOne from "../registerStep/StepOneInfo";
 import StepTwo from "../registerStep/StepTwo";
 import StepThree from "../registerStep/StepThree";
 import StepFour from "../registerStep/StepFour";
-import StepFive from "../registerStep/StepFive"; // ⬅️ اضافه شد
+import StepFive from "../registerStep/StepFive"; 
 import FinalSubmit from "../registerStep/FinalSubmitSummary";
 import OtpSubmit from "../registerStep/FinalSubmitOTP";
 import fill from "../../assets/img/fillform.png"
@@ -517,12 +517,12 @@ import {
 } from "react-icons/fa";
 
 const steps = [
-  { title: "مرحله اول", description: "ثبت‌نام و ورود اطلاعات", icon: <FaMobileAlt /> },
+  { title: "ثبت شماره همراه", description: "ثبت‌نام و ورود اطلاعات", icon: <FaMobileAlt /> },
   // { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaUser /> },
-  { title: "مرحله دوم", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
+  { title: "انتخاب لوکیشن", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
   // { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
-  { title: "مرحله سوم", description: "انتخاب مناطق کاری", icon: <FaMap /> }, // ⬅️ اضافه شد
-  { title: "اعتبار سنجی", description: "شماره همراه", icon: <FaCheckCircle /> },
+  { title: "انتخاب مناطق کاری", description: "انتخاب مناطق کاری", icon: <FaMap /> }, 
+  { title: "اعتبار سنجی شماره همراه", description: "شماره همراه", icon: <FaCheckCircle /> },
   { title: "اعتبار سنجی", description: "شماره همراه", icon: <FaCheckCircle /> },
 
 ];

@@ -281,6 +281,36 @@ export const loginOrRegister = async ({ phone, otp }) => {
     );
   }
 };
+export const loginOrRegisterR = async ({ phone, otp, name }) => {
+  try {
+    console.log("📌 شماره ارسال‌شده به سرور:", phone);
+    console.log("📌 کد ارسال شده:", otp);
+
+    const response = await Api.post(
+      `${API_BASE_URL}/Customer/login-or-register`,
+      {
+        PhoneNumber: phone,
+        Code: otp,
+        FullName: name,
+      }
+    );
+
+    console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
+
+    // استخراج اطلاعات از response
+    const { message, userId, token } = response.data;
+
+    // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
+    // localStorage.setItem("accessToken", token);
+    // Api.defaults.headers.Authorization = `Bearer ${token}`;
+
+    return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
+    );
+  }
+};
 
 // // در services/Api.jsx
 // export const verifyOtp = async (phone, otp, name) => {

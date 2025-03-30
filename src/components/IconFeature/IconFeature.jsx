@@ -1,10 +1,10 @@
 import React, { useEffect } from "react";
 import Container from "../container/Container";
-import Icon1 from "../../assets/icons/collaps-best-prices.svg";
-import Icon2 from "../../assets/icons/collaps-gauranty.svg";
-import Icon3 from "../../assets/icons/collaps-lock.svg";
-import Icon4 from "../../assets/icons/collaps-speed.svg";
-import Icon5 from "../../assets/icons/collaps-support.svg";
+import Icon1 from "../../assets/icons/1.png";
+import Icon2 from "../../assets/icons/2.png";
+import Icon3 from "../../assets/icons/3.png";
+import Icon4 from "../../assets/icons/5.png";
+import Icon5 from "../../assets/icons/4.png";
 import { BiChevronDown } from "react-icons/bi";
 
 
@@ -30,10 +30,10 @@ const IconFeature = () => {
             <div
               key={index}
               className="bg-white rounded-lg p-6 flex flex-col items-center justify-center text-center h-[200px] 
-              transition-transform duration-300 ease-in-out hover:scale-105"
+              transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-2xl"
             >
               {/* دایره برای آیکن */}
-              <div className="relative w-20 h-20 flex items-center justify-center bg-blue-50 rounded-full">
+              <div className="relative w-20 h-20 flex items-center justify-center border-secondary border-2 shadow-2xl rounded-full">
                 <img
                   src={feature.icon}
                   alt={feature.title}

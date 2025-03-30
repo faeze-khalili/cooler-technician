@@ -16,7 +16,10 @@ export const RepairProvider = ({ children }) => {
     CityId: null,  // 🔹 مقدار شهر
     LocationId: null,  // 🔹 مقدار `LocationId`
     coolerSelection: [], 
-    selectedTimeSlots: [], // بازه‌های زمانی انتخاب‌شده
+    selectedTimeSlots: [],
+    transactionId: null,  
+    paymentMethod: "cash", 
+    paymentStatus: null, 
   });
 
   // تابع برای به‌روزرسانی داده‌ها
@@ -26,7 +29,11 @@ export const RepairProvider = ({ children }) => {
       return;
     }
 
-    setRepairData((prev) => ({ ...prev, [key]: value }));
+    if (typeof key === "object") {
+      setRepairData((prev) => ({ ...prev, ...key }));
+    } else {
+      setRepairData((prev) => ({ ...prev, [key]: value }));
+    }
   };
 
   // مقدار پیش‌فرض کانتکست

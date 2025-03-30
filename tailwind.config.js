@@ -9,11 +9,11 @@ export default {
       colors: {
         primary: {
           DEFAULT: "#78B3CE", // رنگ اصلی
-          blue: "#2885b9",
+          blue: "#1662a3",
           light: "#C9E6F0",  // نسخه روشن‌تر
         },
         secondary: {
-          DEFAULT: "#F96E2A",
+          DEFAULT: "#00a491",
         },
         neutral: {
           DEFAULT: "#FBF8EF",

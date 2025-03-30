@@ -7,22 +7,33 @@ import ChartSection from "../../components/charts/chartMainPage/ChartSection";
 import IconFeature from "../../components/IconFeature/IconFeature";
 import PromoBanner from "../../components/banner/PromoBanner";
 import CallBanner from "../../components/banner/CallBanner";
-import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection"
+import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection";
 // import FAQSection from "../../components/FAQSection/FAQSection";
 import repairman from "../../assets/img/reprep.webp";
 import FeaturesSection1 from "../../components/features1/FeaturesSection1";
-import BackToTopButton  from "../../components/button/BackToTopButton"
-
-
+import BackToTopButton from "../../components/button/BackToTopButton";
+import StepsTimeline from "../../components/stepsTimeline/StepsTimeline";
 
 const faqsData = [
-  { question: "چگونه کولر را نصب کنیم؟", answer: "برای نصب کولر، باید از یک تکنسین مجرب کمک بگیرید." },
-  { question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟", answer: "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند." },
-  { question: "گارانتی محصولات چگونه است؟", answer: "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند." },
+  {
+    question: "چگونه کولر را نصب کنیم؟",
+    answer: "برای نصب کولر، باید از یک تکنسین مجرب کمک بگیرید.",
+  },
+  {
+    question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟",
+    answer:
+      "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند.",
+  },
+  {
+    question: "گارانتی محصولات چگونه است؟",
+    answer:
+      "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند.",
+  },
 ];
 const promoData = {
   title: "قبل از ثبت نام حتما مدارک مورد نیاز را آماده کنید",
-  description: "مدارک لازم جهت ثبت نام نصابان و تکنسین‌های محترم شامل موارد زیر می‌باشد:",
+  description:
+    "مدارک لازم جهت ثبت نام نصابان و تکنسین‌های محترم شامل موارد زیر می‌باشد:",
   features: [
     "سفته الکترونیک",
     "تصویر مدارک",
@@ -40,24 +51,24 @@ function Home() {
       <div className="bg-blue-50">
         <Navbar />
         <Banner />
-        
+
         <IconFeature />
         <FeaturesSection1 />
-
+        {/* <StepsTimeline /> */}
         <CircleProgressSection />
         <CallBanner />
 
         <ChartSection />
         <PromoBanner
-        title={promoData.title}
-        description={promoData.description}
-        features={promoData.features}
-        image={promoData.image}
-        phone={promoData.phone}
-      />
+          title={promoData.title}
+          description={promoData.description}
+          features={promoData.features}
+          image={promoData.image}
+          phone={promoData.phone}
+        />
         <Features />
         {/* <FAQSection faqs={faqsData} /> */}
-    
+
         <Footer />
         <BackToTopButton />
       </div>
@@ -66,5 +77,3 @@ function Home() {
 }
 
 export default Home;
-
-

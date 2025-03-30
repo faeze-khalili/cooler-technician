@@ -258,7 +258,7 @@ const StepOne = ({ onNext, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-md mx-auto shadow-md flex flex-col h-[70vh]">
+    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-[70vh]">
       <div className="my-4 flex-grow">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-9">

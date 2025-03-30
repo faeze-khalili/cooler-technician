@@ -50,7 +50,7 @@ const ChartComponent = () => {
           argumentField="month" 
           valueField="energy" 
           type="line" 
-          color="#F96E2A"
+          color="#00A491"
           point={{ visible: true, size: 8 }} 
         />
 
