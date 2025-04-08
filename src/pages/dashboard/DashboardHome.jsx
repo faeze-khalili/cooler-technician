@@ -6,7 +6,9 @@ import DashboardSummary from "./DashboardSummary";
 import { useDashboard } from "../../context/DashboardContext";
 import Notifications from "../../components/notifications/Notifications";
 import TechnicianStats from "./TechnicianStats";
-
+import IncomeChart from "../../components/charts/chartDashboard/IncomChart";
+import OrdersChart from "../../components/charts/chartDashboard/OrdersChart";
+import OrdersLineChart from "../../components/charts/chartDashboard/OrdersLineChart";
 // import NewOrders from "../components/NewOrders";
 
 
@@ -28,7 +30,16 @@ const DashboardHome = () => {
     <div className="p-6">
       <h1 className="text-3xl mx-auto font-bold mb-6">داشبورد کاربری</h1>
       <DashboardSummary />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> {/* 📊 چیدمان دو ستونه */}
+        <IncomeChart />
+        <OrdersChart />
+        <OrdersLineChart />
+
+      </div>
       <Notifications />
+
+      
+      
 
       {/* <NewOrders /> */}
 

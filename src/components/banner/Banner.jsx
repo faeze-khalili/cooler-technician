@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import bannerImage from "../../assets/img/banner1.webp"; // تصویر اصلی
 import bannerback from "../../assets/img/1.webp"; // پس‌زمینه
@@ -11,12 +11,12 @@ import Container from "../container/Container";
 import { FaWrench, FaUser } from "react-icons/fa";
 
 const Banner = () => {
-  const mousePos = useRef({ x: 0, y: 0 });
-
-  const handleMouseMove = (e) => {
-    const { clientX, clientY } = e;
-    mousePos.current = { x: clientX, y: clientY };
-  };
+  // ویژگی‌های مربوط به حرکت موس حذف شدند:
+  // const mousePos = useRef({ x: 0, y: 0 });
+  // const handleMouseMove = (e) => {
+  //   const { clientX, clientY } = e;
+  //   mousePos.current = { x: clientX, y: clientY };
+  // };
 
   return (
     <>
@@ -62,12 +62,12 @@ const Banner = () => {
                     <span>درخواست تعویض موتور کولر</span>
                   </ButtonCom>
                 </Link>
-                <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
+                {/* <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
                   <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-100 hover:text-secondary transition">
                     <FaUser className="text-lg hover:text-secondary" />
                     <span>ثبت نام سرویس کاران</span>
                   </ButtonCom>
-                </Link>
+                </Link> */}
               </div>
             </div>
 
@@ -76,7 +76,7 @@ const Banner = () => {
               className="relative w-full md:w-1/2 flex justify-center md:justify-end mt-10 md:mt-0"
               data-aos="fade-up"
             >
-              <div className="relative" onMouseMove={handleMouseMove}>
+              <div className="relative">
                 <img
                   src={bannerImage}
                   alt="Main"
@@ -85,9 +85,7 @@ const Banner = () => {
                   height="300"
                   className="max-w-xs sm:max-w-sm md:max-w-md w-full object-cover rounded-lg"
                   style={{
-                    transform: `translate(${mousePos.current.x * -0.02}px, ${
-                      mousePos.current.y * -0.02
-                    }px)`,
+                    transform: "none",
                   }}
                 />
 
@@ -111,9 +109,7 @@ const Banner = () => {
                             : "bottom-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[50%]"
                         }`}
                         style={{
-                          transform: `translate(${
-                            mousePos.current.x * -0.02
-                          }px, ${mousePos.current.y * -0.02}px)`,
+                          transform: "none",
                         }}
                       />
                     ))}

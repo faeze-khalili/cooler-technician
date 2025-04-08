@@ -1,14 +1,10 @@
-
 import React, { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft, FaCheckCircle } from "react-icons/fa";
-import { API_BASE_URL } from "../../services/Api";
-import Api from "../../services/Api";
 import useCoolerData from "../../hooks/useCoolerData";
-
 
 // اعتبارسنجی با Yup: حداقل یک کولر باید انتخاب شود.
 const schema = yup.object().shape({
@@ -20,9 +16,12 @@ const schema = yup.object().shape({
 });
 
 const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
-  
-  const { data: availableCoolers, loading: fetchLoading, error: fetchError } = useCoolerData();
- 
+  const {
+    data: availableCoolers,
+    loading: fetchLoading,
+    error: fetchError,
+  } = useCoolerData();
+
   const {
     register,
     handleSubmit,
@@ -75,23 +74,27 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
     const selectedCoolers = availableCoolers
       .filter((cooler) => data.coolerCounts[cooler.Id] > 0)
       .map((cooler) => ({
-        Id: cooler.Id, // ✅ ذخیره `Id` کولر
-        Model: cooler.Model, // در اینجا از Model به عنوان سایز استفاده شده
-        brand: cooler.Brand,
+        Id: cooler.Id,
+        Model: cooler.Model,
+        Brand: cooler.Brand,
         count: data.coolerCounts[cooler.Id],
         price: cooler.Price,
+        selectedServices: (cooler.RelatedServices || []).map((service) => ({
+          Id: service.Id,
+          Title: service.Title,
+          Price: service.Price,
+          IsAutoAdd: service.IsAutoAdd,
+          Selected: service.IsAutoAdd ? 1 : 0, // 👈 این قسمت مهمه
+        })),
       }));
 
-    updateFormDataSafe(
-      "coolerType",
-      selectedCoolers.length ? selectedCoolers : null
-    );
-    onNext();
+      updateFormDataSafe("coolerSelection", selectedCoolers);  // ذخیره کولرهای انتخاب‌شده در کانتکست
+      onNext();
   };
 
   return (
     <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
-       <div className="flex-grow overflow-y-auto">
+      <div className="flex-grow overflow-y-auto">
         {fetchLoading ? (
           <p className="text-center text-blue-500">⏳ در حال دریافت اطلاعات...</p>
         ) : fetchError ? (
@@ -123,7 +126,9 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                     >
                       -
                     </button>
-                    <span className="text-lg">{coolerCounts[cooler.Id] || 0}</span>
+                    <span className="text-lg">
+                      {coolerCounts[cooler.Id] || 0}
+                    </span>
                     <button
                       type="button"
                       onClick={() => handleIncrement(cooler.Id)}
@@ -139,13 +144,12 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
         )}
 
         {errors.coolerCounts && (
-          <p className="text-red-500 text-center mt-2">{errors.coolerCounts.message}</p>
+          <p className="text-red-500 text-center mt-2">
+            {errors.coolerCounts.message}
+          </p>
         )}
       </div>
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-        {/* <Button type="button" onClick={onPrevious} className="rounded w-[45%] border-blue-600">
-          <FaArrowRight /> مرحله قبل
-        </Button> */}
         <Button
           type="submit"
           onClick={handleSubmit(onSubmit)}

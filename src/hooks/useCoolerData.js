@@ -15,7 +15,7 @@ const useCoolerData = () => {
 
     const fetchData = async () => {
       try {
-        const response = await Api.get(`${API_BASE_URL}/Customer/coolers-and-cities`);
+        const response = await Api.get(`${API_BASE_URL}/CustomerApi/coolers-and-cities`);
         if (!response.data.coolers || !Array.isArray(response.data.coolers)) {
           throw new Error("داده‌ها نامعتبر هستند");
         }

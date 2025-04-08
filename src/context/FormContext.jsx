@@ -9,11 +9,13 @@ export const FormProvider = ({ children }) => {
     phone: "",          
     fullName: "",            
     location: { lat: 35.6892, lng: 51.389 }, 
-    address: "",       
+    address: "", 
+    fullAddress: "",       
     zone: "",
     bondDetails: "",
     safteImage: null,
     ServiceAreaIds: [],
+    ServiceAreaNames: [],
       });
 
   const updateFormData = (key, value) => {

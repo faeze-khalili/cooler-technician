@@ -17,11 +17,16 @@ export const AuthProvider = ({ children }) => {
     try {
       console.log("📌 مرحله دوم شماره ارسال‌شده به سرور:", phone);
       console.log("📌 مرحله دوم: OTP", otp);
-      const data = await loginOrRegister({ phone, otp });
-      console.log("✅ ورود موفق، اطلاعات کاربر:", data.user);
-      setUser(data.user);
-      localStorage.setItem("accessToken", data.accessToken);
-      Api.defaults.headers.Authorization = `Bearer ${data.accessToken}`;
+      const response = await loginOrRegister({ phone, otp });
+      console.log("✅ ورود موفق، اطلاعات کاربر:", response.data);
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 پیام از سرور: " + (response.Message || response.data.Message)
+        );
+      }
+      setUser(response.data.TechnicianId);
+      localStorage.setItem("accessToken", response.data.Token);
+      Api.defaults.headers.Authorization = `Bearer ${response.data.Token}`;
       navigate("/dashboard");
     } catch (error) {
       console.error("❌ خطا در ورود:", error.response?.data?.message || error.message);
@@ -44,7 +49,7 @@ export const AuthProvider = ({ children }) => {
       console.log("🔄 درخواست توکن مهمان (قبلی نامعتبر بود)...");
       try {
         const response = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
-          UserName: "09216083209",
+          UserName: "admin",
           Password: "",
         });
         console.log("✅ توکن مهمان دریافت شد:", response.data);
@@ -64,7 +69,7 @@ export const AuthProvider = ({ children }) => {
 
    
 
-  // // برای تست بدون بک‌اند (حالت توسعه)
+  // برای تست بدون بک‌اند (حالت توسعه)
   // useEffect(() => {
   //   if (process.env.NODE_ENV === "development") {
   //     console.log("📢 حالت تست: تنظیم کاربر فیک برای توسعه");

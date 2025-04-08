@@ -15,7 +15,7 @@ const FinalSubmitOTP = ({ onPrevious }) => {
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpError, setOtpError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [timer, setTimer] = useState(90);
+  const [timer, setTimer] = useState(180);
   const [isTimerActive, setIsTimerActive] = useState(true);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
@@ -88,6 +88,12 @@ const FinalSubmitOTP = ({ onPrevious }) => {
 
       console.log("📤 ارسال داده‌های نهایی به سرور:", requestData);
       const response = await loginOrRegisterT(requestData);
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 پیام از سرور: " + (response.Message || response.data.Message)
+        );
+      }
+
       navigate("/dashboard");
 
       // if (response?.data?.accessToken && response?.data?.refreshToken) {
@@ -107,7 +113,7 @@ const FinalSubmitOTP = ({ onPrevious }) => {
 
   const handleResendOtp = async () => {
     setResendDisabled(true);
-    setTimer(90);
+    setTimer(180);
     setOtpError("");
     try {
       // در صورت نیاز، می‌توانید اینجا تابع ارسال مجدد OTP (sendOtp) را فراخوانی کنید

@@ -1,25 +1,55 @@
-import React, { useState, useEffect, useContext } from "react"; // توجه به وارد کردن useContext
+import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
-import { DashboardContext } from "../../context/DashboardContext"; // Import DashboardContext
-
+import { DashboardContext } from "../../context/DashboardContext";
+import { FaUpload, FaCheckCircle, FaFileAlt, FaCloudUploadAlt } from "react-icons/fa";
 
 const CompletedOrders = () => {
-  const { sendNotification } = useContext(DashboardContext); // دسترسی به sendNotification
+  const { sendNotification } = useContext(DashboardContext);
   const [completedOrders, setCompletedOrders] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState({});
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const MAX_FILE_SIZE = 2 * 1024 * 1024; // حداکثر حجم فایل: 2 مگابایت
-  const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/jpg"]; // فرمت‌های مجاز
+  const MAX_FILE_SIZE = 2 * 1024 * 1024;
+  const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/jpg"];
+
+  // 📝 داده‌های فیک در حالت توسعه
+  const fakeCompletedOrders = [
+    {
+      id: 1,
+      fullName: "علی رضایی",
+      phoneNumber: "09123456789",
+      address: "تهران، میدان آزادی",
+      completionDate: new Date().toISOString(),
+    },
+    {
+      id: 2,
+      fullName: "مینا محمدی",
+      phoneNumber: "09121112233",
+      address: "اصفهان، میدان نقش جهان",
+      completionDate: new Date().toISOString(),
+    },
+    {
+      id: 3,
+      fullName: "حسین احمدی",
+      phoneNumber: "09331234567",
+      address: "شیراز، بلوار زند",
+      completionDate: new Date().toISOString(),
+    },
+  ];
 
   useEffect(() => {
     const fetchCompletedOrders = async () => {
       try {
         setLoading(true);
-        const response = await axios.get("http://localhost:8000/completedOrders");
-        setCompletedOrders(response.data);
+        if (process.env.NODE_ENV === "development") {
+          console.log("📢 حالت توسعه: استفاده از داده‌های فیک");
+          setCompletedOrders(fakeCompletedOrders);
+        } else {
+          const response = await axios.get("http://localhost:8000/completedOrders");
+          setCompletedOrders(response.data);
+        }
       } catch (err) {
         setError("خطا در دریافت اطلاعات.");
       } finally {
@@ -68,7 +98,6 @@ const CompletedOrders = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       sendNotification(`✅ مستندات سفارش ${orderId} با موفقیت آپلود شد!`);
-
       alert("فایل با موفقیت آپلود شد.");
     } catch (error) {
       console.error("خطا در آپلود فایل:", error);
@@ -82,47 +111,47 @@ const CompletedOrders = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      <h1 className="text-3xl font-semibold text-blue-900 mb-6">سفارشات تکمیل‌شده</h1>
-      <div className="overflow-x-auto bg-white shadow-lg rounded-lg">
+      <h2 className="text-3xl font-semibold text-blue-900 mb-6">سفارشات تکمیل‌شده</h2>
+      <div className="overflow-x-auto bg-white shadow-xl rounded-lg">
         <table className="min-w-full table-auto">
-          <thead className="bg-blue-900 text-white">
+          <thead className="bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white">
             <tr>
-              <th className="px-6 py-3 text-left">نام</th>
-              <th className="px-6 py-3 text-left">شماره تماس</th>
-              <th className="px-6 py-3 text-left">آدرس</th>
-              <th className="px-6 py-3 text-left">تاریخ تکمیل</th>
-              <th className="px-6 py-3 text-left">آپلود مستندات</th>
+              <th className="px-6 py-4 text-right">نام</th>
+              <th className="px-6 py-4 text-right">شماره تماس</th>
+              <th className="px-6 py-4 text-right">آدرس</th>
+              <th className="px-6 py-4 text-right">تاریخ تکمیل</th>
+              <th className="px-6 py-4 text-right">آپلود مستندات</th>
             </tr>
           </thead>
-          <tbody className="text-gray-700">
+          <tbody className="text-gray-800">
             {completedOrders.map((order) => (
               <tr key={order.id} className="border-b hover:bg-gray-100">
                 <td className="px-6 py-4">{order.fullName}</td>
                 <td className="px-6 py-4">{order.phoneNumber}</td>
                 <td className="px-6 py-4">{order.address}</td>
                 <td className="px-6 py-4">
-                  {order.completionDate
-                    ? new Date(order.completionDate).toLocaleDateString("fa-IR")
-                    : "نامشخص"}
+                  {new Date(order.completionDate).toLocaleDateString("fa-IR")}
                 </td>
-                <td className="px-6 py-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-x-4">
+                <td className="px-6 py-4 flex items-center gap-2">
+                  <label className="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition">
+                    <FaCloudUploadAlt className="text-[#1662a3]" />
+                    <span className="text-gray-700">انتخاب فایل</span>
                     <input
                       type="file"
                       onChange={(e) => handleFileUpload(e, order.id)}
-                      className="p-2 border rounded w-full sm:w-auto"
+                      className="hidden"
                     />
-                    {errors[order.id] && (
-                      <p className="text-red-500 text-sm mt-2">{errors[order.id]}</p>
-                    )}
-                    <button
-                      onClick={() => handleSubmitFiles(order.id)}
-                      disabled={!!errors[order.id]}
-                      className={`bg-blue-900 text-white px-4 py-2 rounded mt-2 sm:mt-0 sm:w-auto hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300 ${errors[order.id] ? "opacity-50 cursor-not-allowed" : ""}`}
-                    >
-                      آپلود
-                    </button>
-                  </div>
+                  </label>
+                  <button
+                    onClick={() => handleSubmitFiles(order.id)}
+                    disabled={!!errors[order.id]}
+                    className={`flex items-center gap-2 bg-[#00a491] text-white px-4 py-2 rounded-lg hover:bg-[#1662a3] transition ${
+                      errors[order.id] ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                  >
+                    <FaUpload />
+                    ارسال
+                  </button>
                 </td>
               </tr>
             ))}

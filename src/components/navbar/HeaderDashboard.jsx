@@ -1,73 +1,57 @@
-// import React from "react";
-
-// const Header = ({ toggleSidebar, onLogout }) => {
-//   return (
-//     <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4">
-      
-//       {/* دکمه منو برای موبایل */}
-//       <button
-//         className="lg:hidden bg-white/20 hover:bg-white/30 transition px-3 py-2 rounded-md"
-//         onClick={toggleSidebar}
-//       >
-//         ☰
-//       </button>
-
-//       {/* عنوان داشبورد */}
-//       <h1 className="text-lg font-semibold tracking-wide">داشبورد</h1>
-
-//       {/* دکمه خروج */}
-//       <button
-//         onClick={onLogout}
-//         className="bg-red-500 hover:bg-red-600 transition px-4 py-2 rounded-md text-sm font-medium shadow-md"
-//       >
-//         خروج
-//       </button>
-//     </header>
-//   );
-// };
-
-// export default Header;
 import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext"; // 📌 حالا درست ایمپورت می‌شود
+import { useAuth } from "../../context/AuthContext";
 import { FiChevronDown, FiLogOut } from "react-icons/fi";
+import { HiOutlineMenuAlt1 } from "react-icons/hi";
+import logo from "../../assets/img/farsi.svg";
+
 
 const Header = ({ toggleSidebar }) => {
-  const { user, logout } = useAuth(); // دریافت اطلاعات کاربر و تابع خروج
+  const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
-    <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4 relative">
-      {/* دکمه منو برای موبایل */}
+    <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4 relative transition-all">
+      {/* ☰ دکمه منو برای موبایل */}
       <button
-        className="lg:hidden bg-white/20 hover:bg-white/30 transition px-3 py-2 rounded-md"
+        className="lg:hidden bg-blue-800 hover:bg-blue-700 transition px-3 py-2 rounded-md shadow-md"
         onClick={toggleSidebar}
       >
-        ☰
+        <HiOutlineMenuAlt1 className="text-white text-xl" />
       </button>
 
-      {/* عنوان داشبورد + نام کاربری */}
-      <h1 className="text-lg font-semibold tracking-wide">
+      {/* 💼 عنوان هدر */}
+      {/* <h2 className="text-lg tracking-wide font-semibold text-gray-300">
         ناحیه کاربری {user ? `- ${user.name}` : ""}
-      </h1>
+      </h2> */}
+      <a href="/" className="flex items-center gap-2">
+        <img src={logo} alt="Logo" className="h-10" />
+      </a>
 
-      {/* دکمه خروج با دراپ‌داون */}
+      {/* 🔽 دکمه حساب کاربری */}
       <div className="relative">
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="flex items-center bg-white/20 hover:bg-white/30 transition px-4 py-2 rounded-md text-sm font-medium shadow-md"
+          className="flex items-center bg-white/20 hover:bg-white/30 transition px-4 py-2 rounded-md text-sm font-medium shadow-md gap-1"
         >
           {user?.name || "حساب کاربری"}
-          <FiChevronDown className="ml-2" />
+          <FiChevronDown
+            className={`ml-1 transition-transform ${
+              dropdownOpen ? "rotate-180" : "rotate-0"
+            }`}
+          />
         </button>
 
-        {/* دراپ‌داون خروج */}
+        {/* ✅ منوی دراپ‌داون */}
         {dropdownOpen && (
-          <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg text-gray-700">
+          <div
+            className="absolute left-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl text-gray-700 z-50 overflow-hidden animate-fade-in-down"
+            style={{ animationDuration: "0.3s" }}
+          >
             <button
               onClick={logout}
-              className="flex items-center w-full px-4 py-2 hover:bg-red-500 hover:text-white transition rounded-lg"
+              className="flex items-center w-full px-4 py-2 hover:bg-red-500 hover:text-white transition duration-300"
             >
-              <FiLogOut className="ml-2" />
+              <FiLogOut className="ml-2 text-lg" />
               خروج از حساب
             </button>
           </div>

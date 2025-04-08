@@ -1,0 +1,117 @@
+.inventory-request-container {
+  padding: 16px;
+  margin: 0 auto;
+  max-width: 100%;
+  background-color: #f9fafb;
+  border-radius: 8px;
+}
+
+.title {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  color: #1f2937; /* رنگ تیره‌تر برای خوانایی بیشتر */
+}
+
+.select-box, .number-box {
+  min-width: 160px; /* افزایش عرض برای جلوگیری از بریده شدن متن */
+  width: 100%; /* تطبیق با عرض صفحه */
+}
+
+.submit-button {
+  background-color: #2563eb;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.submit-button:hover {
+  background-color: #1d4ed8;
+}
+
+.request-grid {
+  margin-top: 1rem;
+}
+
+.dx-button {
+  margin: 0 4px;
+}
+.dx-texteditor-input{
+  font-size: 1rem; 
+  color:#1f2937;
+}
+.dx-dropdowneditor-icon{
+  color: #4b5563; 
+}
+.dx-dropdowneditor-icon:hover{
+  color: #2563eb; 
+}
+.dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon, .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
+  color: #1f2937;
+  opacity: 1;
+  font: 24px / 24px DXIcons;
+  width: 24px;
+  height: 100%;
+  text-align: center;
+}
+
+.dx-item-content .dx-list-item-content {
+  font-size: 1rem; /* اندازه فونت برای متن لیست */
+  color: #374151; /* رنگ متن */
+}
+.dx-item-content:hover .dx-list-item-content:hover {
+  color: #e5e7eb; /* رنگ پس‌زمینه در حالت هاور */
+}
+.dx-numberbox-spin-down-icon, .dx-numberbox-spin-up-icon {
+  font-size: 24px;
+  text-align: center;
+  line-height: 24px;
+}
+
+.dx-numberbox-spin-down-icon {
+  font: 14px / 1 DXIcons;
+  color: #1f2937;
+}
+.dx-numberbox-spin-down-icon:hover {
+  color: #2563eb; /* رنگ آیکون در حالت هاور */
+  cursor: pointer; /* نشانگر ماوس به شکل دست در می‌آید */
+}
+.dx-numberbox-spin-up-icon {
+  font: 14px / 1 DXIcons;
+  color: #1f2937;
+}
+.dx-list-item-content:hover {
+  background-color: #e5e7eb; /* رنگ پس‌زمینه در حالت هاور */
+  color: #1f2937; /* رنگ متن در حالت هاور */
+}
+
+.dx-datagrid>.dx-datagrid-headers, .dx-datagrid>.dx-datagrid-rowsview, .dx-datagrid>.dx-datagrid-total-footer {
+  background-color: #363640;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .inventory-request-container {
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  .select-box, .number-box {
+    min-width: 100%; /* تمام عرض در موبایل */
+    margin-bottom: 8px;
+  }
+
+  .submit-button {
+    width: 100%; /* دکمه در موبایل تمام عرض باشد */
+    margin-top: 8px;
+  }
+
+  .request-grid {
+    overflow-x: auto; /* فعال کردن اسکرول افقی در موبایل */
+  }
+}

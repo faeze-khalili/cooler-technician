@@ -155,7 +155,7 @@ import { sendOtpTech } from "../../services/Api";
 import { useFormContext } from "../../context/FormContext";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import { Dialog } from "@headlessui/react"; // 📦 پاپ‌آپ مینیمال
+import { Dialog } from "@headlessui/react"; 
 
 const FinalSubmitSummary = ({ onNext, onPrevious }) => {
   const { formData = {}, updateFormData } = useFormContext();
@@ -194,6 +194,11 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
       const response = await sendOtpTech(formData.phone);
       console.log("✅ OTP response:", response.data);
       setMessage(response.data.Message);
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 پیام از سرور: " + (response.Message || response.data.Message)
+        );
+      }
 
       if (!response.data.UserExist) {
         updateFormData("otpSent", true);
@@ -264,7 +269,7 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
         <Dialog open={isModalOpen} onClose={() => setIsModalOpen(false)} className="fixed inset-0 flex items-center justify-center">
           <div className="bg-white rounded-lg shadow-lg p-6 max-w-md">
             <h4 className="text-xl font-semibold mb-2">قوانین و مقررات</h4>
-            <p>اینجا می‌تونید متن قوانین و مقررات رو بنویسید...</p>
+            <p>قوانین و مقررات مربوط به ثبت نام تکنسین ها</p>
             <button className="mt-4 bg-blue-500 text-white py-1 px-3 rounded" onClick={() => setIsModalOpen(false)}>
               پذیرش
             </button>

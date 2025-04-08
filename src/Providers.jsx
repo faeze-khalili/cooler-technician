@@ -4,6 +4,8 @@ import { DashboardProvider } from "./context/DashboardContext";
 import { OrdersProvider } from "./context/OrdersContext";
 import { FormProvider } from "./context/FormContext";
 import { RepairProvider } from "./context/RepairContext";
+import { CustomerDashboardProvider } from "./context/CustomerDashboardContext";
+import { InventoryProvider } from "./context/InventoryContext";
 
 const Providers = ({ children }) => {
   return (
@@ -11,9 +13,15 @@ const Providers = ({ children }) => {
       <AuthProvider>
         <DashboardProvider>
           <OrdersProvider>
-            <FormProvider>
-              <RepairProvider>{children}</RepairProvider>
-            </FormProvider>
+            <InventoryProvider>
+              <FormProvider>
+                <RepairProvider>
+                  <CustomerDashboardProvider>
+                    {children}
+                  </CustomerDashboardProvider>
+                </RepairProvider>
+              </FormProvider>
+            </InventoryProvider>
           </OrdersProvider>
         </DashboardProvider>
       </AuthProvider>

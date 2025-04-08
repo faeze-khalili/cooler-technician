@@ -135,13 +135,18 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       console.log("📢 در حال ارسال OTP به:", phoneNumber);
       const response = await sendOtp(phoneNumber);
 
-      console.log("✅ OTP ارسال شد:", response);
+      console.log("✅ OTP ارسال شد:", response.data);
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 پیام از سرور: " + (response.Message || response.data.Message)
+        );
+      }
 
       updateFormData("phone", phoneNumber);
       updateFormData("fullName", fullName);
 
       setOtpSent(true);
-      setTimer(90);
+      setTimer(120);
       setResendDisabled(true);
       setIsTimerActive(true);
     } catch (err) {
@@ -219,13 +224,24 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
 
     try {
-      await loginOrRegisterR({
+      const response = await loginOrRegisterR({
         phone: formData.phone,
         otp: enteredOtp,
         name: fullName, // ✅ ارسال مقدار درست
       });
+
+      console.log("✅ پاسخ سرور از loginOrRegisterR:", response);
+      console.log("✅ پاسخ سرور از loginOrRegisterR:", response.data);
+
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 = " + (response.Message || response.data.Message)
+        );
+      }
+
       updateFormData("phone", formData.phone);
       onNext();
+      console.log;
     } catch {
       const msg =
         err.response?.data?.message || "❌ کد اشتباه است یا منقضی شده.";
@@ -238,8 +254,10 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   // ارسال مجدد OTP در بخش OTP (زمانی که otpSent true است)
   const handleResendOtp = async () => {
     setResendDisabled(true);
-    setTimer(90);
+    setTimer(120);
     setOtpError("");
+    setIsTimerActive(false);
+    setOtp(["", "", "", "", ""]);
     const phoneNumber = getValues("phone") || formData.phone;
     if (!phoneNumber) {
       setOtpError("❌ شماره موبایل یافت نشد. لطفاً دوباره وارد کنید.");
@@ -248,6 +266,11 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     try {
       const response = await sendOtp(phoneNumber);
       console.log("OTP resent response:", response);
+      if (response?.Message || response?.data?.Message) {
+        alert(
+          "📢 = " + (response.Message || response.data.Message)
+        );
+      }
       if (response.Message) {
         setOtpError(response.Message);
       }
@@ -275,7 +298,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       <div className="my-4 flex-grow ">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-9">
-            زمان باقی‌مانده: {Math.floor(timer / 60)}:{timer % 60}
+            زمان باقی‌مانده: {String(Math.floor(timer / 60)).padStart(2, "0")}:
+            {String(timer % 60).padStart(2, "0")}
           </p>
         )}
 
@@ -352,6 +376,12 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                 />
               ))}
             </div>
+            {timer <= 0 && (
+              <p className="text-red-500 text-sm text-center">
+                ⏱ زمان اعتبار کد تمام شده است. لطفاً ارسال مجدد را بزنید.
+              </p>
+            )}
+
             {otpError && <ErrorBox message={otpError} />}
 
             {/* دکمه‌های OTP */}
@@ -362,7 +392,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                     <Button
                       onClick={() => handleVerify(otp.join(""))}
                       className="rounded w-full"
-                      disabled={loading || timer <= 0}
+                      disabled={
+                        loading || timer <= 0 || otp.some((d) => d === "")
+                      }
                     >
                       {loading ? (
                         <ClipLoader size={20} color="#1e3a8a" />

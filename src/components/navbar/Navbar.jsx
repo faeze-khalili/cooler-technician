@@ -1,5 +1,3 @@
-
-
 import React, { useContext, useState, useEffect, useRef } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { NavLink } from "react-router-dom";
@@ -11,7 +9,10 @@ import {
   FaProjectDiagram,
   FaInfoCircle,
   FaPhoneAlt,
-  FaCalculator, FaBook
+  FaCalculator,
+  FaBook,
+  FaUserPlus,
+  FaTools,
 } from "react-icons/fa"; // 📌 آیکن‌ها اضافه شدند
 
 import Container from "../container/Container";
@@ -114,6 +115,13 @@ const Navbar = () => {
               >
                 قوانین
               </NavLink>
+              <NavLink
+                to="/technician"
+                className="text-lg text-white hover:text-secondary"
+                onClick={() => setMenuOpen(false)}
+              >
+                درخواست همکاری تکنسین ها{" "}
+              </NavLink>
 
               {/* ✅ دکمه ورود/ناحیه کاربری در موبایل */}
               <div className="mt-6">
@@ -165,8 +173,17 @@ const Navbar = () => {
                   label: "معرفی پروژه",
                   icon: <FaProjectDiagram />,
                 },
-                { to: "/paymentguide", label: "محاسبه آنلاین", icon: <FaCalculator /> },
+                {
+                  to: "/paymentguide",
+                  label: "محاسبه آنلاین",
+                  icon: <FaCalculator />,
+                },
                 { to: "/rules", label: "قوانین", icon: <FaBook /> },
+                {
+                  to: "/technician",
+                  label: "درخواست همکاری تکنسین ها",
+                  icon: <FaTools />,
+                },
               ].map(({ to, label, icon }) => (
                 <NavLink
                   key={to}

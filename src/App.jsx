@@ -1,5 +1,7 @@
 import "./index.css"; 
 import "./App.css";
+import "./styles/devextreme-overrides.css";
+
 import { useEffect, lazy, Suspense } from "react";
 import { Route, Routes, Navigate } from "react-router-dom"; // ✅ اصلاح `import`
 import Providers from "./Providers.jsx"; 
@@ -20,6 +22,10 @@ const Rules = lazy(() => import("./pages/rules/Rules"));
 const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide.jsx"));
 const Projects = lazy(() => import("./pages/projects/Projects.jsx"));
 const NotFound = lazy(() => import("./pages/notFound/NotFound.jsx"));
+const TechLandingPage = lazy(() => import("./pages/techLandingPage/TechLandingPage"));
+
+const UserDashboard = lazy(() => import("./pages/userDashboard/UserDashboard"));
+
 
 
 function App() {
@@ -45,6 +51,8 @@ function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/paymentguide" element={<PaymentGuide />} />
           <Route path="/verify-otp" element={<OTPVerify />} />
+          <Route path="/user-dashboard" element={<UserDashboard />} />
+          <Route path="/technician" element={<TechLandingPage />} />
 
           <Route
             path="/dashboard/*"

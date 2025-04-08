@@ -5,7 +5,11 @@ import Layout from "./components/layouts/Layout";
 // ✅ Lazy Loading برای صفحات داشبورد
 const Dashboard = lazy(() => import("./pages/dashboard/DashboardHome"));
 const Notifications = lazy(() => import("./components/notifications/Notifications"));
-const DashboardSummary = lazy(() => import("./pages/dashboard/DashboardSummary"));
+const InventoryRequest = lazy (() => import("./components/Inventory/InventoryRequest")); 
+const InventoryList = lazy (() => import("./components/Inventory/InventoryList")); 
+const RequestHistory = lazy (() => import("./components/Inventory/RequestHistory")); 
+const ReturnRequest = lazy (()=> import("./components/Inventory/ReturnRequest"));
+const DashboardSummary = lazy(() => import("./pages/dashboard/DashboardSummary")); 
 const Profile = lazy(() => import("./pages/dashboard/Profile"));
 const Orders = lazy(() => import("./pages/dashboard/Orders"));
 const CompletedOrders = lazy(() => import("./pages/dashboard/CompletedOrders"));
@@ -28,6 +32,11 @@ const DashboardRoutes = () => {
             <Route path="completed-orders" element={<CompletedOrders />} />
             <Route path="settings" element={<Settings />} />
             <Route path="support" element={<Support />} />
+            <Route path="inventory/request" element={<InventoryRequest />} />
+            <Route path="inventory/request/return" element={<ReturnRequest />} />
+
+            <Route path="inventory/list" element={<InventoryList />} />
+            <Route path="inventory/history" element={<RequestHistory />} />
             <Route path="stats" element={<TechnicianStats />} />
             <Route path="*" element={<NotFound />} />
             </Route>

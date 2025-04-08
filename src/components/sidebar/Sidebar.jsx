@@ -3,26 +3,35 @@ import Drawer from "devextreme-react/drawer";
 import Toolbar from "devextreme-react/toolbar";
 import Button from "devextreme-react/button";
 import TreeView from "devextreme-react/tree-view";
+import { useNavigate, useLocation } from "react-router-dom";
+import "devextreme/dist/css/dx.material.blue.dark.css";
+import "./Sidebar.css";
 
-import { useNavigate } from "react-router-dom";
-import "devextreme/dist/css/dx.material.blue.dark.css"; // استایل DevExtreme
-import "./Sidebar.css"; // استایل سفارشی
-
-const Sidebar = () => {
+const Sidebar = ({ user }) => {
   const navigate = useNavigate();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(true);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const location = useLocation();
 
-  // 🔹 چک کردن سایز صفحه برای ریسپانسیو
+  const getDrawerState = () => {
+    const savedState = localStorage.getItem("drawerState");
+    return savedState ? JSON.parse(savedState) : true;
+  };
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(getDrawerState);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [activeItemId, setActiveItemId] = useState(null);
+
+  const handleResize = () => setIsMobile(window.innerWidth < 768);
+
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // 🔹 داده‌های سایدبار
+  useEffect(() => {
+    localStorage.setItem("drawerState", JSON.stringify(isDrawerOpen));
+  }, [isDrawerOpen]);
+
   const menuItems = [
-    { id: "home", text: "صفحه اصلی", icon: "home", path: "/" },
     { id: "dashboard", text: "داشبورد", icon: "home", path: "/dashboard" },
     {
       id: "user-area",
@@ -30,9 +39,18 @@ const Sidebar = () => {
       icon: "user",
       expanded: true,
       items: [
-        { id: "profile", text: "پروفایل", icon: "card", path: "/dashboard/profile" },
-        { id: "edit-user", text: "ویرایش اطلاعات", icon: "edit", path: "/dashboard/settings" },
-        { id: "upload", text: "آپلود تصویر", icon: "image", path: "/dashboard/upload" },
+        {
+          id: "profile",
+          text: "پروفایل",
+          icon: "card",
+          path: "/dashboard/profile",
+        },
+        {
+          id: "edit-user",
+          text: "ویرایش اطلاعات",
+          icon: "edit",
+          path: "/dashboard/settings",
+        },
       ],
     },
     {
@@ -41,47 +59,155 @@ const Sidebar = () => {
       icon: "cart",
       expanded: true,
       items: [
-        { id: "all-orders", text: "همه سفارشات", icon: "todo", path: "/dashboard/orders" },
-        { id: "completed-orders", text: "سفارشات تکمیل‌شده", icon: "check", path: "/dashboard/completed-orders" },
+        {
+          id: "all-orders",
+          text: "همه سفارشات",
+          icon: "todo",
+          path: "/dashboard/orders",
+        },
+        {
+          id: "completed-orders",
+          text: "سفارشات تکمیل‌شده",
+          icon: "check",
+          path: "/dashboard/completed-orders",
+        },
       ],
     },
-    { id: "alerts", text: "اعلانات", icon: "bell", path: "/dashboard/Notifications" },
-    { id: "support", text: "پشتیبانی", icon: "call", path: "/dashboard/support" },
-    { id: "analytics", text: "داده‌ها و تحلیل‌ها", icon: "chart", path: "/dashboard/stats" },
+    {
+      id: "inventory",
+      text: "انبار",
+      icon: "box",
+      expanded: true,
+      items: [
+        {
+          id: "inventorys",
+          text: "درخواست ها",
+          icon: "clipboard",
+          expanded: true,
+          items: [
+            {
+              id: "inventory-request",
+              text: "درخواست کالا",
+              icon: "check",
+              path: "/dashboard/inventory/request",
+            },
+            {
+              id: "inventory-return",
+              text: "درخواست مرجوعی",
+              icon: "check",
+              path: "/dashboard/inventory/request/return",
+            },
+          ],
+        },
+        {
+          id: "RequestHistory",
+          text: "تاریخچه و وضعیت درخواست",
+          icon: "history",
+          path: "/dashboard/inventory/history",
+        },
+        {
+          id: "inventory-list",
+          text: "موجودی انبار",
+          icon: "inventorypackage",
+          path: "/dashboard/inventory/list",
+        },
+      ],
+    },
+    {
+      id: "alerts",
+      text: "اعلانات",
+      icon: "bell",
+      path: "/dashboard/Notifications",
+    },
+    {
+      id: "support",
+      text: "پشتیبانی",
+      icon: "help",
+      path: "/dashboard/support",
+    },
+    {
+      id: "analytics",
+      text: "داده‌ها و تحلیل‌ها",
+      icon: "chart",
+      path: "/dashboard/stats",
+    },
   ];
 
-  // 🔹 مدیریت کلیک روی آیتم‌های سایدبار
+  // تابعی برای پیدا کردن ID مناسب بر اساس مسیر
+  const findMenuItemIdByPath = (items, path) => {
+    for (const item of items) {
+      if (item.path === path) return item.id;
+      if (item.items) {
+        const found = findMenuItemIdByPath(item.items, path);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    const matchedId = findMenuItemIdByPath(menuItems, location.pathname);
+    if (matchedId) setActiveItemId(matchedId);
+  }, [location.pathname]);
+
+
   const handleItemClick = (e) => {
     if (e.itemData.path) {
       navigate(e.itemData.path);
-      if (isMobile) setIsDrawerOpen(false); // در موبایل بعد از کلیک بسته شود
+      setActiveItemId(e.itemData.id);
+      if (isMobile) {
+        setTimeout(() => setIsDrawerOpen(false), 100); // 👈 تضمین بستن drawer بعد از ناوبری
+      }
     }
   };
+  
 
   return (
-    <div className="sidebar-container md:pt-20 bg-blue-900">
-      {/* 🔥 دکمه باز کردن سایدبار در موبایل */}
+    <div className="sidebar-container backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900">
       {isMobile && (
-        <Toolbar className="mobile-toolbar ">
-          <Button icon="menu" onClick={() => setIsDrawerOpen(!isDrawerOpen)} className="menu-button" />
+        <Toolbar className="mobile-toolbar">
+          <Button
+            icon="menu"
+            onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+            className="menu-button"
+          />
         </Toolbar>
       )}
 
-      {/* ✅ سایدبار به صورت Drawer */}
       <Drawer
         className="sidebar-drawer"
         opened={isDrawerOpen}
         closeOnOutsideClick={isMobile}
+        onOutsideClick={() => setIsDrawerOpen(false)}
         openedStateMode={isMobile ? "overlap" : "shrink"}
         revealMode="slide"
+        animation={{ duration: 300, easing: "easeOut" }}
       >
+        <div className="sidebar-profile flex flex-col items-center justify-center">
+          <div className="profile-picture">
+            {user?.profilePicture ? (
+              <img
+                src={user.profilePicture}
+                alt="پروفایل"
+                className="rounded-full"
+              />
+            ) : (
+              <div className="default-profile-icon">👤</div>
+            )}
+          </div>
+          <h3 className="username">{user?.fullName || "کاربر مهمان"}</h3>
+        </div>
         <TreeView
           items={menuItems}
           dataStructure="tree"
           displayExpr="text"
           keyExpr="id"
+          selectedItemKeys={[activeItemId]}
           onItemClick={handleItemClick}
           className="sidebar-treeview"
+          focusStateEnabled={false}
+          autoExpandAll={true}
+          
         />
       </Drawer>
     </div>
@@ -89,5 +215,4 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
-
 

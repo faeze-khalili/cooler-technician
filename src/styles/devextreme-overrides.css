@@ -1,0 +1,113 @@
+
+
+
+.inventory-request-container {
+    padding: 20px;
+    margin: 0 auto;
+    max-width: 100%;
+    background-color: #f3f4f6;
+    color:#1f2937; 
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .title {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    color: #1f2937;
+    text-align: center;
+  }
+  
+  /* 🔧 فرم ورودی */
+  .select-box, .number-box {
+    min-width: 160px;
+    width: 100%;
+    margin: 8px 0;
+  }
+  .select-box .dx-texteditor-input,
+  .number-box .dx-texteditor-input {
+    font-size: 1rem;
+    color: #1f2937;
+  }
+  
+  /* 📋 استایل برای دکمه‌ها */
+  .dx-button {
+    background-color: #2563eb;
+    color: #fff;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+ 
+  /* 📝 لیست درخواست‌ها */
+  .request-grid {
+    margin-top: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+  .dx-datagrid {
+    border: none;
+  }
+  .dx-datagrid-rowsview .dx-row,
+  .dx-datagrid-header-panel .dx-toolbar {
+    font-size: 1rem;
+    color: #fff;
+  }
+  /* .dx-row:hover {
+    background-color: #e5e7eb;
+  } */
+  
+  /* 📝 عنوان ستون‌ها */
+  .dx-datagrid .dx-header-row .dx-datagrid-text-content {
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+  }
+  
+  /* 💡 آیکون‌های DevExtreme */
+  .dx-dropdowneditor-icon {
+    color: #4b5563;
+  }
+  .dx-dropdowneditor-icon:hover {
+    color: #2563eb;
+  }
+  
+.dx-texteditor.dx-editor-outlined .dx-texteditor-input {
+    color:#1f2937;
+    font-size: 1rem;
+}
+
+.dx-placeholder {
+    color: #1f2937 !important;
+    font-size: 1rem; 
+}
+  /* 🌐 ریسپانسیو */
+  @media (max-width: 768px) {
+    .inventory-request-container {
+      padding: 12px;
+    }
+  
+    .title {
+      font-size: 1.5rem;
+    }
+  
+    .select-box, .number-box {
+      min-width: 100%;
+      margin-bottom: 8px;
+    }
+  
+    .submit-button {
+      width: 100%;
+      margin-top: 8px;
+    }
+  
+    .request-grid {
+      overflow-x: auto;
+    }
+  
+    .dx-button {
+      width: 100%;
+    }
+  }
+   

@@ -1,66 +1,139 @@
-/* 🎨 افکت Glassmorphism برای سایدبار */
+.sidebar-drawer {
+  background: linear-gradient(to right, #1e3a8a, #1e40af); /* از آبی تیره به روشن */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); 
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease-in-out;
+  overflow-y: auto; 
+  max-height: 100vh; 
+}
 
-.sidebar-container {
-  
-    margin-top: 20px;
-  }
-  
-  .sidebar-drawer {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px); /* برای Safari */
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
-    transition: all 0.3s ease-in-out;
-  }
-  
-  
-  /* ✅ تنظیم فونت و ظاهر TreeView */
-  .sidebar-treeview {
-    font-size: 16px;
-    font-weight: 500;
-    color: white !important;
-    }
+.sidebar-drawer::-webkit-scrollbar {
+  width: 8px;
+}
 
-    .sidebar-treeview .dx-icon {
-      color: white !important;
-    }
-  
-  .sidebar-treeview .dx-treeview-item {
-    padding: 10px 16px;
-    border-radius: 8px;
-    transition: background 0.3s;
-    overflow: hidden;
-  }
-  
-  
+.sidebar-drawer::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 164, 145, 0.7);
+  border-radius: 4px;
+}
 
-  .sidebar-treeview .dx-treeview-item:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  
-  /* 🔥 دکمه باز کردن منو در موبایل */
-  .mobile-toolbar {
-    display: flex;
-    justify-content: flex-start;
-    background: rgba(0, 0, 0, 0.7);
-    padding: 10px;
-    margin-top: 0px;
-  }
-  
-  .menu-button {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    padding: 8px;
-    transition: background 0.3s;
-  }
-  
-  .menu-button:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
-  
-  .sidebar-treeview .dx-treeview-item .dx-icon {
-    color: inherit !important;
-  }
-  
+.sidebar-drawer::-webkit-scrollbar-track {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 🌟 استایل پروفایل */
+.sidebar-profile {
+  text-align: center;
+  padding: 20px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #555;
+}
+
+.profile-picture {
+  width: 100px;
+  height: 100px;
+  border: 6px solid #00a491;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%; /* ✅ تنظیم دقیق دایره */
+}
+
+.username {
+  margin-top: 10px;
+  color: #ddd;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* 🌟 استایل آیتم‌های منو */
+.sidebar-treeview .menu-item {
+  padding: 12px 20px;
+  margin: 5px 0;
+  color: #ddd;
+  background-color: #333;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.sidebar-treeview .menu-item:hover,
+.sidebar-treeview .active-item {
+  background-color: #555;
+  color: #fff;
+  border-left: 5px solid #00a491;
+}
+
+.menu-icon {
+  margin-right: 8px;
+  color: #aaa;
+}
+
+/* 🔥 دکمه باز کردن منو در موبایل */
+.mobile-toolbar {
+  background: linear-gradient(to right, #1e3a8a, #1e40af); 
+  display: flex;
+  justify-content: flex-start;
+  padding: 10px;
+  margin-top: 0px;
+}
+
+.menu-button {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  padding: 8px;
+  transition: background 0.3s;
+}
+
+.menu-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+
+
+
+/* 🌟 هاور روی آیتم‌های منو اصلی */
+.sidebar-treeview .dx-treeview-item:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-right: 5px solid #00a491;
+}
+
+/* 🌟 هاور روی زیرمنوها */
+.sidebar-treeview .dx-treeview-node .dx-treeview-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-right: 3px solid #00a491;
+}
+
+/* 🌟 آیکن‌های فعال (تغییر رنگ) */
+.sidebar-treeview .dx-state-selected .dx-icon,
+.sidebar-treeview .dx-state-selected .menu-icon {
+  color: #00a491 !important;
+}
+
+
+/* 🌟 استایل آیتم فعال (منو اصلی) */
+.sidebar-treeview .dx-treeview-item.active {
+  background-color: rgba(0, 164, 145, 0.4);
+  border-left: 5px solid #00a491;
+  color: #fff;
+}
+
+/* 🌟 استایل آیتم فعال (زیرمنو) */
+.sidebar-treeview .dx-treeview-node .dx-treeview-item.active {
+  background-color: rgba(0, 164, 145, 0.3);
+  border-left: 3px solid #00a491;
+  color: #e0e0e0;
+}
+.dx-treeview-item .dx-treeview-item-content .dx-icon {
+  font-size: 18px;
+  color: #00a491;
+opacity: 80%;
+}

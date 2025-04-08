@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import Input from "../../components/registerStep/InputComponent"; 
+import Button from "../../components/button/ButtonCom"; // فرض کنید این کامپوننت‌ها در مسیر مشخصی قرار دارند
 
 const Settings = () => {
   const [formData, setFormData] = useState({
@@ -68,62 +70,67 @@ const Settings = () => {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">تنظیمات</h1>
-      <form onSubmit={handleSubmit} className="bg-gray-100 p-4 rounded-lg shadow-lg">
+    <div className="flex flex-col justify-start min-h-screen p-6">
+      <h1 className="text-2xl font-bold mb-4 text-blue-900">ویرایش اطلاعات</h1>
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow-lg">
         <div className="mb-4">
-          <label className="block text-gray-700 mb-2">نام کامل:</label>
-          <input
+          {/* <label className="block text-blue-900 mb-2">نام کامل:</label> */}
+          <Input
             type="text"
             name="fullName"
+            label="نام کامل"
             value={formData.fullName}
             onChange={handleChange}
             className="w-full p-2 border rounded"
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700 mb-2">شماره خصوصی:</label>
-          <input
+          {/* <label className="block text-blue-900 mb-2">شماره خصوصی:</label> */}
+          <Input
             type="text"
             name="privatePhone"
+            label="شماره خصوصی"
             value={formData.privatePhone}
             onChange={handleChange}
             className="w-full p-2 border rounded"
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700 mb-2">شماره عمومی:</label>
-          <input
+          {/* <label className="block text-blue-900 mb-2">شماره عمومی:</label> */}
+          <Input
             type="text"
             name="publicPhone"
+            label="شماره عمومی"
             value={formData.publicPhone}
             onChange={handleChange}
             className="w-full p-2 border rounded"
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700 mb-2">شهر:</label>
-          <input
+          {/* <label className="block text-blue-900 mb-2">شهر:</label> */}
+          <Input
             type="text"
             name="city"
+            label="شهر"
             value={formData.city}
             onChange={handleChange}
             className="w-full p-2 border rounded"
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700 mb-2">آدرس:</label>
-          <input
+          {/* <label className="block text-blue-900 mb-2">آدرس:</label> */}
+          <Input
             type="text"
             name="address"
+            label="آدرس"
             value={formData.address}
             onChange={handleChange}
             className="w-full p-2 border rounded"
           />
         </div>
-        <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">
+        <Button type="submit" className="px-4 py-2 rounded">
           ذخیره تغییرات
-        </button>
+        </Button>
       </form>
 
       {success && <p className="text-green-500 mt-4">اطلاعات با موفقیت ذخیره شد.</p>}

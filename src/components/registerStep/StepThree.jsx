@@ -60,7 +60,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
     // رویداد کلیک روی نقشه
     newMap.on("click", async (event) => {
       const [lng, lat] = toLonLat(event.coordinate);
-      console.log("📍 مختصات انتخاب‌شده:", { lat, lng });
+      console.log(" مختصات انتخاب‌شده:", { lat, lng });
 
       updateFormData("LocationId", { lat, lng });
       await fetchAddress(lat, lng);
@@ -99,7 +99,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
 
     try {
       const response = await Api.get(
-        `${API_BASE_URL}/Customer/address-format?lat=${lat}&lng=${lng}`
+        `${API_BASE_URL}/Technician/address-format?lat=${lat}&lng=${lng}`
       );
       console.log("🔍 داده دریافتی از API:", response.data);
 
@@ -116,6 +116,8 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
       console.log("✅ آدرس نهایی:", formattedAddress);
       console.log("✅ ناحیه انتخاب‌شده:", ZoneSelected);
       console.log("✅ LocationId دریافت شد:", locationId);
+      console.log("✅ شماره پلاک", citySelected);
+      console.log("✅ شماره واحد", citySelected);
 
       updateFormData("address", formattedAddress);
       updateFormData("zone", ZoneSelected);
@@ -133,11 +135,23 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
     }
   };
 
+  const updateFullAddress = (field, value) => {
+    const newFormData = { ...formData, [field]: value };
+    const { address, plateNumber, unitNumber } = newFormData;
+    const fullAddress = `${address || ""} پلاک ${plateNumber || ""} واحد ${
+      unitNumber || ""
+    }`;
+    updateFormData("fullAddress", fullAddress);
+    updateFormData(field, value);
+  };
+
   const handleNextStep = () => {
     if (
       !formData.address ||
       !formData.location?.lat ||
-      !formData.location?.lng
+      !formData.location?.lng ||
+      !formData.plateNumber ||
+      !formData.unitNumber
     ) {
       alert("لطفاً یک موقعیت و آدرس معتبر انتخاب کنید.");
       return;
@@ -158,8 +172,8 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
         </div>
 
         {/* آدرس */}
-        <div className="mt-2">
-          <label className="block text-gray-600 mb-2">آدرس:</label>
+        <div className="mt-4">
+          {/* <label className="block text-gray-600 mb-2">آدرس:</label> */}
           <InputComponent
             isTextarea={true}
             value={
@@ -167,19 +181,46 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
                 ? "در حال دریافت آدرس..."
                 : formData.address || "آدرس یافت نشد"
             }
-            onChange={(e) => updateFormData("address", e.target.value)}
+            label="آدرس:"
+            onChange={(e) => {
+              updateFormData("address", e.target.value);
+              updateFullAddress("address", e.target.value);
+            }}
             className="h-20"
           />
         </div>
 
-        {/* مختصات */}
-        <p className="mt-4 font-bold text-blue-900">
-          ناحیه انتخاب شده: {zone || "نامشخص"}
-        </p>
-        <p className="mt-4 font-bold text-blue-900">
-          شهر انتخاب شده: {cityID || "نامشخص"}
-        </p>
+        <div className="flex flex-row items-center justify-between mt-4 gap-10">
+          <div className="mt-2">
+            <InputComponent
+              value={formData.plateNumber || ""}
+              label="شماره پلاک:"
+              className="w-full"
+              onChange={(e) => updateFullAddress("plateNumber", e.target.value)}
+              placeholder="مثلاً ۱۲۳"
+            />
+          </div>
 
+          <div className="mt-2">
+            <InputComponent
+              value={formData.unitNumber || ""}
+              label="شماره واحد:"
+              className="w-full"
+              onChange={(e) => updateFullAddress("unitNumber", e.target.value)}
+              placeholder="مثلاً ۴"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-row items-center justify-between mt-4">
+          {/* مختصات */}
+          <p className="font-bold text-blue-900">
+            ناحیه انتخاب شده: {zone || "نامشخص"}
+          </p>
+          <p className="font-bold text-blue-900">
+            شهر انتخاب شده: {cityID || "نامشخص"}
+          </p>
+        </div>
         {error && <p className="text-red-500 text-sm">{error}</p>}
 
         {/* دکمه‌های کنترل */}

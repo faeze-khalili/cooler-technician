@@ -5,7 +5,7 @@ export const API_BASE_URL = "https://ecoolapi.ecool.myways.pro/api";
 const Api = axios.create({
   baseURL: API_BASE_URL,
   headers: { "Content-Type": "application/json" },
-  // withCredentials: true, // ارسال کوکی‌های HTTPOnly// حتما حتما فعال شود
+  // withCredentials: true, 
 });
 
 //بررسی اتصال اینترنت
@@ -163,7 +163,7 @@ export const sendOtp = async (phone) => {
   isOtpSending = true;
   try {
     const response = await Api.post(
-      `${API_BASE_URL}/Customer/send-verification-code`,
+      `${API_BASE_URL}/CustomerApi/send-verification-code`,
       { PhoneNumber: phone },
       {
         headers: {
@@ -180,6 +180,11 @@ export const sendOtp = async (phone) => {
     isOtpSending = false;
   }
 };
+
+
+
+
+
 let isOtpSendingTech = false;
 
 export const sendOtpTech = async (phone) => {
@@ -232,13 +237,13 @@ export const loginOrRegisterT = async ({
     console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
 
     // استخراج اطلاعات از response
-    const { message, userId, token } = response.data;
-
+    const { Message, TechnicianId, Token } = response.data;
+    // setUser(response.data.TechnicianId);
     // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
-    if (token) {
+    if (Token) {
       localStorage.removeItem("accessToken");
-      localStorage.setItem("accessToken", token);
-      Api.defaults.headers.Authorization = `Bearer ${token}`;
+      localStorage.setItem("accessToken", Token);
+      Api.defaults.headers.Authorization = `Bearer ${Token}`;
     }
 
     return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
@@ -281,13 +286,17 @@ export const loginOrRegister = async ({ phone, otp }) => {
     );
   }
 };
+
+
+
+
 export const loginOrRegisterR = async ({ phone, otp, name }) => {
   try {
     console.log("📌 شماره ارسال‌شده به سرور:", phone);
     console.log("📌 کد ارسال شده:", otp);
 
     const response = await Api.post(
-      `${API_BASE_URL}/Customer/login-or-register`,
+      `${API_BASE_URL}/CustomerApi/login-or-register`,
       {
         PhoneNumber: phone,
         Code: otp,
@@ -298,11 +307,11 @@ export const loginOrRegisterR = async ({ phone, otp, name }) => {
     console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
 
     // استخراج اطلاعات از response
-    const { message, userId, token } = response.data;
+    const { Message, UserId, Token } = response.data;
 
     // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
-    // localStorage.setItem("accessToken", token);
-    // Api.defaults.headers.Authorization = `Bearer ${token}`;
+    localStorage.setItem("accessToken", Token);
+    Api.defaults.headers.Authorization = `Bearer ${Token}`;
 
     return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
   } catch (error) {
