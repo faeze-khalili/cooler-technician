@@ -14,6 +14,8 @@ const Profile = lazy(() => import("./pages/dashboard/Profile"));
 const Orders = lazy(() => import("./pages/dashboard/Orders"));
 const CompletedOrders = lazy(() => import("./pages/dashboard/CompletedOrders"));
 const Settings = lazy(() => import("./pages/dashboard/Settings"));
+const ServiceAreas = lazy(() => import("./pages/dashboard/ServiceAreaSelector"));
+
 const Support = lazy(() => import("./pages/dashboard/Support"));
 const TechnicianStats = lazy(() => import("./pages/dashboard/TechnicianStats"));
 
@@ -31,6 +33,7 @@ const DashboardRoutes = () => {
             <Route path="orders" element={<Orders />} />
             <Route path="completed-orders" element={<CompletedOrders />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="serviceAreas" element={<ServiceAreas />} />
             <Route path="support" element={<Support />} />
             <Route path="inventory/request" element={<InventoryRequest />} />
             <Route path="inventory/request/return" element={<ReturnRequest />} />

@@ -22,7 +22,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false); // 📌 کنترل منوی کشویی
-  const { user, logout } = useContext(AuthContext);
+  const { user, logoutU } = useContext(AuthContext);
   const menuRef = useRef(null);
   const dropdownRef = useRef(null);
 
@@ -120,7 +120,7 @@ const Navbar = () => {
                 className="text-lg text-white hover:text-secondary"
                 onClick={() => setMenuOpen(false)}
               >
-                درخواست همکاری تکنسین ها{" "}
+                پنل تکنسین{" "}
               </NavLink>
 
               {/* ✅ دکمه ورود/ناحیه کاربری در موبایل */}
@@ -132,18 +132,18 @@ const Navbar = () => {
                       className="flex items-center gap-2 px-4 py-2 border-2 border-secondary rounded-lg text-white hover:border-blue-400 transition"
                     >
                       <FaUser className="text-lg" />
-                      <span>ناحیه کاربری ({user.name})</span>
+                      <span>پیگیری سفارش({user.name})</span>
                     </button>
                     {dropdownOpen && (
                       <div className="absolute right-0 mt-2 w-48 bg-white shadow-md rounded-md overflow-hidden">
                         <NavLink
-                          to="/dashboard"
+                          to="/user-dashboard"
                           className="block px-4 py-2 text-right text-gray-700 hover:bg-gray-200"
                         >
                           داشبورد
                         </NavLink>
                         <button
-                          onClick={logout}
+                          onClick={logoutU}
                           className="block w-full text-right px-4 py-2 text-red-600 hover:bg-gray-200"
                         >
                           خروج از حساب
@@ -153,12 +153,12 @@ const Navbar = () => {
                   </div>
                 ) : (
                   <NavLink
-                    to="/login"
+                    to="/loginU"
                     className="flex items-center gap-2 px-4 py-2 border border-separate rounded-lg text-white hover:border-secondary hover:shadow-secondary transition"
                     onClick={() => setMenuOpen(false)}
                   >
                     <FaUser className="text-lg" />
-                    <span>ورود / ثبت نام</span>
+                    <span>پیگیری سفارش</span>
                   </NavLink>
                 )}
               </div>
@@ -181,7 +181,7 @@ const Navbar = () => {
                 { to: "/rules", label: "قوانین", icon: <FaBook /> },
                 {
                   to: "/technician",
-                  label: "درخواست همکاری تکنسین ها",
+                  label: "پنل تکنسین",
                   icon: <FaTools />,
                 },
               ].map(({ to, label, icon }) => (
@@ -207,18 +207,18 @@ const Navbar = () => {
                     className="flex items-center gap-2 px-4 py-2 border-2 border-secondary rounded-lg text-white hover:border-blue-400 transition"
                   >
                     <FaUser className="text-lg" />
-                    <span>ناحیه کاربری ({user.name})</span>
+                    <span>پیگیری سفارش ({user.name})</span>
                   </button>
                   {dropdownOpen && (
                     <div className="absolute right-0 mt-2 w-48 bg-white shadow-md rounded-md overflow-hidden">
                       <NavLink
-                        to="/dashboard"
+                        to="/user-dashboard"
                         className="block text-right px-4 py-2 text-gray-700 hover:bg-gray-200"
                       >
                         داشبورد
                       </NavLink>
                       <button
-                        onClick={logout}
+                        onClick={logoutU}
                         className="block w-full text-right px-4 py-2 text-red-600 hover:bg-gray-200"
                       >
                         خروج از حساب
@@ -228,11 +228,11 @@ const Navbar = () => {
                 </div>
               ) : (
                 <NavLink
-                  to="/login"
+                  to="/loginU"
                   className="flex items-center gap-2 px-4 py-2 border-2 border-secondary rounded-lg text-white hover:border-secondary hover:shadow-secondary transition"
                 >
                   <FaUser className="text-lg" />
-                  <span>ورود / ثبت نام</span>
+                  <span>پیگیری سفارش</span>
                 </NavLink>
               )}
             </nav>

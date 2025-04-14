@@ -11,7 +11,6 @@ import {
 } from "react-icons/ai";
 import { FaCheckCircle, FaPhoneAlt } from "react-icons/fa";
 import Document from "../../components/FAQSection/Document";
-import cold from "../../assets/img/cold.webp";
 import Main from "../../assets/img/mainrule.webp";
 import TimelineSection from "../../components/timeline/TimelineSection.jsx";
 import FAQSection from "../../components/FAQSection/FAQSection";
@@ -92,14 +91,14 @@ const Rules = () => {
             </div>
 
             {/* 🔹 تصویر پس‌زمینه */}
-            <img
+            {/* <img
               src={cold}
               alt="Background"
               className="absolute bottom-[-20px] left-[-20px] w-40 md:w-60 animate-float hidden md:block"
               loading="lazy"
               width="160"
               height="160"
-            />
+            /> */}
 
             <div className="relative mx-auto grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-x-20 items-center bg-white bg-opacity-20 backdrop-blur-lg rounded-lg shadow-lg p-6 md:p-8 border border-white/30">
               {/* ✅ ستون چپ: تایم‌لاین */}

@@ -99,7 +99,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
 
     try {
       const response = await Api.get(
-        `${API_BASE_URL}/CustomerApi/address-format?lat=${lat}&lng=${lng}`
+        `${API_BASE_URL}/Customer/address-format?lat=${lat}&lng=${lng}`
       );
       console.log("🔍 داده دریافتی از API:", response.data);
 

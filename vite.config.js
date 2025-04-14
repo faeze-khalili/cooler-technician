@@ -8,7 +8,6 @@ export default defineConfig(({ mode }) => ({
 
   plugins: [
     react(),
-    compress({ algorithm: "gzip" }), // ✅ Gzip برای کاهش حجم بیلد
     compress({ algorithm: "brotliCompress" }) // ✅ Brotli برای بهینه‌سازی بیشتر
   ],
 
@@ -47,14 +46,6 @@ export default defineConfig(({ mode }) => ({
 
   server: {
     historyApiFallback: true, // ✅ حل مشکل 404 بعد از رفرش
-    proxy: mode === "development" ? {
-      "/api": {
-        target: "https://ecoolapi.ecool.myways.pro",
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => path.replace(/^\/api/, ""),
-      },
-    } : {},
   },
 
   optimizeDeps: {

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useDashboard } from "../../context/DashboardContext";
 import Chart, { Series, ArgumentAxis, ValueAxis, Tooltip, Legend } from "devextreme-react/chart";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
@@ -7,7 +6,7 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import { FaChartLine, FaMoneyBillWave, FaBolt } from "react-icons/fa"; // آیکن‌ها
 
 const TechnicianStats = () => {
-  const { completedOrders, totalIncome, loading } = useDashboard();
+  const { completedOrders, totalIncome, loading } = useState();
   const [timeRangeIncome, setTimeRangeIncome] = useState(0);
   const [efficiency, setEfficiency] = useState(0);
   const [selectedRange, setSelectedRange] = useState({ start: null, end: null });

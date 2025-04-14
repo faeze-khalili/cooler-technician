@@ -12,7 +12,7 @@ import logo from "../../assets/img/farsi.svg";
 import Container from "../container/Container";
 
 const Header = () => {
-  const { user, logout } = useAuth();
+  const { user, logoutU } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -34,9 +34,9 @@ const Header = () => {
   return (
     <>
       {/* هدر دسکتاپ */}
-      <header className="shadow-center py-2 bg-gradient-to-r from-blue-950 to-blue-900 fixed top-0 w-full h-14 lg:h-20 z-50 text-white">
+      <header className="shadow-center py-2 bg-gradient-to-r from-blue-950 to-blue-900 fixed top-0 w-full h-14 lg:h-16 z-50 text-white">
         <Container>
-          <div className="flex justify-between items-center lg:">
+          <div className="flex justify-between items-center">
             {/* لوگو */}
             <a href="/" className="flex items-center gap-2">
               <img src={logo} alt="Logo" className="h-10 lg:h-10" />
@@ -90,7 +90,7 @@ const Header = () => {
 
                       <button
                         onClick={() => {
-                          logout();
+                          logoutU();
                           setIsOpen(false);
                         }}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full text-left"
@@ -103,7 +103,7 @@ const Header = () => {
                 </div>
               ) : (
                 <a
-                  href="/login"
+                  href="/loginU"
                   className="text-sm font-bold p-2 rounded-md hover:bg-blue-800"
                 >
                   ورود
@@ -158,12 +158,12 @@ const Header = () => {
           </ScrollLink>
 
           {user ? (
-            <button onClick={logout} className="flex flex-col items-center">
+            <button onClick={logoutU} className="flex flex-col items-center">
               <FaSignOutAlt size={20} />
               <span>خروج</span>
             </button>
           ) : (
-            <a href="/login" className="flex flex-col items-center">
+            <a href="/loginU" className="flex flex-col items-center">
               <FaUserAlt size={20} />
               <span>ورود</span>
             </a>

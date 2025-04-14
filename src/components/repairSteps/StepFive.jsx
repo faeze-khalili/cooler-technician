@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Api, { API_BASE_URL } from "../../services/Api";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [totalPrice, setTotalPrice] = useState(0);
@@ -13,8 +15,8 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [serviceRequests, setServiceRequests] = useState([]);
   const navigate = useNavigate();
   const requestSentRef = useRef(false); // 💡 جلوگیری از درخواست‌های تکراری
-console.log("context data:", formData);
-  // 💡 ارسال درخواست ایجاد سرویس تنها یک بار
+
+
   useEffect(() => {
     if (requestSentRef.current) return;
 
@@ -30,13 +32,20 @@ console.log("context data:", formData);
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        const { TotalPrice, ServiceRequests } = response.data;
-        setTotalPrice(TotalPrice);
-        setServiceRequests(ServiceRequests);
-        requestSentRef.current = true;
+
+        const {Message, ServiceRequestId, Success, TotalPrice } = response.data;
+        console.log("✅ پاسخ سرور:", response.data);
+        if (Success) {
+          setTotalPrice(TotalPrice);
+          setServiceRequests([ServiceRequestId]); // اطمینان حاصل می‌کنیم که همیشه یک آرایه ارسال کنیم
+          requestSentRef.current = true;
+          toast.success("سفارش شما با موفقیت ثبت شد!"); // پیام موفقیت
+        } else {
+          toast.error(Message || "مشکلی در ارسال سفارش رخ داده است."); // پیام ارور
+        }
       } catch (err) {
         console.error("❌ خطا در ارسال داده‌ها:", err);
-        setError("مشکلی در ارتباط با سرور رخ داده است.");
+        toast.error("مشکلی در ارتباط با سرور رخ داده است."); // پیام ارور
       } finally {
         setLoading(false);
       }
@@ -59,7 +68,7 @@ console.log("context data:", formData);
         ? data.coolerSelection.map((cooler) => ({
             CoolerUnitId: cooler.Id || 0,
             Quantity: cooler.count || 0,
-            ElectricMeterNumber: data.ElectricMeterNumber || "شماره کنتور وارد نشده",
+            ElectricMeterNumber: data.ElectricMeterNumber,
             Notes: data.Notes || "یادداشت وارد نشده",
             ServiceIds: Array.isArray(cooler.selectedServices)
               ? cooler.selectedServices
@@ -73,7 +82,11 @@ console.log("context data:", formData);
 
   const handlePayment = async () => {
     if (!confirm) {
-      alert("⚠️ لطفاً ابتدا مبلغ را تأیید کنید.");
+      toast.warning("لطفاً ابتدا مبلغ را تأیید کنید."); // پیام هشدار
+      return;
+    }
+    if (serviceRequests.length === 0) {
+      toast.error("هیچ سفارش معتبری برای پرداخت وجود ندارد."); // پیام ارور
       return;
     }
     setLoading(true);
@@ -83,18 +96,22 @@ console.log("context data:", formData);
       const response = await Api.post(
         `${API_BASE_URL}/ServiceRequest/initiate-payment`,
         {
-          serviceRequestIds: serviceRequests.map((req) => req.Id),
-          paymentMethod,
+          serviceRequestIds: serviceRequests,
         },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
       const { paymentUrl } = response.data;
-      window.location.href = paymentUrl;
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        toast.success("پرداخت با موفقیت انجام شد.");  // پیام موفقیت
+    } else {
+      toast.error("خطا در پردازش پرداخت. لطفاً دوباره تلاش کنید."); // پیام ارور
+    }
     } catch (err) {
       console.error("❌ خطا در پردازش پرداخت:", err);
-      setError("پرداخت انجام نشد. لطفاً دوباره تلاش کنید.");
+      toast.error("پرداخت انجام نشد. لطفاً دوباره تلاش کنید."); // پیام ارور
     } finally {
       setLoading(false);
     }

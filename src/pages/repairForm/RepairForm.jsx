@@ -36,7 +36,7 @@ const steps = [
   {
     title: "ثبت شماره همراه",
     description: "شماره موبایل را وارد کنید",
-    icon: <FaMobileAlt />,
+    icon: <FaMobileAlt />,  
   },
   {
     title: "انتخاب لوکیشن",

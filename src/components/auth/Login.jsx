@@ -9,7 +9,7 @@ import repairman from "../../assets/img/repairman.png";
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { AuthContext } from "../../context/AuthContext";
-import { sendOtp } from "../../services/Api";
+import { sendOtpTech } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
 
 const schema = yup.object().shape({
@@ -27,7 +27,7 @@ const Login = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [timer, setTimer] = useState(30);
+  const [timer, setTimer] = useState(180);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
 
   const navigate = useNavigate();
@@ -41,29 +41,6 @@ const Login = () => {
     resolver: yupResolver(schema),
   });
 
-  // const checkAndSendOtp = async (data) => {
-  //   setLoading(true);
-  //   setError(null);
-  //   setIsButtonDisabled(true);
-  //   setTimer(30);
-  //   try {
-  //     const response = await checkUser(data.phone);
-  //     console.log("📌 پاسخ بک‌اند برای شماره:", response);
-
-  //     // if (response) {
-  //     //   await sendOtp(data.phone);
-  //     //   setOtpSent(true);
-  //     // } else {
-  //     //   setError("❌ لطفا ابتدا ثبت نام کنید. این شماره ثبت‌نام نشده است.");
-  //     // }
-  //   } catch (err) {
-  //     console.error("❌ خطا در ارسال درخواست:", err.message);
-  //     setError("❌ مشکلی در ارتباط با سرور پیش آمد.");
-  //     setIsButtonDisabled(false);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
   useEffect(() => {
     if (isButtonDisabled && timer > 0) {
       const interval = setInterval(() => {
@@ -84,14 +61,14 @@ const Login = () => {
     setLoading(true);
     setError(null);
     setIsButtonDisabled(true);
-    setTimer(30);
+    setTimer(180);
   
     const token = localStorage.getItem("accessToken");
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
     console.log("📌 توکن ارسال‌شده در هدر:", token);
     
     try {
-      const response = await sendOtp(data.phone);
+      const response = await sendOtpTech (data.phone);
       const result = response.data;
       console.log("📌 پاسخ کامل از سرور:", result);
   
@@ -99,11 +76,15 @@ const Login = () => {
       if (result.UserExist === true) {
         setOtpSent(true);
       } else {
-        // اگر کاربر ثبت‌نام نشده باشد، پیام مربوطه نمایش داده شده و کاربر به صفحه ثبت‌نام هدایت می‌شود
-        setError(result.Message);
-        setTimeout(() => {
+        const msg = 
+        // result.Message 
+         "⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.";
+        alert("📢 " + msg);
+        setError(msg);  
+          setTimeout(() => {
           navigate("/register");
-        }, 2000);
+        }, 3000); 
+        
       }
     } catch (err) {
       console.error("❌ خطا در ارسال درخواست:", err.response?.data || err.message);
@@ -182,6 +163,7 @@ const Login = () => {
                 ? "در حال ارسال..."
                 : isButtonDisabled
                 ? `ارسال مجدد (${timer})`
+
                 : "ارسال کد تأیید"}
             </Button>
 

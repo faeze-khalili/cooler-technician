@@ -6,7 +6,6 @@ import * as yup from "yup";
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import BirthDatePicker from "../registerStep/BirthdayPicker"; // کامپوننت تاریخ شمسی
 
 // اعتبارسنجی فرم
 const validationSchema = yup.object({

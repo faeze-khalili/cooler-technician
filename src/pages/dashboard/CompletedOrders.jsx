@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { DashboardContext } from "../../context/DashboardContext";
 import { FaUpload, FaCheckCircle, FaFileAlt, FaCloudUploadAlt } from "react-icons/fa";
 
 const CompletedOrders = () => {
-  const { sendNotification } = useContext(DashboardContext);
   const [completedOrders, setCompletedOrders] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState({});
   const [errors, setErrors] = useState({});
@@ -97,10 +95,9 @@ const CompletedOrders = () => {
       await axios.post(`http://localhost:8000/upload/${orderId}`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      sendNotification(`✅ مستندات سفارش ${orderId} با موفقیت آپلود شد!`);
       alert("فایل با موفقیت آپلود شد.");
     } catch (error) {
-      console.error("خطا در آپلود فایل:", error);
+      setError("خطا در آپلود فایل.");
     }
   };
 
@@ -142,6 +139,9 @@ const CompletedOrders = () => {
                       className="hidden"
                     />
                   </label>
+                  {uploadedFiles[order.id] && (
+                    <span className="text-gray-600">{uploadedFiles[order.id].name}</span>
+                  )}
                   <button
                     onClick={() => handleSubmitFiles(order.id)}
                     disabled={!!errors[order.id]}
@@ -152,6 +152,9 @@ const CompletedOrders = () => {
                     <FaUpload />
                     ارسال
                   </button>
+                  {errors[order.id] && (
+                    <p className="text-red-500 text-xs mt-1">{errors[order.id]}</p>
+                  )}
                 </td>
               </tr>
             ))}

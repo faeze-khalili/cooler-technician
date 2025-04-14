@@ -16,7 +16,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const [error, setError] = useState(null); // پیام خطا
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpError, setOtpError] = useState(""); // خطا در تایید OTP
-  const [timer, setTimer] = useState(120); // تایمر برای OTP
+  const [timer, setTimer] = useState(180); // تایمر برای OTP
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
 
@@ -118,18 +118,18 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setLoading(true);
     setError(null);
 
-    if (process.env.NODE_ENV === "development") {
-      console.log(
-        "📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:",
-        phoneNumber
-      );
-      setOtpSent(true);
-      setTimer(90);
-      setResendDisabled(true);
-      setIsTimerActive(true);
-      setLoading(false);
-      return;
-    }
+    // if (process.env.NODE_ENV === "development") {
+    //   console.log(
+    //     "📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:",
+    //     phoneNumber
+    //   );
+    //   setOtpSent(true);
+    //   setTimer(90);
+    //   setResendDisabled(true);
+    //   setIsTimerActive(true);
+    //   setLoading(false);
+    //   return;
+    // }
 
     try {
       console.log("📢 در حال ارسال OTP به:", phoneNumber);
@@ -146,7 +146,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("fullName", fullName);
 
       setOtpSent(true);
-      setTimer(120);
+      setTimer(180);
       setResendDisabled(true);
       setIsTimerActive(true);
     } catch (err) {
@@ -212,16 +212,16 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setOtpError("");
 
     // اگر حالت توسعه فعال باشد (برای تست)
-    if (process.env.NODE_ENV === "development") {
-      console.log("📢 حالت تست: تایید فیک OTP...");
-      setTimeout(() => {
-        updateFormData("phone", formData.phone);
-        console.log("✅ OTP فیک تایید شد! ورود به مرحله بعد...");
-        onNext();
-        setLoading(false);
-      }, 1000);
-      return;
-    }
+    // if (process.env.NODE_ENV === "development") {
+    //   console.log("📢 حالت تست: تایید فیک OTP...");
+    //   setTimeout(() => {
+    //     updateFormData("phone", formData.phone);
+    //     console.log("✅ OTP فیک تایید شد! ورود به مرحله بعد...");
+    //     onNext();
+    //     setLoading(false);
+    //   }, 1000);
+    //   return;
+    // }
 
     try {
       const response = await loginOrRegisterR({
@@ -254,7 +254,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   // ارسال مجدد OTP در بخش OTP (زمانی که otpSent true است)
   const handleResendOtp = async () => {
     setResendDisabled(true);
-    setTimer(120);
+    setTimer(180);
     setOtpError("");
     setIsTimerActive(false);
     setOtp(["", "", "", "", ""]);

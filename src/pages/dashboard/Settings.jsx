@@ -1,140 +1,191 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import Input from "../../components/registerStep/InputComponent"; 
-import Button from "../../components/button/ButtonCom"; // فرض کنید این کامپوننت‌ها در مسیر مشخصی قرار دارند
-
+import { useDispatch, useSelector } from "react-redux";
+import { Formik, Form } from "formik";
+import { Input, FileInput } from "./FormikInput";
+import {
+  fetchTechnicianProfile,
+  updateTechnician,
+} from "../../redux/slices/profileSlice";
+import { validationSchema } from "./validationSchema";
+import FormikDatePicker from "../../components/registerStep/FormikDatePicker";
+import DateObject from "react-date-object";
+import persian from "react-date-object/calendars/persian";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import SelectInput from "./SelectInput";
 const Settings = () => {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    privatePhone: "",
-    publicPhone: "",
-    city: "",
-    address: "",
-    areas: [],
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
+  const dispatch = useDispatch();
+  const { data: user, loading, error } = useSelector((state) => state.profile);
+  const [initialValues, setInitialValues] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(false);
 
-  // دریافت اطلاعات تعمیرکار و پر کردن فرم
   useEffect(() => {
-    const fetchTechnician = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get("http://localhost:8000/users/1", {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        });
-        setFormData(response.data);
-      } catch (err) {
-        setError("خطا در دریافت اطلاعات.");
-      } finally {
-        setLoading(false);
-      }
-    };
+    const token = localStorage.getItem("accessToken");
+    if (token && !user) {
+      dispatch(fetchTechnicianProfile(token));
+    }
+  }, [dispatch, user]);
 
-    fetchTechnician();
-  }, []);
-
-  // مدیریت تغییرات فرم
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  // ارسال اطلاعات تغییر یافته
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSuccess(false);
-    setError(null);
-
-    try {
-      const response = await axios.put("http://localhost:8000/users/1", formData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+  useEffect(() => {
+    if (user) {
+      setInitialValues({
+        fullName: user.fullName || "",
+        phone: user.phone || "",
+        cityId: user.cityId || 0,
+        privatePhoneNumber: user.privatePhoneNumber || "",
+        photo: user.photo || null,
+        technicianInfo: {
+          nationalId: user.technicianInfo?.nationalId || "",
+          birthCertificateNumber:
+            user.technicianInfo?.birthCertificateNumber || "",
+          placeOfIssuance: user.technicianInfo?.placeOfIssuance || "",
+          postalCode: user.technicianInfo?.postalCode || "",
+          placeOfActivity: user.technicianInfo?.placeOfActivity || "",
+          residence: user.technicianInfo?.residence || "",
+          educationLevel: user.technicianInfo?.educationLevel || "",
+          birthDate: user.technicianInfo?.birthDate
+            ? new DateObject({
+                date: user.technicianInfo.birthDate,
+                format: "YYYY-MM-DD",
+                calendar: persian,
+              })
+            : null,
+          additionalNotes: user.technicianInfo?.additionalNotes || "",
         },
       });
-      if (response.status === 200) {
-        setSuccess(true);
-      }
-    } catch (err) {
-      setError("خطا در ذخیره اطلاعات.");
     }
-  };
+  }, [user]);
 
-  if (loading) {
-    return <p>در حال بارگذاری...</p>;
-  }
+  if (loading || !initialValues) return <p>در حال بارگذاری...</p>;
+  if (error) return <p>خطا در دریافت اطلاعات: {error}</p>;
 
   return (
-    <div className="flex flex-col justify-start min-h-screen p-6">
-      <h1 className="text-2xl font-bold mb-4 text-blue-900">ویرایش اطلاعات</h1>
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow-lg">
-        <div className="mb-4">
-          {/* <label className="block text-blue-900 mb-2">نام کامل:</label> */}
-          <Input
-            type="text"
-            name="fullName"
-            label="نام کامل"
-            value={formData.fullName}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-        <div className="mb-4">
-          {/* <label className="block text-blue-900 mb-2">شماره خصوصی:</label> */}
-          <Input
-            type="text"
-            name="privatePhone"
-            label="شماره خصوصی"
-            value={formData.privatePhone}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-        <div className="mb-4">
-          {/* <label className="block text-blue-900 mb-2">شماره عمومی:</label> */}
-          <Input
-            type="text"
-            name="publicPhone"
-            label="شماره عمومی"
-            value={formData.publicPhone}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-        <div className="mb-4">
-          {/* <label className="block text-blue-900 mb-2">شهر:</label> */}
-          <Input
-            type="text"
-            name="city"
-            label="شهر"
-            value={formData.city}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-        <div className="mb-4">
-          {/* <label className="block text-blue-900 mb-2">آدرس:</label> */}
-          <Input
-            type="text"
-            name="address"
-            label="آدرس"
-            value={formData.address}
-            onChange={handleChange}
-            className="w-full p-2 border rounded"
-          />
-        </div>
-        <Button type="submit" className="px-4 py-2 rounded">
-          ذخیره تغییرات
-        </Button>
-      </form>
+    <div className="min-h-screen bg-blue-50 shadow-xl py-10 px-4 flex justify-center">
+      <Formik
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        validateOnBlur
+        validateOnChange
+        enableReinitialize
+        onSubmit={async (values, { setSubmitting }) => {
+          console.log("Submitting values:", values);
+          const formatDate = (dateStr) => {
+            try {
+              const date = new Date(dateStr);
+              return date.toISOString();
+            } catch {
+              return null;
+            }
+          };
 
-      {success && <p className="text-green-500 mt-4">اطلاعات با موفقیت ذخیره شد.</p>}
-      {error && <p className="text-red-500 mt-4">{error}</p>}
+          let photoValue = values.photo;
+
+          if (photoValue && typeof photoValue !== "string") {
+            const toBase64 = (file) =>
+              new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                  const base64 = reader.result.split(",")[1]; // فقط محتوا
+                  resolve(base64);
+                };
+                reader.onerror = (error) => reject(error);
+              });
+
+            photoValue = await toBase64(photoValue);
+          }
+
+          const payload = {
+            FullName: values.fullName,
+            Phone: values.phone,
+            CityId: values.cityId,
+            PrivatePhoneNumber: values.privatePhoneNumber,
+            Photo: photoValue,
+            TechnicianInfo: {
+              ...values.technicianInfo,
+              BirthDate: values.technicianInfo.birthDate || null,
+            },
+          };
+
+          const resultAction = await dispatch(updateTechnician(payload));
+
+          if (updateTechnician.fulfilled.match(resultAction)) {
+            toast.success("✅ اطلاعات با موفقیت ذخیره شد!");
+            setSuccessMessage(true);
+            setTimeout(() => {
+              setSuccessMessage(false);
+              setSubmitting(false);
+            }, 3000);
+          } else {
+            // ارور اومده از backend
+            const errorMessage = resultAction.payload || "خطای نامشخصی رخ داد.";
+            toast.error(errorMessage); // ← فرض می‌کنیم toast از react-toastify استفاده می‌کنی
+            setSubmitting(false);
+          }
+        }}
+      >
+        {({ isSubmitting }) => (
+          <Form className="bg-white shadow-md rounded-xl p-8 w-full max-w-3xl">
+            <h2 className="text-2xl font-bold text-blue-800 mb-6 text-center">
+              ویرایش پروفایل تکنسین
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input name="fullName" label="نام کامل" />
+              <Input name="phone" label="شماره موبایل" />
+              <Input name="privatePhoneNumber" label="شماره خصوصی" />
+              <Input name="cityId" label="کد شهر(تهران=1)" type="number" />
+              <FileInput name="photo" label="آپلود عکس" />
+            </div>
+
+            <h3 className="text-lg font-semibold text-gray-700 mt-6 mb-2">
+              اطلاعات تکمیلی
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                ["nationalId", "کد ملی"],
+                ["birthCertificateNumber", "شماره شناسنامه"],
+                ["placeOfIssuance", "محل صدور"],
+                ["postalCode", "کد پستی"],
+                // ["placeOfActivity", "محل فعالیت"],
+                ["residence", "محل سکونت"],
+                ["educationLevel", "تحصیلات"],
+                ["additionalNotes", "یادداشت اضافی"],
+              ].map(([field, label]) => (
+                <Input
+                  key={field}
+                  name={`technicianInfo.${field}`}
+                  label={label}
+                />
+              ))}
+              <SelectInput
+                name="technicianInfo.placeOfActivity"
+                label="محل فعالیت"
+                options={[{ label: "تهران", value: "تهران" }]}
+              />
+              {/* تاریخ تولد جدا رندر میشه چون ساختارش فرق داره */}
+              <FormikDatePicker
+                name="technicianInfo.birthDate"
+                label="تاریخ تولد"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full mt-6 bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-lg transition duration-200"
+            >
+              {isSubmitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
+            </button>
+
+            {successMessage && (
+              <p className="text-green-600 text-center mt-4">
+                ✅ اطلاعات با موفقیت ذخیره شد!
+              </p>
+            )}
+          </Form>
+        )}
+      </Formik>
     </div>
   );
 };

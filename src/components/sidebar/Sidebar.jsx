@@ -51,6 +51,12 @@ const Sidebar = ({ user }) => {
           icon: "edit",
           path: "/dashboard/settings",
         },
+        {
+          id: "edit-serviceAreas",
+          text: "ادیت مناطق کاری",
+          icon: "edit",
+          path: "/dashboard/serviceAreas",
+        },
       ],
     },
     {

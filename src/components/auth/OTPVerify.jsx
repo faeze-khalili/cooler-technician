@@ -2,18 +2,16 @@ import React, { useState, useEffect, useRef, useContext } from "react";
 import Button from "../button/ButtonCom";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { sendOtp } from "../../services/Api";
-
-
+import { sendOtpTech } from "../../services/Api";
 
 const OTPVerify = ({ phone, onSuccess }) => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [otp, setOtp] = useState(["", "", "", "",""]);
+  const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [attempts, setAttempts] = useState(0);
-  const [timer, setTimer] = useState(90);
+  const [timer, setTimer] = useState(180);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
 
@@ -31,7 +29,6 @@ const OTPVerify = ({ phone, onSuccess }) => {
       setResendDisabled(false);
     }
   }, [timer]);
-
 
   // 📌 **مدیریت ورود اطلاعات در فیلد OTP**
   const handleOtpChange = (e, index) => {
@@ -75,30 +72,33 @@ const OTPVerify = ({ phone, onSuccess }) => {
     e.preventDefault();
     const pastedData = e.clipboardData.getData("text").trim();
 
-    if (/^\d{4}$/.test(pastedData)) {
+    if (/^\d{5}$/.test(pastedData)) {
       setOtp(pastedData.split(""));
-      inputsRef.current[3]?.focus();
+      inputsRef.current[4]?.focus();
       handleVerify(pastedData); // ارسال خودکار در صورت ورود از کلیپ‌بورد
     }
   };
 
-  // 📌 **ارسال مجدد OTP**
   const handleResendOtp = async () => {
-    setResendDisabled(true);
-    setTimer(90);
-    setError(null); // ❌ پاک کردن خطاها
-    const token = localStorage.getItem("accessToken");
-    console.log("📌 شماره ارسال‌شده به سرور:", phone);
-    console.log("📌 توکن ارسال‌شده در هدر:", token);
-    try {
-      const response = await sendOtp(phone); 
-      setError(response.data.Message);
+    setError(null); // پاک کردن ارور قبلی
+    setLoading(true);
 
-      console.log("📌 کد OTP مجدداً ارسال شد:", response.data);
+    try {
+      const response = await sendOtpTech(phone);
+
+      // فقط اگه موفق بود:
+      setError(response.data.Message || "✅ کد با موفقیت ارسال شد");
+      setTimer(180);
+      setResendDisabled(true);
     } catch (err) {
-      console.error("❌ خطا در ارسال مجدد کد:", err.response?.data || err.message);
-      setError("❌ خطا در ارسال مجدد کد.");
-      setResendDisabled(false);
+      console.error(
+        "❌ خطا در ارسال مجدد کد:",
+        err.response?.data || err.message
+      );
+      setError("❌ خطا در ارسال مجدد کد. لطفاً بعداً دوباره تلاش کنید.");
+      setResendDisabled(false); // کاربر بتونه مجدد تلاش کنه
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -119,14 +119,14 @@ const OTPVerify = ({ phone, onSuccess }) => {
       setError("❌ کد باید دقیقاً ۵ رقمی باشد.");
       return;
     }
-    
+
     setLoading(true);
     setError(null);
-    
+
     try {
       console.log("📌 شماره ارسال‌شده به سرور:", phone);
       console.log("📌 otpارسال شده", enteredOtp);
-      
+
       try {
         await login(phone, enteredOtp);
         onSuccess?.();
@@ -134,7 +134,6 @@ const OTPVerify = ({ phone, onSuccess }) => {
         setAttempts(attempts + 1);
         setError("❌ کد اشتباه است.");
       }
-      
     } catch (err) {
       setAttempts(attempts + 1);
       setError("❌ کد اشتباه است.");
@@ -142,7 +141,6 @@ const OTPVerify = ({ phone, onSuccess }) => {
       setLoading(false);
     }
   };
-  
 
   return (
     <div className="flex flex-col items-center">
@@ -178,8 +176,12 @@ const OTPVerify = ({ phone, onSuccess }) => {
           {loading ? "در حال بررسی..." : "تأیید و ورود"}
         </Button>
       ) : (
-        <Button onClick={handleResendOtp} className="mt-4 px-6 py-2 rounded">
-          ارسال مجدد کد
+        <Button
+          onClick={handleResendOtp}
+          disabled={loading}
+          className="mt-4 px-6 py-2 rounded"
+        >
+          {loading ? "در حال ارسال مجدد..." : "ارسال مجدد کد"}
         </Button>
       )}
 

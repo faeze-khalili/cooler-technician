@@ -14,7 +14,7 @@ const useTimeSlotsData = () => {
     const fetchData = async () => {
       try {
         const token = localStorage.getItem("accessToken");
-        const response = await Api.get(`${API_BASE_URL}/CustomerApi/coolers-and-cities`, {
+        const response = await Api.get(`${API_BASE_URL}/Customer/coolers-and-cities`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

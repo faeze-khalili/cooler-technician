@@ -1,4 +1,3 @@
-
 import React from "react";
 import PieChart, {
   Series,
@@ -10,10 +9,11 @@ import PieChart, {
   Font,
   Title,
 } from "devextreme-react/pie-chart";
-import { useDashboard } from "../../../context/DashboardContext";
 
 const IncomChart = () => {
-  const { totalIncome = 0, monthlyIncome = 0 } = useDashboard();
+  // 📊 Fake Data
+  const monthlyIncome = 5000000; // Example: 5,000,000 تومان
+  const totalIncome = 20000000; // Example: 20,000,000 تومان
 
   // 📊 داده‌های نمودار
   const data = [
@@ -28,7 +28,6 @@ const IncomChart = () => {
 
   return (
     <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-2xl mx-auto my-6">
-     
       <PieChart
         id="pie"
         dataSource={data}

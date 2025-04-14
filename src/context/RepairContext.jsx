@@ -13,7 +13,6 @@ const [repairData, setRepairData] = useState({
   fullAddress: "",       
   zone: "",
   totalCost: 0,       
-  paymentStatus: false,
   CityId: null,  // مقدار شهر
   coolerSelection: [
     {

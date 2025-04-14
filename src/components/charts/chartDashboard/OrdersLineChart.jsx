@@ -12,42 +12,32 @@ import Chart, {
   Export,
   Font,
 } from "devextreme-react/chart";
-import { useDashboard } from "../../../context/DashboardContext";
 
 const OrdersLineChart = () => {
-  const { monthlyOrdersData = [] } = useDashboard();
-
-  // 📊 داده‌های نمودار (فیک برای نمونه)
-  const data = monthlyOrdersData.length
-    ? monthlyOrdersData
-    : [
-        { month: "فروردین", orders: 120 },
-        { month: "اردیبهشت", orders: 200 },
-        { month: "خرداد", orders: 150 },
-        { month: "تیر", orders: 250 },
-        { month: "مرداد", orders: 300 },
-        { month: "شهریور", orders: 180 },
-        { month: "مهر", orders: 230 },
-        { month: "آبان", orders: 290 },
-        { month: "آذر", orders: 320 },
-        { month: "دی", orders: 280 },
-        { month: "بهمن", orders: 310 },
-        { month: "اسفند", orders: 350 },
-      ];
+  // 📊 Fake Data for Monthly Orders
+  const monthlyOrdersData = [
+    { month: "فروردین", orders: 120 },
+    { month: "اردیبهشت", orders: 200 },
+    { month: "خرداد", orders: 150 },
+    { month: "تیر", orders: 250 },
+    { month: "مرداد", orders: 300 },
+    { month: "شهریور", orders: 180 },
+    { month: "مهر", orders: 230 },
+    { month: "آبان", orders: 290 },
+    { month: "آذر", orders: 320 },
+    { month: "دی", orders: 280 },
+    { month: "بهمن", orders: 310 },
+    { month: "اسفند", orders: 350 },
+  ];
 
   return (
     <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-2xl mx-auto my-6">
-     
       <Chart
-        dataSource={data}
+        dataSource={monthlyOrdersData}
         palette={["#00a491", "#1662a3"]}
         className="max-h-[400px]"
       >
-        <CommonSeriesSettings
-          argumentField="month"
-          valueField="orders"
-          type="area"
-        />
+        <CommonSeriesSettings argumentField="month" valueField="orders" type="area" />
         <Series
           name="تعداد سفارشات"
           color="#00a491"

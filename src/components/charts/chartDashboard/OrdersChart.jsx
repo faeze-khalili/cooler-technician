@@ -10,10 +10,11 @@ import PieChart, {
   Font,
   Title,
 } from "devextreme-react/pie-chart";
-import { useDashboard } from "../../../context/DashboardContext";
 
 const OrdersChart = () => {
-  const { totalOrders = 0, monthlyOrders = 0 } = useDashboard();
+  // 📊 Fake Data for Orders
+  const monthlyOrders = 1200; // Example: 1200 orders in the current month
+  const totalOrders = 5000;  // Example: 5000 total orders
 
   // 📊 داده‌های نمودار
   const data = [
@@ -28,7 +29,6 @@ const OrdersChart = () => {
 
   return (
     <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-2xl mx-auto my-6">
-    
       <PieChart
         id="pie-orders"
         dataSource={data}
