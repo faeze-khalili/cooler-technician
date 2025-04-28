@@ -11,7 +11,7 @@ const FAQSection = ({ faqs }) => {
   };
 
   return (
-    <div className="relative w-full mt-10 bg-gradient-to-r from-blue-950 to-blue-900 py-2 rounded-lg shadow-xl">
+    <div className="relative w-full mt-10 py-2 rounded-lg shadow-xl">
       <Container>
         <div
           className="relative grid grid-cols-1 md:grid-cols-2 items-center gap-x-16 min-h-[500px]"

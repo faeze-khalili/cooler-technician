@@ -15,14 +15,14 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [serviceRequests, setServiceRequests] = useState([]);
   const navigate = useNavigate();
   const requestSentRef = useRef(false); // 💡 جلوگیری از درخواست‌های تکراری
-
-
   useEffect(() => {
     if (requestSentRef.current) return;
 
     const sendOrderData = async () => {
+      if (requestSentRef.current) return; 
       setLoading(true);
       setError(null);
+      console.log("📦 ارسال داده‌ها به سرور:", formData);
       try {
         const token = localStorage.getItem("accessToken");
         const response = await Api.post(
@@ -33,8 +33,10 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
           }
         );
 
-        const {Message, ServiceRequestId, Success, TotalPrice } = response.data;
+        const { Message, ServiceRequestId, Success, TotalPrice } =
+          response.data;
         console.log("✅ پاسخ سرور:", response.data);
+        toast.info("در حال پردازش اطلاعات..."); // پیام در حال پردازش
         if (Success) {
           setTotalPrice(TotalPrice);
           setServiceRequests([ServiceRequestId]); // اطمینان حاصل می‌کنیم که همیشه یک آرایه ارسال کنیم
@@ -54,14 +56,18 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
     sendOrderData();
   }, [formData]);
 
+
+  
+
   const formatDataBeforeSending = (data) => {
+    console.log("📦 داده‌های ارسالی:", data);
     return {
       CityId: 1,
       Address: data.fullAddress || "آدرس وارد نشده",
       Latitude: data.location?.lat || 0,
       Longitude: data.location?.lng || 0,
-      
-        AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
+
+      AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
         ? data.AvailableTimeSlotIds.map(Number)
         : [],
       Items: Array.isArray(data.coolerSelection)
@@ -77,6 +83,14 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
               : [],
           }))
         : [],
+        DeliveryInfo: {
+          DeliveryDayId: data.deliveryTime?.dayId || 0,
+          DeliveryTimeSlotId: data.deliveryTime?.timeSlotId || 0, 
+          ReceiverName: data.fullName || "بدون نام",
+          ReceiverPhone: data.phone || "بدون شماره",
+          DeliveryNotes: data.deliveryNotes || "",
+        }
+        
     };
   };
 
@@ -105,10 +119,10 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
       const { paymentUrl } = response.data;
       if (paymentUrl) {
         window.location.href = paymentUrl;
-        toast.success("پرداخت با موفقیت انجام شد.");  // پیام موفقیت
-    } else {
-      toast.error("خطا در پردازش پرداخت. لطفاً دوباره تلاش کنید."); // پیام ارور
-    }
+        toast.success("پرداخت با موفقیت انجام شد."); // پیام موفقیت
+      } else {
+        toast.error("خطا در پردازش پرداخت. لطفاً دوباره تلاش کنید."); // پیام ارور
+      }
     } catch (err) {
       console.error("❌ خطا در پردازش پرداخت:", err);
       toast.error("پرداخت انجام نشد. لطفاً دوباره تلاش کنید."); // پیام ارور
@@ -127,7 +141,7 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
   } = formData || {};
 
   return (
-    <div className="p-6 bg-white max-w-lg mx-auto shadow-2xl flex flex-col h-screen">
+    <div className="p-6 bg-white max-w-xl mx-auto shadow-2xl flex flex-col max-h-screen pb-32">
       <div className="flex-grow overflow-y-auto">
         {loading ? (
           <p className="text-center text-blue-500">⏳ در حال پردازش...</p>
@@ -135,34 +149,54 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
           <p className="text-center text-red-500">{error}</p>
         ) : (
           <>
-            <div className="mb-6 p-4 bg-gray-100 rounded-lg shadow-md border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-700 mb-3">
-                جزئیات سفارش:
+            <div className="mb-6 p-5 bg-white rounded-xl shadow-md border border-gray-200">
+              <h3 className="text-xl font-bold text-gray-800 mb-4 border-b pb-2">
+                🧾 جزئیات سفارش
               </h3>
-              <ul className="list-disc pl-5 space-y-2">
-                {Array.isArray(coolerSelection) && coolerSelection.length > 0 ? (
-                  coolerSelection.map((cooler, index) => (
-                    <li key={index} className="text-gray-600">
-                      {cooler.count} عدد از{" "}
-                      <span className="text-blue-600 font-medium">
-                        {cooler.BrandName} {cooler.SizeTitle}
-                      </span>{" "}
-                      به قیمت{" "}
-                      <span className="text-green-600 font-semibold">
-                        {Number(cooler.TotalPrice || 0).toLocaleString()} تومان
-                      </span>
+
+              {Array.isArray(coolerSelection) && coolerSelection.length > 0 ? (
+                <ul className="space-y-3">
+                  {coolerSelection.map((cooler, index) => (
+                    <li
+                      key={index}
+                      className="flex justify-between items-start text-gray-700"
+                    >
+                      <div className="flex flex-col">
+                        <span className="font-medium">
+                          {cooler.count} عدد از{" "}
+                          <span className="text-blue-600">
+                            {cooler.Title} {cooler.SizeTitle || ""}
+                          </span>
+                        </span>
+                        <span className="text-sm text-gray-500 mt-0.5">
+                           برند:{" "}
+                          {cooler.Brand || "نامشخص"}
+                        </span>
+                      </div>
+
+                      <div className="text-green-600 font-semibold whitespace-nowrap">
+                        {/* {Number(cooler.Price || 0).toLocaleString()} ریال */}
+                        + خدمات:{" "}
+                        {cooler.selectedServices
+                          .filter((s) => s.Selected)
+                          .map((s) => s.Title)
+                          .join(", ")}
+                          
+                      </div>
                     </li>
-                  ))
-                ) : (
-                  <li className="text-gray-500">اطلاعاتی برای نمایش وجود ندارد.</li>
-                )}
-              </ul>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-500 text-sm text-center">
+                  اطلاعاتی برای نمایش وجود ندارد.
+                </p>
+              )}
             </div>
 
             <div className="mb-6 p-4 bg-gray-100 rounded-lg shadow-md border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-700">مبلغ کل:</h3>
-              <p className="text-2xl font-bold text-blue-700">
-                {totalPrice.toLocaleString()} تومان
+              <h3 className="text-lg font-semibold text-gray-700 text-center">مبلغ کل:</h3>
+              <p className="text-2xl font-bold text-blue-700 text-center mt-2">
+                {totalPrice.toLocaleString()} 
               </p>
             </div>
 

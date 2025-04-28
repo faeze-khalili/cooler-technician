@@ -16,32 +16,31 @@ import { useRepairContext } from "../../context/RepairContext";
 import fill from "../../assets/img/fillform.png"
 import fillform from "../../assets/img/backform.jpg";
 import AddNotes from "../../components/repairSteps/AddNotes";
+// import InstallationSurvey from "../../components/repairSteps/InstallationSurvey";
+import DeliveryTime from "../../components/repairSteps/DeliveryTime";
 
 // import back from "../../assets/img/back2.png"
+import { FaPhoneAlt } from 'react-icons/fa';
 
 
-import {
-  FaMobileAlt,
-  FaKey,
-  FaUser,
-  FaMapMarkerAlt,
-  FaTools,
-  FaDollarSign,
-  FaClock,
-  FaCheckCircle,
-} from "react-icons/fa";
+import { FaMapMarkedAlt, FaTools } from "react-icons/fa";
+import { MdMiscellaneousServices, MdAccessTime, MdPayment } from "react-icons/md";
+import { RiDoorLockLine } from "react-icons/ri";
+import { BsCardText } from "react-icons/bs";
+
+
 
 
 const steps = [
   {
     title: "ثبت شماره همراه",
     description: "شماره موبایل را وارد کنید",
-    icon: <FaMobileAlt />,  
+    icon: <FaPhoneAlt />,  
   },
   {
     title: "انتخاب لوکیشن",
     description: "محل ارائه خدمات را مشخص کنید",
-    icon: <FaMapMarkerAlt />,
+    icon: <FaMapMarkedAlt />,
   },
   {
     title: "نوع کولر",
@@ -51,19 +50,26 @@ const steps = [
   {
     title: "خدمات اضافی",
     description: "انتخاب خدمات اضافی",
-    icon: <FaTools />,
+    icon: <MdMiscellaneousServices />,
   },
+  // {
+  //   title: "شرایط  دسترسی",
+  //   description: "انتخاب شرایط دسترسی به کولر",
+  //   icon: <RiDoorLockLine />,
+  // },
   {
     title: "توضیخات بیشتر",
     description: "در صورت نیاز توضیحاتی اضافه کنید",
-    icon: <FaTools />,
+    icon: <BsCardText />,
   },
-  { title: "انتخاب بازه زمان", description: "انتخاب بازه زمانی", icon: <FaClock /> },
+  { title: "انتخاب بازه زمانی ارسال ", description: "انتخاب بازه زمانی", icon: <MdAccessTime /> },
+  { title: "انتخاب بازه زمانی نصب", description: "انتخاب بازه زمانی", icon: <MdAccessTime /> },
+
 
   {
     title: "پرداخت",
     description: "هزینه را پرداخت کنید",
-    icon: <FaDollarSign />,
+    icon: <MdPayment />,
   },
   // {
   //   title: "وضعیت پرداخت",
@@ -92,9 +98,7 @@ const RepairForm = () => {
   };
 
   return (
-     <div className="container shadow-2xl shadow-blue-100 relative bg-gradient-to-r from-blue-950 to-blue-900
-           mx-auto bg-cover bg-center" style={{ backgroundImage: `url(${fillform})` }}>
-          <img src={fill} alt="تصویر تعمیرات" className="absolute hidden md:block h-auto object-cover animate-float" />
+     <div className="shadow-2xl shadow-blue-100 relative bg-blue-50 w-full" >
         {/* نوار پیشرفت مراحل */}
         <Timeline currentStep={currentStep} steps={steps} title="ثبت درخواست"  />
 
@@ -140,6 +144,15 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
+          {/* {currentStep === 4 && (
+            <InstallationSurvey
+              coolerId={repairData.coolerSelection}
+              onNext={handleNext}
+              onPrevious={handlePrevious}
+              formData={repairData}
+              updateFormData={updateRepairData}
+            />
+          )} */}
            {currentStep === 4 && (
             <AddNotes
               onNext={handleNext}
@@ -150,6 +163,14 @@ const RepairForm = () => {
           )}
 
           {currentStep === 5 && (
+            <DeliveryTime
+              onNext={handleNext}
+              onPrevious={handlePrevious}
+              formData={repairData}
+              updateFormData={updateRepairData}
+            />
+          )}
+           {currentStep === 6 && (
             <TimePicker
               onNext={handleNext}
               onPrevious={handlePrevious}
@@ -157,7 +178,7 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
-          {currentStep === 6 && (
+          {currentStep === 7 && (
             <StepFive
               onNext={handleNext}
               onPrevious={handlePrevious}

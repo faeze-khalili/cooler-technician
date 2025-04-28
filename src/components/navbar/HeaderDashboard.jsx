@@ -1,17 +1,75 @@
-import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { FiChevronDown, FiLogOut } from "react-icons/fi";
+import React, { useState, useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
+import { logout } from "../../redux/auth/authSlice";
 import { HiOutlineMenuAlt1 } from "react-icons/hi";
+import { FiChevronDown } from "react-icons/fi";
+import {
+  FaUserAlt,
+  FaClipboardList,
+  FaHeadset,
+  FaSignOutAlt,
+} from "react-icons/fa";
 import logo from "../../assets/img/farsi.svg";
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { useDispatch } from "react-redux";
+import { getGuestToken } from "../../redux/auth/authThunks";
+
 
 
 const Header = ({ toggleSidebar }) => {
-  const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const  user  = useSelector((state) => state.profile.data);
+  const dispatch = useDispatch();
+  const menuRef = useRef(null);
+  const navigate = useNavigate();
+
+  // Load AOS animations
+  useEffect(() => {
+    AOS.init({
+      duration: 400,
+      easing: "ease-in-out",
+      once: true,
+    });
+  }, []);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Listen for logout from other tabs
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === "accessToken" && e.newValue === null) {
+        navigate("/login");
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logout());
+      await dispatch(getGuestToken());
+      navigate("/login");
+    } catch (error) {
+      console.error("❌ خطا در خروج:", error);
+    }
+  };
+  
 
   return (
     <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4 relative transition-all">
-      {/* ☰ دکمه منو برای موبایل */}
+      {/* دکمه سایدبار برای موبایل */}
       <button
         className="lg:hidden bg-blue-800 hover:bg-blue-700 transition px-3 py-2 rounded-md shadow-md"
         onClick={toggleSidebar}
@@ -19,21 +77,17 @@ const Header = ({ toggleSidebar }) => {
         <HiOutlineMenuAlt1 className="text-white text-xl" />
       </button>
 
-      {/* 💼 عنوان هدر */}
-      {/* <h2 className="text-lg tracking-wide font-semibold text-gray-300">
-        ناحیه کاربری {user ? `- ${user.name}` : ""}
-      </h2> */}
-      <a href="/" className="flex items-center gap-2">
-        <img src={logo} alt="Logo" className="h-10" />
+      <a href="/" className="hidden lg:flex items-center gap-2">
+        <img src={logo} alt="لوگو" className="h-10" />
       </a>
 
-      {/* 🔽 دکمه حساب کاربری */}
-      <div className="relative">
+      {/* دکمه پروفایل */}
+      <div className="relative" ref={menuRef}>
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
           className="flex items-center bg-white/20 hover:bg-white/30 transition px-4 py-2 rounded-md text-sm font-medium shadow-md gap-1"
         >
-          {user?.name || "حساب کاربری"}
+          حساب کاربری {user?.FullName && `(${user.FullName})`}
           <FiChevronDown
             className={`ml-1 transition-transform ${
               dropdownOpen ? "rotate-180" : "rotate-0"
@@ -41,18 +95,42 @@ const Header = ({ toggleSidebar }) => {
           />
         </button>
 
-        {/* ✅ منوی دراپ‌داون */}
+        {/* دراپ‌داون منو */}
         {dropdownOpen && (
           <div
-            className="absolute left-0 top-full mt-2 w-48 bg-white rounded-lg shadow-xl text-gray-700 z-50 overflow-hidden animate-fade-in-down"
-            style={{ animationDuration: "0.3s" }}
+            className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 z-50"
+            data-aos="fade-down"
           >
-            <button
-              onClick={logout}
-              className="flex items-center w-full px-4 py-2 hover:bg-red-500 hover:text-white transition duration-300"
+            <Link
+              to="/dashboard/profile"
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+              onClick={() => setDropdownOpen(false)}
             >
-              <FiLogOut className="ml-2 text-lg" />
-              خروج از حساب
+              <FaUserAlt />
+              پروفایل
+            </Link>
+            <Link
+              to="/dashboard/orders"
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+              onClick={() => setDropdownOpen(false)}
+            >
+              <FaClipboardList />
+              سفارش‌ها
+            </Link>
+            <Link
+              to="/dashboard/support"
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+              onClick={() => setDropdownOpen(false)}
+            >
+              <FaHeadset />
+              پشتیبانی
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full text-left"
+            >
+              <FaSignOutAlt />
+              خروج
             </button>
           </div>
         )}

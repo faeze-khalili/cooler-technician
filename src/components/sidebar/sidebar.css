@@ -23,6 +23,7 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+
 /* 🌟 استایل پروفایل */
 .sidebar-profile {
   text-align: center;
@@ -136,4 +137,8 @@
   font-size: 18px;
   color: #00a491;
 opacity: 80%;
+}
+
+.dx-treeview-item-content span {
+  color: #fff;
 }

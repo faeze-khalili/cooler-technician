@@ -4,7 +4,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
+
 
 const schema = yup.object().shape({
   fullName: yup
@@ -21,8 +22,9 @@ const StepOneInfo = ({ onNext, formData, updateFormData }) => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, touchedFields },
   } = useForm({
+    mode: "onChange",
     defaultValues: {
       fullName: formData.fullName || "",
       phone: formData.phone || "",
@@ -39,7 +41,7 @@ const StepOneInfo = ({ onNext, formData, updateFormData }) => {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="p-4 bg-white shadow-md max-w-lg mx-auto h-screen relative"
+      className="p-4 bg-white shadow-md max-w-xl mx-auto h-screen relative"
     >
       <div className="space-y-8 mb-20 my-4 flex-grow">
         <InputComponent
@@ -47,26 +49,30 @@ const StepOneInfo = ({ onNext, formData, updateFormData }) => {
           placeholder="نام و نام خانوادگی"
           label="نام و نام خانوادگی"
           {...register("fullName")}
-          className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500"
+          error={errors.fullName?.message}
+          touched={touchedFields.fullName}
+          className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500 focus:outline-none"
         />
-        {errors.fullName && (
+        {/* {errors.fullName && (
           <p className="text-red-500 text-sm mt-1 mx-4">
             {errors.fullName.message}
           </p>
-        )}
+        )} */}
 
         <InputComponent
           type="tel"
           placeholder="شماره موبایل"
           label="شماره موبایل"
           {...register("phone")}
-          className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500"
+          error={errors.phone?.message} 
+          touched={touchedFields.phone} 
+          className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500 focus:outline-none"
         />
-        {errors.phone && (
+        {/* {errors.phone && (
           <p className="text-red-500 text-sm mt-1 mx-4">
             {errors.phone.message}
           </p>
-        )}
+        )} */}
       </div>
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
         {/* <Button

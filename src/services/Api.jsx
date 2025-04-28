@@ -1,4 +1,5 @@
 import axios from "axios";
+import { set } from "lodash";
 
 export const API_BASE_URL = "https://ecoolapi.ecool.myways.pro/api";
 
@@ -31,128 +32,9 @@ Api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 📌 مدیریت خودکار توکن در درخواست‌ها
-Api.interceptors.request.use(
-  async (config) => {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
-// let isRefreshing = false;
-// let refreshSubscribers = [];
 
-// const onTokenRefreshed = (newToken) => {
-//   refreshSubscribers.forEach((callback) => callback(newToken));
-//   refreshSubscribers = [];
-// };
 
-// const addRefreshSubscriber = (callback) => {
-//   refreshSubscribers.push(callback);
-// };
-
-// 📌 هندل کردن خطاهای 401 (عدم احراز هویت) و دریافت توکن جدید
-// Api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     const originalRequest = error.config;
-
-//     // اگر خطا 401 بود و قبلاً درخواست رفرش توکن ارسال نشده:
-//     // if (error.response?.status === 401 && !originalRequest._retry) {
-//     //   originalRequest._retry = true;
-//     //   try {
-//     //     const response = await axios.post(
-//     //       `${API_BASE_URL}/Authentication/Authenticate`,
-//     //       { UserName: "Guest", Password: "QtuCRIjq" },
-//     //       { withCredentials: true }
-//     //     );
-
-//     //     localStorage.setItem("accessToken", response.data);
-//     //     originalRequest.headers.Authorization = `Bearer ${response.data}`;
-//     //     console.log("sssssssssssssssss");
-//     //     console.log(`${response.data}`);
-//     //     console.log("sssssssssssssssss");
-//     //     return Api(originalRequest); // ارسال مجدد درخواست با توکن جدید
-//     //   } catch (err) {
-//     //     console.error("❌ خطای رفرش توکن:", err);
-//     //     localStorage.removeItem("accessToken"); // حذف توکن نامعتبر
-//     //     window.location.href = "/login"; // هدایت به صفحه ورود
-//     //     return Promise.reject(err);
-//     //   }
-//     // }
-
-//     // مدیریت سایر خطاهای سرور
-//     if (error.response?.status === 403) {
-//       console.warn("⛔ دسترسی غیرمجاز!");
-//     } else if (error.response?.status === 500) {
-//       console.error("💥 خطای داخلی سرور!");
-//     }
-
-//     return Promise.reject(error);
-//   }
-// );
-
-// // 🚀 جلوگیری از درخواست بی‌نهایت برای رفرش توکن
-// let isRefreshing = false;
-// let refreshSubscribers = [];
-
-// const onTokenRefreshed = (newToken) => {
-//   refreshSubscribers.forEach((callback) => callback(newToken));
-//   refreshSubscribers = [];
-// };
-
-// const addRefreshSubscriber = (callback) => {
-//   refreshSubscribers.push(callback);
-// };
-
-// Api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     const originalRequest = error.config;
-
-//     if (error.response?.status === 401 && !originalRequest._retry) {
-//       if (isRefreshing) {
-//         return new Promise((resolve) => {
-//           addRefreshSubscriber((newToken) => {
-//             originalRequest.headers.Authorization = `Bearer ${newToken}`;
-//             resolve(Api(originalRequest));
-//           });
-//         });
-//       }
-
-//       originalRequest._retry = true;
-//       isRefreshing = true;
-
-//       try {
-//         const response = await axios.post(
-//           `${API_BASE_URL}/auth/refresh`,
-//           {},
-//           { withCredentials: true }
-//         );
-
-//         const newToken = response.data.accessToken;
-//         localStorage.setItem("accessToken", newToken);
-//         Api.defaults.headers.Authorization = `Bearer ${newToken}`;
-//         onTokenRefreshed(newToken);
-//         return Api(originalRequest);
-//       } catch (err) {
-//         localStorage.removeItem("accessToken");
-//         window.location.href = "/login";
-//         return Promise.reject(err);
-//       } finally {
-//         isRefreshing = false;
-//       }
-//     }
-
-//     return Promise.reject(error);
-//   }
-// );
-
-// ✅ جلوگیری از ارسال چند درخواست همزمان برای OTP
 let isOtpSending = false;
 
 export const sendOtp = async (phone) => {
@@ -264,12 +146,12 @@ export const loginOrRegisterT = async ({
       token: Token,
       fullName: resFullName || "",
       phone: phone,
-      IsActive,
-      NeedsApproval,
+      IsActive: IsActive,
+      NeedsApproval: NeedsApproval,
     });
     
     if (data.Message) {
-      alert("📢 " + data.Message);
+      toast("📢 " + data.Message);
     }
 
     return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
@@ -281,57 +163,87 @@ export const loginOrRegisterT = async ({
     );
   }
 };
+// export const loginOrRegisterTechLog = async ({ phone, otp }) => {
+//   try {
+//     const response = await Api.post(
+//       `${API_BASE_URL}/Technician/login-or-register`,
+//       {
+//         PhoneNumber: phone,
+//         Code: otp,
+//         FullName: null,
+//       }
+//     );
+
+//     return response.data;
+//   }
+// };
+
 export const loginOrRegisterTechLog = async ({ phone, otp }) => {
-  try {
-    console.log("📌 شماره ارسال‌شده:", phone, "کد:", otp);
-
-    const response = await Api.post(
-      `${API_BASE_URL}/Technician/login-or-register`,
-      {
-        PhoneNumber: phone,
-        Code: otp,
-        FullName: null,
-      }
-    );
-
-    if (!response?.data?.Token) {
-      console.error("⚠️ پاسخ نامعتبر:", response.data);
-      throw new Error("توکن دریافت نشد، پاسخ ناقص است.");
-    }
-
-    return response.data;
-  } catch (error) {
-    const msg = error.response?.data?.Message || "❌ خطا در تایید کد یا ورود.";
-    console.error("❌ پاسخ خطا:", error.response?.data || error.message);
-    throw new Error(msg);
-  }
+  const response = await Api.post(
+   `${API_BASE_URL}/Technician/login-or-register`
+, {
+    PhoneNumber: phone,
+    Code: otp,
+  });
+  return response.data; // باید شامل: TechnicianId, Token, FullName, IsActive, NeedsApproval باشه
 };
 
 export const loginOrRegisterCusLog = async ({ phone, otp }) => {
-  try {
-    console.log("📌 شماره ارسال‌شده:", phone, "کد:", otp);
-
-    const response = await Api.post(
-      `${API_BASE_URL}/Customer/login-or-register`,
-      {
-        PhoneNumber: phone,
-        Code: otp,
-        FullName: null,
-      }
-    );
-
-    if (!response?.data?.Token) {
-      console.error("⚠️ پاسخ نامعتبر:", response.data);
-      throw new Error("توکن دریافت نشد، پاسخ ناقص است.");
-    }
-
-    return response.data;
-  } catch (error) {
-    const msg = error.response?.data?.Message || "❌ خطا در تایید کد یا ورود.";
-    console.error("❌ پاسخ خطا:", error.response?.data || error.message);
-    throw new Error(msg);
-  }
+  const response = await Api.post(
+ `${API_BASE_URL}/Customer/login-or-register`
+, {
+    PhoneNumber: phone,
+    Code: otp,
+  });
+  return response.data; // باید شامل: UserId, Token, FullName
 };
+
+export const registerTechLog = async (formData) => {
+  const response = await Api.post(
+     `${API_BASE_URL}/Technician/login-or-register`
+, formData);
+  return response.data; // باید شامل: TechnicianId, Token, FullName
+};
+
+export const registerCusLog = async ({ phone, otp, name }) => {
+  console.log("📤 ارسال داده به API:3", { phone, otp, name });
+
+  const response = await Api.post(
+     `${API_BASE_URL}/Customer/login-or-register`
+, {
+  PhoneNumber: phone,
+  Code: otp,
+  FullName: name,
+});
+  console.log("📥 پاسخ از API:222", response.data);
+  return response.data; 
+};
+
+// export const loginOrRegisterCusLog = async ({ phone, otp }) => {
+//   try {
+//     console.log("📌 شماره ارسال‌شده:", phone, "کد:", otp);
+
+//     const response = await Api.post(
+//       `${API_BASE_URL}/Customer/login-or-register`,
+//       {
+//         PhoneNumber: phone,
+//         Code: otp,
+//         FullName: null,
+//       }
+//     );
+
+//     if (!response?.data?.Token) {
+//       console.error("⚠️ پاسخ نامعتبر:", response.data);
+//       throw new Error("توکن دریافت نشد، پاسخ ناقص است.");
+//     }
+
+//     return response.data;
+//   } catch (error) {
+//     const msg = error.response?.data?.Message || "❌ خطا در تایید کد یا ورود.";
+//     console.error("❌ پاسخ خطا:", error.response?.data || error.message);
+//     throw new Error(msg);
+//   }
+// };
 
 
 // export const loginOrRegisterTechLog = async ({ phone, otp }) => {
@@ -387,69 +299,78 @@ export const loginOrRegisterCusLog = async ({ phone, otp }) => {
 //   }
 // };
 
-export const loginOrRegister = async ({ phone, otp }) => {
-  try {
-    console.log("📌 شماره ارسال‌شده به سرور:", phone);
-    console.log("📌 کد ارسال شده:", otp);
+// export const loginOrRegister = async ({ phone, otp }) => {
+//   try {
+//     console.log("📌 شماره ارسال‌شده به سرور:", phone);
+//     console.log("📌 کد ارسال شده:", otp);
 
-    const response = await Api.post(
-      `${API_BASE_URL}/Technician/login-or-register`,
-      {
-        PhoneNumber: phone,
-        Code: otp,
-        FullName: null,
-      }
-    );
+//     const response = await Api.post(
+//       `${API_BASE_URL}/Technician/login-or-register`,
+//       {
+//         PhoneNumber: phone,
+//         Code: otp,
+//         FullName: null,
+//       }
+//     );
 
-    console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
+//     console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
 
-    // استخراج اطلاعات از response
-    const { Message, userId, Token } = response.data;
+//     // استخراج اطلاعات از response
+//     const { Message, userId, Token } = response.data;
 
-    // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
-    localStorage.removeItem("accessToken");
-    localStorage.setItem("accessToken", Token);
-    Api.defaults.headers.Authorization = `Bearer ${Token}`;
+//     // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
+//     localStorage.removeItem("accessToken");
+//     localStorage.setItem("accessToken", Token);
+//     Api.defaults.headers.Authorization = `Bearer ${Token}`;
     
 
-    return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
-  } catch (error) {
-    throw new Error(
-      error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
-    );
-  }
-};
+//     return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
+//   } catch (error) {
+//     throw new Error(
+//       error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
+//     );
+//   }
+// };
 
-export const loginOrRegisterR = async ({ phone, otp, name }) => {
-  try {
-    console.log("📌 شماره ارسال‌شده به سرور:", phone);
-    console.log("📌 کد ارسال شده:", otp);
+// export const loginOrRegisterR = async ({ phone, otp, name }) => {
+//   try {
+//     console.log("📌 شماره ارسال‌شده به سرور:", phone);
+//     console.log("📌 کد ارسال شده:", otp);
 
-    const response = await Api.post(
-      `${API_BASE_URL}/Customer/login-or-register`,
-      {
-        PhoneNumber: phone,
-        Code: otp,
-        FullName: name,
-      }
-    );
+//     const response = await Api.post(
+//       `${API_BASE_URL}/Customer/login-or-register`,
+//       {
+//         PhoneNumber: phone,
+//         Code: otp,
+//         FullName: name,
+//       }
+//     );
 
-    console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
+//     console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
 
-    // استخراج اطلاعات از response
-    const { Message, UserId, Token } = response.data;
+//     const { Message, UserId, Token } = response.data;
 
-    // 📌 حذف توکن قبلی و جایگزینی با توکن جدید
-    localStorage.setItem("accessToken", Token);
-    Api.defaults.headers.Authorization = `Bearer ${Token}`;
+//     // ذخیره در localStorage
+//     localStorage.setItem("accessToken", Token);
+//     localStorage.setItem("guest", "false");
+//     localStorage.setItem("userInfo", JSON.stringify({
+//       id: UserId,
+//       FullName: name,
+//       phone: phone,
+//       Token: Token,
+//     }));
 
-    return response.data; // برمی‌گردونه اطلاعات جدید کاربر و توکن
-  } catch (error) {
-    throw new Error(
-      error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
-    );
-  }
-};
+//     // تنظیم توکن در هدر پیش‌فرض
+//     Api.defaults.headers.Authorization = `Bearer ${Token}`;
+
+//     return response.data;
+//   } catch (error) {
+//     throw new Error(
+//       error.response?.data?.Message || "❌ خطا در تایید کد یا ورود."
+//     );
+//   }
+// };
+
 
 // // در services/Api.jsx
 // export const verifyOtp = async (phone, otp, name) => {

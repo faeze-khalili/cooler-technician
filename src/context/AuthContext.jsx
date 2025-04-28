@@ -1,31 +1,59 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import Api, { API_BASE_URL, loginOrRegisterTechLog, loginOrRegisterCusLog } from "../services/Api";
+import { jwtDecode } from "jwt-decode";
 
 export const AuthContext = createContext();
+
+
+
+
+export const initUserFromToken = () => {
+  const token = localStorage.getItem("accessToken");
+  if (!token) return null;
+
+  try {
+    const decoded = jwtDecode(token);
+    const fullName = decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"];
+    const userId = decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+    const role = decoded["XafSecurity"];
+    return {
+      UserId: userId,
+      fullName,
+      token,
+      role,
+    };
+  } catch (e) {
+    console.warn("توکن معتبر نیست:", e.message);
+    return null;
+  }
+};
+
 
 export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  
 
-  const fetchProfile = async (token) => {
-    try {
-      Api.defaults.headers.Authorization = `Bearer ${token}`;
-      const response = await Api.get(
-        `${API_BASE_URL}/Technician/profile`
-      );
-      console.log("✅ پاسخ پروفایل:", response.data);
-      setUser({ ...response.data, token });
-    } catch (err) {
-      console.error("❌ خطا در گرفتن پروفایل:", err.message);
-      // localStorage.removeItem("accessToken");
-      // setUser(null);
-      // navigate("/login");
-      throw new Error("خطا در دریافت پروفایل. لطفاً دوباره تلاش کنید.");
-    }
-  };
+
+  // const fetchProfile = async (token) => {
+  //   try {
+  //     Api.defaults.headers.Authorization = `Bearer ${token}`;
+  //     const response = await Api.get(
+  //       `${API_BASE_URL}/Technician/profile`
+  //     );
+  //     console.log("✅ پاسخ پروفایل:", response.data);
+  //     setUser({ ...response.data, token });
+  //   } catch (err) {
+  //     console.error("❌ خطا در گرفتن پروفایل:", err.message);
+  //     // localStorage.removeItem("accessToken");
+  //     // setUser(null);
+  //     // navigate("/login");
+  //     throw new Error("خطا در دریافت پروفایل. لطفاً دوباره تلاش کنید.");
+  //   }
+  // };
 
   useEffect(() => {
     const initializeAuth = async () => {
@@ -45,7 +73,7 @@ export const AuthProvider = ({ children }) => {
   
           try {
             console.log("✅ تلاش برای fetchProfile...");
-            await fetchProfile(token);
+            // await fetchProfile(token);
           } catch (err) {
             console.warn("⚠️ خطا در fetchProfile ولی اطلاعات کش‌شده داریم.");
           }

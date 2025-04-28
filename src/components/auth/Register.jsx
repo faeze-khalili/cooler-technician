@@ -12,6 +12,8 @@ import StepFive from "../registerStep/StepFive";
 import FinalSubmit from "../registerStep/FinalSubmitSummary";
 import OtpSubmit from "../registerStep/FinalSubmitOTP";
 import fill from "../../assets/img/fillform.png"
+import fillBackground from "../../assets/img/fillform.jpg"; // 🖼️ عکس بک‌گراند
+
 
 import {
   FaMobileAlt,
@@ -51,14 +53,18 @@ const Register = () => {
 
   return (
     
-      <div className="container relative bg-gradient-to-r from-blue-950 to-blue-900
-
-      //  mx-auto bg-cover bg-center" style={{ backgroundImage: `url(${fillform})` }}
-       >
-
-
-      {/* <img src={fill} alt="تصویر تعمیرات" className="absolute hidden md:block h-auto object-cover animate-float" />  */}
-
+      <div className="relative bg-blue-50 shadow-xl mx-auto bg-cover bg-center w-full"
+      style={{
+        backgroundImage: `url(${fillBackground})`,
+        // backgroundColor: "rgba(255, 255, 255, 0.85)", 
+        backgroundBlendMode: "overlay",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        minHeight: "100vh",
+       
+      }}
+      >
+       
         {/* Timeline */}
         <Timeline currentStep={currentStep} steps={steps} title="ثبت نام سرویس کاران"/>
 
@@ -76,7 +82,10 @@ const Register = () => {
           </div>
           {/* <img src={repairmanRegister} alt="تصویر تعمیرات" className="hidden md:block w-1/4 h-auto object-cover rounded-lg shadow-lg" /> */}
         </div>
-      </div>
+      
+      
+         
+     </div> 
  
   );
 };

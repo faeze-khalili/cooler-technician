@@ -86,10 +86,7 @@
   color: #1f2937; /* رنگ متن در حالت هاور */
 }
 
-.dx-datagrid>.dx-datagrid-headers, .dx-datagrid>.dx-datagrid-rowsview, .dx-datagrid>.dx-datagrid-total-footer {
-  background-color: #363640;
-  color: #fff;
-}
+
 
 @media (max-width: 768px) {
   .inventory-request-container {

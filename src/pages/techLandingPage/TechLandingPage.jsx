@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FaUserPlus, FaSignInAlt, FaHardHat, FaHome } from "react-icons/fa";
 import logo from "../../assets/img/farsi.svg";
 import Container from "../../components/container/Container";
+import Constraction from "../../assets/icons/Counstraction.svg";
 
 const TechLandingPage = () => {
   return (
@@ -10,7 +11,7 @@ const TechLandingPage = () => {
       {/* Header Topbar */}
       <header className="w-full bg-white/60 backdrop-blur-md shadow-sm py-2">
         <Container>
-          <div className="flex items-center justify-between px-2">
+          <div className="flex flex-row items-center justify-between px-2">
             <div className="flex items-center gap-2 text-[#1662a3] font-bold text-xl">
               <FaHardHat size={24} />
               <span>TechPanel</span>
@@ -18,32 +19,33 @@ const TechLandingPage = () => {
             {/* لوگو */}
 
             {/* لینک برگشت به خانه */}
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-[#00a491] hover:text-[#00bfa6] transition text-base sm:text-lg"
-            >
-              <FaHome />
-              <span>صفحه اصلی</span>
-            </Link>
-          </div>
-        </Container>
-      </header>
 
-      {/* Main content */}
+                  <a href="/" className="hidden sm:flex items-center gap-2">
+                    <img src={logo} alt="Logo" className="h-10 lg:h-10" />
+                  </a>
+                  <Link
+                    to="/"
+                    className="flex items-center gap-2 text-[#00a491] hover:text-[#00bfa6] transition text-base sm:text-lg"
+                  >
+                    <FaHome />
+                    <span>صفحه اصلی</span>
+                  </Link>
+                  </div>
+                </Container>
+                </header>
+
+                {/* Main content */}
       <main className="flex-grow flex items-center justify-center py-10 px-4">
         <Container>
           <div className="bg-white/90 backdrop-blur-md shadow-2xl rounded-3xl px-6 sm:px-12 py-12 sm:py-16 max-w-4xl mx-auto text-center animate-fadeIn">
             {/* آیکن بالای کارت */}
             <div className="flex flex-col items-center justify-center mb-6">
-              <div className="flex items-center">
+              <div className=" text-white border-2 border-secondary rounded-full p-5 shadow-lg transform transition-transform hover:scale-105">
                 <img
-                  src={logo}
-                  alt="Logo"
-                  className="w-10 h-10 sm:w-20 sm:h-20"
+                  src={Constraction}
+                  alt="construction icon"
+                  className="w-24 h-24"
                 />
-              </div>
-              <div className="bg-[#1662a3] text-white rounded-full p-5 shadow-lg transform transition-transform hover:scale-105">
-                <FaHardHat size={42} />
               </div>
             </div>
 

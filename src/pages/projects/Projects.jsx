@@ -24,12 +24,12 @@ import cost from "../../assets/img/14.png";
 import cool from "../../assets/img/cool.png";
 import Button from "../../components/button/ButtonCom.jsx";
 import MainImage from "../../assets/img/reprep.webp";
-import BackToTopButton  from "../../components/button/BackToTopButton"
-
+import BackToTopButton from "../../components/button/BackToTopButton";
+import FAQSection from "../../components/FAQSection/FAQSection";
 
 const benefit = [
   {
-    icon: elec, 
+    icon: elec,
     title: "کاهش مصرف برق",
     description: "مصرف برق تا ۳۰٪ کاهش پیدا می‌کند.",
     color: "bg-blue-500",
@@ -54,15 +54,34 @@ const benefit = [
   },
 ];
 const features = [
-  "سفته الکترونیک",
-  "تصویر مدارک شناسایی",
-  "گارانتی محصول",
-  "انجام هماهنگی‌های لازم",
-  "تجربه‌ای عالی",
+  "بررسی وضعیت کولر",
+  "انتخاب نوع پرداخت",
+  "ثبت درخواست در سامانه",
+  "تحویل موتور کولر",
+  "هماهنگی زمان مراجعه تکنسین",
+  "حضور تکنسین ",
+  "لذت از خنک‌کنندگی",
+ 
+];
+
+const faqsData = [
+  {
+    question: "چگونه کولر را نصب کنیم؟",
+    answer: "برای نصب کولر، باید از یک تکنسین مجرب کمک بگیرید.",
+  },
+  {
+    question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟",
+    answer:
+      "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند.",
+  },
+  {
+    question: "گارانتی محصولات چگونه است؟",
+    answer:
+      "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند.",
+  },
 ];
 
 const Projects = () => {
-
   return (
     <>
       <Header />
@@ -80,9 +99,9 @@ const Projects = () => {
 
         <Container>
           <div className="flex flex-col md:flex-row items-center gap-28 p-8">
-            <div className="w-full md:w-1/2"
-                            data-aos="fade-up" // انیمیشن AOS
-
+            <div
+              className="w-full md:w-1/2"
+              data-aos="fade-up" // انیمیشن AOS
             >
               <span className="font-custom text-right text-secondary mb-8 border-b border-secondary border-opacity-50 inline-block">
                 معرفی پروژه{" "}
@@ -107,8 +126,9 @@ const Projects = () => {
               </Button>
             </div>
 
-            <div className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 gap-6"                 data-aos="fade-up" // انیمیشن AOS
-
+            <div
+              className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 gap-6"
+              data-aos="fade-up" // انیمیشن AOS
             >
               {benefit.map((item, index) => (
                 <ProjectBenefitCard key={index} {...item} />
@@ -133,7 +153,7 @@ const Projects = () => {
                 data-aos="fade-up" // انیمیشن AOS
               >
                 <h3 className="text-2xl md:text-3xl text-blue-400 text-center md:text-right">
-                 راهنمای شرکت در طرح
+                  راهنمای شرکت در طرح
                 </h3>
                 <p className="mt-2 text-gray-300 text-center md:text-right">
                   ما با شما هستیم تا با خیالی آسوده در طرح ما شرکت کرده و نسبت
@@ -169,19 +189,21 @@ const Projects = () => {
         </Container>
 
         {/* ✅ بخش آمار و ارقام */}
-        <Container >
-          <ProjectList />
+        <Container>
+          {/* <ProjectList /> */}
+          <div
+            className="mx-auto bg-opacity-20"
+            data-aos="fade-up" // انیمیشن AOS
+          >
+            <FAQSection faqs={faqsData} />
+          </div>
         </Container>
 
         <Footer />
-        < BackToTopButton />
-
+        <BackToTopButton />
       </div>
     </>
   );
 };
 
 export default Projects;
-
-
-

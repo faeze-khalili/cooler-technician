@@ -75,11 +75,10 @@ const Login = () => {
       // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
       if (result.UserExist === true) {
         setOtpSent(true);
+        toast.success("✅ کد تأیید به شماره شما ارسال شد.");
       } else {
-        const msg =
-          // result.Message
-          "⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.";
-        alert("📢 " + msg);
+        toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
+
         setError(msg);
         setTimeout(() => {
           navigate("/user-register");
@@ -183,7 +182,7 @@ const Login = () => {
               href="/repair"
               className="text-blue-600 font-semibold hover:underline"
             >
-              ثبت سفارش {" "}
+              ثبت سفارش{" "}
             </a>
           </p>
         )}

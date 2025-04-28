@@ -13,6 +13,7 @@ import repairman from "../../assets/img/reprep.webp";
 import FeaturesSection1 from "../../components/features1/FeaturesSection1";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import StepsTimeline from "../../components/stepsTimeline/StepsTimeline";
+import CoolerComparisonBanner from "../../components/banner/CoolerComparisonBanner";
 
 
 const faqsData = [
@@ -54,6 +55,7 @@ function Home() {
         <Banner />
 
         <IconFeature />
+        <CoolerComparisonBanner />
         <FeaturesSection1 />
         {/* <StepsTimeline /> */}
         <CircleProgressSection />

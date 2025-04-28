@@ -1,233 +1,259 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  FaCheckCircle,
-  FaMapMarkerAlt,
-  FaPhone,
-  FaMoneyBillWave,
-  FaSnowflake,
-  FaListAlt,
-  FaChevronDown,
-  FaChevronUp,
-  FaRoute,
-  FaFilter,
-  FaSearch,
-} from "react-icons/fa";
-import Api from "../../services/Api";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchOrders, fetchOrderDetail } from "../../redux/slices/ordersSlice";
+import OrderDetailsModal from "./OrderDetailsModal";
+import UpdateOrderStatusModal from "./UpdateOrderStatusModal";
+import { FaEye, FaEdit, FaMapMarkedAlt } from "react-icons/fa";
+import DataGrid, {
+  Column,
+  SearchPanel,
+  Paging,
+  Pager,
+  FilterRow,
+  HeaderFilter,
+  Summary,
+  TotalItem,
+  Export,
+  ColumnChooser,
+} from "devextreme-react/data-grid";
+import { toast } from "react-toastify";
+import Tooltip from "devextreme-react/tooltip";
 
 const Orders = () => {
-  const navigate = useNavigate();
-  const [expandedOrder, setExpandedOrder] = useState(null);
-  const [userLocation, setUserLocation] = useState(null);
-  const [sortByDistance, setSortByDistance] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [locationError, setLocationError] = useState(null); // state برای خطای موقعیت مکانی
+  const dispatch = useDispatch();
+  const { orders, loading, selectedOrder } = useSelector(
+    (state) => state.orders
+  );
 
-  // داده‌های فیک برای نمایش (mock data)
-  const Orders = [
-    {
-      id: 1,
-      fullName: "علی رضایی",
-      phoneNumber: "09123456789",
-      address: "تهران، میدان آزادی، خیابان ولیعصر",
-      location: { lat: 35.6892, lng: 51.389 },
-      paymentStatus: "paid",
-      device: { label: "Android" },
-      coolerType: "مدل A",
-      coolerCount: 2,
-      price: 500000,
-    },
-    {
-      id: 2,
-      fullName: "مینا محمدی",
-      phoneNumber: "09121112233",
-      address: "اصفهان، میدان نقش جهان، خیابان امام",
-      location: { lat: 32.6546, lng: 51.6680 },
-      paymentStatus: "unpaid",
-      device: { label: "iOS" },
-      coolerType: "مدل B",
-      coolerCount: 1,
-      price: 300000,
-    },
-    {
-      id: 3,
-      fullName: "حسین احمدی",
-      phoneNumber: "09331234567",
-      address: "شیراز، بلوار زند، خیابان زند",
-      location: { lat: 29.5918, lng: 52.5836 },
-      paymentStatus: "paid",
-      device: { label: "Web" },
-      coolerType: "مدل A",
-      coolerCount: 3,
-      price: 750000,
-    },
-  ];
+  const [isOpen, setIsOpen] = useState(false);
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [orderToUpdate, setOrderToUpdate] = useState(null);
 
-  const displayOrders = Orders; // فقط داده‌های فیک برای نمایش
-
-  // 📌 بررسی اندازه صفحه برای تشخیص موبایل یا دسکتاپ
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      dispatch(fetchOrders(token));
+    }
+  }, [dispatch]);
 
-  // 📌 دریافت موقعیت مکانی کاربر
-  useEffect(() => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setUserLocation({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
-      },
-      (error) => {
-        setLocationError(
-          "⚠️ خطا در دریافت موقعیت مکانی. لطفاً دسترسی به موقعیت مکانی خود را بررسی کنید."
-        );
-        console.warn("⚠️ خطا در دریافت موقعیت مکانی:", error.message);
-      }
-    );
-  }, []);
-
-  // 📌 محاسبه فاصله بین دو نقطه جغرافیایی
-  const calculateDistance = (lat1, lng1, lat2, lng2) => {
-    if (!lat1 || !lng1 || !lat2 || !lng2) return null;
-    const toRadians = (degree) => (degree * Math.PI) / 180;
-    const R = 6371; // شعاع زمین به کیلومتر
-    const dLat = toRadians(lat2 - lat1);
-    const dLng = toRadians(lng2 - lng1);
-
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(toRadians(lat1)) *
-        Math.cos(toRadians(lat2)) *
-        Math.sin(dLng / 2) *
-        Math.sin(dLng / 2);
-
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // فاصله به کیلومتر
+  const openModal = (order) => {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      dispatch(fetchOrderDetail({ token, orderId: order.Id }));
+    }
+    setIsOpen(true);
   };
 
-  // 📌 پردازش و مرتب‌سازی سفارشات
-  const processedOrders = displayOrders
-    .map((order) => ({
-      ...order,
-      distance: userLocation
-        ? calculateDistance(
-            userLocation.lat,
-            userLocation.lng,
-            order.location?.lat,
-            order.location?.lng
-          )
-        : null,
-    }))
-    .sort((a, b) =>
-      sortByDistance
-        ? (a.distance ?? Infinity) - (b.distance ?? Infinity)
-        : 0
-    )
-    .filter(
-      (order) =>
-        order.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.phoneNumber?.includes(searchQuery) ||
-        order.address?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+  const closeModal = () => setIsOpen(false);
 
-  // نمایش ارور موقعیت مکانی
-  const renderLocationError = locationError ? (
-    <p className="text-red-500 text-center">{locationError}</p>
-  ) : null;
+  const openStatusModal = (order) => {
+    setOrderToUpdate(order);
+    setStatusModalOpen(true);
+  };
 
-  if (displayOrders.length === 0)
-    return (
-      <p className="text-gray-500 text-center">هیچ سفارشی وجود ندارد.</p>
+  const closeStatusModal = () => {
+    setStatusModalOpen(false);
+    setOrderToUpdate(null);
+  };
+  const statusMapping = {
+    Pending: { label: "در انتظار تخصیص", icon: "🕒" },
+    Assigned: { label: "تخصیص داده شده", icon: "📋" },
+    InProgress: { label: "در حال انجام", icon: "🚧" },
+    Completed: { label: "تکمیل شده", icon: "✅" },
+    Cancelled: { label: "لغو شده", icon: "❌" },
+  };
+
+  const navigateToOrder = (destinationLat, destinationLng) => {
+    if (!navigator.geolocation) {
+      toast.error("مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const originLat = position.coords.latitude;
+        const originLng = position.coords.longitude;
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destinationLat},${destinationLng}&travelmode=driving`;
+        window.open(url, "_blank");
+      },
+      (error) => {
+        console.error(error);
+        toast.error(
+          "عدم دریافت موقعیت مکانی. لطفا دسترسی به لوکیشن را بررسی کنید."
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
     );
+  };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <h1 className="text-3xl font-bold text-center text-blue-900 mb-6">
-        لیست سفارشات
-      </h1>
+    <div className="px-4 sm:px-6 lg:px-8 py-6 max-w-screen-xl mx-auto">
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800 border-b pb-2">
+          لیست سفارشات
+        </h2>
+        <p className="text-sm text-gray-500 mt-1">
+          برای مشاهده جزئیات یا تغییر وضعیت، روی هر سفارش کلیک کنید.
+        </p>
+      </div>
 
-      {/* نمایش خطای موقعیت مکانی */}
-      {renderLocationError}
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden border">
+        <div className="overflow-x-auto">
+          <DataGrid
+            dataSource={orders}
+            keyExpr="Id"
+            showBorders
+            rtlEnabled
+            columnAutoWidth={true}
+            allowColumnResizing={true}
+            rowAlternationEnabled
+            hoverStateEnabled
+            noDataText="سفارشی یافت نشد"
+            isLoading={loading}
+            className="rounded-lg"
+            columnHidingEnabled
+            onRowClick={(e) => openModal(e.data)}
+          >
+            <SearchPanel visible highlightCaseSensitive={false} width={250} />
+            {/* <FilterRow visible /> */}
+            <HeaderFilter visible />
+            <ColumnChooser enabled />
+            <Paging defaultPageSize={10} />
+            <Pager
+              showPageSizeSelector
+              allowedPageSizes={[10, 20, 50]}
+              showInfo
+            />
+            <Export enabled allowExportSelectedData />
+            <Column dataField="CustomerName" caption="نام مشتری" />
+            <Column dataField="Address" caption="آدرس" cssClass="wrap-cell" />
+            <Column dataField="CustomerPhone" caption="شماره تماس" />
+            <Column
+              dataField="Status.Title"
+              caption="وضعیت"
+              cellRender={(cellData) => {
+                const statusInfo = statusMapping[
+                  cellData.data.Status?.Title
+                ] || { label: "نامشخص", icon: "❓" };
+                return (
+                  <div className="flex items-center gap-2">
+                    <span>{statusInfo.icon}</span>
+                    <span>{statusInfo.label}</span>
+                  </div>
+                );
+              }}
+            />{" "}
+            <Column
+              caption="عملیات"
+              minWidth={300}
+              alignment="center"
+              cellRender={(cellData) => (
+                <div className="flex flex-row sm:flex-row justify-center items-center gap-2">
+                  {/* دکمه مشاهده */}
+                  <div className="relative group">
+                    <button
+                      type="button"
+                      id={`view-btn-${cellData.data.Id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openModal(cellData.data);
+                      }}
+                      className="flex items-center justify-start w-10 h-10 rounded-full bg-primary-blue text-white text-xs px-2 py-2 hover:bg-blue-900 active:bg-blue-950 transition-all duration-300 hover:w-32 overflow-hidden"
+                    >
+                      <FaEye className="h-6 w-6 ml-2 flex-shrink-0" />
+                      <span className="hidden sm:inline ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap">
+                        مشاهده
+                      </span>
+                    </button>
+                    <Tooltip
+                      target={`#view-btn-${cellData.data.Id}`}
+                      showEvent="mouseenter"
+                      hideEvent="mouseleave"
+                      contentRender={() => <span>مشاهده سفارش</span>}
+                    />
+                  </div>
 
-      {/* 📌 نوار جستجو و مرتب‌سازی */}
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-        <button
-          onClick={() => setSortByDistance(!sortByDistance)}
-          className="flex items-center bg-blue-600 text-white px-5 py-2 rounded-lg shadow-md hover:bg-blue-700 transition duration-300"
-        >
-          <FaFilter className="mr-2" />
-          {sortByDistance ? "🔄 نمایش عادی" : "مرتب‌سازی بر اساس مسافت"}
-        </button>
+                  {/* دکمه تغییر وضعیت */}
+                  <div className="relative group">
+                    <button
+                      type="button"
+                      id={`edit-btn-${cellData.data.Id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openStatusModal(cellData.data);
+                      }}
+                      className="flex items-center justify-start w-10 h-10 rounded-full bg-secondary text-white text-xs px-2 py-2  hover:bg-secondary active:bg-secondary transition-all duration-300 hover:w-36 overflow-hidden"
+                    >
+                      <FaEdit className="h-6 w-6 ml-2  flex-shrink-0" />
+                      <span className="hidden sm:inline ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap">
+                        تغییر وضعیت
+                      </span>
+                    </button>
+                    <Tooltip
+                      target={`#edit-btn-${cellData.data.Id}`}
+                      showEvent="mouseenter"
+                      hideEvent="mouseleave"
+                      contentRender={() => <span>تغییر وضعیت</span>}
+                    />
+                  </div>
 
-        <div className="relative w-full sm:w-auto">
-          <input
-            type="text"
-            placeholder="جستجو بر اساس نام، شماره یا آدرس..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full sm:w-72 px-4 py-2 rounded-lg shadow-md border"
-          />
-          <FaSearch className="absolute right-4 top-3 text-gray-400" />
+                  {/* دکمه مسیریابی */}
+                  <div className="relative group">
+                    <button
+                      type="button"
+                      id={`navigate-btn-${cellData.data.Id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const { Latitude, Longitude } =
+                          cellData.data.LocationCoordinates || {};
+                        if (Latitude && Longitude) {
+                          navigateToOrder(Latitude, Longitude);
+                        } else {
+                          toast.error("مختصات مقصد موجود نیست.");
+                        }
+                      }}
+                      className="flex items-center justify-start w-10 h-10 rounded-full bg-primary-blue text-white text-xs px-2 py-2 hover:bg-blue-900 active:bg-blue-950 transition-all duration-300 hover:w-36 overflow-hidden"
+                    >
+                      <FaMapMarkedAlt className="h-6 w-6 ml-2  flex-shrink-0" />
+                      <span className="hidden sm:inline ml-2 opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap">
+                        مسیریابی
+                      </span>
+                    </button>
+                    <Tooltip
+                      target={`#navigate-btn-${cellData.data.Id}`}
+                      showEvent="mouseenter"
+                      hideEvent="mouseleave"
+                      contentRender={() => <span>مسیریابی به مشتری</span>}
+                    />
+                  </div>
+                </div>
+              )}
+            />
+          </DataGrid>
         </div>
       </div>
 
-      {/* نمایش لیست سفارشات */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {processedOrders.map((order) => (
-          <div
-            key={order.id}
-            className="bg-white p-4 rounded-lg shadow-md border hover:bg-blue-50 transition duration-300"
-          >
-            <h3 className="font-semibold text-lg">{order.fullName}</h3>
-            <p className="text-sm text-gray-600">
-              <FaPhone className="inline-block mr-2" />
-              {order.phoneNumber}
-            </p>
-            <p className="text-sm text-gray-600">
-              <FaMapMarkerAlt className="inline-block mr-2" />
-              {order.address}
-            </p>
+      {/* مودال مشاهده جزئیات */}
+      {selectedOrder && (
+        <OrderDetailsModal
+          order={selectedOrder}
+          isOpen={isOpen}
+          onRequestClose={closeModal}
+        />
+      )}
 
-            <div className="mt-4 flex items-center justify-between">
-              <button
-                className="bg-green-500 text-white px-4 py-2 rounded-md"
-                onClick={() => {}}
-              >
-                تکمیل سفارش
-              </button>
-
-              <button
-                onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}
-                className="text-gray-600"
-              >
-                {expandedOrder === order.id ? <FaChevronUp /> : <FaChevronDown />}
-              </button>
-            </div>
-
-            {expandedOrder === order.id && (
-              <div className="mt-4">
-                <p className="text-gray-700">
-                  <FaMoneyBillWave className="inline-block mr-2" />
-                  {order.paymentStatus === "paid" ? "پرداخت شده" : "پرداخت نشده"}
-                </p>
-                <p className="text-gray-700">
-                  <FaSnowflake className="inline-block mr-2" />
-                  {order.coolerCount} عدد {order.coolerType} کولر
-                </p>
-                <p className="text-gray-700">
-                  <FaListAlt className="inline-block mr-2" />
-                  دستگاه: {order.device.label}
-                </p>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      {/* مودال تغییر وضعیت */}
+      {orderToUpdate && (
+        <UpdateOrderStatusModal
+          order={orderToUpdate}
+          isOpen={statusModalOpen}
+          onRequestClose={closeStatusModal}
+        />
+      )}
     </div>
   );
 };

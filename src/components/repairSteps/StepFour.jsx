@@ -5,6 +5,9 @@ import * as yup from "yup";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft, FaCheckCircle } from "react-icons/fa";
 import useCoolerData from "../../hooks/useCoolerData";
+import { toast } from "react-toastify";
+import { Title } from "devextreme-react/cjs/bar-gauge";
+
 
 // اعتبارسنجی با Yup: حداقل یک کولر باید انتخاب شود.
 const schema = yup.object().shape({
@@ -60,6 +63,12 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
     setValue(`coolerCounts.${id}`, (coolerCounts[id] || 0) + 1);
   };
 
+  useEffect(() => {
+    if (errors.coolerCounts?.message) {
+      toast.error(errors.coolerCounts.message);
+    }
+  }, [errors.coolerCounts]);
+   
   const handleDecrement = (id) => {
     if ((coolerCounts[id] || 0) > 0) {
       setValue(`coolerCounts.${id}`, coolerCounts[id] - 1);
@@ -75,7 +84,8 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
       .filter((cooler) => data.coolerCounts[cooler.Id] > 0)
       .map((cooler) => ({
         Id: cooler.Id,
-        Model: cooler.Model,
+        Title: cooler.Title,
+        ManufactureYear: cooler.ManufactureYear,
         Brand: cooler.Brand,
         count: data.coolerCounts[cooler.Id],
         price: cooler.Price,
@@ -93,7 +103,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         {fetchLoading ? (
           <p className="text-center text-blue-500">⏳ در حال دریافت اطلاعات...</p>
@@ -111,11 +121,11 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                     <div className="flex items-center gap-2">
                       <FaCheckCircle className="text-primary-blue" />
                       <span className="font-semibold text-lg">
-                        {cooler.Model} - {cooler.Brand} - {cooler.PowerConsumption}
+                        {cooler.Title} - {cooler.Brand} - {cooler.ManufactureYear}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">
-                      قیمت: {Number(cooler.Price).toLocaleString()} تومان
+                      قیمت: {Number(cooler.Price).toLocaleString()} ریال
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -143,11 +153,6 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
           </>
         )}
 
-        {errors.coolerCounts && (
-          <p className="text-red-500 text-center mt-2">
-            {errors.coolerCounts.message}
-          </p>
-        )}
       </div>
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
         <Button

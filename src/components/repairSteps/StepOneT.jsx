@@ -3,14 +3,17 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
-import { sendOtp, loginOrRegisterR } from "../../services/Api";
+import { sendOtp } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { registerCustomer } from "../../redux/auth/authThunks";
+import { toast } from "react-toastify";
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
-  const { login } = useContext(AuthContext);
+  const dispatch = useDispatch();
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null); // پیام خطا
@@ -19,6 +22,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const [timer, setTimer] = useState(180); // تایمر برای OTP
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
+  const [attempts, setAttempts] = useState(0);
 
   const inputsRef = useRef([]);
 
@@ -44,8 +48,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     handleSubmit,
     setValue,
     getValues,
-    formState: { errors },
+    formState: { errors, touchedFields },
   } = useForm({
+    mode: "onChange",
     defaultValues: {
       phone: formData.phone || "",
       fullName: formData.fullName || "",
@@ -111,20 +116,19 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     const fullName = getValues("fullName") || formData.fullName;
 
     if (!phoneNumber) {
-      setError("شماره موبایل الزامی است!");
+      toast.error("❌ شماره موبایل الزامی است!");
       return;
     }
 
     setLoading(true);
-    setError(null);
-
+//ورود فیک
     // if (process.env.NODE_ENV === "development") {
     //   console.log(
     //     "📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:",
     //     phoneNumber
     //   );
     //   setOtpSent(true);
-    //   setTimer(90);
+    //   setTimer(180);
     //   setResendDisabled(true);
     //   setIsTimerActive(true);
     //   setLoading(false);
@@ -137,8 +141,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
       console.log("✅ OTP ارسال شد:", response.data);
       if (response?.Message || response?.data?.Message) {
-        alert(
-          "📢 پیام از سرور: " + (response.Message || response.data.Message)
+        toast.success(
+           (response.Message || response.data.Message)
         );
       }
 
@@ -152,7 +156,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     } catch (err) {
       console.error("❌ خطا در ارسال OTP:", err.response?.data || err.message);
       const msg = err.response?.data?.message || "❌ خطا در ارسال پیامک OTP.";
-      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -193,25 +197,37 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   // تایید OTP و ورود کاربر
   const handleVerify = async (enteredOtp) => {
+    if (attempts >= 5) {
+      toast.error(
+        "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
+      );
+      setResendDisabled(false);
+      return;
+    }
     if (timer <= 0) {
-      setOtpError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      toast.error("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
       return;
     }
 
     if (!enteredOtp || enteredOtp.length !== 5) {
-      setOtpError("❌ کد تأیید باید ۵ رقم باشد.");
+      toast.error("❌ کد تأیید باید ۵ رقم باشد.");
       return;
     }
+
+    const phone = getValues("phone") || formData.phone;
     const fullName = getValues("fullName") || formData.fullName;
+
+    if (!phone || !fullName) {
+      toast.error("❌ لطفاً تمام فیلدها را پر کنید.");
+      return;
+    }
     if (!fullName) {
-      setOtpError("❌ نام و نام خانوادگی الزامی است.");
+      toast.error("❌ نام و نام خانوادگی الزامی است!");
       return;
     }
 
     setLoading(true);
-    setOtpError("");
-
-    // اگر حالت توسعه فعال باشد (برای تست)
+//ورود فیک
     // if (process.env.NODE_ENV === "development") {
     //   console.log("📢 حالت تست: تایید فیک OTP...");
     //   setTimeout(() => {
@@ -224,28 +240,19 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     // }
 
     try {
-      const response = await loginOrRegisterR({
-        phone: formData.phone,
-        otp: enteredOtp,
-        name: fullName, // ✅ ارسال مقدار درست
-      });
+      const response = await dispatch(
 
-      console.log("✅ پاسخ سرور از loginOrRegisterR:", response);
-      console.log("✅ پاسخ سرور از loginOrRegisterR:", response.data);
-
-      if (response?.Message || response?.data?.Message) {
-        alert(
-          "📢 = " + (response.Message || response.data.Message)
-        );
-      }
-
+        registerCustomer({ phone, otp: enteredOtp, name: fullName })
+      ).unwrap();
+      console.log("📤 ارسال داده به API:1", { phone, otp, name });
+      console.log("✅ پاسخ سرور:", response);
+      toast.success("✅ ورود با موفقیت انجام شد");
       updateFormData("phone", formData.phone);
+      updateFormData("FullName", fullName);
       onNext();
-      console.log;
-    } catch {
-      const msg =
-        err.response?.data?.message || "❌ کد اشتباه است یا منقضی شده.";
-      setOtpError(msg);
+    } catch (errMessage) {
+      setAttempts(attempts + 1);
+      toast.error("❌ کد اشتباه است.");
     } finally {
       setLoading(false);
     }
@@ -260,16 +267,14 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setOtp(["", "", "", "", ""]);
     const phoneNumber = getValues("phone") || formData.phone;
     if (!phoneNumber) {
-      setOtpError("❌ شماره موبایل یافت نشد. لطفاً دوباره وارد کنید.");
+      toast.error("❌ شماره موبایل یافت نشد. لطفاً دوباره وارد کنید.");
       return;
     }
     try {
       const response = await sendOtp(phoneNumber);
       console.log("OTP resent response:", response);
       if (response?.Message || response?.data?.Message) {
-        alert(
-          "📢 = " + (response.Message || response.data.Message)
-        );
+        toast("📢 = " + (response.Message || response.data.Message));
       }
       if (response.Message) {
         setOtpError(response.Message);
@@ -294,7 +299,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   );
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-[70vh]">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-[70vh]">
       <div className="my-4 flex-grow ">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-9">
@@ -312,13 +317,15 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               {...register("fullName", {
                 onChange: (e) => updateFormData("fullName", e.target.value),
               })}
+              error={errors.fullName?.message}
+              touched={touchedFields.fullName}
               className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500"
             />
-            {errors.fullName && (
+            {/* {errors.fullName && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.fullName.message}
               </p>
-            )}
+            )} */}
 
             <InputComponent
               type="tel"
@@ -327,13 +334,15 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               {...register("phone", {
                 onChange: (e) => updateFormData("phone", e.target.value), // مقدار فرم را آپدیت کن
               })}
+              error={errors.phone?.message}
+              touched={touchedFields.phone}
               className="w-full border border-gray-300 rounded py-2 m-4 mt-4 px-3 focus:border-blue-500"
             />
-            {errors.phone && (
+            {/* {errors.phone && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.phone.message}
               </p>
-            )}
+            )} */}
 
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
               <Button

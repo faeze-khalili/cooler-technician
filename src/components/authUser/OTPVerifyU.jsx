@@ -1,25 +1,22 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Button from "../button/ButtonCom";
 import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../../context/AuthContext";
 import { sendOtp } from "../../services/Api";
+import { useDispatch, useSelector } from "react-redux";
+import { loginCustomer } from "../../redux/auth/authThunks";
+import { toast } from "react-toastify";
 
 const OTPVerifyU = ({ phone, onSuccess }) => {
-  const { loginU } = useContext(AuthContext);
+  const dispatch = useDispatch();
+  const { token, isLoading, error } = useSelector((state) => state.auth);
   const navigate = useNavigate();
+
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [attempts, setAttempts] = useState(0);
   const [timer, setTimer] = useState(180);
   const [resendDisabled, setResendDisabled] = useState(true);
   const inputsRef = useRef([]);
-
-  useEffect(() => {
-    if (otp.every((digit) => digit !== "")) {
-      setTimeout(() => handleVerify(otp.join("")), 500);
-    }
-  }, [otp]);
 
   useEffect(() => {
     if (timer > 0) {
@@ -30,10 +27,9 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
     }
   }, [timer]);
 
-  // 📌 **مدیریت ورود اطلاعات در فیلد OTP**
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
-    if (!/^\d?$/.test(value)) return; // فقط عدد مجاز است
+    if (!/^\d?$/.test(value)) return;
 
     const newOtp = [...otp];
     newOtp[index] = value;
@@ -44,30 +40,27 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
     }
 
     if (newOtp.every((digit) => digit !== "")) {
-      setTimeout(() => handleVerify(newOtp.join("")), 500);
+      setTimeout(() => handleVerify(newOtp.join("")), 200);
     }
   };
 
-  // 📌 **مدیریت دکمه Backspace**
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace") {
       let newOtp = [...otp];
-
       if (newOtp[index]) {
         newOtp[index] = "";
       } else if (index > 0) {
         newOtp[index - 1] = "";
         inputsRef.current[index - 1]?.focus();
       }
-
       setOtp(newOtp);
     }
-    if (e.key === "Enter" && !otp.includes("")) {
-      handleVerify(otp.join("")); // ✅ ارسال OTP با دکمه Enter
+
+    if (e.key === "Enter" && otp.every((d) => d !== "")) {
+      handleVerify(otp.join(""));
     }
   };
 
-  // 📌 **امکان Paste کردن کل OTP**
   const handlePaste = (e) => {
     e.preventDefault();
     const pastedData = e.clipboardData.getData("text").trim();
@@ -75,68 +68,48 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
     if (/^\d{5}$/.test(pastedData)) {
       setOtp(pastedData.split(""));
       inputsRef.current[4]?.focus();
-      handleVerify(pastedData); // ارسال خودکار در صورت ورود از کلیپ‌بورد
+      setTimeout(() => handleVerify(pastedData), 200);
     }
   };
 
   const handleResendOtp = async () => {
-    setError(null); // پاک کردن ارور قبلی
     setLoading(true);
-
     try {
       const response = await sendOtp(phone);
-
-      // فقط اگه موفق بود:
-      setError(response.data.Message || "✅ کد با موفقیت ارسال شد");
+      toast.success(response.data.Message || "✅ کد با موفقیت ارسال شد");
       setTimer(180);
       setResendDisabled(true);
     } catch (err) {
-      console.error(
-        "❌ خطا در ارسال مجدد کد:",
-        err.response?.data || err.message
-      );
-      setError("❌ خطا در ارسال مجدد کد. لطفاً بعداً دوباره تلاش کنید.");
-      setResendDisabled(false); // کاربر بتونه مجدد تلاش کنه
+      toast.error("❌ خطا در ارسال مجدد کد. لطفاً بعداً دوباره تلاش کنید.");
+      setResendDisabled(false);
     } finally {
       setLoading(false);
     }
   };
 
-  // 📌 **تأیید OTP و ورود کاربر**
   const handleVerify = async (enteredOtp) => {
     if (attempts >= 3) {
-      setError(
-        "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
-      );
+      toast.error("⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً تلاش کنید.");
       setResendDisabled(false);
       return;
     }
     if (timer <= 0) {
-      setError("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      toast.error("❌ کد منقضی شده است.");
       return;
     }
-    if (otp.join("").length !== 5) {
-      setError("❌ کد باید دقیقاً ۵ رقمی باشد.");
+    if (enteredOtp.length !== 5) {
+      toast.error("❌ کد باید دقیقاً ۵ رقمی باشد.");
       return;
     }
 
     setLoading(true);
-    setError(null);
-
     try {
-      console.log("📌 شماره ارسال‌شده به سرور:", phone);
-      console.log("📌 otpارسال شده", enteredOtp);
-
-      try {
-        await loginU(phone, enteredOtp);
-        onSuccess?.();
-      } catch (err) {
-        setAttempts(attempts + 1);
-        setError("❌ کد اشتباه است.");
-      }
-    } catch (err) {
-      setAttempts(attempts + 1);
-      setError("❌ کد اشتباه است.");
+      await dispatch(loginCustomer({ phone, otp: enteredOtp })).unwrap();
+      toast.success("✅ ورود با موفقیت انجام شد");
+      onSuccess?.();
+    } catch (errMessage) {
+      setAttempts((prev) => prev + 1);
+      toast.error(`❌ ${errMessage}`);
     } finally {
       setLoading(false);
     }
@@ -144,10 +117,9 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
 
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-xl font-semibold mb-4">کد تأیید را وارد کنید</h2>
+      <h2 className="text-xl font-semibold mb-4 text-blue-800">کد تأیید را وارد کنید</h2>
 
-      {/* 📌 فیلدهای OTP */}
-      <div className="flex gap-2 otp-container">
+      <div className="flex gap-3 otp-container mb-6">
         {otp.map((digit, index) => (
           <input
             key={index}
@@ -159,19 +131,19 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
             onKeyDown={(e) => handleKeyDown(e, index)}
             onPaste={handlePaste}
             ref={(el) => (inputsRef.current[index] = el)}
-            className="w-12 h-12 text-center text-lg border border-gray-300 rounded focus:border-blue-500 focus:outline-none"
+            className="w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-150 shadow-sm"
             inputMode="numeric"
-            disabled={timer <= 0} // ❗ بعد از اتمام تایمر، این فیلدها غیرفعال می‌شوند
-            autoComplete="one-time-code" // ✅ اضافه کردن ویژگی پر شدن خودکار
+            autoComplete="one-time-code"
+            disabled={timer <= 0}
           />
         ))}
       </div>
 
       {timer > 0 ? (
         <Button
-          onClick={handleVerify}
+          onClick={() => handleVerify(otp.join(""))}
           disabled={loading || otp.includes("")}
-          className="mt-4 px-6 py-2 rounded"
+          className="px-6 py-2 text-lg font-semibold"
         >
           {loading ? "در حال بررسی..." : "تأیید و ورود"}
         </Button>
@@ -179,18 +151,15 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
         <Button
           onClick={handleResendOtp}
           disabled={loading}
-          className="mt-4 px-6 py-2 rounded"
+          className="px-6 py-2 text-lg font-semibold"
         >
           {loading ? "در حال ارسال مجدد..." : "ارسال مجدد کد"}
         </Button>
       )}
 
-      {error && <p className="mt-4 text-center text-red-500">{error}</p>}
-
-      {/* تایمر */}
       {timer > 0 && (
         <p className="text-gray-700 mt-4 text-sm">
-          ارسال مجدد کد تا <span className="font-bold">{timer}</span> ثانیه دیگر
+          ارسال مجدد کد تا <span className="font-bold text-blue-600">{timer}</span> ثانیه دیگر
         </p>
       )}
     </div>

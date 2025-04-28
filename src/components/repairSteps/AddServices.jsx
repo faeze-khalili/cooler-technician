@@ -1,142 +1,148 @@
-import React, { useState, useEffect } from "react";
+
+
+import React, { useEffect, useState } from "react";
 import Button from "../button/ButtonCom";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-import { useForm, Controller } from "react-hook-form";
-
-// ساختن schema اعتبارسنجی با yup
+import { MdBuild } from "react-icons/md";
 
 
 const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
-  const {
-    handleSubmit,
-    control,
-    formState: { errors },
-  } = useForm({
-  });
-
   const [coolerServices, setCoolerServices] = useState({});
 
   useEffect(() => {
-    console.log("✅ formData.coolerSelection:", formData.coolerSelection);
     if (!formData?.coolerSelection) return;
 
-    const result = {};
-    formData.coolerSelection.forEach((userCooler) => {
-      if (Array.isArray(userCooler.selectedServices)) {
-        result[userCooler.Id] = userCooler.selectedServices.map((service) => ({
+    const initialServices = {};
+    formData.coolerSelection.forEach((cooler) => {
+      initialServices[cooler.Id] =
+        cooler.selectedServices?.map((service) => ({
           ServiceId: service.Id,
           Title: service.Title,
           Price: service.Price,
-          Selected: service.IsAutoAdd ? 1 : 0, // پیش‌فرض برای انتخاب خودکار
-        }));
-      }
+          Selected: service.IsAutoAdd ? 1 : 0,
+        })) || [];
     });
 
-    console.log("✅ initial coolerServices state:", result);
-    setCoolerServices(result);
+    setCoolerServices(initialServices);
   }, [formData]);
 
-  const handleServiceChange = (coolerId, serviceId, checked) => {
-    setCoolerServices((prev) => {
-      const updated = [...(prev[coolerId] || [])].map((s) =>
-        s.ServiceId === serviceId ? { ...s, Selected: checked ? 1 : 0 } : s
-      );
-      return {
-        ...prev,
-        [coolerId]: updated,
-      };
-    });
+  const handleServiceChange = (coolerId, serviceId, isChecked) => {
+    setCoolerServices((prev) => ({
+      ...prev,
+      [coolerId]: prev[coolerId].map((s) =>
+        s.ServiceId === serviceId ? { ...s, Selected: isChecked ? 1 : 0 } : s
+      ),
+    }));
   };
 
-  const onSubmit = () => {
-    console.log("🚀 Final coolerServices:", coolerServices);
-  
-    const updatedCoolerSelection = formData.coolerSelection.map((cooler) => {
-      const selected = coolerServices[cooler.Id]?.filter((s) => s.Selected === 1) || [];
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const updatedCoolers = formData.coolerSelection.map((cooler) => {
+      const selected =
+        coolerServices[cooler.Id]?.filter((s) => s.Selected === 1) || [];
       return {
         ...cooler,
-        selectedServices: selected, // به‌روزرسانی فقط با خدمات انتخاب‌شده
+        selectedServices: selected,
       };
     });
-  
-    // بررسی اینکه حداقل یک خدمت انتخاب شده باشد
-    const totalServicesSelected = updatedCoolerSelection.reduce(
-      (acc, cooler) => acc + (cooler.selectedServices?.length || 0),
+
+    const totalServicesSelected = updatedCoolers.reduce(
+      (sum, cooler) => sum + (cooler.selectedServices?.length || 0),
       0
     );
-  
-    // if (totalServicesSelected === 0) {
-    //   alert("حداقل باید یک خدمت برای حداقل یک کولر انتخاب شود.");
-    //   return;
-    // }
-  
+
+    if (totalServicesSelected === 0) {
+      alert("حداقل باید یک خدمت برای حداقل یک کولر انتخاب شود.");
+      return;
+    }
+
     updateFormData({
       ...formData,
-      coolerSelection: updatedCoolerSelection,
+      coolerSelection: updatedCoolers,
     });
-  
+
     onNext();
   };
-  
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+    <form
+      onSubmit={handleSubmit}
+      className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen"
+    >
       <div className="flex-grow overflow-y-auto">
         <h2 className="font-semibold text-lg mb-4">
           خدمات اضافی برای کولرهای انتخاب‌شده
         </h2>
 
-        {formData.coolerSelection.map((cooler) => {
-          const services = cooler.selectedServices || [];
-          return (
-            <div key={cooler.Id} className="mb-4 border p-3 rounded">
-              <p className="font-medium text-sm text-blue-600 mb-2">
-                خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Model})
-              </p>
-              {services.map((service) => {
-                const isSelected =
-                  coolerServices[cooler.Id]?.find(
-                    (s) => s.ServiceId === service.Id
-                  )?.Selected === 1;
+        {formData.coolerSelection.map((cooler) => (
+          <div key={cooler.Id} className="mb-4 border p-3 rounded">
+            <p className="font-medium text-sm text-blue-600 mb-2">
+              خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Model})
+            </p>
 
-                return (
-                  <label
-                    key={service.Id}
-                    className="flex items-center gap-2 mb-1 text-sm"
+            {coolerServices[cooler.Id]?.map((service) => (
+              <label
+                key={service.ServiceId}
+                className="flex items-center gap-2 mb-1 text-sm"
+              >
+                <span
+                  className="flex items-center cursor-pointer"
+                  onClick={() =>
+                    handleServiceChange(
+                      cooler.Id,
+                      service.ServiceId,
+                      !(service.Selected === 1)
+                    )
+                  }
+                >
+                  {/* Custom checkbox */}
+                  <span
+                    className={`relative w-[1.1rem] h-[1.1rem] rounded border-[0.15rem] border-solid flex justify-center items-center transition-all duration-200 ${
+                      service.Selected === 1
+                        ? "border-sky-500"
+                        : "border-gray-400"
+                    }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={(e) =>
-                        handleServiceChange(
-                          cooler.Id,
-                          service.Id,
-                          e.target.checked
-                        )
-                      }
-                    />
-                    <span>
-                      {service.Title || "خدمت بدون عنوان"} -{" "}
-                      {Number(service.Price).toLocaleString()} تومان
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          );
-        })}
-        {/* نمایش خطاها */}
-        {errors.services && (
-          <p className="text-red-500 text-sm mt-2">{errors.services.message}</p>
-        )}
+                    {service.Selected === 1 && (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="absolute w-4 h-4 text-sky-500 transition-all scale-100 opacity-100"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
+                  </span>
+
+                  {/* Label */}
+                  <span className="mr-2 text-sm">
+                    {service.Title || "خدمت بدون عنوان"} -{" "}
+                    {Number(service.Price).toLocaleString()} تومان
+                  </span>
+
+                  {/* Icon */}
+                  <MdBuild
+                    className={`ml-auto text-xl transition-all duration-300 ${
+                      service.Selected === 1
+                        ? "text-sky-500 rotate-0 scale-100 opacity-100"
+                        : "text-gray-300 scale-90 opacity-50"
+                    }`}
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
+        ))}
       </div>
 
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-        <Button
-          type="submit"
-          onClick={handleSubmit(onSubmit)}
-          className="rounded w-full"
-        >
+        <Button type="submit" className="rounded w-full">
           مرحله بعدی <FaArrowLeft />
         </Button>
         <a
@@ -148,7 +154,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
           مرحله قبل
         </a>
       </div>
-    </div>
+    </form>
   );
 };
 

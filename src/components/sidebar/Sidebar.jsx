@@ -4,10 +4,13 @@ import Toolbar from "devextreme-react/toolbar";
 import Button from "devextreme-react/button";
 import TreeView from "devextreme-react/tree-view";
 import { useNavigate, useLocation } from "react-router-dom";
-import "devextreme/dist/css/dx.material.blue.dark.css";
+import "devextreme/dist/css/dx.material.blue.light.css";
 import "./Sidebar.css";
+import { useSelector } from "react-redux";
 
-const Sidebar = ({ user }) => {
+const Sidebar = ({}) => {
+  const user = useSelector((state) => state.profile.data);
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -45,12 +48,12 @@ const Sidebar = ({ user }) => {
           icon: "card",
           path: "/dashboard/profile",
         },
-        {
-          id: "edit-user",
-          text: "ویرایش اطلاعات",
-          icon: "edit",
-          path: "/dashboard/settings",
-        },
+        // {
+        //   id: "edit-user",
+        //   text: "ویرایش اطلاعات",
+        //   icon: "edit",
+        //   path: "/dashboard/settings",
+        // },
         {
           id: "edit-serviceAreas",
           text: "ادیت مناطق کاری",
@@ -68,9 +71,22 @@ const Sidebar = ({ user }) => {
         {
           id: "all-orders",
           text: "همه سفارشات",
-          icon: "todo",
+          icon: "orderedlist",
           path: "/dashboard/orders",
         },
+        {
+          id: "best-orders",
+          text: "سفارشات نزدیک",
+          icon: "gift",
+          path: "/dashboard/BestOrder",
+        },
+        {
+          id: "installation-form",
+          text: "فرم نصب",
+          icon: "ordersbox",
+          path: "/dashboard/OrdersWithInstallation",
+        },
+
         {
           id: "completed-orders",
           text: "سفارشات تکمیل‌شده",
@@ -79,46 +95,44 @@ const Sidebar = ({ user }) => {
         },
       ],
     },
-    {
-      id: "inventory",
-      text: "انبار",
-      icon: "box",
-      expanded: true,
-      items: [
-        {
-          id: "inventorys",
-          text: "درخواست ها",
-          icon: "clipboard",
-          expanded: true,
-          items: [
-            {
-              id: "inventory-request",
-              text: "درخواست کالا",
-              icon: "check",
-              path: "/dashboard/inventory/request",
-            },
-            {
-              id: "inventory-return",
-              text: "درخواست مرجوعی",
-              icon: "check",
-              path: "/dashboard/inventory/request/return",
-            },
-          ],
-        },
-        {
-          id: "RequestHistory",
-          text: "تاریخچه و وضعیت درخواست",
-          icon: "history",
-          path: "/dashboard/inventory/history",
-        },
-        {
-          id: "inventory-list",
-          text: "موجودی انبار",
-          icon: "inventorypackage",
-          path: "/dashboard/inventory/list",
-        },
-      ],
-    },
+    // {
+    //   id: "inventory",
+    //   text: "انبار",
+    //   icon: "box",  // مطمئن شو این آیکن در DevExtreme وجود دارد، یا تغییر بده
+    //   expanded: true,
+    //   items: [
+    //     {
+    //       id: "inventory-view",
+    //       text: "مشاهده موجودی",
+    //       icon: "find",
+    //       path: "/dashboard/inventory/view",
+    //     },
+    //     {
+    //       id: "inventory-add",
+    //       text: "افزودن موجودی",
+    //       icon: "plus",
+    //       path: "/dashboard/inventory/add",
+    //     },
+    //     {
+    //       id: "inventory-request",
+    //       text: "درخواست کالا",
+    //       icon: "check",
+    //       path: "/dashboard/inventory/request",
+    //     },
+    //     {
+    //       id: "inventory-return",
+    //       text: "درخواست مرجوعی",
+    //       icon: "undo",
+    //       path: "/dashboard/inventory/request/return",
+    //     },
+    //     {
+    //       id: "inventory-history",
+    //       text: "تاریخچه و وضعیت درخواست",
+    //       icon: "history",
+    //       path: "/dashboard/inventory/history",
+    //     },
+    //   ],
+    // },
     {
       id: "alerts",
       text: "اعلانات",
@@ -156,7 +170,6 @@ const Sidebar = ({ user }) => {
     if (matchedId) setActiveItemId(matchedId);
   }, [location.pathname]);
 
-
   const handleItemClick = (e) => {
     if (e.itemData.path) {
       navigate(e.itemData.path);
@@ -166,7 +179,6 @@ const Sidebar = ({ user }) => {
       }
     }
   };
-  
 
   return (
     <div className="sidebar-container backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900">
@@ -191,15 +203,20 @@ const Sidebar = ({ user }) => {
       >
         <div className="sidebar-profile flex flex-col items-center justify-center">
           <div className="profile-picture">
-            {user?.profilePicture ? (
-              <img
-                src={user.profilePicture}
-                alt="پروفایل"
-                className="rounded-full"
-              />
-            ) : (
-              <div className="default-profile-icon">👤</div>
-            )}
+            <div className="profile-picture">
+              {user?.Photo ? (
+                <img
+                  src={`data:image/jpeg;base64,${user.Photo}`}
+                  alt="پروفایل"
+                  className="rounded-full"
+                  width="100%"
+                  height="100%"
+
+                />
+              ) : (
+                <div className="default-profile-icon">👤</div>
+              )}
+            </div>
           </div>
           <h3 className="username">{user?.fullName || "کاربر مهمان"}</h3>
         </div>
@@ -213,7 +230,6 @@ const Sidebar = ({ user }) => {
           className="sidebar-treeview"
           focusStateEnabled={false}
           autoExpandAll={true}
-          
         />
       </Drawer>
     </div>
@@ -221,4 +237,3 @@ const Sidebar = ({ user }) => {
 };
 
 export default Sidebar;
-

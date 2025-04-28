@@ -1,0 +1,112 @@
+import { createAsyncThunk } from "@reduxjs/toolkit";
+import Api, { API_BASE_URL, loginOrRegisterCusLog, loginOrRegisterTechLog, registerCusLog, registerTechLog } from "../../services/Api";
+import { jwtDecode } from "jwt-decode";
+
+// تکنسین - لاگین
+export const loginTechnician = createAsyncThunk(
+  "auth/loginTechnician",
+  async ({ phone, otp }, thunkAPI) => {
+    try {
+      const data = await loginOrRegisterTechLog({ phone, otp });
+      return {
+        id: data.TechnicianId,
+        token: data.Token,
+        // fullName: data.FullName,
+        phone,
+        isActive: data.IsActive,
+        needsApproval: data.NeedsApproval,
+        message: data.Message,
+        role: "technician"
+
+      };
+    } catch (err) {
+        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+    }
+  }
+);
+
+// مشتری - لاگین
+export const loginCustomer = createAsyncThunk(
+  "auth/loginCustomer",
+  async ({ phone, otp }, thunkAPI) => {
+    try {
+      const data = await loginOrRegisterCusLog({ phone, otp });
+      return {
+        id: data.UserId,
+        token: data.Token,
+        // fullName: data.FullName,
+        phone,
+        message: data.Message,
+        role: "customer"
+      };
+    } catch (err) {
+        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+    }
+  }
+);
+
+// تکنسین - ثبت‌نام
+export const registerTechnician = createAsyncThunk(
+  "auth/registerTechnician",
+  async (formData, thunkAPI) => {
+    try {
+      const response = await registerTechLog(formData);
+      return {
+        id: response.TechnicianId,
+        token: response.Token,
+        fullName: formData.FullName,
+        phone: formData.phone,
+        isActive: response.IsActive,
+        needsApproval: response.NeedsApproval,
+        message: response.Message,
+        role: "technician"
+
+      };
+      console.log("جواب سرور", response);
+    } catch (err) {
+     return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+    }
+  }
+);
+
+// مشتری - ثبت‌نام
+export const registerCustomer = createAsyncThunk(
+  "auth/registerCustomer",
+  async (formData, thunkAPI) => {
+    try {
+    
+     const { phone, otp, name } = formData; 
+     console.log("📤 ارسال داده به API:2", { phone, otp, name });
+
+      const response = await registerCusLog({phone, otp, name});
+      return {
+        id: response.UserId,
+        token: response.Token,
+        fullName: name,
+        phone: phone,
+        role: "customer"
+      };
+    } catch (err) {
+        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+    }
+  }
+);
+
+// مهمان
+export const getGuestToken = createAsyncThunk(
+  "auth/getGuestToken",
+  async (_, thunkAPI) => {
+    try {
+      const res = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
+        UserName: "admin",
+        Password: "",
+      });
+      return res.data;
+      Api.defaults.headers.Authorization = `Bearer ${res.data}`;
+
+    } catch (err) {
+      return thunkAPI.rejectWithValue(err.message);
+    }
+  }
+);
+

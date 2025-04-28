@@ -148,6 +148,8 @@ import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { useFormContext } from "../../context/FormContext";
 import { API_BASE_URL } from "../../services/Api";
 import Api from "../../services/Api";
+import { toast } from "react-toastify";
+
 
 const StepFive = ({ onNext, onPrevious }) => {
   const { formData, updateFormData } = useFormContext();
@@ -210,11 +212,11 @@ const StepFive = ({ onNext, onPrevious }) => {
 
   const handleNext = () => {
     if (!selectedCityId) {
-      setError("❌ لطفاً ابتدا یک شهر را انتخاب کنید.");
+      toast.error("❌ لطفاً ابتدا یک شهر را انتخاب کنید.");
       return;
     }
     if (selectedRegionIds.length === 0) {
-      setError("❌ لطفاً حداقل یک منطقه کاری را انتخاب کنید.");
+      toast.error("❌ لطفاً حداقل یک منطقه کاری را انتخاب کنید.");
       return;
     }
 
@@ -233,7 +235,7 @@ const StepFive = ({ onNext, onPrevious }) => {
   const filteredRegions = regions.filter((r) => r.CityId === selectedCityId);
 
   return (
-    <div className="p-4 bg-white max-w-lg w-full mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl w-full mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <p className="text-center mb-4 text-gray-600">
           لطفاً ابتدا شهر و سپس مناطق کاری مورد نظر را انتخاب کنید:

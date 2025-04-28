@@ -1,32 +1,57 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Sidebar from "../sidebar/Sidebar";
 import HeaderDashboard from "../navbar/HeaderDashboard";
 import { Outlet } from "react-router-dom";
-import DashboardHome from "../../pages/dashboard/DashboardHome";
-import Profile from "../../pages/dashboard/Profile";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchTechnicianProfile } from "../../redux/slices/profileSlice";
 
 const Layout = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // مدیریت باز/بسته بودن سایدبار
+  const dispatch = useDispatch();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const profile = useSelector((state) => state.profile.data);
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
+  // برای نگه داشتن تایمر
+  const [refreshIntervalId, setRefreshIntervalId] = useState(null);
+
+  useEffect(() => {
+    if (!profile) {
+      dispatch(fetchTechnicianProfile());
+    }
+
+    // هر ۵ دقیقه پروفایل رو رفرش کن (300000 میلی‌ثانیه = 5 دقیقه)
+    const intervalId = setInterval(() => {
+      if (navigator.onLine) {
+        dispatch(fetchTechnicianProfile());
+        console.log("⏳ پروفایل به صورت خودکار رفرش شد");
+      } else {
+        console.log("⚡ کاربر آفلاینه، رفرش انجام نشد");
+      }
+    }, 300000); // هر ۵ دقیقه
+
+    setRefreshIntervalId(intervalId);
+
+    // Cleanup => وقتی Layout حذف شد یا کاربر لاگ‌اوت کرد
+    return () => clearInterval(intervalId);
+  }, [dispatch, profile]);
+
+  const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
   const handleLogout = () => {
-    // حذف توکن و انتقال به صفحه ورود
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
+    clearInterval(refreshIntervalId); // ✅ تایمر رو خاموش کن
     window.location.href = "/login";
   };
 
   return (
     <div className="flex h-screen bg-blue-50">
-      {/* سایدبار */}
+      {/* Sidebar */}
       <div
-        className={`fixed top-0 right-0 h-full  bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg z-30 transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg z-30 transition-transform duration-300 ${
           isSidebarOpen ? "translate-x-0" : "translate-x-full"
         } md:translate-x-0 md:w-64`}
       >
-        <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+        <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} closeSidebar={closeSidebar} />
       </div>
 
       {/* Overlay برای موبایل */}
@@ -37,14 +62,9 @@ const Layout = () => {
         ></div>
       )}
 
-      {/* بخش اصلی */}
-      <div
-        className={`flex-1 flex flex-col transition-all duration-300 md:pr-64`}
-      >
-        {/* هدر */}
+      {/* Main content */}
+      <div className="flex-1 flex flex-col transition-all duration-300 md:pr-64">
         <HeaderDashboard toggleSidebar={toggleSidebar} onLogout={handleLogout} />
-
-        {/* محتوای اصلی */}
         <main className="flex-1 p-6 mt-4 overflow-y-auto">
           <Outlet />
         </main>

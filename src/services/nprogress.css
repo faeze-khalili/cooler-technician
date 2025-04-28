@@ -1,0 +1,10 @@
+/* nprogress-custom.css */
+#nprogress .bar {
+    background: #3498db !important; /* رنگ دلخواه */
+    height: 4px;
+  }
+  
+  #nprogress .peg {
+    box-shadow: 0 0 10px #3498db, 0 0 5px #3498db;
+  }
+  

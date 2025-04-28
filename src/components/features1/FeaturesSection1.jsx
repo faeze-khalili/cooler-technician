@@ -67,7 +67,7 @@ const FeaturesSection1 = () => {
 
   return (
     <div
-      className="relative bg-blue-50 py-12 px-6 rounded-xl max-w-6xl mx-auto mt-12"
+      className="relative bg-blue-50 py-12 px-6 rounded-xl max-w-7xl mx-auto mt-12"
       data-aos="fade-up"
     >
       {/* بخش عنوان */}

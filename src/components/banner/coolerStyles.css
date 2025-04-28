@@ -1,0 +1,59 @@
+
+
+
+@keyframes gentleWiggle {
+    0%, 100% { transform: rotate(-0.3deg); }
+    50% { transform: rotate(0.3deg); }
+  }
+  
+  @keyframes hardWiggle {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+  
+  .animate-gentle-wiggle {
+    animation: gentleWiggle 1.5s ease-in-out infinite;
+  }
+  
+  .animate-hard-wiggle {
+    animation: hardWiggle 0.5s ease-in-out infinite;
+  }
+  .flip-container {
+    min-width: 120px;
+    min-height: 40px;
+    font-size: 28px;
+    overflow: visible;
+  }
+  
+  @keyframes spin-slow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .animate-spin-slow {
+    animation: spin-slow 4s linear infinite;
+  }
+  .font-digital {
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  
+  .counter-box {
+    background-color: black;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 24px;
+    /* box-shadow: 0 0 10px rgba(0,255,0,0.5); */
+    min-width: 120px;
+    text-align: center;
+  }
+  .filter-green {
+    filter: brightness(0) saturate(100%) invert(53%) sepia(93%) saturate(728%) hue-rotate(126deg) brightness(95%) contrast(91%);
+;
+  }
+  
+  .filter-gray {
+    filter: grayscale(100%) brightness(80%);
+  }
+  

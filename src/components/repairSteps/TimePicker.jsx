@@ -57,7 +57,7 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-lg font-bold mb-4 text-center">
           زمان های مورد نظر خود را انتخاب کنید
@@ -133,3 +133,4 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 };
 
 export default TimePicker;
+

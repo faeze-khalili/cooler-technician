@@ -5,63 +5,61 @@ import {
   addServiceArea,
   deleteServiceArea,
 } from "../../redux/slices/serviceAreaSlice";
-import { fetchTechnicianProfile } from "../../redux/slices/profileSlice";
 
 const ServiceAreaSelector = () => {
   const dispatch = useDispatch();
 
-  // دریافت داده‌ها از Redux
-  const { cities } = useSelector((state) => state.serviceArea);
-  const {
-    data: profileData,
-    loading: profileLoading,
-    error: profileError,
-  } = useSelector((state) => state.profile);
-  const { areas, loading, error } = useSelector((state) => state.serviceArea);
+  const { cities, areas, loading, error } = useSelector((state) => state.serviceArea);
+  const { data: profileData, loading: profileLoading, error: profileError } = useSelector((state) => state.profile);
+  const token = useSelector((state) => state.auth.token);
 
   const [selectedCityId, setSelectedCityId] = useState(null);
   const [selectedAreas, setSelectedAreas] = useState([]);
 
-  // بارگذاری داده‌ها در ابتدا
   useEffect(() => {
     dispatch(fetchServiceAreaList());
-    if (!profileData) {
-      dispatch(fetchTechnicianProfile(localStorage.getItem("accessToken")));
-    }
-  }, [dispatch, profileData]);
-
-  // بارگذاری مناطق کاری قبلی کاربر
-  useEffect(() => {
-    if (profileData && profileData.ServiceAreas) {
-      const existingAreaIds = profileData.ServiceAreas.map((area) => area.Id);
-      setSelectedAreas(existingAreaIds); // بارگذاری مناطق کاری قبلی
-    }
-  }, [profileData]);
+  }, [dispatch]);
 
   const handleCityChange = (e) => {
     setSelectedCityId(parseInt(e.target.value));
-    setSelectedAreas([]); // وقتی شهر تغییر کرد، مناطق قبلی رو دوباره خالی کنیم
+    setSelectedAreas([]);
   };
 
   const toggleArea = (id) => {
-    setSelectedAreas([id]);
+    setSelectedAreas((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
-  const handleSubmit = () => {
-    selectedAreas.forEach((id) => {
-      if (!profileData.ServiceAreas.some((area) => area.Id === id)) {
-        dispatch(addServiceArea(id));
-      }
-    });
+  const handleSubmit = async () => {
+    const newAreas = selectedAreas.filter(
+      (id) => !profileData.ServiceAreas.some((area) => area.Id === id)
+    );
+
+    for (let id of newAreas) {
+      await dispatch(addServiceArea(id));
+    }
+
+    setSelectedAreas([]);
+    await dispatch(fetchTechnicianProfile(token));
   };
 
-  const handleDelete = (id) => {
-    dispatch(deleteServiceArea(id));
+  const handleDelete = async (id) => {
+    await dispatch(deleteServiceArea(id));
+    await dispatch(fetchTechnicianProfile(token));
   };
 
-  const filteredAreas = areas.filter((a) => a.CityId === selectedCityId);
+  const existingAreaIds =
+  profileData?.ServiceAreas?.map((area) => area.ServiceAreaId) || [];
 
-  // بررسی وضعیت لودینگ و ارور
+const filteredAreas = selectedCityId
+  ? areas.filter(
+      (area) =>
+        area.CityId === selectedCityId && !existingAreaIds.includes(area.Id)
+    )
+  : [];
+
+
   if (profileLoading || loading) {
     return <p className="text-blue-600">در حال بارگذاری...</p>;
   }
@@ -74,18 +72,11 @@ const ServiceAreaSelector = () => {
     return <p className="text-red-600">شهرها بارگذاری نشدند!</p>;
   }
 
-  //   if (!filteredAreas || filteredAreas.length === 0) {
-  //     return <p className="text-red-600">مناطق برای این شهر موجود نیست!</p>;
-  //   }
-
   return (
-    <div className="p-6 bg-white rounded-lg shadow-md max-w-2xl mx-auto">
+    <div className="p-6 bg-white rounded-lg shadow-md max-w-5xl mx-auto">
       <h2 className="text-xl font-bold mb-4">مناطق کاری</h2>
 
-      <p className="my-4">
-        مناطق مورد نظر خود را یکی یکی انتخاب کنید. یعنی بعد از انتخاب یک منظقه
-        ثبت درخواست را بزنید سپس منتظر پیغام سرور بمانید
-      </p>
+      <p className="my-4">مناطق کاری خود را انتخاب کنید:</p>
 
       <label className="block mb-2 font-semibold">شهر:</label>
       <select
@@ -105,25 +96,35 @@ const ServiceAreaSelector = () => {
 
       <div>
         <label className="block mb-2 font-semibold">مناطق:</label>
-        <div className="grid grid-cols-2 gap-2 mb-4 max-h-60 overflow-y-auto">
-          {filteredAreas.map((area) => (
-            <label key={area.Id} className="flex items-center gap-2">
-              <input
-                type="radio"
-                checked={selectedAreas.includes(area.Id)}
-                onChange={() => toggleArea(area.Id)}
-              />
-              {area.Name}
-            </label>
-          ))}
-        </div>
+        {filteredAreas.length === 0 ? (
+          <p className="text-gray-500 text-sm">
+            منطقه جدیدی برای این شهر یافت نشد.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 mb-4 max-h-60 overflow-y-auto">
+            {filteredAreas.map((area) => (
+              <label
+                key={area.Id}
+                className="flex items-center gap-2 text-sm text-gray-700"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedAreas.includes(area.Id)}
+                  onChange={() => toggleArea(area.Id)}
+                  className="accent-blue-600"
+                />
+                {area.Name}
+              </label>
+            ))}
+          </div>
+        )}
 
         <button
           onClick={handleSubmit}
-          className="bg-primary-blue mx-auto text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+          className="bg-blue-600 mx-auto text-white px-4 py-2 rounded hover:bg-blue-700 transition"
           disabled={selectedAreas.length === 0}
         >
-          ثبت منطقه کاری جدید{" "}
+          ثبت منطقه کاری جدید
         </button>
       </div>
 
@@ -136,7 +137,12 @@ const ServiceAreaSelector = () => {
                 key={area.Id}
                 className="flex justify-between items-center bg-gray-100 p-2 rounded"
               >
-                <span>{area.Name}</span>
+                <span>
+                  {area.Name}{" "}
+                  <span className={`text-xs ${area.ApprovalStatus === "Approved" ? "text-green-600" : "text-yellow-600"}`}>
+                    ({area.ApprovalStatus === "Approved" ? "تایید شده" : "در انتظار تایید"})
+                  </span>
+                </span>
                 <button
                   onClick={() => handleDelete(area.Id)}
                   className="text-red-600 hover:text-red-800 text-sm"

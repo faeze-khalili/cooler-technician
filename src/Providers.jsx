@@ -2,7 +2,6 @@ import { AuthProvider } from "./context/AuthContext";
 import { LoadingProvider } from "./context/LoadingContext";
 import { FormProvider } from "./context/FormContext";
 import { RepairProvider } from "./context/RepairContext";
-import { CustomerDashboardProvider } from "./context/CustomerDashboardContext";
 
 const Providers = ({ children }) => {
   return (
@@ -13,9 +12,9 @@ const Providers = ({ children }) => {
             
               <FormProvider>
                 <RepairProvider>
-                  <CustomerDashboardProvider>
+                 
                     {children}
-                  </CustomerDashboardProvider>
+                 
                 </RepairProvider>
               </FormProvider>
             

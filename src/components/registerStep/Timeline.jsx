@@ -2,18 +2,18 @@
 import React from "react";
 import { ProgressBar } from "devextreme-react/progress-bar";
 // import { Pager } from "devextreme-react/data-grid";
-import logo from "../../assets/img/english.svg";
+import logo from "../../assets/img/farsi.svg";
 import back from "../../assets/img/back2.webp"
 
 const Timeline = ({ title, currentStep, steps, onStepChange }) => {
   const progressPercentage = (currentStep / (steps.length - 1)) * 100;
 
   return (
-    <div className="flex flex-col p-4 max-w-lg mx-auto bg-white backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
+    <div className="flex flex-col p-4 max-w-xl mx-auto bg-white backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
       <div className="border-secondary rounded-lg p-2">
         {/* لوگو و اطلاعات کلی */}
-        <div className="flex flex-row-reverse justify-between items-center lg:text-right mb-6">
-          <img src={logo} alt="لوگو" className="w-28 lg:ml-0 lg:mr-auto" />
+        <div className="flex flex-row-reverse justify-between items-center lg:text-right mb-3">
+          <img src={logo} alt="لوگو" className="w-24 lg:ml-0 lg:mr-auto" />
           <p className="text-xl font-bold text-primary-blue
           {+;p">
             {title}
@@ -68,7 +68,7 @@ const Timeline = ({ title, currentStep, steps, onStepChange }) => {
         </div>
 
         {/* توضیحات مرحله فعلی */}
-        <div className="mt-2 p-4 text-center border-b-2 text-secondary">
+        <div className="p-2 text-center border-b-2 text-secondary">
           <h3 className="text-xl font-bold text-gray-700 inline-flex items-center">
           <span className="diamond"></span>
             {steps[currentStep].title}

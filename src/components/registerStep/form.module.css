@@ -1,66 +1,98 @@
 .inputContainer {
-    position: relative;
-    margin-bottom: 2rem;
-    direction: rtl; /* جهت نوشتن از راست به چپ */
-  }
-  
-  .styledInput {
-    width: 100%;
-    padding: 10px 20px;
-    border: none;
-    border-bottom: 2px solid #ccc;
-    background-color: transparent;
-    color: #333;
-    font-size: 16px;
-    outline: none;
-    text-align: right; /* متن را به راست align می‌کند */
-    transition: font-size 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-  }
-  
-  .styledInput:focus {
-    font-size: 18px; /* فونت کمی بزرگ‌تر می‌شود */
-    border-bottom-color: transparent; /* مرز اولیه مخفی می‌شود */
-    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4); /* باکس‌شدو قوی‌تر */
-  }
-  
-  .inputLabel {
-    position: absolute;
-    top: 50%;
-    right: 20px;
-    transform: translateY(-50%);
-    font-size: 16px;
-    color: #2885b9;
-    /* background-color: #fff; */
-    padding: 0 5px;
-    pointer-events: none;
-    transition: all 0.3s ease;
-  }
-  
-  .styledInput:focus + .inputLabel,
-  .styledInput:not(:placeholder-shown) + .inputLabel {
-    top: -10px;
-    font-size: 14px;
-    color: #2885b9;
-  }
-  
-  .underline {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 0;
-    height: 2px;
-    background-color: #2885b9;
-    transition: width 0.3s ease; /* انیمیشن برای ورود و خروج */
-  }
-  
-  .styledInput:focus ~ .underline {
-    width: 100%; /* خط از راست به چپ گسترش می‌یابد */
-  }
-  
-  .styledInput:not(:focus) ~ .underline {
-    width: 0; /* خط هنگام خروج از فوکوس به سمت راست برمی‌گردد */
-  }
-  .textarea {
-    min-height: 80px; /* ارتفاع مناسب برای چند خط */
-    resize: none; /* جلوگیری از تغییر سایز دستی */
-  }
+  position: relative;
+  margin-bottom: 2rem;
+  direction: rtl;
+  padding-bottom: 1.5rem;
+}
+.inputWrapper {
+  position: relative;
+}
+
+.styledInput {
+  width: 100%;
+  padding: 10px 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #333;
+  font-size: 16px;
+  outline: none;
+  text-align: right;
+  transition: all 0.3s ease;
+}
+
+.styledInput:focus {
+  font-size: 17px;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.validInput {
+  border-color: #22c55e;
+}
+
+.invalidInput {
+  border-color: #ef4444;
+}
+
+.inputLabel {
+  position: absolute;
+  top: 0px;
+  right: 20px;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #2885b9;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  background: white;
+  padding: 0 4px;
+}
+
+.styledInput:focus + .inputLabel,
+.styledInput:not(:placeholder-shown) + .inputLabel {
+  top: -10px;
+  font-size: 14px;
+  color: #2885b9;
+}
+
+.underline {
+  height: 2px;
+  width: 0;
+  background: #3b82f6;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  transition: width 0.3s;
+}
+
+.styledInput:focus ~ .underline {
+  width: 100%;
+}
+
+.errorText {
+  color: #ef4444;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.validIcon,
+.errorIcon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+}
+
+.validIcon {
+  color: #22c55e;
+}
+
+.errorIcon {
+  color: #ef4444;
+}
+
+.textarea {
+  min-height: 80px;
+  resize: none;
+}

@@ -11,6 +11,7 @@ import Button from "../button/ButtonCom";
 import { AuthContext } from "../../context/AuthContext";
 import { sendOtpTech } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
+import { toast } from "react-toastify";
 
 const schema = yup.object().shape({
   phone: yup
@@ -62,39 +63,40 @@ const Login = () => {
     setError(null);
     setIsButtonDisabled(true);
     setTimer(180);
-  
+
     const token = localStorage.getItem("accessToken");
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
     console.log("📌 توکن ارسال‌شده در هدر:", token);
-    
+
     try {
-      const response = await sendOtpTech (data.phone);
+      const response = await sendOtpTech(data.phone);
       const result = response.data;
       console.log("📌 پاسخ کامل از سرور:", result);
-  
+
       // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
       if (result.UserExist === true) {
         setOtpSent(true);
+        toast.success("✅ کد تأیید به شماره شما ارسال شد.");
       } else {
-        const msg = 
-        // result.Message 
-         "⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.";
-        alert("📢 " + msg);
-        setError(msg);  
-          setTimeout(() => {
+        toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
+
+        setTimeout(() => {
           navigate("/register");
-        }, 3000); 
-        
+        }, 3000);
       }
     } catch (err) {
-      console.error("❌ خطا در ارسال درخواست:", err.response?.data || err.message);
-      setError(err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد.");
+      console.error(
+        "❌ خطا در ارسال درخواست:",
+        err.response?.data || err.message
+      );
+      setError(
+        err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد."
+      );
       setIsButtonDisabled(false);
     } finally {
       setLoading(false);
     }
   };
-  
 
   const handleSuccess = () => navigate("/dashboard");
 
@@ -151,6 +153,7 @@ const Login = () => {
               <p className="text-red-500 text-sm mt-1">
                 {errors.acceptTerms.message}
               </p>
+              
             )}
 
             {/* دکمه ارسال OTP */}
@@ -163,7 +166,6 @@ const Login = () => {
                 ? "در حال ارسال..."
                 : isButtonDisabled
                 ? `ارسال مجدد (${timer})`
-
                 : "ارسال کد تأیید"}
             </Button>
 

@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import Button from "../button/ButtonCom";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { toast } from "react-toastify";
+
 
 // ساختن schema اعتبارسنجی با yup
 const schema = yup.object({
@@ -16,8 +18,16 @@ const schema = yup.object({
 const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   // استفاده از useForm با yupResolver
   const { handleSubmit, register, formState: { errors } } = useForm({
+
     resolver: yupResolver(schema),
   });
+
+  useEffect(() => {
+    if (errors.notes?.message) {
+      toast.error(errors.notes.message);
+    }
+  }, [errors.notes]);
+
   const [notes, setNotes] = useState(formData?.Notes || "");
 
   const onSubmit = () => {
@@ -30,7 +40,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <h2 className="font-semibold text-lg mb-4">
           آیا نیاز به توضیحات اضافی دارید؟
@@ -48,10 +58,9 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
             className={`w-full p-2 border ${errors.notes ? "border-red-500" : "border-gray-300"} rounded-md`}
             placeholder="توضیحات خود را اینجا وارد کنید..."
           />
-          {/* نمایش خطا برای فیلد توضیحات */}
-          {errors.notes && (
+          {/* {errors.notes && (
             <p className="text-red-500 text-sm mt-2">{errors.notes.message}</p>
-          )}
+          )} */}
         </form>
       </div>
 

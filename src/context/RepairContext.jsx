@@ -6,37 +6,27 @@ const RepairContext = createContext();
 // ارائه‌دهنده کانتکست
 export const RepairProvider = ({ children }) => {
   // مقدار پیش‌فرض کانتکست
-const [repairData, setRepairData] = useState({
-  phone: "",          
-  fullName: "",            
-  location: { lat: 35.6892, lng: 51.389 }, 
-  fullAddress: "",       
-  zone: "",
-  totalCost: 0,       
-  CityId: null,  // مقدار شهر
-  coolerSelection: [
-    {
-      Id: 1,
-      Model: "5000 سپهران",
-      Brand: "سپهران",
-      count: 2,
-      price: 100000000,
-      selectedServices: [
-        {
-          Id: 3,
-          Title: "پوشال نصاب",
-          Price: 10000000,
-          IsAutoAdd: true,
-          IsSelected: true,
-        }
-      ]
-    },
-  ],
-  Notes: "",
-  selectedTimeSlots: [],
-  paymentMethod: "cash", 
-  paymentStatus: null, 
-});
+  const [repairData, setRepairData] = useState({
+    phone: "",          
+    fullName: "",            
+    location: { lat: null, lng: null }, 
+    fullAddress: "",       
+    zone: "",
+    totalCost: 0,       
+    CityId: null,
+    coolerSelection: [], 
+    Notes: "",
+    selectedTimeSlots: [], 
+    deliveryTime: {
+      "dayId": 2,
+      "dayName": "شنبه",
+      "timeSlotId": 5,
+      "timeRange": "10:00-12:00"
+    }, 
+    paymentMethod: "", 
+    paymentStatus: null, 
+  });
+  
 
 
   // تابع برای به‌روزرسانی داده‌ها
