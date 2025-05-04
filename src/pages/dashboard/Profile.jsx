@@ -42,7 +42,7 @@ const Profile = () => {
   return (
     <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 px-4 py-4">
       <h1 className="text-2xl font-bold text-blue-900 mb-10 text-center">
-        پروفایل تکنسین {technician?.FullName}
+        پروفایل نصاب {technician?.FullName}
       </h1>
 
       {/* تصویر پروفایل */}

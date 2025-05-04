@@ -22,7 +22,7 @@ const Home = lazy(() => import("./pages/home/Home"));
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
 const LoginU = lazy(() => import("./components/authUser/LoginU"));
-const LoginD = lazy(() => import("./components/authDelivery/LoginD"));
+const LoginD = lazy(() => import("./components/authDelivery/CourierLogin"));
 const Register = lazy(() => import("./components/auth/Register"));
 const OTPVerify = lazy(() => import("./components/auth/OTPVerify"));
 const PaymentSuccess = lazy(() => import("./components/payment/PaymentSuccess"));
@@ -35,7 +35,11 @@ const ServerErrorPage = lazy(() => import("./pages/notFound/ServerErrorPage.jsx"
 const TechLandingPage = lazy(() => import("./pages/techLandingPage/TechLandingPage"));
 const DeliveryLandingPage = lazy(() => import("./pages/deliveryLandingPage/DeliveryLandingPage"));
 const UserDashboard = lazy(() => import("./pages/userDashboard/UserDashboard"));
+const TermsAndConditions = lazy(() => import("./pages/rules/TermsAndConditions.jsx"));
 const DeliveryDashboard = lazy(() => import("./pages/deliveryDashboard/DeliveryDashboard.jsx"));
+
+const PrivacyPolicy = lazy(() => import("./pages/rules/PrivacyPolicy.jsx"));
+
 
 function App() {
   const navigate = useNavigate();
@@ -75,30 +79,32 @@ function App() {
                 <Route path="/paymentguide" element={<PaymentGuide />} />
                 <Route path="/technician" element={<TechLandingPage />} />
                 <Route path="/delivery" element={<DeliveryLandingPage />} />
+                <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
                 {/* Protected Routes */}
                 <Route
                   path="/dashboard/*"
                   element={
-                   // <ProtectedRoute allowedRoles={["technician"]}>
+                    <ProtectedRoute allowedRoles={["technician"]}>
                       <DashboardRoutes />
-                    //</ProtectedRoute>
+                    </ProtectedRoute>
                   }
                 />
                 <Route
                   path="/user-dashboard/*"
                   element={
-                    //<ProtectedRoute allowedRoles={["customer"]}>
+                 <ProtectedRoute allowedRoles={["customer"]}>
                       <UserDashboard />
-                   // </ProtectedRoute>
+                </ProtectedRoute>
                   }
                 />
                 <Route
                   path="/delivery-dashboard/*"
                   element={
-                    // <ProtectedRoute allowedRoles={["delivery"]}>
+                     <ProtectedRoute allowedRoles={["delivery"]}>
                       <DeliveryDashboard />
-                     //  </ProtectedRoute> 
+                       </ProtectedRoute> 
                   }
                 />
 

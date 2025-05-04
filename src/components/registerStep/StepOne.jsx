@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useContext } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
+// import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
 import { sendOtp, loginOrRegisterT } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "./InputComponent";
@@ -10,7 +10,7 @@ import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 
 const StepOne = ({ onNext, formData, updateFormData }) => {
-  const { login } = useContext(AuthContext);
+  // const { login } = useContext(AuthContext);
   const [otpSent, setOtpSent] = useState(false); // وضعیت ارسال OTP
   const [loading, setLoading] = useState(false); // وضعیت لودینگ
   const [error, setError] = useState(null); // پیام خطا

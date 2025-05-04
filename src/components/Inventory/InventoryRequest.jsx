@@ -69,7 +69,7 @@ const InventoryRequest = () => {
     setSubmitting(true);
 
     const payload = {
-      Title: "درخواست تأمین توسط تکنسین",
+      Title: "درخواست تأمین توسط نصاب",
       Priority: 1,
       Notes: "ارسال شده از فرم درخواست",
       Items: requests.map((item) => ({

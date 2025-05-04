@@ -56,12 +56,13 @@ const Banner = () => {
 
               {/* دکمه‌ها */}
               <div className="flex flex-col sm:flex-row justify-center md:justify-start items-center gap-4">
-                <Link to="/repair" className="w-full sm:w-3/6 min-w-[200px]">
-                  <ButtonCom className="w-full flex items-center justify-center gap-2 px-6 py-3 text-white rounded-lg shadow-md hover:border-blue-100 hover:text-secondary transition">
-                    <FaWrench className="text-lg hover:text-secondary" />
+                <Link to="/repair" className="relative w-full sm:w-3/6 min-w-[200px]">
+                  <ButtonCom className="glowing-button w-full flex items-center justify-center gap-2 px-6 py-3 border-2 text-white font-bold rounded-lg shadow-md transition duration-300 ease-in-out">
+                    <FaWrench className="text-lg" />
                     <span>درخواست تعویض موتور کولر</span>
                   </ButtonCom>
                 </Link>
+
                 {/* <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
                   <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-100 hover:text-secondary transition">
                     <FaUser className="text-lg hover:text-secondary" />

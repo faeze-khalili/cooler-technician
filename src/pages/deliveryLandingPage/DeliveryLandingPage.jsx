@@ -14,7 +14,7 @@ const DeliveryLandingPage = () => {
           <div className="flex flex-row items-center justify-between px-2">
             <div className="flex items-center gap-2 text-[#1662a3] font-bold text-xl">
               <FaHardHat size={24} />
-              <span>TechPanel</span>
+              <span>DeliveryPanel</span>
             </div>
             {/* لوگو */}
 
@@ -74,7 +74,7 @@ const DeliveryLandingPage = () => {
               </Link> */}
 
               <Link
-                to="/delivery-dashboard"
+                to="/loginD"
                 className="flex w-full sm:w-full items-center justify-center gap-2 border-2 border-[#00a491] text-[#00a491] hover:bg-[#00a491] hover:text-white py-3 px-8 rounded-xl text-lg shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <FaSignInAlt />

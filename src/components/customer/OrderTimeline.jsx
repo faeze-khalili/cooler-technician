@@ -5,7 +5,7 @@ import { FaClipboardList, FaTools, FaCheckCircle, FaUser, FaTruck, FaCheck } fro
 const steps = [
   { id: 1, label: "ثبت سفارش", icon: FaClipboardList, description: "سفارش شما ثبت شد" },
   { id: 2, label: "در حال بررسی", icon: FaUser, description: "سفارش شما در حال بررسی است" },
-  { id: 3, label: "ارجاع به تکنسین", icon: FaTools, description: "سفارش به تکنسین ارجاع شد" },
+  { id: 3, label: "ارجاع به نصاب", icon: FaTools, description: "سفارش به نصاب ارجاع شد" },
   { id: 4, label: "نصاب در راه", icon: FaTruck, description: "نصاب در مسیر شماست" },
   { id: 5, label: "تکمیل سفارش", icon: FaCheckCircle, description: "سفارش با موفقیت تکمیل شد" },
 ];

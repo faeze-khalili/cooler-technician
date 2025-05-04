@@ -33,55 +33,47 @@ import { BsCardText } from "react-icons/bs";
 
 const steps = [
   {
-    title: "ثبت شماره همراه",
+    title: "ثبت",
     description: "شماره موبایل را وارد کنید",
-    icon: <FaPhoneAlt />,  
+    icon: FaPhoneAlt, // ✅ بدون JSX
   },
   {
     title: "انتخاب لوکیشن",
     description: "محل ارائه خدمات را مشخص کنید",
-    icon: <FaMapMarkedAlt />,
+    icon: FaMapMarkedAlt,
   },
   {
     title: "نوع کولر",
     description: "نوع و تعداد کولر را مشخص کنید",
-    icon: <FaTools />,
+    icon: FaTools,
   },
   {
     title: "خدمات اضافی",
     description: "انتخاب خدمات اضافی",
-    icon: <MdMiscellaneousServices />,
+    icon: MdMiscellaneousServices,
   },
-  // {
-  //   title: "شرایط  دسترسی",
-  //   description: "انتخاب شرایط دسترسی به کولر",
-  //   icon: <RiDoorLockLine />,
-  // },
   {
     title: "توضیخات بیشتر",
     description: "در صورت نیاز توضیحاتی اضافه کنید",
-    icon: <BsCardText />,
+    icon: BsCardText,
   },
-  { title: "انتخاب بازه زمانی ارسال ", description: "انتخاب بازه زمانی", icon: <MdAccessTime /> },
-  { title: "انتخاب بازه زمانی نصب", description: "انتخاب بازه زمانی", icon: <MdAccessTime /> },
-
-
+  {
+    title: "انتخاب بازه زمانی ارسال ",
+    description: "انتخاب بازه زمانی",
+    icon: MdAccessTime,
+  },
+  {
+    title: "انتخاب بازه زمانی نصب",
+    description: "انتخاب بازه زمانی",
+    icon: MdAccessTime,
+  },
   {
     title: "پرداخت",
     description: "هزینه را پرداخت کنید",
-    icon: <MdPayment />,
+    icon: MdPayment,
   },
-  // {
-  //   title: "وضعیت پرداخت",
-  //   description: "بررسی نتیجه پرداخت",
-  //   icon: <FaCheckCircle />,
-  // },
-  // {
-  //   title: "تایید نهایی",
-  //   description: "مشاهده اطلاعات و ارسال سفارش",
-  //   icon: <FaCheckCircle />,
-  // },
 ];
+
 
 
 

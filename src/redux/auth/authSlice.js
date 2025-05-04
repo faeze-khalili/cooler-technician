@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   loginTechnician,
   loginCustomer,
+  loginCourier,
   registerTechnician,
   registerCustomer,
   getGuestToken,
@@ -14,6 +15,7 @@ const initialState = {
   user: initUserFromToken(),
   loading: false,
   error: null,
+  status: "idle",
   guest: localStorage.getItem("guest") === "true",
   isAuthenticated: !!localStorage.getItem("accessToken"),
   role: localStorage.getItem("role") || null,
@@ -80,6 +82,31 @@ const authSlice = createSlice({
         state.error = action.payload;
         toast.error(action.payload);
       })
+
+      //login Courier
+      .addCase(loginCourier.pending, (state) => {
+        state.loading = true;
+        state.status = "loading"; 
+      })
+      .addCase(loginCourier.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.role = "delivery";
+        state.isAuthenticated = true;
+        state.guest = false;
+        state.loading = false;
+        state.status = "succeeded"; 
+        localStorage.setItem("accessToken", action.payload.token);
+        localStorage.setItem("userInfo", JSON.stringify(action.payload));
+        localStorage.setItem("role", "delivery");
+        localStorage.setItem("guest", "false");
+      })
+      .addCase(loginCourier.rejected, (state, action) => {
+        state.loading = false;
+        state.status = "failed"; 
+        state.error = action.payload;
+        toast.error(action.payload);
+      })
+      
 
       // Register Technician
       .addCase(registerTechnician.fulfilled, (state, action) => {

@@ -26,9 +26,9 @@ const PageBanner = ({ title, description, breadcrumbs }) => {
       </div>
 
       {/* مسیر راهنما */}
-      <div className="text-sm text-white/90 backdrop-blur-sm p-2 mt-6 rounded-lg">
+      {/* <div className="text-sm text-white/90 backdrop-blur-sm p-2 mt-6 rounded-lg">
         <Breadcrumbs items={breadcrumbs} />
-      </div>
+      </div> */}
 
       {/* عنوان */}
     </div>

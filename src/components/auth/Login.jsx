@@ -12,6 +12,8 @@ import { AuthContext } from "../../context/AuthContext";
 import { sendOtpTech } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
 import { toast } from "react-toastify";
+import useAuth from '../../hooks/useAuth';
+
 
 const schema = yup.object().shape({
   phone: yup
@@ -23,15 +25,33 @@ const schema = yup.object().shape({
     .oneOf([true], "⚠️ شما باید قوانین و مقررات را بپذیرید."),
 });
 
+const getDashboardPath = (role) => {
+  console.log("📌  تو لاگین نقش کاربر:", role);
+  switch (role) {
+    case "technician":
+      return "/dashboard";
+  }
+};
+
 const Login = () => {
+  useAuth();
   const { user } = useContext(AuthContext);
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [timer, setTimer] = useState(180);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
-
+  const { isAuthenticated, role} = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && isAuthenticated  && role === "technician") {
+      toast.info("🔁 شما قبلاً وارد شده‌اید.");
+      navigate(getDashboardPath(role), { replace: true });
+    }
+  }, [loading, isAuthenticated, role, navigate]);
+  
+  
 
   const {
     register,
@@ -63,6 +83,8 @@ const Login = () => {
     setError(null);
     setIsButtonDisabled(true);
     setTimer(180);
+    setOtpSent(true);
+
 
     const token = localStorage.getItem("accessToken");
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
@@ -75,7 +97,6 @@ const Login = () => {
 
       // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
       if (result.UserExist === true) {
-        setOtpSent(true);
         toast.success("✅ کد تأیید به شماره شما ارسال شد.");
       } else {
         toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
@@ -104,7 +125,7 @@ const Login = () => {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4 lg:justify-center">
       <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6 lg:p-8 border border-gray-200 h">
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-4">
-          ورود به حساب کاربری سرویس کاران
+          ورود به حساب کاربری نصابان
         </h1>
         <img
           src={repairman}
@@ -143,7 +164,7 @@ const Login = () => {
               />
               <label className="text-gray-700 text-sm">
                 با{" "}
-                <a href="/rules" className="text-blue-600 hover:underline">
+                <a href="/terms-and-conditions" target="_blank" className="text-blue-600 hover:underline">
                   شرایط و قوانین
                 </a>{" "}
                 موافقم.
@@ -172,7 +193,12 @@ const Login = () => {
             {error && <p className="mt-4 text-center text-red-500">{error}</p>}
           </form>
         ) : (
-          <OTPVerify phone={getValues("phone")} onSuccess={handleSuccess} />
+          <OTPVerify
+          phone={getValues("phone")}
+          onSuccess={handleSuccess}
+          externalError={error} 
+        />
+        
         )}
 
         {/* پیام برای ثبت‌نام نکرده‌ها */}

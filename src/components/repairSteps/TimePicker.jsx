@@ -60,8 +60,7 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-lg font-bold mb-4 text-center">
-          زمان های مورد نظر خود را انتخاب کنید
-        </h2>
+لطفا بازه زمانی مورد نظر خود جهت حضور نصاب را انتخاب نمایید.         </h2>
 
         {loading ? (
           <p className="text-center text-blue-500">

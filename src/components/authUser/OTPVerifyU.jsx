@@ -6,16 +6,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { loginCustomer } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
 
-const OTPVerifyU = ({ phone, onSuccess }) => {
+const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   const dispatch = useDispatch();
   const { token, isLoading, error } = useSelector((state) => state.auth);
   const navigate = useNavigate();
-
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [timer, setTimer] = useState(180);
   const [resendDisabled, setResendDisabled] = useState(true);
+  const [otpError, setOtpError] = useState("");
+  
   const inputsRef = useRef([]);
 
   useEffect(() => {
@@ -26,6 +27,13 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
       setResendDisabled(false);
     }
   }, [timer]);
+  useEffect(() => {
+    if (externalError) {
+      setOtpError(externalError);
+      setResendDisabled(false);
+      setTimer(0); // 👈 شکستن تایمر
+    }
+  }, [externalError]);
 
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
@@ -73,6 +81,7 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
   };
 
   const handleResendOtp = async () => {
+    setOtpError(""); 
     setLoading(true);
     try {
       const response = await sendOtp(phone);
@@ -89,7 +98,9 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
 
   const handleVerify = async (enteredOtp) => {
     if (attempts >= 3) {
-      toast.error("⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً تلاش کنید.");
+      toast.error(
+        "⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً تلاش کنید."
+      );
       setResendDisabled(false);
       return;
     }
@@ -107,9 +118,17 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
       await dispatch(loginCustomer({ phone, otp: enteredOtp })).unwrap();
       toast.success("✅ ورود با موفقیت انجام شد");
       onSuccess?.();
-    } catch (errMessage) {
+    } catch (err) {
+      const serverMsg = err?.response?.data?.message || "❌ کد نادرست است.";
+
+    
+      toast.error(serverMsg);
+      setOtpError(serverMsg);         // 👈 حالا مقدار درسته
       setAttempts((prev) => prev + 1);
-      toast.error(`❌ ${errMessage}`);
+      setResendDisabled(false);
+      setTimer(0); // 👈 فعال‌سازی دکمه ارسال مجدد
+    
+    
     } finally {
       setLoading(false);
     }
@@ -117,7 +136,9 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
 
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-xl font-semibold mb-4 text-blue-800">کد تأیید را وارد کنید</h2>
+      <h2 className="text-xl font-semibold mb-4 text-blue-800">
+        کد تأیید را وارد کنید
+      </h2>
 
       <div className="flex gap-3 otp-container mb-6">
         {otp.map((digit, index) => (
@@ -138,6 +159,9 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
           />
         ))}
       </div>
+      {otpError && (
+        <p className="text-red-500 m-2 text-sm text-center">{otpError}</p>
+      )}
 
       {timer > 0 ? (
         <Button
@@ -159,7 +183,8 @@ const OTPVerifyU = ({ phone, onSuccess }) => {
 
       {timer > 0 && (
         <p className="text-gray-700 mt-4 text-sm">
-          ارسال مجدد کد تا <span className="font-bold text-blue-600">{timer}</span> ثانیه دیگر
+          ارسال مجدد کد تا{" "}
+          <span className="font-bold text-blue-600">{timer}</span> ثانیه دیگر
         </p>
       )}
     </div>

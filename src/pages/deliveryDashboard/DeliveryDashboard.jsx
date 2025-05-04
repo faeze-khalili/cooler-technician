@@ -13,6 +13,18 @@ import { TextBox } from "devextreme-react/text-box";
 import { toast } from "react-toastify";
 import HeaderDelivery from "../../components/navbar/HeaderDelivery";
 import "devextreme/dist/css/dx.material.blue.light.compact.css";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCourierProfile } from "../../redux/delivery/deliverySlice"; // مسیر درست رو تنظیم کن
+import ProfileDelivery from "./ProfileDelivery";
+import {
+  fetchAllOrders,
+  fetchOrderById,
+  updateOrderStatus,
+  optimizeRoute,
+} from "../../redux/delivery/deliverySlice";
+
+
+
 
 const statusOptions = [
   { value: "", label: "همه وضعیت‌ها" },
@@ -33,8 +45,27 @@ const colorMap = {
 
 const DeliveryDashboard = () => {
   const [orders, setOrders] = useState([]);
-  const [filterStatus, setFilterStatus] = useState("");
-  const gridRef = useRef(null); // 📌 رفرنس به جدول
+  // const orders = useSelector((state) => state.delivery.orders);
+  const selectedOrder = useSelector((state) => state.delivery.selectedOrder);
+  const status = useSelector((state) => state.delivery.status);
+
+  const [selectedOrderId, setSelectedOrderId] = useState(null);  const [filterStatus, setFilterStatus] = useState("");
+  const gridRef = useRef(null); 
+  const dispatch = useDispatch();
+
+useEffect(() => {
+  dispatch(fetchCourierProfile());
+}, [dispatch]);
+
+useEffect(() => {
+  dispatch(fetchAllOrders());
+}, [dispatch]);
+
+useEffect(() => {
+  if (selectedOrderId) {
+    dispatch(fetchOrderById(selectedOrderId));
+  }
+}, [selectedOrderId, dispatch]);
 
   useEffect(() => {
     const fakeOrders = Array.from({ length: 30 }, (_, i) => ({
@@ -102,6 +133,10 @@ const DeliveryDashboard = () => {
     <div className="bg-gradient-to-br from-blue-50 to-blue-100 min-h-screen p-4">
       <HeaderDelivery />
       <div className="max-w-6xl mx-auto mt-6">
+        <section className="mb-6" id="profile-section"> 
+        <ProfileDelivery />
+        </section>
+        <section className="mb-6" id="orders-section">
         <h1 className="text-2xl font-bold text-center text-blue-900 mb-6">
           مدیریت تحویل سفارشات
         </h1>
@@ -253,6 +288,7 @@ const DeliveryDashboard = () => {
             )}
           />
         </DataGrid>
+      </section>
       </div>
     </div>
   );

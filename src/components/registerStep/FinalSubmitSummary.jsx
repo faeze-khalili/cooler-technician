@@ -3,8 +3,8 @@ import { sendOtpTech } from "../../services/Api";
 import { useFormContext } from "../../context/FormContext";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import { Dialog } from "@headlessui/react";
 import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 
 const FinalSubmitSummary = ({ onNext, onPrevious }) => {
   const { formData = {}, updateFormData } = useFormContext();
@@ -58,12 +58,11 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
       }
 
       if (!response.data.UserExist) {
-      updateFormData("otpSent", true);
-      onNext();
+        updateFormData("otpSent", true);
+        onNext();
       } else {
         toast.error("❌ این شماره قبلاً ثبت‌نام کرده است.");
       }
-      
     } catch (err) {
       console.error("🚨 خطا در ارسال OTP:", err.response?.data || err.message);
       toast.error("❌ خطا در ارسال کد اعتبارسنجی.");
@@ -95,7 +94,8 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
             <tr>
               <td className="border px-4 py-2 font-semibold">مناطق کاری</td>
               <td className="border px-4 py-2">
-                {formData.ServiceAreaNames && formData.ServiceAreaNames.length > 0
+                {formData.ServiceAreaNames &&
+                formData.ServiceAreaNames.length > 0
                   ? formData.ServiceAreaNames.join(", ")
                   : "انتخاب نشده"}
               </td>
@@ -118,31 +118,15 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
               onChange={(e) => setAccepted(e.target.checked)}
               className="mr-2"
             />
-            <span
-              onClick={() => setIsModalOpen(true)}
-              className="text-blue-600 hover:underline"
-            >
-              من قوانین و مقررات را می‌پذیرم
-            </span>
+            <p>
+              با ثبت‌نام، شما با{" "}
+              <Link to="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                قوانین و مقررات
+              </Link>{" "}
+              موافقت می‌کنید.
+            </p>
           </label>
         </div>
-
-        <Dialog
-          open={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          className="fixed inset-0 flex items-center justify-center"
-        >
-          <div className="bg-white rounded-lg shadow-lg p-6 max-w-md">
-            <h4 className="text-xl font-semibold mb-2">قوانین و مقررات</h4>
-            <p>قوانین و مقررات مربوط به ثبت نام تکنسین ها</p>
-            <button
-              className="mt-4 bg-blue-500 text-white py-1 px-3 rounded"
-              onClick={() => setIsModalOpen(false)}
-            >
-              پذیرش
-            </button>
-          </div>
-        </Dialog>
       </div>
 
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">

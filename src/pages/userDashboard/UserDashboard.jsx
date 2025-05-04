@@ -98,16 +98,16 @@ const UserDashboard = () => {
             <p className="text-center text-blue-700">در حال بارگیری...</p>
           ) : (
             <div className="flex flex-col gap-6">
-              <div className="w-full bg-white rounded-md p-2 lg:p-4 shadow-md mb-4">
+              {/* <div className="w-full bg-white rounded-md p-2 lg:p-4 shadow-md mb-4">
                 <OrdersAccordion onSelect={handleSelectOrder} />
-              </div>
+              </div> */}
 
               <div className="w-full bg-white rounded-md p-2 lg:p-4 shadow-md">
                 {activeOrder === "current-order" && (
                   <div id="current-order">
-                    <h2 className="text-xl font-semibold text-blue-900">
+                    {/* <h2 className="text-xl font-semibold text-blue-900">
                       پیگیری سفارش فعلی
-                    </h2>
+                    </h2> */}
                     <OrderProgress currentStep={3} />
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-4">
                       {orderData.currentOrder ? (

@@ -47,15 +47,15 @@ const DashboardHome = () => {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold text-blue-900 mb-6">
+      {/* <h1 className="text-3xl font-bold text-blue-900 mb-6">
         داشبورد کاربری ({user?.FullName || "نام کاربری"} -{" "}
         {user?.PhoneNumber || "بدون شماره"})
-      </h1>
+      </h1> */}
 
       <DashboardSummary
         TotalCompletedRequests={user.TotalCompletedRequests}
         ActiveRequestCount={user.ActiveRequestCount}
-        AvailableInventoryCount={user.AvailableInventoryCount}
+        // AvailableInventoryCount={user.AvailableInventoryCount}
       />
 
       {/* دکمه وضعیت فعال بودن */}
@@ -96,14 +96,14 @@ const DashboardHome = () => {
       </nav> */}
 
       {/* نمایش محتوا یا هشدار */}
-      {isActive ? (
+      {/* {isActive ? (
         <Outlet />
       ) : (
         <p className="text-red-500 text-center mt-4">
           وضعیت فعال بودن خاموش است. لطفاً برای دریافت سفارشات این گزینه را فعال
           کنید.
         </p>
-      )}
+      )} */}
 
       {/* نمودارها */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 my-6">

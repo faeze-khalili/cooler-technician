@@ -127,7 +127,7 @@ const Settings = () => {
         {({ isSubmitting }) => (
           <Form className="bg-white shadow-md rounded-xl p-8 w-full max-w-3xl">
             <h2 className="text-2xl font-bold text-blue-800 mb-6 text-center">
-              ویرایش پروفایل تکنسین
+              ویرایش پروفایل نصاب
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

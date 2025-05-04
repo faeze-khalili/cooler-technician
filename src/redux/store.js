@@ -9,7 +9,7 @@ import inventoryReducer from "./slices/inventorySlice"
 import authReducer from './auth/authSlice';
 import availableDaysReducer  from './slices/availableDaysSlice';
 import userDashboardReducer from "./slices/userDashboardSlice";
-
+import deliveryReducer from "./delivery/deliverySlice"
 
 
 const store = configureStore({
@@ -24,6 +24,7 @@ const store = configureStore({
     auth: authReducer,
     availableDays: availableDaysReducer,
     userDashboard: userDashboardReducer,
+    delivery: deliveryReducer,
 
   },
 });

@@ -51,7 +51,7 @@ const TechLandingPage = () => {
 
             {/* عنوان */}
             <h1 className="text-3xl sm:text-5xl font-extrabold text-[#1662a3] mb-6 leading-tight tracking-tight">
-              همکاری با تکنسین‌های متخصص
+              همکاری با نصاب‌های متخصص
             </h1>
 
             {/* توضیح */}
@@ -70,7 +70,7 @@ const TechLandingPage = () => {
                 className="flex w-full sm:w-full items-center justify-center gap-2 bg-gradient-to-r from-[#00a491] to-[#00bfa6] text-white py-3 px-8 rounded-xl text-lg shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <FaUserPlus />
-                ثبت‌نام تکنسین
+                ثبت‌نام نصاب
               </Link>
 
               <Link
@@ -78,7 +78,7 @@ const TechLandingPage = () => {
                 className="flex w-full sm:w-full items-center justify-center gap-2 border-2 border-[#00a491] text-[#00a491] hover:bg-[#00a491] hover:text-white py-3 px-8 rounded-xl text-lg shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <FaSignInAlt />
-                ورود تکنسین
+                ورود نصاب
               </Link>
             </div>
           </div>

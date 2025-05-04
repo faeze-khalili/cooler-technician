@@ -31,7 +31,7 @@ const DashboardSummary = ({ TotalCompletedRequests, ActiveRequestCount, Availabl
         <div className="bg-white shadow-md hover:shadow-lg transition rounded-lg p-5 flex items-center gap-4 border-l-4 border-[#1662a3] hover:bg-[#f0f8ff]">
           <FaMoneyBillWave className="text-3xl text-[#1662a3]" />
           <div>
-            <h3 className="text-gray-800 text-base font-semibold">سفارش نزدیک شما</h3>
+            <h3 className="text-gray-800 text-base font-semibold">سفارش فعلی</h3>
             <p className="text-[#1662a3] text-xl font-bold">1</p>
           </div>
         </div>

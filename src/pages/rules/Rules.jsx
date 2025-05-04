@@ -19,7 +19,7 @@ import BackToTopButton  from "../../components/button/BackToTopButton"
 const faqsData = [
   {
     question: "چگونه کولر را نصب کنیم؟",
-    answer: "برای نصب کولر، باید از یک تکنسین مجرب کمک بگیرید.",
+    answer: "برای نصب کولر، باید از یک نصاب مجرب کمک بگیرید.",
   },
   {
     question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟",
@@ -69,7 +69,7 @@ const Rules = () => {
         {/* ✅ بنر صفحه */}
         <PageBanner
           title="شرایط همکاری"
-          description="شرایط عقد قرارداد و همکاری نصابان و تکنسین های محترم"
+          description="شرایط عقد قرارداد و همکاری نصابان و نصاب های محترم"
           breadcrumbs={[
             { id: 1, text: "خانه", icon: <AiOutlineHome /> },
             { id: 2, text: "قوانین و مقررات", icon: <AiOutlineCloud /> },
@@ -83,7 +83,7 @@ const Rules = () => {
             <div className="w-full my-6 relative flex items-center justify-start gap-12">
               {/* عنوان */}
               <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
-                مراحل همکاری با تکنسین های محترم{" "}
+                مراحل همکاری با نصاب های محترم{" "}
               </h2>
               <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
 

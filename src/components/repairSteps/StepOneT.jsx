@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useContext } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { AuthContext } from "../../context/AuthContext"; // اتصال به AuthContext
 import { sendOtp } from "../../services/Api";
 import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
 import InputComponent from "../registerStep/InputComponent";
@@ -11,6 +10,7 @@ import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { registerCustomer } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
+import { set } from "lodash";
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
@@ -69,46 +69,22 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     let interval;
     if (isTimerActive && timer > 0) {
       interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
+        setTimer((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            setResendDisabled(false);
+            setIsTimerActive(false);
+            setOtp(["", "", "", "", ""]);
+            return 0;
+          }
+          return prev - 1;
+        });
       }, 1000);
-    } else if (timer === 0) {
-      setResendDisabled(false); // دکمه ارسال مجدد فعال شود
-      setIsTimerActive(false);
-      setOtp(["", "", "", "", ""]);
     }
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
+  
 
-  // ارسال OTP اولیه
-  // const handleSendOtp = async (data) => {
-  //   const phoneNumber = getValues("phone") || formData.phone;
-  //   if (!phoneNumber) {
-  //     setError("شماره موبایل الزامی است!");
-  //     return;
-  //   }
-
-  //   if (resendDisabled && isTimerActive) {
-  //     setError("⏳ لطفاً تا پایان تایمر صبر کنید.");
-  //     return;
-  //   }
-
-  //   setLoading(true);
-  //   setError(null);
-
-  //   try {
-  //     const response = await sendOtp(data.phone);
-  //     console.log("OTP sent response:", response.data);
-  //     updateFormData("phone", data.phone);
-  //     setOtpSent(true);
-  //     setTimer(90);
-  //     setResendDisabled(true);
-  //     setIsTimerActive(true);
-  //   } catch {
-  //     setError("❌ خطا در ارسال پیامک OTP.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const handleSendOtp = async (data) => {
     const phoneNumber = getValues("phone") || formData.phone;
@@ -121,6 +97,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
 
     setLoading(true);
+    setOtpSent(true);
+
 //ورود فیک
     // if (process.env.NODE_ENV === "development") {
     //   console.log(
@@ -149,7 +127,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("phone", phoneNumber);
       updateFormData("fullName", fullName);
 
-      setOtpSent(true);
       setTimer(180);
       setResendDisabled(true);
       setIsTimerActive(true);
@@ -157,6 +134,11 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       console.error("❌ خطا در ارسال OTP:", err.response?.data || err.message);
       const msg = err.response?.data?.message || "❌ خطا در ارسال پیامک OTP.";
       toast.error(msg);
+      setError(msg); // نمایش خطا در صفحه
+      setResendDisabled(false); // فعال‌سازی دکمه ارسال مجدد
+      setTimer(0); // غیرفعال‌سازی تایمر
+      setIsTimerActive(false); // غیرفعال‌سازی تایمر
+      setOtp(["", "", "", "", ""]); // پاک‌سازی فیلدهای OTP
     } finally {
       setLoading(false);
     }
@@ -250,9 +232,13 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("phone", formData.phone);
       updateFormData("FullName", fullName);
       onNext();
-    } catch (errMessage) {
-      setAttempts(attempts + 1);
-      toast.error("❌ کد اشتباه است.");
+    } catch (err) {
+      const serverMsg = err?.response?.data?.message || "❌ کد نادرست است.";
+      toast.error(serverMsg);
+      setAttempts((prev) => prev + 1);
+      setResendDisabled(false);      // 👈 دکمه resend فعال شه
+      setTimer(0); 
+      
     } finally {
       setLoading(false);
     }
@@ -260,6 +246,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   // ارسال مجدد OTP در بخش OTP (زمانی که otpSent true است)
   const handleResendOtp = async () => {
+    setError(""); // پاک‌سازی خطا
     setResendDisabled(true);
     setTimer(180);
     setOtpError("");
@@ -288,7 +275,11 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
         err.response?.data || err.message
       );
       setOtpError("❌ خطا در ارسال مجدد کد.");
+      toast.error("❌ خطا در ارسال مجدد کد.");
       setResendDisabled(false);
+      setTimer(0); // غیرفعال‌سازی تایمر
+      setIsTimerActive(false); // غیرفعال‌سازی تایمر
+
     }
   };
 
@@ -385,11 +376,11 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                 />
               ))}
             </div>
-            {timer <= 0 && (
+            {/* {timer <= 0 && (
               <p className="text-red-500 text-sm text-center">
                 ⏱ زمان اعتبار کد تمام شده است. لطفاً ارسال مجدد را بزنید.
               </p>
-            )}
+            )} */}
 
             {otpError && <ErrorBox message={otpError} />}
 
@@ -439,3 +430,5 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 };
 
 export default StepOneT;
+
+

@@ -5,6 +5,7 @@ import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { Link } from "react-router-dom";
 
 const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [totalPrice, setTotalPrice] = useState(0);
@@ -14,12 +15,16 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [confirm, setConfirm] = useState(false);
   const [serviceRequests, setServiceRequests] = useState([]);
   const navigate = useNavigate();
-  const requestSentRef = useRef(false); // 💡 جلوگیری از درخواست‌های تکراری
+  const requestSentRef = useRef(false);
+  // در بالای فایل
+  const [confirmAmount, setConfirmAmount] = useState(false);
+  const [confirmTerms, setConfirmTerms] = useState(false);
+
   useEffect(() => {
     if (requestSentRef.current) return;
 
     const sendOrderData = async () => {
-      if (requestSentRef.current) return; 
+      if (requestSentRef.current) return;
       setLoading(true);
       setError(null);
       console.log("📦 ارسال داده‌ها به سرور:", formData);
@@ -56,9 +61,6 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
     sendOrderData();
   }, [formData]);
 
-
-  
-
   const formatDataBeforeSending = (data) => {
     console.log("📦 داده‌های ارسالی:", data);
     return {
@@ -83,22 +85,27 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
               : [],
           }))
         : [],
-        DeliveryInfo: {
-          DeliveryDayId: data.deliveryTime?.dayId || 0,
-          DeliveryTimeSlotId: data.deliveryTime?.timeSlotId || 0, 
-          ReceiverName: data.fullName || "بدون نام",
-          ReceiverPhone: data.phone || "بدون شماره",
-          DeliveryNotes: data.deliveryNotes || "",
-        }
-        
+      DeliveryInfo: {
+        DeliveryDayId: data.deliveryTime?.dayId || 0,
+        DeliveryTimeSlotId: data.deliveryTime?.timeSlotId || 0,
+        ReceiverName: data.fullName || "بدون نام",
+        ReceiverPhone: data.phone || "بدون شماره",
+        DeliveryNotes: data.deliveryNotes || "",
+      },
     };
   };
 
   const handlePayment = async () => {
-    if (!confirm) {
-      toast.warning("لطفاً ابتدا مبلغ را تأیید کنید."); // پیام هشدار
+    if (!confirmAmount || !confirmTerms) {
+      if (!confirmAmount) {
+        toast.warning("لطفاً ابتدا مبلغ را تأیید کنید.");
+      }
+      if (!confirmTerms) {
+        toast.warning("لطفاً ابتدا قوانین و مقررات را بپذیرید.");
+      }
       return;
     }
+
     if (serviceRequests.length === 0) {
       toast.error("هیچ سفارش معتبری برای پرداخت وجود ندارد."); // پیام ارور
       return;
@@ -169,8 +176,7 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
                           </span>
                         </span>
                         <span className="text-sm text-gray-500 mt-0.5">
-                           برند:{" "}
-                          {cooler.Brand || "نامشخص"}
+                          برند: {cooler.Brand || "نامشخص"}
                         </span>
                       </div>
 
@@ -181,7 +187,6 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
                           .filter((s) => s.Selected)
                           .map((s) => s.Title)
                           .join(", ")}
-                          
                       </div>
                     </li>
                   ))}
@@ -194,9 +199,11 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
             </div>
 
             <div className="mb-6 p-4 bg-gray-100 rounded-lg shadow-md border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-700 text-center">مبلغ کل:</h3>
+              <h3 className="text-lg font-semibold text-gray-700 text-center">
+                مبلغ کل:
+              </h3>
               <p className="text-2xl font-bold text-blue-700 text-center mt-2">
-                {totalPrice.toLocaleString()} 
+                {totalPrice.toLocaleString()}
               </p>
             </div>
 
@@ -220,20 +227,42 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 mb-6 bg-gray-50 p-4 rounded-md shadow-sm border">
-              <input
-                type="checkbox"
-                checked={confirm}
-                onChange={() => setConfirm(!confirm)}
-                className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
-              />
-              <span className="text-gray-700">مبلغ را تأیید می‌کنم</span>
+            <div className="flex flex-col gap-3 mb-6 bg-gray-50 p-4 rounded-md shadow-sm border">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={confirmAmount}
+                  onChange={() => setConfirmAmount(!confirmAmount)}
+                  className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
+                />
+                <span className="text-gray-700">مبلغ را تأیید می‌کنم</span>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={confirmTerms}
+                  onChange={() => setConfirmTerms(!confirmTerms)}
+                  className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
+                />
+                <span className="text-gray-700">
+                  <span>مطالعه کرده و می‌پذیرم </span>
+                  <Link
+                    to="/terms-and-conditions"
+                    target="_blank"
+                    className="text-blue-600 underline hover:text-blue-800"
+                  >
+                    قوانین و مقررات
+                  </Link>
+                </span>
+              </div>
             </div>
+
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
               <Button
                 className="mt-4 w-full"
                 onClick={handlePayment}
-                disabled={!confirm || loading}
+                disabled={!confirmAmount || !confirmTerms || loading}
               >
                 ادامه به درگاه پرداخت
               </Button>

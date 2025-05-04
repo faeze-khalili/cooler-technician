@@ -56,7 +56,7 @@ const Sidebar = ({}) => {
         // },
         {
           id: "edit-serviceAreas",
-          text: "ادیت مناطق کاری",
+          text: "ویرایش مناطق کاری",
           icon: "edit",
           path: "/dashboard/serviceAreas",
         },
@@ -145,12 +145,12 @@ const Sidebar = ({}) => {
       icon: "help",
       path: "/dashboard/support",
     },
-    {
-      id: "analytics",
-      text: "داده‌ها و تحلیل‌ها",
-      icon: "chart",
-      path: "/dashboard/stats",
-    },
+    // {
+    //   id: "analytics",
+    //   text: "داده‌ها و تحلیل‌ها",
+    //   icon: "chart",
+    //   path: "/dashboard/stats",
+    // },
   ];
 
   // تابعی برای پیدا کردن ID مناسب بر اساس مسیر
@@ -218,7 +218,8 @@ const Sidebar = ({}) => {
               )}
             </div>
           </div>
-          <h3 className="username">{user?.fullName || "کاربر مهمان"}</h3>
+          <h3 className="username">{user?.FullName
+ || "کاربر مهمان"}</h3>
         </div>
         <TreeView
           items={menuItems}

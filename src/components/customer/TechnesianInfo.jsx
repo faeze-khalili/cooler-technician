@@ -6,11 +6,11 @@ const TechnicianInfo = () => {
 
   return (
     <div className="bg-white shadow-lg border-2 border-secondary hover:shadow-blue-900  transition-shadow duration-300 rounded-lg p-6">
-      <h3 className="text-xl font-bold mb-4">اطلاعات تکنسین</h3>
+      <h3 className="text-xl font-bold mb-4">اطلاعات نصاب</h3>
       <hr className="border-t border-gray-200 my-2 opacity-90" />
 
 
-      {/* اطلاعات تکنسین */}
+      {/* اطلاعات نصاب */}
       <div className="space-y-3 text-gray-700">
         <div className="flex flex-col mt-6 gap-4">
           <div className="flex items-center gap-2">
@@ -42,11 +42,11 @@ const TechnicianInfo = () => {
         </div>
       </div>
 
-      {/* تصویر تکنسین و رتبه */}
+      {/* تصویر نصاب و رتبه */}
       <div className="flex flex-col items-center gap-2 mt-6">
         {/* <img
           src={technician.image}
-          alt="تکنسین"
+          alt="نصاب"
           className="w-28 h-28 rounded-full object-cover border-2 border-gray-300 shadow-md"
         /> */}
         <div className="flex justify-center mt-1 text-yellow-400">
@@ -56,7 +56,7 @@ const TechnicianInfo = () => {
               <FaStar key={index} className="text-lg" />
             ))} */}
         </div>
-        <p className="text-sm text-gray-600">رتبه تکنسین</p>
+        <p className="text-sm text-gray-600">رتبه نصاب</p>
       </div>
     </div>
   );

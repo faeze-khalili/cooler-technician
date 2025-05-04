@@ -25,13 +25,13 @@ import {
 } from "react-icons/fa";
 
 const steps = [
-  { title: "ثبت شماره همراه", description: "ثبت‌نام و ورود اطلاعات", icon: <FaMobileAlt /> },
-  // { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: <FaUser /> },
-  { title: "انتخاب لوکیشن", description: "انتخاب لوکیشن", icon: <FaMapMarkerAlt /> },
+  { title: "ثبت", description: "ثبت‌نام و ورود اطلاعات", icon: FaMobileAlt },
+  // { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: FaUser  },
+  { title: "انتخاب لوکیشن", description: "انتخاب لوکیشن", icon: FaMapMarkerAlt  },
   // { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
-  { title: "انتخاب مناطق کاری", description: "انتخاب مناطق کاری", icon: <FaMap /> }, 
-  { title: "اعتبار سنجی شماره همراه", description: "شماره همراه", icon: <FaCheckCircle /> },
-  { title: "اعتبار سنجی", description: "شماره همراه", icon: <FaCheckCircle /> },
+  { title: "انتخاب مناطق کاری", description: "انتخاب مناطق کاری", icon: FaMap  }, 
+  { title: "اعتبار سنجی شماره همراه", description: "شماره همراه", icon: FaCheckCircle  },
+  { title: "اعتبار سنجی", description: "شماره همراه", icon: FaCheckCircle  },
 
 ];
 
@@ -66,7 +66,7 @@ const Register = () => {
       >
        
         {/* Timeline */}
-        <Timeline currentStep={currentStep} steps={steps} title="ثبت نام سرویس کاران"/>
+        <Timeline currentStep={currentStep} steps={steps} title="ثبت نام نصابان"/>
 
         {/* Step Content */}
         <div className="flex justify-center items-center mt-0">

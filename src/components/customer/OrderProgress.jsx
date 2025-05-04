@@ -11,8 +11,8 @@ import {
 const steps = [
   { id: 1, label: "ثبت سفارش", description: "سفارش شما ثبت شده و در انتظار بررسی است.", icon: FaClipboardList },
   { id: 2, label: "در حال بررسی", description: "در حال بررسی سفارش شما توسط پشتیبانی.", icon: FaUser },
-  { id: 3, label: "ارجاع به تکنسین", description: "سفارش شما به تکنسین مربوطه ارجاع شده است.", icon: FaTools },
-  { id: 4, label: "نصاب در راه", description: "تکنسین در راه محل شما است.", icon: FaTruck },
+  { id: 3, label: "ارجاع به نصاب", description: "سفارش شما به نصاب مربوطه ارجاع شده است.", icon: FaTools },
+  { id: 4, label: "نصاب در راه", description: "نصاب در راه محل شما است.", icon: FaTruck },
   { id: 5, label: "تکمیل سفارش", description: "سفارش شما با موفقیت تکمیل شد.", icon: FaCheckCircle },
 ];
 

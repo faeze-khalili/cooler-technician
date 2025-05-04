@@ -1,97 +1,99 @@
-
 import React from "react";
-import { ProgressBar } from "devextreme-react/progress-bar";
-// import { Pager } from "devextreme-react/data-grid";
 import logo from "../../assets/img/farsi.svg";
-import back from "../../assets/img/back2.webp"
+import back from "../../assets/img/back2.webp";
+import { FaCheck } from "react-icons/fa";
 
-const Timeline = ({ title, currentStep, steps, onStepChange }) => {
-  const progressPercentage = (currentStep / (steps.length - 1)) * 100;
+const Timeline = ({ title, currentStep, steps }) => {
+  const totalSteps = steps.length;
+  const stepWidth = 100 / (totalSteps - 1);
+  const progressWidth = currentStep * stepWidth;
 
   return (
-    <div className="flex flex-col p-4 max-w-xl mx-auto bg-white backdrop-blur-md" style={{ backgroundImage: `url(${back})`, backgroundSize: 'cover'}}>
-      <div className="border-secondary rounded-lg p-2">
-        {/* لوگو و اطلاعات کلی */}
-        <div className="flex flex-row-reverse justify-between items-center lg:text-right mb-3">
-          <img src={logo} alt="لوگو" className="w-24 lg:ml-0 lg:mr-auto" />
-          <p className="text-xl font-bold text-primary-blue
-          {+;p">
-            {title}
-          </p>
-        </div>
+    <div
+      dir="rtl"
+      className="flex flex-col p-6 max-w-xl mx-auto bg-white backdrop-blur-md"
+      style={{
+        backgroundImage: `url(${back})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      {/* لوگو و عنوان */}
+      <div className="flex flex-row-reverse justify-between items-center mb-6">
+        <img src={logo} alt="لوگو" className="w-24" />
+        <h3 className="text-xl font-bold text-primary-blue">{title}</h3>
+      </div>
 
-        {/* Progress Bar */}
-        <div className="mb-3 lg:mb-0">
-          <ProgressBar
-            value={progressPercentage}
-            showStatus={false}
-            rtlEnabled={true}
-            statusFormat={() => ""}
-            height={20}
-            elementAttr={{
-              style: { transition: "width 0.5s ease-in-out" },
-            }}
-          />
-        </div>
+      {/* خط پیشرفت RTL */}
+      <div className="relative flex items-center w-full mx-auto">
+        {/* خط خاکستری پس‌زمینه */}
+        <div className="absolute top-1/2 left-0 right-0 h-2 bg-gray-300 rounded-full -z-10 transform -translate-y-1/2"></div>
 
-        {/* تایم‌لاین */}
-        <div className="flex flex-row justify-between">
-          {steps.map((step, index) => (
+        {/* نوار پرشده از راست به چپ */}
+        <div
+          className="absolute top-1/2 right-0 h-2 rounded-full -z-5 transition-all duration-700 ease-in-out"
+          style={{
+            width: `${progressWidth}%`,
+            background: "linear-gradient(90deg, #00a491, #1662a3)",
+            transform: "translateY(-50%)",
+          }}
+        />
+
+        {/* مراحل */}
+        {steps.map((step, index) => {
+          const isActive = currentStep === index;
+          const isCompleted = currentStep > index;
+          const Icon = step.icon;
+          const leftPosition = index * stepWidth;
+
+          return (
             <div
-              key={index}
-              className="flex flex-col items-center lg:items-start mb-4"
-            >
-              {/* دایره مرحله */}
+            key={index}
+            className="absolute top-1/2"
+            style={{ right: `${leftPosition}%`, transform: "translate(50%, -50%)" }}
+          >
+          
+              {/* دایره وضعیت */}
               <div
-                className={`w-8 h-8 mt-2 flex items-center justify-center rounded-full border-2 shadow-md ${
-                  index < currentStep
-                    ? "bg-secondary border-secondary text-white"
-                    : index === currentStep
-                    ? "bg-primary-blue border-primary-blue text-white"
-                    : "bg-gray-50 border-gray-300 text-gray-500"
+                className={`w-8 h-8 border-2 border-white rounded-full flex items-center justify-center text-white shadow-xl relative z-20 transition-all duration-500 ${
+                  isCompleted
+                    ? "bg-[#00a491]"
+                    : isActive
+                    ? "bg-blue-600"
+                    : "bg-gray-400"
                 }`}
               >
-                <span>{step.icon}</span>
+                {isCompleted ? (
+                  <FaCheck className="text-sm" />
+                ) : (
+                  <Icon className="text-sm" />
+                )}
               </div>
 
-              {/* عنوان مرحله */}
-              <p
-                className={`hidden mt-2 text-sm ${
-                  index <= currentStep ? "text-black" : "text-gray-500"
+              {/* سایه دایره */}
+              <div
+                className={`absolute w-8 h-8 rounded-full -z-10 transform -translate-y-2 blur-lg opacity-40 ${
+                  isCompleted
+                    ? "bg-[#00a491]"
+                    : isActive
+                    ? "bg-blue-600"
+                    : "bg-gray-400"
                 }`}
-              >
-                {step.title}
-              </p>
+              ></div>
             </div>
-          ))}
-        </div>
-        </div>
-
-        {/* توضیحات مرحله فعلی */}
-        <div className="p-2 text-center border-b-2 text-secondary">
-          <h3 className="text-xl font-bold text-gray-700 inline-flex items-center">
-          <span className="diamond"></span>
-            {steps[currentStep].title}
-          </h3>
-          {/* <p className="text-sm text-gray-500 mt-2">
-            {steps[currentStep].description}
-          </p> */}
-        </div>
-
-        {/* Pager
-        <div className="mt-6">
-          <Pager
-            showPageSizeSelector={false}
-            visible={true}
-            pageIndex={currentStep}
-            pageCount={steps.length}
-            onPageIndexChanged={(e) => onStepChange(e)}
-          />
-        </div> */}
+          );
+        })}
       </div>
-    
+
+      {/* عنوان مرحله فعلی */}
+      <div className="p-2 text-center border-b-2 text-secondary mt-4">
+        <h3 className="text-xl font-bold text-primary-blue inline-flex items-center">
+          <span className="diamond"></span>
+          {steps[currentStep]?.title}
+        </h3>
+      </div>
+    </div>
   );
 };
 
 export default Timeline;
-

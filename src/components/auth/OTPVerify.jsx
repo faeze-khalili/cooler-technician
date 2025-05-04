@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { loginTechnician } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
 
-const OTPVerify = ({ phone, onSuccess }) => {
+const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -15,7 +15,7 @@ const OTPVerify = ({ phone, onSuccess }) => {
   const [attempts, setAttempts] = useState(0);
   const [timer, setTimer] = useState(180);
   const [resendDisabled, setResendDisabled] = useState(true);
-
+const [otpError, setOtpError] = useState("");
   const inputsRef = useRef([]);
 
   useEffect(() => {
@@ -26,6 +26,14 @@ const OTPVerify = ({ phone, onSuccess }) => {
       setResendDisabled(false);
     }
   }, [timer]);
+  useEffect(() => {
+    if (externalError) {
+      setOtpError(externalError);
+      setResendDisabled(false);
+      setTimer(0); 
+    }
+  }, [externalError]);
+  
 
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
@@ -75,6 +83,7 @@ const OTPVerify = ({ phone, onSuccess }) => {
   };
 
   const handleResendOtp = async () => {
+    setOtpError(""); 
     setLoading(true);
     try {
       const res = await sendOtpTech(phone);
@@ -89,6 +98,7 @@ const OTPVerify = ({ phone, onSuccess }) => {
   };
 
   const handleVerify = async (enteredOtp) => {
+
     if (attempts >= 3) {
       toast.error("⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدد تلاش کنید.");
       return;
@@ -108,8 +118,15 @@ const OTPVerify = ({ phone, onSuccess }) => {
       toast.success("✅ ورود با موفقیت انجام شد");
       onSuccess?.();
     } catch (err) {
+      const serverMsg = err?.response?.data?.message || "❌ کد نادرست است.";
+      toast.error(serverMsg);
+    
       setAttempts((prev) => prev + 1);
-      toast.error(`❌ ${err}`);
+      setOtpError(serverMsg); 
+      setResendDisabled(false); 
+      setTimer(0);
+
+    
     } finally {
       setLoading(false);
     }
@@ -138,6 +155,10 @@ const OTPVerify = ({ phone, onSuccess }) => {
           />
         ))}
       </div>
+      {otpError && (
+  <p className="text-red-500 mt-2 text-sm text-center">{otpError}</p>
+)}
+
 
       {timer > 0 ? (
         <Button

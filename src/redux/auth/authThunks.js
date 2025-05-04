@@ -1,8 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import Api, { API_BASE_URL, loginOrRegisterCusLog, loginOrRegisterTechLog, registerCusLog, registerTechLog } from "../../services/Api";
+import { loginCourier as loginCourierApi } from "../../services/Api";
+
 import { jwtDecode } from "jwt-decode";
 
-// تکنسین - لاگین
+// نصاب - لاگین
 export const loginTechnician = createAsyncThunk(
   "auth/loginTechnician",
   async ({ phone, otp }, thunkAPI) => {
@@ -45,7 +47,40 @@ export const loginCustomer = createAsyncThunk(
   }
 );
 
-// تکنسین - ثبت‌نام
+export const loginCourier = createAsyncThunk(
+  "auth/loginCourier",
+  async ({ username, password }, thunkAPI) => {
+    try {
+      const response = await loginCourierApi({ Username: username, Password: password });
+      console.log("جواب سرور", response);
+
+      if (response.status === 200 && response.data) {
+        return {
+          id: response.data.CourierId,
+          token: response.data.Token,
+          fullName: response.data.FullName,
+          phone: username,
+          message: response.data.Message,
+          isActive: response.data.IsActive,
+          role: "delivery"
+        };
+
+      } else {
+        return thunkAPI.rejectWithValue(response.data?.Message || "ورود ناموفق.");
+      }
+    } catch (err) {
+      const errorMsg =
+        typeof err.response?.data === "string"
+          ? err.response.data
+          : err.response?.data?.Message || err.message || "خطا در ورود";
+
+      return thunkAPI.rejectWithValue(errorMsg);
+    }
+  }
+);
+
+
+// نصاب - ثبت‌نام
 export const registerTechnician = createAsyncThunk(
   "auth/registerTechnician",
   async (formData, thunkAPI) => {

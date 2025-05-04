@@ -198,6 +198,17 @@ export const loginOrRegisterCusLog = async ({ phone, otp }) => {
   return response.data; // باید شامل: UserId, Token, FullName
 };
 
+export const loginCourier = async ({ Username, Password }) => {
+  const response = await Api.post(
+   `${API_BASE_URL}/Courier/login`
+, {
+    Username: Username,
+    Password: Password,
+  });
+  console.log("1جواب سرور", response);
+  return response; 
+};
+
 export const registerTechLog = async (formData) => {
   const response = await Api.post(
      `${API_BASE_URL}/Technician/login-or-register`

@@ -3,14 +3,25 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useNavigate } from "react-router-dom";
-import OTPVerify from "./OTPVerifyU";
+import OTPVerifyU from "./OTPVerifyU";
 import Container from "../container/Container";
 import repairman from "../../assets/img/banner.png";
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
-import { AuthContext } from "../../context/AuthContext";
+// import { AuthContext } from "../../context/AuthContext";
 import { sendOtp } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
+import useAuth from '../../hooks/useAuth';
+import { toast } from "react-toastify";
+
+
+const getDashboardPath = (role) => {
+  console.log("📌  تو لاگین نقش کاربر:", role);
+  switch (role) {
+    case "customer":
+      return "/user-dashboard";
+  }
+};
 
 const schema = yup.object().shape({
   phone: yup
@@ -23,14 +34,23 @@ const schema = yup.object().shape({
 });
 
 const Login = () => {
-  const { user } = useContext(AuthContext);
+  useAuth();
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [timer, setTimer] = useState(180);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
+  const { isAuthenticated, role } = useAuth();
 
-  const navigate = useNavigate();
+
+const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && isAuthenticated  && role === "customer") {
+      toast.info("🔁 شما قبلاً وارد شده‌اید.");
+      navigate(getDashboardPath(role), { replace: true });
+    }
+  }, [loading, isAuthenticated, role, navigate]);
 
   const {
     register,
@@ -59,6 +79,7 @@ const Login = () => {
 
   const checkAndSendOtp = async (data) => {
     setLoading(true);
+    setOtpSent(true);
     setError(null);
     setIsButtonDisabled(true);
     setTimer(180);
@@ -74,7 +95,6 @@ const Login = () => {
 
       // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
       if (result.UserExist === true) {
-        setOtpSent(true);
         toast.success("✅ کد تأیید به شماره شما ارسال شد.");
       } else {
         toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
@@ -135,7 +155,8 @@ const Login = () => {
             )}
 
             {/* تیک پذیرش قوانین و مقررات */}
-            <div className="flex items-center gap-2 my-10">
+          {/* تیک پذیرش قوانین و مقررات */}
+          <div className="flex items-center gap-2 mt-4">
               <input
                 type="checkbox"
                 {...register("acceptTerms")}
@@ -143,12 +164,18 @@ const Login = () => {
               />
               <label className="text-gray-700 text-sm">
                 با{" "}
-                <a href="/rules" className="text-blue-600 hover:underline">
+                <a href="/terms-and-conditions" target="_blank" className="text-blue-600 hover:underline">
                   شرایط و قوانین
                 </a>{" "}
                 موافقم.
               </label>
             </div>
+            {errors.acceptTerms && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.acceptTerms.message}
+              </p>
+              
+            )}
             {errors.acceptTerms && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.acceptTerms.message}
@@ -171,7 +198,11 @@ const Login = () => {
             {error && <p className="mt-4 text-center text-red-500">{error}</p>}
           </form>
         ) : (
-          <OTPVerify phone={getValues("phone")} onSuccess={handleSuccess} />
+          <OTPVerifyU
+            phone={getValues("phone")}
+            onSuccess={handleSuccess}
+            externalError={error} // 👈 خطای خارجی را به فرزند بده
+          />
         )}
 
         {/* پیام برای ثبت‌نام نکرده‌ها */}
