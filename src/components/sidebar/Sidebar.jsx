@@ -76,7 +76,7 @@ const Sidebar = ({}) => {
         },
         {
           id: "best-orders",
-          text: "سفارشات نزدیک",
+          text: "سفارش فعلی",
           icon: "gift",
           path: "/dashboard/BestOrder",
         },

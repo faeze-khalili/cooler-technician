@@ -6,7 +6,6 @@ import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft, FaCheckCircle } from "react-icons/fa";
 import useCoolerData from "../../hooks/useCoolerData";
 import { toast } from "react-toastify";
-import { Title } from "devextreme-react/cjs/bar-gauge";
 
 
 // اعتبارسنجی با Yup: حداقل یک کولر باید انتخاب شود.

@@ -11,17 +11,12 @@ import Button from "../button/ButtonCom";
 // import { AuthContext } from "../../context/AuthContext";
 import { sendOtp } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
-import useAuth from '../../hooks/useAuth';
 import { toast } from "react-toastify";
+import RulesModal from "../../pages/rules/RulesModal";
 
 
-const getDashboardPath = (role) => {
-  console.log("📌  تو لاگین نقش کاربر:", role);
-  switch (role) {
-    case "customer":
-      return "/user-dashboard";
-  }
-};
+
+
 
 const schema = yup.object().shape({
   phone: yup
@@ -34,23 +29,15 @@ const schema = yup.object().shape({
 });
 
 const Login = () => {
-  useAuth();
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [timer, setTimer] = useState(180);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
-  const { isAuthenticated, role } = useAuth();
+  const [showRules, setShowRules] = useState(false);
 
 
 const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!loading && isAuthenticated  && role === "customer") {
-      toast.info("🔁 شما قبلاً وارد شده‌اید.");
-      navigate(getDashboardPath(role), { replace: true });
-    }
-  }, [loading, isAuthenticated, role, navigate]);
 
   const {
     register,

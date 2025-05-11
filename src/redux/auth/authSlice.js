@@ -13,12 +13,12 @@ import { toast } from "react-toastify";
 
 const initialState = {
   user: initUserFromToken(),
+  token: localStorage.getItem("accessToken") || null, 
   loading: false,
   error: null,
   status: "idle",
   guest: localStorage.getItem("guest") === "true",
   isAuthenticated: !!localStorage.getItem("accessToken"),
-  role: localStorage.getItem("role") || null,
 };
 
 const authSlice = createSlice({
@@ -27,14 +27,14 @@ const authSlice = createSlice({
   reducers: {
     logout: (state) => {
       state.user = null;
+      state.token = null;
       state.guest = true;
-      state.role = null;
       state.isAuthenticated = false;
-
       localStorage.removeItem("accessToken");
       localStorage.removeItem("userInfo");
       localStorage.setItem("guest", "true");
-      localStorage.removeItem("role");
+      localStorage.setItem("name", "guest");
+      state.name = "guest";
       toast.info("شما از حساب کاربری خود با موفقیت خارج شدید.");
     },
   },
@@ -46,14 +46,16 @@ const authSlice = createSlice({
       })
       .addCase(loginTechnician.fulfilled, (state, action) => {
         state.user = action.payload;
+        state.token = action.payload.token;
         state.guest = false;
-        state.role = "technician";
         state.isAuthenticated = true;
         state.loading = false;
+        state.name = action.payload.name || "technician";
+        state.status = "succeeded";
+        localStorage.setItem("name", action.payload.name || "technician");
         localStorage.setItem("guest", "false");
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
         localStorage.setItem("accessToken", action.payload.token);
-        localStorage.setItem("role", "technician");
       })
       .addCase(loginTechnician.rejected, (state, action) => {
         state.loading = false;
@@ -68,13 +70,15 @@ const authSlice = createSlice({
       })
       .addCase(loginCustomer.fulfilled, (state, action) => {
         state.user = action.payload;
-        state.role = "customer";
+        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.guest = false;
         state.loading = false;
+        state.name = action.payload.fullName || "customer";
+        localStorage.setItem("name", action.payload.name || "customer");
+        state.status = "succeeded";
         localStorage.setItem("accessToken", action.payload.token);
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
-        localStorage.setItem("role", "customer");
         localStorage.setItem("guest", "false");
       })
       .addCase(loginCustomer.rejected, (state, action) => {
@@ -90,14 +94,15 @@ const authSlice = createSlice({
       })
       .addCase(loginCourier.fulfilled, (state, action) => {
         state.user = action.payload;
-        state.role = "delivery";
+        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.guest = false;
         state.loading = false;
         state.status = "succeeded"; 
+        state.name = action.payload.fullName || "courier"; 
+        localStorage.setItem("name", action.payload.name || "courier");
         localStorage.setItem("accessToken", action.payload.token);
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
-        localStorage.setItem("role", "delivery");
         localStorage.setItem("guest", "false");
       })
       .addCase(loginCourier.rejected, (state, action) => {
@@ -111,33 +116,42 @@ const authSlice = createSlice({
       // Register Technician
       .addCase(registerTechnician.fulfilled, (state, action) => {
         state.user = action.payload;
-        state.role = "technician";
+        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.guest = false;
+        state.name = action.payload.fullName || "technician";
+        localStorage.setItem("name", action.payload.name || "technician");
+        state.loading = false;
         localStorage.setItem("guest", "false");
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
         localStorage.setItem("accessToken", action.payload.token);
-        localStorage.setItem("role", "technician");
       })
 
       // Register Customer
       .addCase(registerCustomer.fulfilled, (state, action) => {
         state.user = action.payload;
+        state.token = action.payload.token;
         state.guest = false;
-        state.role = "customer";
         state.isAuthenticated = true;
+        state.loading = false;
+        state.name = action.payload.fullName || "customer";
+        localStorage.setItem("name", action.payload.name  || "customer");
+        state.status = "succeeded";
         localStorage.setItem("guest", "false");
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
         localStorage.setItem("accessToken", action.payload.token);
-        localStorage.setItem("role", "customer");
 
       })
 
       // Guest Token
       .addCase(getGuestToken.fulfilled, (state, action) => {
+        state.token = action.payload;
         localStorage.setItem("accessToken", action.payload);
         localStorage.setItem("guest", "true");
         state.guest = true;
+        state.name = "guest";
+        state.loading = false;
+        localStorage.setItem("name", "guest");
         state.isAuthenticated = true;  
       });
 

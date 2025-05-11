@@ -1,73 +1,82 @@
-// 📁 components/customer/OrdersAccordion.js
 import React, { useState } from "react";
-import { 
-  FaChevronDown, FaChevronUp, 
-  FaClipboardList, FaPlus, FaHistory, FaFileAlt 
+import {
+  FaChevronDown,
+  FaChevronUp,
+  FaClipboardList,
+  FaMapMarkerAlt,
+  FaCalendarAlt,
+  FaMoneyBill,
 } from "react-icons/fa";
-import { BiTask } from "react-icons/bi";  // آیکن جدید برای سفارش فعلی
 
-const OrdersAccordion = ({ onSelect }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedTitle, setSelectedTitle] = useState("مدیریت سفارشات");
+const OrdersAccordion = ({ orders = [], onSelect, selectedId }) => {
+  const [openId, setOpenId] = useState(null);
 
-  const toggleAccordion = () => setIsOpen(!isOpen);
-
-  const handleSelect = (orderType, title) => {
-    onSelect(orderType);          // ارسال نوع سفارش به والد
-    setSelectedTitle(title);      // به‌روزرسانی عنوان
-    setIsOpen(false);             // بستن آکاردئون
+  const toggleAccordion = (id) => {
+    if (openId === id) {
+      setOpenId(null);
+    } else {
+      onSelect(id); // فراخوانی هندلر والد
+      setOpenId(id);
+    }
   };
 
   return (
-    <div className="max-w-md mx-auto my-4 p-4 bg-white shadow-md rounded-md border border-gray-300">
-      <div
-        className="flex justify-between items-center cursor-pointer p-3 bg-blue-700 text-white rounded-md"
-        onClick={toggleAccordion}
-      >
-        <h2 className="text-lg font-bold flex items-center gap-2">
-          <FaClipboardList />
-          {selectedTitle}
-        </h2>
-        {isOpen ? <FaChevronUp /> : <FaChevronDown />}
-      </div>
-
-      {isOpen && (
-        <div className="flex flex-col gap-2 mt-2">
+    <div className="space-y-2">
+      {orders.map((order) => (
+        <div
+          key={order.Id}
+          className="border border-gray-300 bg-white rounded shadow-sm"
+        >
+          {/* سرآیند آکاردئون */}
           <button
-            onClick={() => handleSelect("current-order", "پیگیری سفارش فعلی")}
-            className="flex items-center gap-2 px-4 py-2 text-blue-800 hover:bg-gray-100 rounded-md"
+            onClick={() => toggleAccordion(order.Id)}
+            className="w-full p-3 flex justify-between items-center text-right hover:bg-gray-50 transition-all"
           >
-            <BiTask size={20} />
-            پیگیری سفارش فعلی
+            <div className="flex flex-col text-sm text-gray-800 text-right">
+              <span className="font-bold text-blue-800">
+                سفارش #{order.Id}
+              </span>
+              <span className="flex items-center gap-1 text-xs text-gray-500 mt-1">
+                <FaCalendarAlt />
+                {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
+              </span>
+              <span className="flex items-center gap-1 text-xs text-gray-500 mt-1">
+                <FaMapMarkerAlt />
+                {order.Address}
+              </span>
+            </div>
+            <div className="text-gray-500">
+              {openId === order.Id ? <FaChevronUp /> : <FaChevronDown />}
+            </div>
           </button>
 
-          <button
-            onClick={() => handleSelect("new-order", "ایجاد سفارش جدید")}
-            className="flex items-center gap-2 px-4 py-2 text-blue-800 hover:bg-gray-100 rounded-md"
-          >
-            <FaPlus size={20} />
-            ایجاد سفارش جدید
-          </button>
-
-          <button
-            onClick={() => handleSelect("previous-orders", "سفارش‌های پیشین")}
-            className="flex items-center gap-2 px-4 py-2 text-blue-800 hover:bg-gray-100 rounded-md"
-          >
-            <FaHistory size={20} />
-            سفارش‌های پیشین
-          </button>
-
-          <button
-            onClick={() => handleSelect("order-details", "جزئیات سفارش")}
-            className="flex items-center gap-2 px-4 py-2 text-blue-800 hover:bg-gray-100 rounded-md"
-          >
-            <FaFileAlt size={20} />
-            جزئیات سفارش
-          </button>
+          {/* محتوای باز شده */}
+          {openId === order.Id && (
+            <div className="bg-gray-50 p-4 text-sm text-right space-y-1 text-gray-700">
+              <div>
+                وضعیت سفارش: <span className="font-semibold text-blue-700">{order.StatusName}</span>
+              </div>
+              {order.TotalPrice > 0 && (
+                <div className="flex items-center gap-1">
+                  <FaMoneyBill /> مبلغ کل:{" "}
+                  <span className="font-bold text-green-600">
+                    {order.TotalPrice.toLocaleString("fa-IR")} تومان
+                  </span>
+                </div>
+              )}
+              <button
+                onClick={() => onSelect(order.Id)}
+                className="mt-2 text-blue-600 hover:underline text-sm"
+              >
+                مشاهده جزئیات
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      ))}
     </div>
   );
 };
 
 export default OrdersAccordion;
+

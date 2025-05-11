@@ -2,7 +2,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import Api, { API_BASE_URL, loginOrRegisterCusLog, loginOrRegisterTechLog, registerCusLog, registerTechLog } from "../../services/Api";
 import { loginCourier as loginCourierApi } from "../../services/Api";
 
-import { jwtDecode } from "jwt-decode";
 
 // نصاب - لاگین
 export const loginTechnician = createAsyncThunk(
@@ -133,10 +132,11 @@ export const getGuestToken = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const res = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
-        UserName: "admin",
+        UserName: "Admin",
         Password: "",
       });
       return res.data;
+      
       Api.defaults.headers.Authorization = `Bearer ${res.data}`;
 
     } catch (err) {

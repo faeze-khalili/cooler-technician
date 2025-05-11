@@ -12,10 +12,10 @@ const DeliveryLandingPage = () => {
       <header className="w-full bg-white/60 backdrop-blur-md shadow-sm py-2">
         <Container>
           <div className="flex flex-row items-center justify-between px-2">
-            <div className="flex items-center gap-2 text-[#1662a3] font-bold text-xl">
+            {/* <div className="flex items-center gap-2 text-[#1662a3] font-bold text-xl">
               <FaHardHat size={24} />
               <span>DeliveryPanel</span>
-            </div>
+            </div> */}
             {/* لوگو */}
 
             {/* لینک برگشت به خانه */}

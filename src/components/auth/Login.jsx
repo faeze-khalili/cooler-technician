@@ -8,12 +8,10 @@ import Container from "../container/Container";
 import repairman from "../../assets/img/repairman.png";
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
-import { AuthContext } from "../../context/AuthContext";
 import { sendOtpTech } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
 import { toast } from "react-toastify";
-import useAuth from '../../hooks/useAuth';
-
+import RulesModal from "../../pages/rules/RulesModal";
 
 const schema = yup.object().shape({
   phone: yup
@@ -25,33 +23,14 @@ const schema = yup.object().shape({
     .oneOf([true], "⚠️ شما باید قوانین و مقررات را بپذیرید."),
 });
 
-const getDashboardPath = (role) => {
-  console.log("📌  تو لاگین نقش کاربر:", role);
-  switch (role) {
-    case "technician":
-      return "/dashboard";
-  }
-};
-
 const Login = () => {
-  useAuth();
-  const { user } = useContext(AuthContext);
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [timer, setTimer] = useState(180);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
-  const { isAuthenticated, role} = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!loading && isAuthenticated  && role === "technician") {
-      toast.info("🔁 شما قبلاً وارد شده‌اید.");
-      navigate(getDashboardPath(role), { replace: true });
-    }
-  }, [loading, isAuthenticated, role, navigate]);
-  
-  
+  const [showRules, setShowRules] = useState(false);
 
   const {
     register,
@@ -84,7 +63,6 @@ const Login = () => {
     setIsButtonDisabled(true);
     setTimer(180);
     setOtpSent(true);
-
 
     const token = localStorage.getItem("accessToken");
     console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
@@ -119,7 +97,10 @@ const Login = () => {
     }
   };
 
-  const handleSuccess = () => navigate("/dashboard");
+  const handleSuccess = () => {
+    setError(null);
+    navigate("/dashboard");
+  };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-blue-50 to-blue-100 px-4 lg:justify-center">
@@ -162,19 +143,28 @@ const Login = () => {
                 {...register("acceptTerms")}
                 className="w-4 h-4 accent-blue-600"
               />
-              <label className="text-gray-700 text-sm">
-                با{" "}
-                <a href="/terms-and-conditions" target="_blank" className="text-blue-600 hover:underline">
-                  شرایط و قوانین
-                </a>{" "}
-                موافقم.
-              </label>
+              <div className="text-center text-sm text-gray-600">
+                <p>
+                  با ثبت‌نام، شما با{" "}
+                  <button
+                    className="text-blue-600 underline hover:text-blue-800"
+                    onClick={() => setShowRules(true)}
+                  >
+                    قوانین و مقررات
+                  </button>{" "}
+                  موافقت می‌کنید.
+                </p>
+
+                <RulesModal
+                  isOpen={showRules}
+                  onClose={() => setShowRules(false)}
+                />
+              </div>
             </div>
             {errors.acceptTerms && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.acceptTerms.message}
               </p>
-              
             )}
 
             {/* دکمه ارسال OTP */}
@@ -194,11 +184,10 @@ const Login = () => {
           </form>
         ) : (
           <OTPVerify
-          phone={getValues("phone")}
-          onSuccess={handleSuccess}
-          externalError={error} 
-        />
-        
+            phone={getValues("phone")}
+            onSuccess={handleSuccess}
+            externalError={error}
+          />
         )}
 
         {/* پیام برای ثبت‌نام نکرده‌ها */}

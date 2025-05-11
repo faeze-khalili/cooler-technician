@@ -1,4 +1,5 @@
 import axios from "axios";
+
 import { set } from "lodash";
 
 export const API_BASE_URL = "https://ecoolapi.ecool.myways.pro/api";
@@ -416,4 +417,13 @@ export const submitForm = async (formData) => {
   }
 };
 
+// Api.interceptors.response.use(
+//   response => response,
+//   error => {
+//     if (error.response?.status === 404) {
+//       window.location.href = "/NotFound";
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 export default Api;

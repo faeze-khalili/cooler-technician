@@ -1,47 +1,45 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import { sendOtp } from "../../services/Api";
-import { ClipLoader } from "react-spinners"; // اسپینر بارگذاری
+import { registerCustomer } from "../../redux/auth/authThunks";
+import { getTokenAuthInfo } from "../../utils/authUtils";
 import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import { useDispatch, useSelector } from "react-redux";
-import { registerCustomer } from "../../redux/auth/authThunks";
-import { toast } from "react-toastify";
-import { set } from "lodash";
+import { ClipLoader } from "react-spinners";
+import { FaArrowLeft } from "react-icons/fa";
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
-  const [otpSent, setOtpSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null); // پیام خطا
+  const reduxName = useSelector((state) => state.auth.name);
+  const { token, name: localName } = getTokenAuthInfo();
+
   const [otp, setOtp] = useState(["", "", "", "", ""]);
-  const [otpError, setOtpError] = useState(""); // خطا در تایید OTP
-  const [timer, setTimer] = useState(180); // تایمر برای OTP
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [attempts, setAttempts] = useState(0);
+  const [timer, setTimer] = useState(180);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
-  const [attempts, setAttempts] = useState(0);
+  const [inputsDisabled, setInputsDisabled] = useState(false);
+  const [loading, setLoading] = useState(false);
 
+  const warnedRef = useRef(false);
   const inputsRef = useRef([]);
 
   const schema = yup.object().shape({
     fullName: yup
       .string()
-      .required("وارد کردن نام و نام خانوادگی اجباری است")
+      .required("نام و نام خانوادگی الزامی است")
       .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
     phone: yup
       .string()
-      .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شده و 11 رقم باشد.")
-      .required("وارد کردن شماره موبایل اجباری است."),
+      .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
+      .required("شماره همراه الزامی است"),
   });
-
-  useEffect(() => {
-    if (otp.every((digit) => digit !== "")) {
-      setTimeout(() => handleVerify(otp.join("")), 500);
-    }
-  }, [otp]);
 
   const {
     register,
@@ -50,20 +48,32 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     getValues,
     formState: { errors, touchedFields },
   } = useForm({
-    mode: "onChange",
+    mode: "onBlur",
     defaultValues: {
-      phone: formData.phone || "",
       fullName: formData.fullName || "",
+      phone: formData.phone || "",
     },
     resolver: yupResolver(schema),
   });
 
   useEffect(() => {
-    if (formData.phone) {
-      console.log("✅ Setting phone value from formData:", formData.phone);
-      setValue("phone", formData.phone);
+    if (formData.phone) setValue("phone", formData.phone);
+    if (formData.fullName) setValue("fullName", formData.fullName);
+  }, [formData]);
+
+  useEffect(() => {
+    const isAuthenticated =
+      token && reduxName !== "guest" && localName !== "guest";
+    if (isAuthenticated && !warnedRef.current) {
+      toast.success("✅ کاربر شناسایی شد");
+      warnedRef.current = true;
+      onNext();
     }
-  }, [formData.phone]);
+    if (!isAuthenticated && !warnedRef.current) {
+      toast.info("👤 ابتدا وارد شوید");
+      warnedRef.current = true;
+    }
+  }, [token, reduxName, localName]);
 
   useEffect(() => {
     let interval;
@@ -72,9 +82,10 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
         setTimer((prev) => {
           if (prev <= 1) {
             clearInterval(interval);
-            setResendDisabled(false);
             setIsTimerActive(false);
+            setResendDisabled(false);
             setOtp(["", "", "", "", ""]);
+            setInputsDisabled(true);
             return 0;
           }
           return prev - 1;
@@ -83,68 +94,91 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
-  
 
+  const handleSendOtp = async () => {
+    const phone = getValues("phone");
+    const fullName = getValues("fullName");
 
-  const handleSendOtp = async (data) => {
-    const phoneNumber = getValues("phone") || formData.phone;
-    console.log("🚀 شماره موبایل دریافت‌شده:", phoneNumber);
-    const fullName = getValues("fullName") || formData.fullName;
-
-    if (!phoneNumber) {
-      toast.error("❌ شماره موبایل الزامی است!");
+    if (!phone || !fullName) {
+      toast.error("❌ پر کردن تمام فیلدها الزامی است");
       return;
     }
 
     setLoading(true);
-    setOtpSent(true);
-
-//ورود فیک
-    // if (process.env.NODE_ENV === "development") {
-    //   console.log(
-    //     "📢 [DEVELOPMENT MODE] OTP ارسال نمی‌شود. شماره موبایل:",
-    //     phoneNumber
-    //   );
-    //   setOtpSent(true);
-    //   setTimer(180);
-    //   setResendDisabled(true);
-    //   setIsTimerActive(true);
-    //   setLoading(false);
-    //   return;
-    // }
-
     try {
-      console.log("📢 در حال ارسال OTP به:", phoneNumber);
-      const response = await sendOtp(phoneNumber);
+      const res = await sendOtp(phone);
+      toast.success(res?.data?.Message || "✅ کد با موفقیت ارسال شد");
 
-      console.log("✅ OTP ارسال شد:", response.data);
-      if (response?.Message || response?.data?.Message) {
-        toast.success(
-           (response.Message || response.data.Message)
-        );
-      }
-
-      updateFormData("phone", phoneNumber);
+      updateFormData("phone", phone);
       updateFormData("fullName", fullName);
 
+      setOtpSent(true);
+      setOtp(["", "", "", "", ""]);
       setTimer(180);
+      setAttempts(0);
+      setOtpError("");
+      setInputsDisabled(false);
       setResendDisabled(true);
       setIsTimerActive(true);
-    } catch (err) {
-      console.error("❌ خطا در ارسال OTP:", err.response?.data || err.message);
-      const msg = err.response?.data?.message || "❌ خطا در ارسال پیامک OTP.";
-      toast.error(msg);
-      setError(msg); // نمایش خطا در صفحه
-      setResendDisabled(false); // فعال‌سازی دکمه ارسال مجدد
-      setTimer(0); // غیرفعال‌سازی تایمر
-      setIsTimerActive(false); // غیرفعال‌سازی تایمر
-      setOtp(["", "", "", "", ""]); // پاک‌سازی فیلدهای OTP
+
+      setTimeout(() => inputsRef.current[0]?.focus(), 100);
+    } catch {
+      toast.error("❌ خطا در ارسال OTP");
     } finally {
       setLoading(false);
     }
   };
 
-  // تغییر مقدار OTP و جابجایی بین فیلدها
+  const handleVerify = async (enteredOtp) => {
+    setOtpError("");
+
+    if (enteredOtp.length !== 5) {
+      setOtpError("کد تأیید باید 5 رقمی باشد");
+      toast.error("❌ کد تأیید ناقص است");
+      return;
+    }
+
+    if (timer <= 0) {
+      setOtpError("کد منقضی شده است");
+      toast.error("❌ کد منقضی شده است.");
+      setInputsDisabled(true);
+      return;
+    }
+
+    if (attempts >= 5) {
+      setOtpError("تلاش بیش از حد. لطفاً مجدداً ارسال کنید");
+      toast.error("⛔ تلاش بیش از حد.");
+      setInputsDisabled(true);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const phone = getValues("phone");
+      const fullName = getValues("fullName");
+
+      await dispatch(
+        registerCustomer({ phone, otp: enteredOtp, name: fullName })
+      ).unwrap();
+
+      toast.success("✅ ورود با موفقیت انجام شد");
+      updateFormData("phone", phone);
+      updateFormData("fullName", fullName);
+      onNext();
+    } catch (err) {
+      setAttempts((prev) => prev + 1);
+      setOtp(["", "", "", "", ""]);
+      setOtpError("کد نادرست است یا خطا در ورود");
+      toast.error("❌ کد نادرست یا خطا در ورود");
+      setInputsDisabled(false);
+      setResendDisabled(false);
+      setTimer(0);
+      setIsTimerActive(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
     if (!/^\d?$/.test(value)) return;
@@ -157,19 +191,18 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       inputsRef.current[index + 1]?.focus();
     }
 
-    // اگر همه ارقام وارد شده‌اند، کد تایید ارسال شود
-    if (newOtp.every((digit) => digit !== "")) {
-      handleVerify(newOtp.join(""));
-    }
+    setTimeout(() => {
+      if (newOtp.every((digit) => digit !== "")) {
+        handleVerify(newOtp.join(""));
+      }
+    }, 10);
   };
 
-  // مدیریت دکمه Backspace
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace") {
       const newOtp = [...otp];
-      if (newOtp[index]) {
-        newOtp[index] = "";
-      } else if (index > 0) {
+      if (newOtp[index]) newOtp[index] = "";
+      else if (index > 0) {
         newOtp[index - 1] = "";
         inputsRef.current[index - 1]?.focus();
       }
@@ -177,109 +210,35 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
   };
 
-  // تایید OTP و ورود کاربر
-  const handleVerify = async (enteredOtp) => {
-    if (attempts >= 5) {
-      toast.error(
-        "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
-      );
-      setResendDisabled(false);
-      return;
-    }
-    if (timer <= 0) {
-      toast.error("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
-      return;
-    }
-
-    if (!enteredOtp || enteredOtp.length !== 5) {
-      toast.error("❌ کد تأیید باید ۵ رقم باشد.");
-      return;
-    }
-
-    const phone = getValues("phone") || formData.phone;
-    const fullName = getValues("fullName") || formData.fullName;
-
-    if (!phone || !fullName) {
-      toast.error("❌ لطفاً تمام فیلدها را پر کنید.");
-      return;
-    }
-    if (!fullName) {
-      toast.error("❌ نام و نام خانوادگی الزامی است!");
-      return;
-    }
-
-    setLoading(true);
-//ورود فیک
-    // if (process.env.NODE_ENV === "development") {
-    //   console.log("📢 حالت تست: تایید فیک OTP...");
-    //   setTimeout(() => {
-    //     updateFormData("phone", formData.phone);
-    //     console.log("✅ OTP فیک تایید شد! ورود به مرحله بعد...");
-    //     onNext();
-    //     setLoading(false);
-    //   }, 1000);
-    //   return;
-    // }
-
-    try {
-      const response = await dispatch(
-
-        registerCustomer({ phone, otp: enteredOtp, name: fullName })
-      ).unwrap();
-      console.log("📤 ارسال داده به API:1", { phone, otp, name });
-      console.log("✅ پاسخ سرور:", response);
-      toast.success("✅ ورود با موفقیت انجام شد");
-      updateFormData("phone", formData.phone);
-      updateFormData("FullName", fullName);
-      onNext();
-    } catch (err) {
-      const serverMsg = err?.response?.data?.message || "❌ کد نادرست است.";
-      toast.error(serverMsg);
-      setAttempts((prev) => prev + 1);
-      setResendDisabled(false);      // 👈 دکمه resend فعال شه
-      setTimer(0); 
-      
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ارسال مجدد OTP در بخش OTP (زمانی که otpSent true است)
   const handleResendOtp = async () => {
-    setError(""); // پاک‌سازی خطا
-    setResendDisabled(true);
-    setTimer(180);
     setOtpError("");
-    setIsTimerActive(false);
+    setAttempts(0);
+    setInputsDisabled(false);
     setOtp(["", "", "", "", ""]);
+    setTimer(180);
+    setResendDisabled(true);
+    setIsTimerActive(false);
+
     const phoneNumber = getValues("phone") || formData.phone;
+
     if (!phoneNumber) {
       toast.error("❌ شماره موبایل یافت نشد. لطفاً دوباره وارد کنید.");
       return;
     }
+
     try {
-      const response = await sendOtp(phoneNumber);
-      console.log("OTP resent response:", response);
-      if (response?.Message || response?.data?.Message) {
-        toast("📢 = " + (response.Message || response.data.Message));
-      }
-      if (response.Message) {
-        setOtpError(response.Message);
-      }
+      const res = await sendOtp(phoneNumber);
+      toast.success(res?.data?.Message || "✅ کد مجدداً ارسال شد");
       setTimeout(() => {
         setIsTimerActive(true);
+        inputsRef.current[0]?.focus();
       }, 100);
     } catch (err) {
-      console.error(
-        "❌ خطا در ارسال مجدد کد:",
-        err.response?.data || err.message
-      );
+      console.error("❌ خطا در ارسال مجدد کد:", err?.response?.data || err.message);
       setOtpError("❌ خطا در ارسال مجدد کد.");
       toast.error("❌ خطا در ارسال مجدد کد.");
       setResendDisabled(false);
-      setTimer(0); // غیرفعال‌سازی تایمر
-      setIsTimerActive(false); // غیرفعال‌سازی تایمر
-
+      setTimer(0);
     }
   };
 
@@ -291,16 +250,16 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   return (
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-[70vh]">
-      <div className="my-4 flex-grow ">
+      <div className="my-4 flex-grow">
         {isTimerActive && timer > 0 && (
-          <p className="text-gray-600 text-sm text-center mb-9">
+          <p className="text-gray-600 text-sm text-center mb-4">
             زمان باقی‌مانده: {String(Math.floor(timer / 60)).padStart(2, "0")}:
             {String(timer % 60).padStart(2, "0")}
           </p>
         )}
 
         {!otpSent ? (
-          <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-8">
+          <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-6">
             <InputComponent
               type="text"
               placeholder="نام و نام خانوادگی"
@@ -309,49 +268,27 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
                 onChange: (e) => updateFormData("fullName", e.target.value),
               })}
               error={errors.fullName?.message}
+              value={getValues("fullName")}
               touched={touchedFields.fullName}
-              className="w-full border border-gray-300 rounded m-4 py-2 px-3 focus:border-blue-500"
             />
-            {/* {errors.fullName && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.fullName.message}
-              </p>
-            )} */}
-
             <InputComponent
               type="tel"
-              placeholder="شماره موبایل"
-              label="شماره تماس"
+              placeholder="شماره همراه"
+              label="شماره همراه"
               {...register("phone", {
-                onChange: (e) => updateFormData("phone", e.target.value), // مقدار فرم را آپدیت کن
+                onChange: (e) => updateFormData("phone", e.target.value),
               })}
               error={errors.phone?.message}
+              value={getValues("phone")}
               touched={touchedFields.phone}
-              className="w-full border border-gray-300 rounded py-2 m-4 mt-4 px-3 focus:border-blue-500"
             />
-            {/* {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.phone.message}
-              </p>
-            )} */}
 
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-              <Button
-                type="submit"
-                className="rounded w-full"
-                disabled={loading}
-              >
-                {loading ? (
-                  <ClipLoader size={20} color="#1e3a8a" />
-                ) : (
-                  "ارسال کد"
-                )}
+              <Button type="submit" className="rounded w-full" disabled={loading}>
+                {loading ? <ClipLoader size={20} color="#1e3a8a" /> : "ارسال کد"}
                 <FaArrowLeft />
               </Button>
-              <a
-                href="/"
-                className="text-gray-500 hover:text-blue-800 transition-all cursor-pointer text-sm text-center"
-              >
+              <a href="/" className="text-center text-sm text-gray-500">
                 صفحه اصلی
               </a>
             </div>
@@ -359,76 +296,52 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
         ) : (
           <div className="space-y-4">
             <div className="flex gap-2 justify-center otp-container">
-              {otp.slice(0, 5).map((digit, index) => (
+              {otp.map((digit, index) => (
                 <input
                   key={index}
                   type="text"
                   maxLength="1"
-                  dir="ltr"
                   value={digit}
                   onChange={(e) => handleOtpChange(e, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   ref={(el) => (inputsRef.current[index] = el)}
-                  className="w-12 h-12 text-center text-lg border border-gray-300 rounded focus:border-blue-500 focus:outline-none"
+                  dir="ltr"
+                  className="w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-150 shadow-sm"
                   inputMode="numeric"
-                  disabled={timer <= 0}
-                  autoComplete="one-time-code"
+                  disabled={inputsDisabled}
                 />
               ))}
             </div>
-            {/* {timer <= 0 && (
-              <p className="text-red-500 text-sm text-center">
-                ⏱ زمان اعتبار کد تمام شده است. لطفاً ارسال مجدد را بزنید.
-              </p>
-            )} */}
 
             {otpError && <ErrorBox message={otpError} />}
 
-            {/* دکمه‌های OTP */}
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md p-4 bg-white flex flex-col gap-3">
-              <div className="flex flex-col justify-between gap-4">
-                {timer > 0 ? (
-                  <>
-                    <Button
-                      onClick={() => handleVerify(otp.join(""))}
-                      className="rounded w-full"
-                      disabled={
-                        loading || timer <= 0 || otp.some((d) => d === "")
-                      }
-                    >
-                      {loading ? (
-                        <ClipLoader size={20} color="#1e3a8a" />
-                      ) : (
-                        "تأیید کد"
-                      )}
-                      <FaArrowLeft />
-                    </Button>
-                    <a
-                      href="/"
-                      className="text-gray-500 hover:text-blue-800 transition-all cursor-pointer text-sm text-center"
-                    >
-                      صفحه اصلی
-                    </a>
-                  </>
-                ) : (
-                  <Button
-                    onClick={handleResendOtp}
-                    className="rounded w-full text-blue-500 underline"
-                    disabled={resendDisabled || loading}
-                  >
-                    ارسال مجدد کد
-                  </Button>
-                )}
-              </div>
+              {timer > 0 ? (
+                <Button
+                  onClick={() => handleVerify(otp.join(""))}
+                  disabled={loading || otp.some((d) => d === "")}
+                >
+                  {loading ? <ClipLoader size={20} /> : "تأیید کد"}
+                  <FaArrowLeft />
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleResendOtp}
+                  className="rounded w-full text-blue-500 underline"
+                  disabled={resendDisabled || loading}
+                >
+                  ارسال مجدد کد
+                </Button>
+              )}
+              <a href="/" className="text-center text-sm text-gray-500">
+                صفحه اصلی
+              </a>
             </div>
           </div>
         )}
-        {error && <ErrorBox message={error} />}
       </div>
     </div>
   );
 };
 
 export default StepOneT;
-
-

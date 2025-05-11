@@ -20,14 +20,14 @@ const UserInfo = ({ user }) => {
         <div className="flex items-center gap-2 border-b border-gray-200 pb-2">
           <FaUserAlt className="text-gray-500" />
           <span className="font-medium">نام:</span>
-          <span>{ "فائزه خلیلی"} </span>
+          <span>{userData.fullName }</span>
         </div>
 
         {/* شماره تماس */}
         <div className="flex items-center gap-2 border-b border-gray-200 pb-2">
           <FaPhone className="text-gray-500" />
           <span className="font-medium">شماره تماس:</span>
-          <span>{ "09216083209"}</span>
+          <span>{userData.phone}</span>
         </div>
 
         {/* آدرس */}

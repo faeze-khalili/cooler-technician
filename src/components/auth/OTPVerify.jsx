@@ -15,7 +15,9 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const [attempts, setAttempts] = useState(0);
   const [timer, setTimer] = useState(180);
   const [resendDisabled, setResendDisabled] = useState(true);
-const [otpError, setOtpError] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [inputsDisabled, setInputsDisabled] = useState(false);
+
   const inputsRef = useRef([]);
 
   useEffect(() => {
@@ -30,9 +32,15 @@ const [otpError, setOtpError] = useState("");
     if (externalError) {
       setOtpError(externalError);
       setResendDisabled(false);
-      setTimer(0); 
+      if (attempts >= 3) {
+        setInputsDisabled(true);
+      }
     }
-  }, [externalError]);
+  }, [externalError, attempts]);
+  
+  useEffect(() => {
+    inputsRef.current[0]?.focus();
+  }, []);
   
 
   const handleOtpChange = (e, index) => {
@@ -83,8 +91,11 @@ const [otpError, setOtpError] = useState("");
   };
 
   const handleResendOtp = async () => {
-    setOtpError(""); 
+    setOtpError("");
     setLoading(true);
+    setInputsDisabled(false);
+    setAttempts(0);
+    setOtp(["", "", "", "", ""]);
     try {
       const res = await sendOtpTech(phone);
       toast.success(res.data.Message || "✅ کد با موفقیت ارسال شد");
@@ -98,13 +109,16 @@ const [otpError, setOtpError] = useState("");
   };
 
   const handleVerify = async (enteredOtp) => {
-
     if (attempts >= 3) {
-      toast.error("⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدد تلاش کنید.");
+      toast.error(
+        "⚠️ بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدد تلاش کنید."
+      );
+      setInputsDisabled(true);
       return;
     }
     if (timer <= 0) {
       toast.error("❌ کد منقضی شده است.");
+      setInputsDisabled(true);
       return;
     }
     if (enteredOtp.length !== 5) {
@@ -120,13 +134,16 @@ const [otpError, setOtpError] = useState("");
     } catch (err) {
       const serverMsg = err?.response?.data?.message || "❌ کد نادرست است.";
       toast.error(serverMsg);
-    
-      setAttempts((prev) => prev + 1);
-      setOtpError(serverMsg); 
-      setResendDisabled(false); 
-      setTimer(0);
 
-    
+      setAttempts((prev) => {
+        const newAttempts = prev + 1;
+        if (newAttempts >= 3) {
+          setInputsDisabled(true);
+        }
+        return newAttempts;
+      });
+      setOtpError(serverMsg);
+      setResendDisabled(false);
     } finally {
       setLoading(false);
     }
@@ -134,7 +151,9 @@ const [otpError, setOtpError] = useState("");
 
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-xl font-semibold mb-4 text-blue-800">کد تأیید را وارد کنید</h2>
+      <h2 className="text-xl font-semibold mb-4 text-blue-800">
+        کد تأیید را وارد کنید
+      </h2>
 
       <div className="flex gap-3 otp-container mb-6">
         {otp.map((digit, index) => (
@@ -151,14 +170,14 @@ const [otpError, setOtpError] = useState("");
             className="w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-150 shadow-sm"
             inputMode="numeric"
             autoComplete="one-time-code"
-            disabled={timer <= 0}
+            disabled={inputsDisabled}
+
           />
         ))}
       </div>
       {otpError && (
-  <p className="text-red-500 mt-2 text-sm text-center">{otpError}</p>
-)}
-
+        <p className="text-red-500 mt-2 text-sm text-center">{otpError}</p>
+      )}
 
       {timer > 0 ? (
         <Button
@@ -180,7 +199,8 @@ const [otpError, setOtpError] = useState("");
 
       {timer > 0 && (
         <p className="text-gray-700 mt-4 text-sm">
-          ارسال مجدد کد تا <span className="font-bold text-blue-600">{timer}</span> ثانیه دیگر
+          ارسال مجدد کد تا{" "}
+          <span className="font-bold text-blue-600">{timer}</span> ثانیه دیگر
         </p>
       )}
     </div>

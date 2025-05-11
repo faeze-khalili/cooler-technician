@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchOrders } from "../../redux/slices/ordersSlice";
-import { fetchInventory } from "../../redux/slices/inventorySlice";
 
 import Button from "devextreme-react/button";
 import InstallationFormWithItems from "./InstallationFormWithItems";
@@ -17,7 +16,6 @@ const OrdersWithInstallation = () => {
 
   useEffect(() => {
     dispatch(fetchOrders(token));
-    dispatch(fetchInventory());
   }, [dispatch, token]);
 
   const toggleForm = (orderId) => {

@@ -29,27 +29,27 @@ const OrderSummaryBanner = ({ orderInfo, user }) => {
         <InfoBox
           icon={<FaBarcode />}
           title="کد تحویل"
-          value={orderInfo.deliveryCode}
+          value={orderInfo}
         />
         <InfoBox
           icon={<FaCheckDouble />}
           title="کد تأیید نصب"
-          value={orderInfo.confirmationCode}
+          value={orderInfo}
         />
         <InfoBox
           icon={<BiTimeFive />}
           title="زمان مراجعه نصاب"
-          value={orderInfo.visitTime}
+          value={orderInfo}
         />
         <InfoBox
           icon={<MdDeliveryDining />}
           title="زمان تحویل"
-          value={orderInfo.deliveryTime}
+          value={orderInfo}
         />
         <InfoBox
           icon={<FaUserAlt />}
           title="نام کاربر"
-          value={user?.name || "مهمان"}
+          value={user?.fullName || "مهمان"}
         />
         <InfoBox
           icon={<FaPhoneAlt />}

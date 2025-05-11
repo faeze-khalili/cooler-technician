@@ -187,7 +187,7 @@ const Navbar = () => {
             </nav>
 
             {/* منوی دسکتاپ */}
-            <nav className="hidden md:flex gap-x-8">
+            <nav className="hidden md:flex gap-x-4 lg:gap-x-8">
               {[ 
                 { to: "/projects", label: "معرفی پروژه", icon: <FaProjectDiagram /> },
                 { to: "/paymentguide", label: "محاسبه آنلاین", icon: <FaCalculator /> },

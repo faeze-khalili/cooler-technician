@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import IncomeChart from "../../components/charts/chartDashboard/IncomChart";
 import OrdersChart from "../../components/charts/chartDashboard/OrdersChart";
 import OrdersLineChart from "../../components/charts/chartDashboard/OrdersLineChart";
+import OrdersGauge from "../../components/charts/chartDashboard/OrdersGauge";
+import BestOrderComponent from "./BestOrderComponent";
 import DashboardSummary from "./DashboardSummary";
 
 const DashboardHome = () => {
@@ -57,6 +59,7 @@ const DashboardHome = () => {
         ActiveRequestCount={user.ActiveRequestCount}
         // AvailableInventoryCount={user.AvailableInventoryCount}
       />
+<BestOrderComponent />
 
       {/* دکمه وضعیت فعال بودن */}
       {/* <div className="flex items-center justify-between mb-6 bg-white p-4 shadow rounded-lg">
@@ -107,9 +110,12 @@ const DashboardHome = () => {
 
       {/* نمودارها */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 my-6">
+      <OrdersGauge completedOrders={user.TotalCompletedRequests} />
+
         <IncomeChart />
         <OrdersChart />
-        <OrdersLineChart />
+        {/* <OrdersLineChart /> */}
+
       </div>
     </div>
   );

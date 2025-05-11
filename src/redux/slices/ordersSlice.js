@@ -103,7 +103,7 @@ export const fetchBestMatches = createAsyncThunk(
     console.log("📡 ارسال به API با مختصات:", latitude, longitude);
     try {
       const response = await Api.post(
-        `${API_BASE_URL}/api/technician/JobMatching/find-best-matches`,
+        `${API_BASE_URL}/technician/JobMatching/find-best-matches`,
         {
           Latitude: latitude,
           Longitude: longitude,
@@ -124,6 +124,7 @@ export const fetchBestMatches = createAsyncThunk(
       } else {
         toast.error(message);
       }
+      
 
       return rejectWithValue(error.response?.data || error.Message);
     }
@@ -138,7 +139,7 @@ export const acceptJob = createAsyncThunk(
   async ({ token, serviceRequestId }, { rejectWithValue }) => {
     try {
       const response = await Api.post(
-        `${API_BASE_URL}/api/technician/JobMatching/accept-job/${serviceRequestId}`,
+        `${API_BASE_URL}/technician/JobMatching/accept-job/${serviceRequestId}`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` },

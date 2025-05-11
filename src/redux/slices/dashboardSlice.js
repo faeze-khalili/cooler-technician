@@ -16,7 +16,7 @@ const dashboardSlice = createSlice({
       state.notifications = action.payload.notifications;
       state.isReady = action.payload.isReady;
     },
-    // اگر نیاز به اکشن‌های دیگه برای داشبورد دارید، می‌تونید اینجا اضافه کنید
+   
   },
 });
 

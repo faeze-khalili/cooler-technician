@@ -1,15 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Api from "../services/Api";
 import { API_BASE_URL } from "../services/Api";
-
-
 
 const useCoolerData = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const hasFetched = useRef(false); 
 
   useEffect(() => {
+    if (hasFetched.current) return; 
+
+    hasFetched.current = true;
+
     const fetchData = async () => {
       try {
         const response = await Api.get(`${API_BASE_URL}/Customer/coolers-and-cities`);

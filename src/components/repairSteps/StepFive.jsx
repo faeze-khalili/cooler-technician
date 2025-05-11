@@ -6,6 +6,8 @@ import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Link } from "react-router-dom";
+import RulesModal from "../../pages/rules/RulesModal";
+
 
 const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [totalPrice, setTotalPrice] = useState(0);
@@ -16,6 +18,8 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
   const [serviceRequests, setServiceRequests] = useState([]);
   const navigate = useNavigate();
   const requestSentRef = useRef(false);
+  const [showRules, setShowRules] = useState(false);
+
   // در بالای فایل
   const [confirmAmount, setConfirmAmount] = useState(false);
   const [confirmTerms, setConfirmTerms] = useState(false);
@@ -27,7 +31,7 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
       if (requestSentRef.current) return;
       setLoading(true);
       setError(null);
-      console.log("📦 ارسال داده‌ها به سرور:", formData);
+      requestSentRef.current = true;
       try {
         const token = localStorage.getItem("accessToken");
         const response = await Api.post(
@@ -40,7 +44,6 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
 
         const { Message, ServiceRequestId, Success, TotalPrice } =
           response.data;
-        console.log("✅ پاسخ سرور:", response.data);
         toast.info("در حال پردازش اطلاعات..."); // پیام در حال پردازش
         if (Success) {
           setTotalPrice(TotalPrice);
@@ -48,10 +51,12 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
           requestSentRef.current = true;
           toast.success("سفارش شما با موفقیت ثبت شد!"); // پیام موفقیت
         } else {
+          requestSentRef.current = false;
           toast.error(Message || "مشکلی در ارسال سفارش رخ داده است."); // پیام ارور
         }
       } catch (err) {
         console.error("❌ خطا در ارسال داده‌ها:", err);
+        requestSentRef.current = false;
         toast.error("مشکلی در ارتباط با سرور رخ داده است."); // پیام ارور
       } finally {
         setLoading(false);
@@ -245,16 +250,23 @@ const StepFive = ({ onPrevious, formData, updateFormData }) => {
                   onChange={() => setConfirmTerms(!confirmTerms)}
                   className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
                 />
-                <span className="text-gray-700">
-                  <span>مطالعه کرده و می‌پذیرم </span>
-                  <Link
-                    to="/terms-and-conditions"
-                    target="_blank"
-                    className="text-blue-600 underline hover:text-blue-800"
-                  >
-                    قوانین و مقررات
-                  </Link>
-                </span>
+                <div className="text-center text-sm text-gray-600">
+                  <p>
+                    با ثبت‌نام، شما با{" "}
+                    <button
+                      className="text-blue-600 underline hover:text-blue-800"
+                      onClick={() => setShowRules(true)}
+                    >
+                      قوانین و مقررات
+                    </button>{" "}
+                    موافقت می‌کنید.
+                  </p>
+
+                  <RulesModal
+                    isOpen={showRules}
+                    onClose={() => setShowRules(false)}
+                  />
+                </div>
               </div>
             </div>
 

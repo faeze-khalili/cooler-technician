@@ -4,14 +4,13 @@ import {
   fetchOrderDetail,
   updateInstallation,
 } from "../../redux/slices/ordersSlice";
-import { fetchInventory } from "../../redux/slices/inventorySlice";
 import { FaCamera, FaCogs, FaTools } from "react-icons/fa";
 
 import SelectBox from "devextreme-react/select-box";
 import TextBox from "devextreme-react/text-box";
 import TextArea from "devextreme-react/text-area";
 import Button from "devextreme-react/button";
-import QrReader from "react-qr-scanner";
+import QrScanner from "./QrScanner";
 import Modal from "react-modal";
 import { toast } from "react-toastify";
 
@@ -26,21 +25,11 @@ const installationStatuses = [
 const InstallationFormWithItems = ({ token, requestId, onClose }) => {
   const dispatch = useDispatch();
   const { selectedOrder, loading } = useSelector((state) => state.orders);
-  const { inventoryList } = useSelector((state) => state.inventory);
 
   const [formStates, setFormStates] = useState({});
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
   const [scanningItemId, setScanningItemId] = useState(null);
-  const [multipleMatches, setMultipleMatches] = useState([]);
-  const [selectedFromMultiple, setSelectedFromMultiple] = useState(null);
   const [imagePreviews, setImagePreviews] = useState({});
-
-  useEffect(() => {
-    if (requestId && token) {
-      dispatch(fetchOrderDetail({ token, orderId: requestId }));
-      dispatch(fetchInventory());
-    }
-  }, [dispatch, requestId, token]);
 
   const handleChange = (itemId, field, value) => {
     setFormStates((prev) => ({
@@ -51,6 +40,7 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
       },
     }));
   };
+
   const ImageUploader = ({ label, icon: Icon, itemId, imageKey }) => {
     const handleFileChange = (e) => {
       const file = e.target.files[0];
@@ -110,63 +100,11 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
   const openScanModal = (itemId) => {
     setScanningItemId(itemId);
     setIsScanModalOpen(true);
-    setMultipleMatches([]);
-    setSelectedFromMultiple(null);
   };
 
   const closeScanModal = () => {
     setIsScanModalOpen(false);
     setScanningItemId(null);
-    setMultipleMatches([]);
-    setSelectedFromMultiple(null);
-  };
-
-  const handleScan = (data) => {
-    if (data) {
-      const scannedSerial = data.text || data;
-      const matches = inventoryList.filter(
-        (item) => item.SerialNumber === scannedSerial
-      );
-
-      if (matches.length === 1 && scanningItemId !== null) {
-        // فقط یک آیتم پیدا شده
-        setFormStates((prev) => ({
-          ...prev,
-          [scanningItemId]: {
-            ...prev[scanningItemId],
-            TechnicianInventoryId: matches[0].Id,
-          },
-        }));
-        toast.success(`کالا با شماره سریال ${scannedSerial} انتخاب شد ✅`);
-        closeScanModal();
-      } else if (matches.length > 1) {
-        // چند آیتم پیدا شد
-        setMultipleMatches(matches);
-      } else {
-        toast.error("کالایی با این شماره سریال پیدا نشد.");
-      }
-    }
-  };
-
-  const handleError = (err) => {
-    console.error(err);
-    toast.error("خطا در اسکن QR کد.");
-  };
-
-  const confirmMultipleSelection = () => {
-    if (selectedFromMultiple && scanningItemId !== null) {
-      setFormStates((prev) => ({
-        ...prev,
-        [scanningItemId]: {
-          ...prev[scanningItemId],
-          TechnicianInventoryId: selectedFromMultiple,
-        },
-      }));
-      toast.success("کالا با موفقیت انتخاب شد ✅");
-      closeScanModal();
-    } else {
-      toast.error("لطفاً یک گزینه را انتخاب کنید.");
-    }
   };
 
   const handleSubmit = (itemId) => {
@@ -185,7 +123,7 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
         requestId,
         itemId,
         installationData: {
-          TechnicianInventoryId: Number(form.TechnicianInventoryId),
+          TechnicianInventoryId: form.TechnicianInventoryId,
           InstallationStatusId: Number(form.InstallationStatusId),
           ElectricMeterNumber: form.ElectricMeterNumber || "",
           Notes: form.Notes || "",
@@ -195,6 +133,12 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
 
     toast.success("نصب با موفقیت ثبت شد ✅");
   };
+
+  useEffect(() => {
+    if (requestId && token) {
+      dispatch(fetchOrderDetail({ token, orderId: requestId }));
+    }
+  }, [dispatch, requestId, token]);
 
   if (loading || !selectedOrder || !selectedOrder.Items) {
     return (
@@ -220,18 +164,11 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <SelectBox
-                dataSource={inventoryList}
-                displayExpr={(i) =>
-                  i ? `${i.SerialNumber} - ${i.ProductTitle}` : ""
-                }
-                valueExpr="Id"
+              <TextBox
                 value={formStates[item.Id]?.TechnicianInventoryId || ""}
-                onValueChanged={(e) =>
-                  handleChange(item.Id, "TechnicianInventoryId", e.value)
-                }
+                readOnly
+                placeholder="کالا هنوز اسکن نشده"
                 rtlEnabled
-                placeholder="انتخاب کالا از انبار"
                 className="w-2/3"
               />
               <Button
@@ -276,6 +213,7 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
               className="w-full"
             />
           </div>
+
           <div className="mt-4">
             <h5 className="text-md font-semibold text-gray-700 mb-2">
               آپلود مستندات نصب:
@@ -323,7 +261,6 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
         />
       </div>
 
-      {/* مودال اسکن QR */}
       <Modal
         isOpen={isScanModalOpen}
         onRequestClose={closeScanModal}
@@ -331,56 +268,40 @@ const InstallationFormWithItems = ({ token, requestId, onClose }) => {
         className="p-4 bg-white rounded-xl max-w-md mx-auto shadow-lg"
         overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center"
       >
-        {multipleMatches.length === 0 ? (
-          <>
-            <h2 className="text-lg font-bold text-center mb-4">
-              📷 لطفاً QR کد را اسکن کنید
-            </h2>
-            <QrReader
-              delay={300}
-              onError={handleError}
-              onScan={handleScan}
-              style={{ width: "100%" }}
+        <>
+          <h2 className="text-lg font-bold text-center mb-4">
+            📷 لطفاً QR کد را اسکن کنید
+          </h2>
+          <QrScanner
+            onScanSuccess={(serial) => {
+              if (scanningItemId !== null) {
+                setFormStates((prev) => ({
+                  ...prev,
+                  [scanningItemId]: {
+                    ...prev[scanningItemId],
+                    TechnicianInventoryId: serial,
+                  },
+                }));
+                toast.success(`کالا با شماره سریال ${serial} انتخاب شد ✅`);
+                closeScanModal();
+              }
+            }}
+            onScanError={(err) => {
+              if (!err?.includes("NotFoundException")) {
+                console.warn("🚫 خطای اسکن واقعی:", err);
+                toast.error("خطا در اسکن QR کد.");
+              }
+            }}
+          />
+          <div className="mt-4 flex justify-center">
+            <Button
+              text="بستن"
+              type="danger"
+              stylingMode="contained"
+              onClick={closeScanModal}
             />
-            <div className="mt-4 flex justify-center">
-              <Button
-                text="بستن"
-                type="danger"
-                stylingMode="contained"
-                onClick={closeScanModal}
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-bold text-center mb-4">
-              چند کالا یافت شد، لطفاً انتخاب کنید:
-            </h2>
-            <SelectBox
-              dataSource={multipleMatches}
-              displayExpr={(i) => `${i.SerialNumber} - ${i.ProductTitle}`}
-              valueExpr="Id"
-              rtlEnabled
-              onValueChanged={(e) => setSelectedFromMultiple(e.value)}
-              className="w-full"
-              placeholder="انتخاب کالا"
-            />
-            <div className="flex justify-center gap-4 mt-4">
-              <Button
-                text="تایید انتخاب"
-                type="success"
-                stylingMode="contained"
-                onClick={confirmMultipleSelection}
-              />
-              <Button
-                text="انصراف"
-                type="danger"
-                stylingMode="contained"
-                onClick={closeScanModal}
-              />
-            </div>
-          </>
-        )}
+          </div>
+        </>
       </Modal>
     </div>
   );

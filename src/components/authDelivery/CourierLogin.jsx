@@ -6,37 +6,24 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import repairman from "../../assets/img/delivery.png";
 import { toast } from "react-toastify";
-import useAuth from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import {Input} from "../../pages/dashboard/FormikInput";
 
-const getDashboardPath = (role) => {
-  switch (role) {
-    case "delivery":
-      return "/delivery-dashboard";
-    default:
-      return "/";
-  }
-};
+
 
 const CourierLogin = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, role, isAuthenticated } = useAuth();
   const { status, error, user } = useSelector((state) => state.auth);
 
-  useEffect(() => {
-    if (!loading && isAuthenticated && role === "delivery") {
-      toast.info("🔁 شما قبلاً وارد شده‌اید.");
-      navigate(getDashboardPath(role), { replace: true });
-    }
-  }, [loading, isAuthenticated, role, navigate]);
+
+ 
 
   useEffect(() => {
     console.log("User object after login:", user);
     if (status === "succeeded" && user?.token) {
       toast.success(user.message || "ورود موفق بود");
-      navigate(getDashboardPath(user.role), { replace: true });
+      navigate("/delivery-dashboard");
     } else if (status === "failed") {
       toast.error(error || "خطا در ورود");
     }
@@ -60,7 +47,7 @@ const CourierLogin = () => {
     const errors = await validateForm();
 
     if (errors.acceptTerms) {
-      toast.error(errors.acceptTerms); // 🚨 ارور با Toast
+      toast.error(errors.acceptTerms); 
       setSubmitting(false);
       return;
     }

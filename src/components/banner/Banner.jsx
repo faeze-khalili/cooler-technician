@@ -43,10 +43,10 @@ const Banner = () => {
             {/* متن و دکمه‌ها */}
             <div className="w-full md:w-1/2 text-center md:text-right">
               <span className="font-custom text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
-                پردازش داده‌های بزرگ ویژن تقدیم می‌کند...
+طرح تعویض موتورکولرهای فرسوده
               </span>
               <h1 className="font-custom text-2xl sm:text-4xl font-extrabold text-gray-100 mb-6">
-                طرح بزرگ تعویض موتور کولرهای ارج
+                طرح بزرگ تعویض موتور کولرهای آبی
               </h1>
               <p className="font-custom text-gray-300 mb-8 leading-relaxed">
                 در این طرح با قیمتی باورنکردنی و به‌صورت نقد و اقساط می‌توانید

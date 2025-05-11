@@ -8,7 +8,7 @@ const Footer = () => {
         
         {/* ستون اول: معرفی شرکت */}
         <div className="glassmorphism p-6 rounded-lg shadow-lg">
-          <h2 className="text-2xl font-semibold text-white">مای ویز</h2>
+          <h2 className="text-2xl font-semibold text-white">ارج</h2>
           <p className="mt-3 text-gray-300 leading-relaxed">
             با خدمات حرفه‌ای ما، عملکرد کولر خود را بهینه کنید و در مصرف آب و برق صرفه‌جویی کنید.
             با استفاده از جدیدترین فناوری‌ها، هزینه‌های خود را کاهش دهید و از هوای خنک‌تر لذت ببرید.
@@ -49,7 +49,7 @@ const Footer = () => {
 
       {/* بخش کپی‌رایت */}
       <div className="mt-10 text-center text-gray-400 border-t border-gray-700 pt-5 text-sm">
-        © {new Date().getFullYear()} | تمامی حقوق برای <span className="text-white">مای ویز</span> محفوظ است.
+        © {new Date().getFullYear()} | تمامی حقوق برای <span className="text-white">ارج</span> محفوظ است.
       </div>
     </footer>
   );

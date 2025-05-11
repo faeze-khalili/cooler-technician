@@ -66,25 +66,40 @@
 //     global: 'window',
 //   },
 // });
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import compress from "vite-plugin-compression";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import compress from 'vite-plugin-compression';
+import strip from '@rollup/plugin-strip';
+import path from 'path';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
 export default defineConfig({
   plugins: [
     react(),
-    compress({ algorithm: "brotliCompress" }),
-    // فقط در production فعال شه
+    compress({ algorithm: 'brotliCompress' }),
     ...(isProduction
-      ? [require('@rollup/plugin-strip').default({
+      ? [strip({
           include: ['**/*.js', '**/*.ts', '**/*.jsx', '**/*.tsx'],
           functions: ['console.*', 'assert.*', 'debug', 'alert'],
           debugger: true,
         })]
       : []),
   ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  define: {
+    global: 'window',
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.js',
+    include: ['**/*.{test,spec}.{js,jsx,ts,tsx}'],
+  },
   build: {
     sourcemap: false,
     minify: 'terser',
@@ -108,8 +123,5 @@ export default defineConfig({
   },
   server: {
     historyApiFallback: true,
-  },
-  define: {
-    global: 'window',
   },
 });
