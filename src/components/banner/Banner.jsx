@@ -1,127 +1,94 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import bannerImage from "../../assets/img/banner1.webp"; // تصویر اصلی
-import bannerback from "../../assets/img/1.webp"; // پس‌زمینه
-import img1 from "../../assets/img/small1.webp"; // تصویر کوچک ۱
-import img2 from "../../assets/img/small2.webp"; // تصویر کوچک ۲
-import img3 from "../../assets/img/small3.webp"; // تصویر کوچک ۳
-import img4 from "../../assets/img/small4.webp"; // تصویر کوچک ۴
+import React, { useState, useEffect } from "react";
+import { NavLink } from "react-router-dom";
+import bannerImage from "../../assets/img/banner10.png";
 import ButtonCom from "../button/ButtonCom";
 import Container from "../container/Container";
 import { FaWrench, FaUser } from "react-icons/fa";
+import backbanner from "../../assets/img/backbanner1.jpg";
+import mobileBanner from "../../assets/img/mobileBanner.jpg";
+import arrow from "../../assets/img/arrow.png";
+import {FaCalculator, FaTools, FaClipboardCheck} from
+"react-icons/fa";
 
 const Banner = () => {
-  // ویژگی‌های مربوط به حرکت موس حذف شدند:
-  // const mousePos = useRef({ x: 0, y: 0 });
-  // const handleMouseMove = (e) => {
-  //   const { clientX, clientY } = e;
-  //   mousePos.current = { x: clientX, y: clientY };
-  // };
+  const [bgImage, setBgImage] = useState(mobileBanner);
+
+  useEffect(() => {
+    const updateBackground = () => {
+      setBgImage(window.innerWidth < 640 ? mobileBanner : backbanner);
+    };
+
+    updateBackground();
+    window.addEventListener("resize", updateBackground);
+    return () => window.removeEventListener("resize", updateBackground);
+  }, []);
 
   return (
-    <>
-      {/* 🔥 Preload تصاویر پس‌زمینه و اصلی */}
-      <link rel="preload" as="image" href={bannerback} />
-      <link rel="preload" as="image" href={bannerImage} />
-
-      <section
-        className="relative mt-[-100px] flex items-center justify-center py-32 px-4 sm:px-6 lg:px-8 bg-opacity-100 md:min-h-screen sm:flex"
-        style={{
-          backgroundImage: `url(${bannerback})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          minHeight: "600px",
-          width: "100%",
-        }}
-      >
-        <Container>
-          <div
-            className="flex flex-wrap items-center justify-between mx-auto"
-            data-aos="fade-up"
-          >
-            {/* متن و دکمه‌ها */}
-            <div className="w-full md:w-1/2 text-center md:text-right">
-              <span className="font-custom text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
-طرح تعویض موتورکولرهای فرسوده
-              </span>
-              <h1 className="font-custom text-2xl sm:text-4xl font-extrabold text-gray-100 mb-6">
-                طرح بزرگ تعویض موتور کولرهای آبی
-              </h1>
-              <p className="font-custom text-gray-300 mb-8 leading-relaxed">
-                در این طرح با قیمتی باورنکردنی و به‌صورت نقد و اقساط می‌توانید
-                اقدام به تعویض کولرهای خود نمایید. با شرکت در این طرح، بازدهی
-                کولرهای خود را افزایش داده و با قبض‌های نجومی خداحافظی می‌کنید.
-              </p>
-
-              {/* دکمه‌ها */}
-              <div className="flex flex-col sm:flex-row justify-center md:justify-start items-center gap-4">
-                <Link to="/repair" className="relative w-full sm:w-3/6 min-w-[200px]">
-                  <ButtonCom className="glowing-button w-full flex items-center justify-center gap-2 px-6 py-3 border-2 text-white font-bold rounded-lg shadow-md transition duration-300 ease-in-out">
-                    <FaWrench className="text-lg" />
-                    <span>درخواست تعویض موتور کولر</span>
-                  </ButtonCom>
-                </Link>
-
-                {/* <Link to="/register" className="w-full sm:w-3/6 min-w-[200px]">
-                  <ButtonCom className="w-full flex items-center justify-center gap-2 text-white px-6 py-3 rounded-lg shadow-md hover:border-blue-100 hover:text-secondary transition">
-                    <FaUser className="text-lg hover:text-secondary" />
-                    <span>ثبت نام سرویس کاران</span>
-                  </ButtonCom>
-                </Link> */}
-              </div>
-            </div>
-
-            {/* تصویر اصلی + تصاویر کوچکتر */}
-            <div
-              className="relative w-full md:w-1/2 flex justify-center md:justify-end mt-10 md:mt-0"
-              data-aos="fade-up"
-            >
-              <div className="relative">
-                <img
-                  src={bannerImage}
-                  alt="Main"
-                  loading="lazy"
-                  width="400"
-                  height="300"
-                  className="max-w-xs sm:max-w-sm md:max-w-md w-full object-cover rounded-lg"
-                  style={{
-                    transform: "none",
-                  }}
-                />
-
-                <div className="md:flex absolute inset-0 justify-center items-center">
-                  <div className="w-full h-full flex justify-center items-center relative">
-                    {[img1, img2, img3, img4].map((img, index) => (
-                      <img
-                        key={index}
-                        src={img}
-                        alt={`Small ${index + 1}`}
-                        loading="lazy"
-                        width="112"
-                        height="112"
-                        className={`animate-float w-20 h-20 md:w-28 md:h-28 absolute ${
-                          index === 0
-                            ? "top-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[-45%]"
-                            : index === 1
-                            ? "top-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[-50%]"
-                            : index === 2
-                            ? "bottom-[-10px] left-[-10px] transform translate-x-[-50%] translate-y-[50%]"
-                            : "bottom-[-10px] right-[-10px] transform translate-x-[50%] translate-y-[50%]"
-                        }`}
-                        style={{
-                          transform: "none",
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+    <section
+      className="relative flex items-center justify-center mt-[-100px] py-24 px-4 sm:px-6 lg:px-16 bg-opacity-100 min-h-[600px] sm:min-h-[700px] md:min-h-screen w-full bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${bgImage})` }}
+    >
+      <Container>
+        <div className="relative z-10 flex flex-col md:flex-row-reverse items-center justify-between gap-10">
+          {/* تصویر */}
+          <div className="w-full md:w-2/6 flex justify-center md:justify-end">
+            <img
+              src={bannerImage}
+              alt="ecoool motor"
+              loading="lazy"
+              className="w-64 sm:w-80 md:w-96 object-contain"
+            />
           </div>
-        </Container>
-      </section>
-    </>
+          {/* متن */}
+          <div className="w-full md:w-3/6 text-center md:text-right ">
+            <span className="font-custom md:text-right text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
+              طرح تعویض موتورکولرهای فرسوده
+            </span>
+            <h1 className="font-custom md:text-right text-2xl sm:text-4xl font-extrabold text-gray-100 mb-6">
+              طرح تعویض ایکول
+            </h1>
+            <p className="font-custom md:text-right text-gray-300 mb-8 leading-relaxed">
+              در طرح تعویض ایکول بدون نیاز به خرید کولر جدید، به راحتی می‌توانید
+              با پرداخت کمترین هزینه موتور قدیمی و پرمصرف کولر آبی را با یک
+              موتور پیشرفته و کم‌مصرف (BLDC) عوض کنید.
+            </p>
+          </div>
+          {/* دکمه‌ها + فلش */}
+         
+          <div className="w-full md:w-1/6 md:mt-[-100px] flex flex-col justify-end items-center gap-4 mt-8">
+            {/* فلش فقط در دسکتاپ */}
+            <img src={arrow} alt="arrow" className="w-16 mb-2 hidden md:block" />
+
+            <NavLink to="/calculator" className="w-full">
+              <ButtonCom className="glowing-button text-white text-xs sm:text-sm md:text-base font-bold py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                <span className="flex items-center justify-center gap-2">
+                  <FaCalculator className="text-sm sm:text-base" />
+                  محاسبه‌گر آنلاین
+                </span>
+              </ButtonCom>
+            </NavLink>
+
+            <NavLink to="/installer-panel" className="w-full">
+              <ButtonCom className="glowing-button text-white text-xs sm:text-sm md:text-base font-bold py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                <span className="flex items-center justify-center gap-2">
+                  <FaTools className="text-sm sm:text-base" />
+                  پنل نصاب
+                </span>
+              </ButtonCom>
+            </NavLink>
+
+            <NavLink to="/order-tracking" className="w-full">
+              <ButtonCom className="glowing-button text-white text-xs sm:text-sm md:text-base font-bold py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                <span className="flex items-center justify-center gap-2">
+                  <FaClipboardCheck className="text-sm sm:text-base" />
+                  ثبت / پیگیری 
+                </span>
+              </ButtonCom>
+            </NavLink>
+          </div>
+        </div>
+      </Container>
+    </section>
   );
 };
 

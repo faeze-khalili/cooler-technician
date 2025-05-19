@@ -1,5 +1,5 @@
 // src/pages/CourierLogin.jsx
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { loginCourier } from "../../redux/auth/authThunks";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -7,22 +7,21 @@ import * as Yup from "yup";
 import repairman from "../../assets/img/delivery.png";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import {Input} from "../../pages/dashboard/FormikInput";
-
-
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import RulesModal from "../../pages/rules/RulesModal";
 
 const CourierLogin = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const formikRef = useRef();
   const { status, error, user } = useSelector((state) => state.auth);
-
-
- 
+  const [showRules, setShowRules] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    console.log("User object after login:", user);
     if (status === "succeeded" && user?.token) {
       toast.success(user.message || "ورود موفق بود");
+      formikRef.current?.resetForm();
       navigate("/delivery-dashboard");
     } else if (status === "failed") {
       toast.error(error || "خطا در ورود");
@@ -44,10 +43,12 @@ const CourierLogin = () => {
   });
 
   const handleSubmit = async (values, { setSubmitting, validateForm }) => {
+    if (status === "loading") return;
+
     const errors = await validateForm();
 
     if (errors.acceptTerms) {
-      toast.error(errors.acceptTerms); 
+      toast.error(errors.acceptTerms);
       setSubmitting(false);
       return;
     }
@@ -68,33 +69,78 @@ const CourierLogin = () => {
           loading="lazy"
         />
         <Formik
+          innerRef={formikRef}
           initialValues={initialValues}
           validationSchema={validationSchema}
           onSubmit={(values, actions) => handleSubmit(values, actions)}
         >
           {({ isSubmitting }) => (
             <Form className="space-y-4">
-             <Input name="username" label="نام کاربری (تلفن همراه)" />
-             <Input name="password" label="رمز عبور" type="password" />
+              <div className="flex flex-col gap-1">
+                <label className="text-sm font-medium text-gray-700">
+                  نام کاربری (تلفن همراه)
+                </label>
+                <Field
+                  name="username"
+                  type="text"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <ErrorMessage
+                  name="username"
+                  component="div"
+                  className="text-red-600 text-sm"
+                />
+              </div>
 
-              <div className="flex items-center gap-2 mt-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-sm font-medium text-gray-700">
+                  رمز عبور
+                </label>
+                <div className="relative">
+                  <Field
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="off"
+                    className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute top-3 left-3 text-gray-500"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+                <ErrorMessage
+                  name="password"
+                  component="div"
+                  className="text-red-600 text-sm"
+                />
+              </div>
+
+              <div className="flex items-start gap-2 mt-4">
                 <Field
                   type="checkbox"
                   name="acceptTerms"
-                  className="w-4 h-4 accent-blue-600"
+                  className="mt-1 w-4 h-4 accent-blue-600"
                 />
-                <label className="text-gray-700 text-sm">
-                  با{" "}
-                  <a
-                    href="/terms-and-conditions"
-                    target="_blank"
-                    className="text-blue-600 hover:underline"
+                <div className="text-sm text-gray-600">
+                  با ورود به سامانه، شما با{" "}
+                  <button
+                    type="button"
+                    className="text-blue-600 underline hover:text-blue-800"
+                    onClick={() => setShowRules(true)}
                   >
-                    شرایط و قوانین
-                  </a>{" "}
-                  موافقم.
-                </label>
+                    قوانین و مقررات
+                  </button>{" "}
+                  موافقت می‌کنید.
+                  <RulesModal
+                    isOpen={showRules}
+                    onClose={() => setShowRules(false)}
+                  />
+                </div>
               </div>
+
               <ErrorMessage
                 name="acceptTerms"
                 component="div"

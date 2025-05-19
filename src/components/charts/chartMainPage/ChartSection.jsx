@@ -1,66 +1,42 @@
 import React from "react";
-import ChartComponent from "./ChartComponent";
-import WindLeft from "../../../assets/img/wind.webp";
 import Container from "../../container/Container";
-import Button from "../../button/ButtonCom";
+import chart from "../../../assets/img/chart.jpg"; // مسیر عکس چک شود
 
 const ChartSection = () => {
   return (
-    <div
-      className="relative flex flex-col items-center justify-center my-8"
-      data-aos="fade-up"
-    >
-      {/* ابر سمت چپ */}
-      <img
-        src={WindLeft}
-        alt="Cloud Right"
-        width={250}
-        height={150}
-        loading="lazy"
-        className="hidden absolute z-[-1] right-0 bottom-10 w-30 md:w-[300px] animate-float"
-      />
+    <section className="relative py-12 bg-gradient-to-b from-[#e9f1fc] to-[#f9fbff]">
       <Container>
-        {/* محتوای سکشن */}
-        <div className="flex flex-col gap-20 sm:flex-row-reverse items-center justify-between w-full  bg-blue-50 bg-opacity-10 backdrop-blur-md rounded-lg overflow-hidden px-6 py-8">
-          {/* بخش نمودار */}
-          <div className="w-full sm:w-1/2 flex justify-center float-left">
-            <ChartComponent />
+        <div className="flex flex-col-reverse lg:flex-row-reverse items-center justify-between gap-10 lg:gap-16 bg-white/60 backdrop-blur-md border border-blue-200 shadow-lg rounded-3xl px-6 py-10">
+          
+          {/* تصویر نمودار */}
+          <div className="w-full lg:w-1/2 flex justify-center items-center">
+            <img
+              src={chart}
+              alt="نمودار صرفه‌جویی"
+              className="w-full max-w-[420px] h-auto object-contain drop-shadow-xl"
+              loading="lazy"
+            />
           </div>
 
-          {/* توضیحات متنی */}
-          <div className="w-full sm:w-1/2 p-4 text-center sm:text-right mt-6 sm:mt-0">
-            <span className="font-custom text-secondary mb-8 border-b border-secondary border-opacity-50 inline-block">
-              با تعویض به موقع موتور کولر های خود با قبض های نجومی برق در
-              تابستان خداحافظی کنید{" "}
+          {/* متن سمت راست */}
+          <div className="w-full lg:w-1/2 text-center lg:text-right">
+            <span className="inline-block font-medium text-secondary text-sm lg:text-base mb-3 border-b border-secondary border-opacity-40 pb-1">
+              پایان قبض‌های نجومی برق!
             </span>
-            <h2 className="font-custom text-4xl sm:text-4xl font-extrabold text-blue-950 mb-10">
-              کاهش محسوس مصرف انرژی{" "}
+            <h2 className="text-2xl lg:text-4xl font-extrabold text-blue-900 mb-6 leading-tight">
+              آمار دقیق صرفه‌جویی با موتورهای کم‌مصرف
             </h2>
-            <p className="font-custom text-justify text-blue-900 mb-10">
-              با کولر کم‌مصرف ما، هزینه‌های برق شما به شدت کاهش پیدا می‌کند.
-              نمودار سمت راست، **کاهش مصرف انرژی در طول یک سال** را نشان می‌دهد.
-              <br></br>
-              با کولر کم‌مصرف ما، هزینه‌های برق شما به شدت کاهش پیدا می‌کند.
-              نمودار سمت راست، **کاهش مصرف انرژی در طول یک سال** را نشان می‌دهد.
+            <p className="text-blue-900 text-sm lg:text-base leading-relaxed mb-4">
+              با استفاده از تکنولوژی BLDC، مصرف برق کولر شما تا ۶۰٪ کاهش می‌یابد. 
+              این نمودار عملکرد بهینه موتورهای ما را در طول سال مقایسه می‌کند.
             </p>
-
-            <Button className="mt-3 px-4 py-2 text-blue-900 rounded-md shadow-md  transition text-sm sm:text-base float-left">
-              اطلاعات بیشتر
-            </Button>
+            <p className="text-blue-800 text-sm lg:text-base leading-relaxed">
+              با تعویض به موقع موتور کولر، نه‌تنها هزینه برق شما کاهش می‌یابد، بلکه عمر دستگاه نیز افزایش پیدا می‌کند.
+            </p>
           </div>
         </div>
       </Container>
-
-      {/* ابر سمت راست */}
-      <img
-        src={WindLeft}
-        alt="Cloud Right"
-        width={250}
-        height={150}
-        loading="lazy"
-        className="hidden absolute z-[-1] right-0 bottom-10 w-30 md:w-[300px] animate-float"
-      />
-    </div>
+    </section>
   );
 };
 

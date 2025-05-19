@@ -42,7 +42,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   return (
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
-        <h2 className="font-semibold text-lg mb-4">
+        <h2 className="text-blue-900 text-lg mb-4">
           آیا نیاز به توضیحات اضافی دارید؟
         </h2>
         <p className="text-sm text-gray-600 mb-4">
@@ -55,7 +55,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows="4"
-            className={`w-full p-2 border ${errors.notes ? "border-red-500" : "border-gray-300"} rounded-md`}
+            className={`w-full p-2 border ${errors.notes ? "border-red-500" : "border-primary-blue"} rounded-md`}
             placeholder="توضیحات خود را اینجا وارد کنید..."
           />
           {/* {errors.notes && (

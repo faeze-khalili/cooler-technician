@@ -88,13 +88,9 @@ const Projects = () => {
       <div className="bg-blue-50 min-h-screen flex flex-col">
         {/* ✅ بنر صفحه */}
         <PageBanner
-          title="معرفی پروژه"
-          description="پروژه‌ای برای کاهش هزینه‌ها و افزایش راندمان"
-          breadcrumbs={[
-            { id: 1, text: "خانه", icon: <AiOutlineHome /> },
-            { id: 2, text: "قوانین و مقررات", icon: <AiOutlineCloud /> },
-            { id: 3, text: "راهنمای پرداخت", icon: <AiOutlineFileText /> },
-          ]}
+          title="معرفی طرح تعویض ایکول"
+          description="«کولرت رو نو کن، بدون خرید کولر!»"
+         
         />
 
         <Container>
@@ -107,23 +103,15 @@ const Projects = () => {
                 معرفی پروژه{" "}
               </span>
               <h3 className="text-3xl font-bold text-blue-900 text-right">
-                چرا این پروژه مهم است؟
+              چرا باید طرح ایکول را انتخاب کنیم؟
+
               </h3>
               <p className="mt-4 text-gray-700 leading-relaxed text-justify">
-                این پروژه با هدف کاهش مصرف برق و آب، بهینه‌سازی هزینه‌ها و
-                افزایش بهره‌وری در خنک‌کنندگی طراحی شده است. به کمک تکنولوژی‌های
-                جدید، این پروژه می‌تواند تأثیر قابل‌توجهی در کیفیت زندگی مردم
-                داشته باشد.
+              در طرح تعویض ایکول بدون نیاز به خرید کولر جدید، به راحتی می‌توانید با پرداخت کمترین هزینه موتور قدیمی و پرمصرف کولر آبی را با یک موتور پیشرفته و کم‌مصرف (BLDC) عوض کنید. برای این کار روی «ثبت درخواست تعویض» کلیک کنید. فرآیند ثبت درخواست و خرید الکتروموتور تماماً از طریق همین سایت صورت خواهد گرفت. پس از دریافت الکتروموتور جدید نصاب‌های ما بین 7 تا 10 روز کاری در محل مورد نظر شما و با اعلام قبلی از طریق پیامک حضور یافته و در کمتر از 2 ساعت، موتور کولر را تعویض خواهند کرد. 
+
               </p>
-              <p className="mt-4 text-gray-700 leading-relaxed text-justify">
-                این پروژه با هدف کاهش مصرف برق و آب، بهینه‌سازی هزینه‌ها و
-                افزایش بهره‌وری در خنک‌کنندگی طراحی شده است. به کمک تکنولوژی‌های
-                جدید، این پروژه می‌تواند تأثیر قابل‌توجهی در کیفیت زندگی مردم
-                داشته باشد.
-              </p>
-              <Button className="mt-6 px-6 py-3 transition-all rounded-lg shadow-lg font-semibold">
-                اطلاعات بیشتر
-              </Button>
+             
+             
             </div>
 
             <div
@@ -189,16 +177,7 @@ const Projects = () => {
         </Container>
 
         {/* ✅ بخش آمار و ارقام */}
-        <Container>
-          {/* <ProjectList /> */}
-          <div
-            className="mx-auto bg-opacity-20"
-            data-aos="fade-up" // انیمیشن AOS
-          >
-            <FAQSection faqs={faqsData} />
-          </div>
-        </Container>
-
+      
         <Footer />
         <BackToTopButton />
       </div>

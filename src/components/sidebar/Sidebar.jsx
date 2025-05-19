@@ -70,7 +70,7 @@ const Sidebar = ({}) => {
       items: [
         {
           id: "all-orders",
-          text: "همه سفارشات",
+          text: "سفارشات فعال",
           icon: "orderedlist",
           path: "/dashboard/orders",
         },

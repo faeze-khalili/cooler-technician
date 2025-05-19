@@ -6,8 +6,8 @@ import Footer from "../../components/footer/Footer.jsx";
 import Container from "../../components/container/Container.jsx";
 import PaymentSummary from "../../components/payment/PaymentSummary.jsx";
 import BackToTopButton  from "../../components/button/BackToTopButton"
-import Payment3D from "../../assets/img/banner123.webp";
-import Installment3D from "../../assets/img/2.png";
+import Payment3D from "../../assets/img/payment1.webp";
+import Installment3D from "../../assets/img/payment2.webp";
 
 import {
   AiOutlineHome,
@@ -52,7 +52,7 @@ const PaymentGuide = () => {
             data-aos="fade-up" // انیمیشن AOS
           >
             {/* تصویر */}
-            <div className="w-full max-w-md max-h-md md:w-1/2 flex justify-center rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2">
+            <div className="w-full max-w-md max-h-md md:w-1/2 flex justify-center rounded-full shadow-lg border-2">
               <img
                 src={Payment3D}
                 alt="پرداخت نقدی"
@@ -97,7 +97,7 @@ const PaymentGuide = () => {
             </div>
 
             {/* تصویر */}
-            <div className="w-full max-w-md max-h-md md:w-1/2 flex justify-center rounded-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2">
+            <div className="w-full max-w-md max-h-md md:w-1/2 flex justify-center rounded-full shadow-lg border-2">
               <img
                 src={Installment3D}
                 alt="پرداخت اقساطی"

@@ -21,31 +21,33 @@ const InfoBox = ({ icon, title, value }) => (
 );
 
 const OrderSummaryBanner = ({ orderInfo, user }) => {
-
   return (
     <div className="bg-white text-blue-900 rounded-2xl shadow-xl p-6 mb-8">
-      <h2 className="text-2xl font-bold mb-6 text-center">✨ خلاصه سفارش شما</h2>
+      <h2 className="text-2xl font-bold mb-6 text-center">
+        ✨ خلاصه سفارش شما
+      </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <InfoBox
           icon={<FaBarcode />}
           title="کد تحویل"
-          value={orderInfo}
+          value={orderInfo?.DeliveryCode}
         />
         <InfoBox
           icon={<FaCheckDouble />}
           title="کد تأیید نصب"
-          value={orderInfo}
+          value={orderInfo?.InstallationCode}
         />
         <InfoBox
           icon={<BiTimeFive />}
           title="زمان مراجعه نصاب"
-          value={orderInfo}
+          value={orderInfo?.VisitTime}
         />
         <InfoBox
           icon={<MdDeliveryDining />}
           title="زمان تحویل"
-          value={orderInfo}
+          value={orderInfo?.DeliveryTime}
         />
+
         <InfoBox
           icon={<FaUserAlt />}
           title="نام کاربر"

@@ -1,29 +1,44 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import OTPVerify from './OTPVerify';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Correctly create the mock store with thunk middleware
+// 🔧 MOCKS
+import * as authThunks from '../../redux/auth/authThunks'; // مسیر صحیح به فایل loginTechnician
+import * as api from '../../services/Api';
+import { toast } from 'react-toastify';
+
+vi.mock('react-toastify', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn()
+  }
+}));
+
 const middlewares = [thunk];
 const mockStore = configureMockStore(middlewares);
 
 describe('OTPVerify Component with Vitest', () => {
   let store;
+  const phone = '09123456789';
+  const onSuccess = vi.fn();
 
   beforeEach(() => {
-    store = mockStore({ /* initial state if needed */ });
+    store = mockStore({});
     vi.restoreAllMocks();
   });
 
   it('renders input fields and a submit button', () => {
     render(
       <Provider store={store}>
-        <OTPVerify />
+        <OTPVerify phone={phone} onSuccess={onSuccess} />
       </Provider>
     );
-    expect(screen.getByRole('button')).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /تأیید و ورود/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('textbox').length).toBeGreaterThan(0);
   });
 
   it('submits correct OTP and calls onSuccess', async () => {
@@ -37,7 +52,7 @@ describe('OTPVerify Component with Vitest', () => {
 
     const inputs = screen.getAllByRole('textbox');
     inputs.forEach((input, index) => {
-      fireEvent.change(input, { target: { value: String(index + 1) } });
+      fireEvent.change(input, { target: { value: String(index + 1) } }); // e.g. 1,2,3,4,5
     });
 
     fireEvent.click(screen.getByRole('button', { name: /تأیید و ورود/i }));
@@ -82,7 +97,7 @@ describe('OTPVerify Component with Vitest', () => {
       </Provider>
     );
 
-    vi.advanceTimersByTime(180000);
+    vi.advanceTimersByTime(180000); // 3 دقیقه
 
     const resendButton = await screen.findByRole('button', { name: /ارسال مجدد کد/i });
     fireEvent.click(resendButton);

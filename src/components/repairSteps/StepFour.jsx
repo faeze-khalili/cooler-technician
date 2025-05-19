@@ -113,13 +113,13 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
             {availableCoolers.map((cooler) => (
               <div
                 key={cooler.Id}
-                className="border rounded-lg p-4 mb-3 shadow-sm bg-gray-50"
+                className="border rounded-lg p-4 mb-3 shadow-sm bg-blue-50"
               >
                 <div className="flex justify-between items-center">
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                       <FaCheckCircle className="text-primary-blue" />
-                      <span className="font-semibold text-lg">
+                      <span className="text-sm sm:text-base lg:text-lg text-primary-blue">
                         {cooler.Title} - {cooler.Brand} - {cooler.ManufactureYear}
                       </span>
                     </div>

@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    font-size: clamp(14px, 2vw, 18px);
+  }
+}
+
 
 
 /* @font-face {
@@ -189,7 +195,7 @@ h3::before{
   border: none;
   border-radius: 10px;
   color: white;
-  background-color: #0a192f;
+  background-color: #1e3a8a;
   cursor: pointer;
   overflow: visible; 
   font-weight: bold;
@@ -202,7 +208,9 @@ h3::before{
   left: -4px;
   width: calc(100% + 8px);
   height: calc(100% + 8px);
-  background: linear-gradient(45deg, #094b68, #399fd9, #ffffff, #399fd9, #00ffd5, #399fd9, #111, #399fd9, #094b68);
+  background: linear-gradient(45deg, #094b68, #399fd9, #00A491
+, #399fd9, #00A491
+  , #399fd9, #111, #399fd9, #094b68);
   background-size: 400%;
   z-index: -2;
   filter: blur(6px);
@@ -218,7 +226,9 @@ h3::before{
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, rgb(4, 78, 119) 0%, rgb(57, 159, 217) 100%);
+  background: linear-gradient(90deg, RGB(22 98 163)
+  0%, RGB(22 98 163)
+  100%);
   z-index: -1;
   border-radius: 10px;
   transition: background 0.3s ease;
@@ -232,5 +242,18 @@ h3::before{
   0% { background-position: 0 0; }
   50% { background-position: 200% 0; }
   100% { background-position: 0 0; }
+}
+
+.swiper-button-next,
+.swiper-button-prev {
+  color: #1662a3; 
+  padding: 10px;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+}
+
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+  background-color: #1662a3;
 }
 

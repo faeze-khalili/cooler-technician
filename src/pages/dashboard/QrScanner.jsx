@@ -6,16 +6,13 @@ const QrScanner = ({ onScanSuccess, onScanError }) => {
 
   useEffect(() => {
     let isMounted = true;
+    const containerId = "qr-reader";
 
     const waitForContainerReady = () => {
       return new Promise((resolve) => {
         const interval = setInterval(() => {
-          const container = document.getElementById("qr-reader");
-          if (
-            container &&
-            container.offsetWidth > 0 &&
-            container.offsetHeight > 0
-          ) {
+          const container = document.getElementById(containerId);
+          if (container && container.offsetWidth > 0 && container.offsetHeight > 0) {
             clearInterval(interval);
             resolve();
           }
@@ -29,15 +26,20 @@ const QrScanner = ({ onScanSuccess, onScanError }) => {
 
         if (!isMounted) return;
 
-        scanner.current = new Html5Qrcode("qr-reader");
+        scanner.current = new Html5Qrcode(containerId);
         const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
         await scanner.current.start(
           { facingMode: "environment" },
           config,
-          (decodedText) => {
+          async (decodedText) => {
             onScanSuccess(decodedText);
-            scanner.current.stop().then(() => scanner.current.clear());
+            try {
+              await scanner.current.stop();
+              await scanner.current.clear();
+            } catch (cleanupError) {
+              console.warn("❗ Error while stopping scanner after success:", cleanupError);
+            }
           },
           (err) => {
             if (onScanError) onScanError(err);
@@ -54,9 +56,12 @@ const QrScanner = ({ onScanSuccess, onScanError }) => {
     return () => {
       isMounted = false;
       if (scanner.current) {
-        scanner.current.stop().then(() => {
-          scanner.current.clear();
-        });
+        scanner.current
+          .stop()
+          .then(() => scanner.current.clear())
+          .catch((err) => {
+            console.warn("⚠️ Error cleaning up scanner on unmount:", err);
+          });
       }
     };
   }, [onScanSuccess, onScanError]);

@@ -275,7 +275,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
                   }
                   className="h-10 !mb-2 !pb-0"
                   error={errors.address?.message}
-                  touched={touchedFields.address}
+                  // touched={touchedFields.address}
                 />
               )}
             />

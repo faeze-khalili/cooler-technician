@@ -71,20 +71,20 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
       className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen"
     >
       <div className="flex-grow overflow-y-auto">
-        <h2 className="font-semibold text-lg mb-4">
+        <h2 className="text-sm sm:text-base lg:text-lg text-blue-900 mb-4">
           خدمات اضافی برای کولرهای انتخاب‌شده
         </h2>
 
         {formData.coolerSelection.map((cooler) => (
-          <div key={cooler.Id} className="mb-4 border p-3 rounded">
-            <p className="font-medium text-sm text-blue-600 mb-2">
-              خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Model})
+          <div key={cooler.Id} className="mb-4 border p-3 rounded bg-blue-50">
+            <p className="text-sm  text-primary-blue mb-2">
+              خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Title})
             </p>
 
             {coolerServices[cooler.Id]?.map((service) => (
               <label
                 key={service.ServiceId}
-                className="flex items-center gap-2 mb-1 text-sm"
+                className="flex items-center gap-2 mb-1 text-sm text-gray-600"
               >
                 <span
                   className="flex items-center cursor-pointer"

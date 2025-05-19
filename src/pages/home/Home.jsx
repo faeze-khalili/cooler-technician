@@ -8,7 +8,7 @@ import IconFeature from "../../components/IconFeature/IconFeature";
 import PromoBanner from "../../components/banner/PromoBanner";
 import CallBanner from "../../components/banner/CallBanner";
 import CircleProgressSection from "../../components/circleProgressSection/CircleProgressSection";
-// import FAQSection from "../../components/FAQSection/FAQSection";
+import FAQSection from "../../components/FAQSection/FAQSection";
 import repairman from "../../assets/img/reprep.webp";
 import FeaturesSection1 from "../../components/features1/FeaturesSection1";
 import BackToTopButton from "../../components/button/BackToTopButton";
@@ -53,24 +53,24 @@ function Home() {
       <div className="bg-blue-50">
         <Navbar />
         <Banner />
+        <StepsTimeline />
 
-        <IconFeature />
+        {/* <IconFeature /> */}
         <CoolerComparisonBanner />
         <FeaturesSection1 />
-        {/* <StepsTimeline /> */}
         <CircleProgressSection />
         <CallBanner />
 
         <ChartSection />
-        <PromoBanner
+        {/* <PromoBanner
           title={promoData.title}
           description={promoData.description}
           features={promoData.features}
           image={promoData.image}
           phone={promoData.phone}
-        />
-        <Features />
-        {/* <FAQSection faqs={faqsData} /> */}
+        /> */}
+        {/* <Features /> */}
+         <FAQSection faqs={faqsData} /> 
 
         <Footer />
         <BackToTopButton />

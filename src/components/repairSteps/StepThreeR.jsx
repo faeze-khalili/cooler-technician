@@ -47,7 +47,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
     formState: { errors, touchedFields },
   } = useForm({
     resolver: yupResolver(schema),
-    mode: "onChange",
+    mode: "onBlur",
     defaultValues: {
       address: formData.address || "",
       plateNumber: formData.plateNumber || "",
@@ -263,25 +263,27 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
             <Controller
               control={control}
               name="address"
-              render={({ field }) => (
-                <InputComponent
-                  isTextarea
-                  {...field}
-                  label="آدرس:"
-                  value={
-                    loading
-                      ? "در حال دریافت آدرس..."
-                      : field.value || "آدرس یافت نشد"
-                  }
-                  className="h-10 !mb-2 !pb-0"
-                  error={errors.address?.message}
-                  touched={touchedFields.address}
-                />
-              )}
+              render={({ field }) => {
+                const realValue = field.value ?? "";
+                const displayValue = loading
+                  ? "در حال دریافت آدرس..."
+                  : realValue;
+
+                return (
+                  <InputComponent
+                    isTextarea
+                    {...field}
+                    label="آدرس:"
+                    value={displayValue}
+                    error={errors.address?.message}
+                    // touched={touchedFields.address}
+                  />
+                );
+              }}
             />
           </div>
 
-          <div className="flex gap-2 lg:mt-[-40px] mb-4">
+          <div className="flex gap-2 mt-[-40px] mb-4">
             <div className="w-full">
               <Controller
                 control={control}

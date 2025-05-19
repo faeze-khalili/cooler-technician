@@ -41,11 +41,15 @@ const HeaderUser = () => {
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [navigate]);
 
- const handleLogout = async () => {
-     dispatch(logout());  // بدون پارامتر
-     await dispatch(getGuestToken()); // گرفتن توکن مهمان
-     navigate("/loginU"); // هدایت به لاگین
-   };
+  const handleLogout = async () => {
+    try {
+      navigate("/loginU");
+      await dispatch(logout());
+      await dispatch(getGuestToken());
+    } catch (error) {
+      console.error("❌ خطا در خروج:", error);
+    }
+  };
 
   return (
     <>

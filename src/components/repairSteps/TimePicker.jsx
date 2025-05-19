@@ -59,8 +59,12 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
   return (
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
-        <h2 className="text-lg font-bold mb-4 text-center">
-لطفا بازه زمانی مورد نظر خود جهت حضور نصاب را انتخاب نمایید.         </h2>
+        <h2 className="text-sm sm:text-base lg:text-lg text-primary-blue mb-4 text-right">
+          لطفا بازه زمانی مورد نظر خود جهت حضور نصاب را انتخاب نمایید.{" "}
+        </h2>
+        <p className="text-sm text-gray-600 mb-4">
+         (روز نصب متعاقبا اعلام خواهد شد) 
+        </p>
 
         {loading ? (
           <p className="text-center text-blue-500">
@@ -132,4 +136,3 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
 };
 
 export default TimePicker;
-

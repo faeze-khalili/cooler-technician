@@ -7,20 +7,20 @@ import CircularProgress from "./CircularProgress";
 
 // داده‌های پراگرس بارها
 const topItems = [
-  { title: "افزایش خنک‌کنندگی", range: 100, percentage: 90, unit: "%" },
-  { title: "میانگین صرفه‌جویی انرژی", range: 100, percentage: 85, unit: "%" },
+  { title: "میزان کاهش صدا", range: 100, percentage: 70, unit: "%" },
+  { title: "میانگین صرفه‌جویی انرژی", range: 100, percentage: 50, unit: "%" },
 ];
 
 const bottomItems = [
-  { title: "تعداد نصابان", range: 500, percentage: 400, unit: "" },
-  { title: "موتور کولرهای تعویض‌شده", range: 5000, percentage: 4200, unit: "" },
+  { title: "زمان تقریبی نصب", range: 24, percentage: 2, unit: "ساعت" },
+  { title: "تعداد قطعات", range: 5000, percentage: 2000, unit: "" },
 ];
 
 const features = [
-  "افزایش میزان خنک‌کنندگی کولر",
-  "کاهش محسوس مصرف انرژی",
-  "کاهش مصرف آب",
-  "کاهش هزینه‌های تعمیر",
+  "کاهش بیش از ۷۰٪ آلودگی صوتی کولر",
+  " تا ۵۰٪ کاهش مصرف برق",
+  "نصب در کمتر از ۲ ساعت",
+  "۳۰٪ قطعات کمتر نسبت به موتورهای سنتی",
 ];
 
 const CircleProgressSection = () => {
@@ -47,7 +47,7 @@ const CircleProgressSection = () => {
   }, []);
 
   return (
-    <section id="progress-section" className="relative py-16 text-blue-900">
+    <section id="progress-section" className="relative max-w-7xl mx-auto mt-6 text-blue-900">
       {/* ✅ تصویر ابر چپ */}
       {/* <img
         src={WindLeft}
@@ -60,7 +60,7 @@ const CircleProgressSection = () => {
 
       <Container>
         <div
-          className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white/10 backdrop-blur-lg rounded-lg p-8 shadow-lg"
+          className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center  backdrop-blur-lg rounded-lg p-8"
           data-aos="fade-up"
         >
           {/* ✅ ستون متن توضیحات */}
@@ -88,9 +88,9 @@ const CircleProgressSection = () => {
               ))}
             </div>
 
-            <Button className="mt-3 px-5 py-2 text-blue-900 bg-white rounded-md shadow-md transition hover:bg-gray-200">
+            {/* <Button className="mt-3 px-5 py-2 text-blue-900 bg-white rounded-md shadow-md transition hover:bg-gray-200">
               اطلاعات بیشتر
-            </Button>
+            </Button> */}
           </div>
 
           {/* ✅ ستون پراگرس بارها */}

@@ -22,7 +22,7 @@ const IconFeature = () => {
   return (
     <Container>
       <div
-        className="hidden md:block w-full max-w-4xl mt-[-100px] mx-auto py-4 px-4 bg-blue-50 shadow-md rounded-xl border border-gray-200 relative"
+        className="hidden md:block w-full max-w-6xl mt-[-100px] mx-auto py-4 px-8 bg-blue-50 rounded-xl relative"
         data-aos="fade-up"
       >
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

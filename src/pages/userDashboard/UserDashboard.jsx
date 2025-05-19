@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useDashboard } from "../../hooks/useDashboard";
+
 import OrderDetails from "../../components/customer/OrderDetails";
 import OrderProgress from "../../components/customer/OrderProgress";
 import OrdersAccordion from "../../components/customer/OrdersAccordion";
@@ -9,11 +10,12 @@ import OrderSummaryBanner from "../../components/customer/OrderSummaryBanner";
 import TechnicianInfo from "../../components/customer/TechnesianInfo";
 import UserInfo from "../../components/customer/UserInfo";
 import SupportButton from "../../components/customer/SupportButton";
+
 import { FaClipboardList } from "react-icons/fa";
-import { Link } from "react-router-dom";
 
 const UserDashboard = () => {
   const { user } = useSelector((state) => state.auth);
+
   const {
     orders,
     currentOrder,
@@ -33,17 +35,21 @@ const UserDashboard = () => {
     await loadOrderDetail(orderId);
     setActiveOrderId(orderId);
   };
-  console.log("currentOrder", currentOrder);
-  console.log("orders", orders);
-  console.log("user", user);
+
+  const orderInfo = currentOrder || {};
 
   return (
     <div className="bg-gradient-to-r from-blue-50 to-blue-100 min-h-screen py-4">
       <HeaderUser />
+
       <div className="p-2 lg:p-6 max-w-5xl mx-auto space-y-6">
-        
         <OrderSummaryBanner
-          orderInfo={currentOrder}
+          orderInfo={{
+            DeliveryCode: orderInfo?.DeliveryCode,
+            InstallationCode: orderInfo?.InstallationCode,
+            VisitTime: orderInfo?.VisitTime,
+            DeliveryTime: orderInfo?.DeliveryTime,
+          }}
           title="داشبورد"
           description="مدیریت و پیگیری سفارشات"
           icon={<FaClipboardList />}
@@ -65,22 +71,39 @@ const UserDashboard = () => {
             پیگیری سفارشات
           </h2>
 
-          {orders.length ? (
+          {Array.isArray(orders) && orders.length > 0 ? (
             <OrdersAccordion
-              orders={orders}
-              onSelect={handleSelectOrder}
-              selectedId={activeOrderId}
-            />
+            orders={orders}
+            onSelect={handleSelectOrder}
+            selectedId={activeOrderId}
+            user={user}
+            currentOrder={currentOrder}
+          />
+          
           ) : (
-            <p className="text-center text-gray-600">هیچ سفارشی وجود ندارد.</p>
+            <p className="text-center text-gray-600">
+              هیچ سفارشی وجود ندارد.
+            </p>
           )}
 
           {currentOrder && (
             <div className="mt-6">
-              {/* <OrderProgress currentStep={currentOrder.Status} /> */}
+              {typeof currentOrder?.Status === "number" && (
+                <OrderProgress currentStep={currentOrder.Status} />
+              )}
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-4">
                 <OrderDetails data={currentOrder} />
-                <TechnicianInfo />
+
+                {currentOrder?.AssignedTechnician ? (
+                  <TechnicianInfo
+                    technician={currentOrder.AssignedTechnician}
+                  />
+                ) : (
+                  <p className="text-sm text-center text-gray-500">
+                    نصاب هنوز تعیین نشده است.
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -90,10 +113,13 @@ const UserDashboard = () => {
           <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">
             اطلاعات پروفایل کاربری
           </h2>
+
           <UserInfo user={user} />
+
           {user?.phone && (
             <p className="text-center text-blue-800 mt-4">
-              شماره تماس: <span className="font-semibold">{user.phone}</span>
+              شماره تماس:{" "}
+              <span className="font-semibold">{user.phone}</span>
             </p>
           )}
         </section>

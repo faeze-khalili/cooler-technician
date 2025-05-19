@@ -11,12 +11,14 @@ import { Link as ScrollLink } from "react-scroll";
 import logo from "../../assets/img/farsi.svg";
 import Container from "../container/Container";
 import { logout } from "../../redux/auth/authSlice";
+import {useNavigate } from "react-router-dom";
 
 const HeaderUser = () => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const navigate = useNavigate(); 
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -32,9 +34,14 @@ const HeaderUser = () => {
     };
   }, []);
 
-  const handleLogout = () => {
-    dispatch(logout());
-    window.location.href = "/loginD";
+  const handleLogout = async () => {
+    try {
+      navigate("/loginD");
+      await dispatch(logout());
+      await dispatch(getGuestToken());
+    } catch (error) {
+      console.error("❌ خطا در خروج:", error);
+    }
   };
 
   return (

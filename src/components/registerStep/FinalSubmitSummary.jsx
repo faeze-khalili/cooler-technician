@@ -5,6 +5,7 @@ import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
+import RulesModal from "../../pages/rules/RulesModal";
 
 const FinalSubmitSummary = ({ onNext, onPrevious }) => {
   const { formData = {}, updateFormData } = useFormContext();
@@ -14,7 +15,8 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
   const [message, setMessage] = useState(null);
   const [resendCooldown, setResendCooldown] = useState(30);
   const [canResend, setCanResend] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false); // ✅ وضعیت پاپ‌آپ
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   useEffect(() => {
     console.log("📌 اطلاعات ذخیره شده در فرم کانتکست:", formData);
@@ -110,22 +112,30 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
         {message && <p className="text-green-500 mt-2">{message}</p>}
         {error && <p className="text-red-500 mt-2">{error}</p>}
 
-        <div className="mt-4">
-          <label className="flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={accepted}
-              onChange={(e) => setAccepted(e.target.checked)}
-              className="mr-2"
-            />
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={() => setAccepted(!accepted)}
+            className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
+          />
+          <div className="text-center text-sm text-gray-600">
             <p>
               با ثبت‌نام، شما با{" "}
-              <Link to="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+              <button
+                className="text-blue-600 underline hover:text-blue-800"
+                onClick={() => setShowRules(true)}
+              >
                 قوانین و مقررات
-              </Link>{" "}
+              </button>{" "}
               موافقت می‌کنید.
             </p>
-          </label>
+
+            <RulesModal
+              isOpen={showRules}
+              onClose={() => setShowRules(false)}
+            />
+          </div>
         </div>
       </div>
 

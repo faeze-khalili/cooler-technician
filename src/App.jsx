@@ -22,6 +22,10 @@ import "./App.css";
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/home/Home"));
+const ContactUs = lazy(() => import("./pages/contact/ContactUs.jsx"));
+const AboutUs = lazy(() => import("./pages/about/AboutUs.jsx"));
+const FAQSection = lazy(()=> import("./pages/FAQ/FAQSection.jsx"));
+const TechnologyIntro = lazy(() => import("./pages/technology/TechnologyIntro.jsx"));
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
 const LoginU = lazy(() => import("./components/authUser/LoginU"));
@@ -88,6 +92,10 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/repair" element={<RepairForm />} />
             <Route path="/verify-otp" element={<OTPVerify />} />
+            <Route path="/contact" element={<ContactUs />} />
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/faq" element={<FAQSection />} />
+            <Route path="/technology" element={<TechnologyIntro />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/paymentguide" element={<PaymentGuide />} />

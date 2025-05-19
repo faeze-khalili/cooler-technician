@@ -1,0 +1,58 @@
+import React from "react";
+import { FaBolt, FaVolumeDown, FaClock } from "react-icons/fa";
+import EcoolAdvantages from "./EcoolAdvantages";
+import MotorComparison from "./MotorComparison";
+import ElectricityComparisonChart from "./ElectricityComparisonChart";
+import SavingStats from "./SavingStats";
+import { Bar } from "react-chartjs-2";
+import "chart.js/auto";
+import PageBanner from "../../components/banner/PageBanner";
+import Header from "../../components/navbar/Navbar";
+import Footer from "../../components/footer/Footer";
+import Container from "../../components/container/Container";
+
+const TechnologyIntro = () => {
+  const chartData = {
+    labels: ["مصرف انرژی", "صدای تولیدی", "عمر مفید"],
+    datasets: [
+      {
+        label: "موتورهای سنتی",
+        data: [100, 80, 60],
+        backgroundColor: "rgba(255, 99, 132, 0.5)",
+      },
+      {
+        label: "موتورهای BLDC",
+        data: [40, 20, 90],
+        backgroundColor: "rgba(54, 162, 235, 0.5)",
+      },
+    ],
+  };
+
+  return (
+    <>
+      <Header />
+      <div className="bg-blue-50 min-h-screen">
+        <PageBanner
+          title="آشنایی با فناوری‌ جدید الکتروموتور کولر آبی"
+          description="اولین سازنده کولر آبی ایران، ماندگارترین نام در صنعت لوازم خانگی"
+        />
+
+        <Container>
+          <section className="py-12 px-4 md:px-16">
+            <div className="max-w-7xl mx-auto">
+              {/* معرفی فناوری */}
+              <MotorComparison />
+
+              <EcoolAdvantages />
+              <ElectricityComparisonChart />
+              {/* <SavingStats /> */}
+            </div>
+          </section>
+        </Container>
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+export default TechnologyIntro;

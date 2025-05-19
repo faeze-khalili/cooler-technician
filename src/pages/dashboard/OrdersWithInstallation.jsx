@@ -11,7 +11,8 @@ import { FaUser, FaMapMarkerAlt, FaCalendarAlt } from "react-icons/fa";
 const OrdersWithInstallation = () => {
   const token = localStorage.getItem("accessToken");
   const dispatch = useDispatch();
-  const { orders } = useSelector((state) => state.orders);
+  const orders = useSelector((state) => state.orders.orders || []);
+
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   useEffect(() => {

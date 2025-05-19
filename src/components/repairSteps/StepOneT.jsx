@@ -105,6 +105,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
 
     setLoading(true);
+    setOtpSent(true);
     try {
       const res = await sendOtp(phone);
       toast.success(res?.data?.Message || "✅ کد با موفقیت ارسال شد");
@@ -112,7 +113,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("phone", phone);
       updateFormData("fullName", fullName);
 
-      setOtpSent(true);
+      
       setOtp(["", "", "", "", ""]);
       setTimer(180);
       setAttempts(0);
@@ -124,6 +125,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setTimeout(() => inputsRef.current[0]?.focus(), 100);
     } catch {
       toast.error("❌ خطا در ارسال OTP");
+      
     } finally {
       setLoading(false);
     }

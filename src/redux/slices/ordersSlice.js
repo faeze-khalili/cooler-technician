@@ -25,7 +25,22 @@ export const fetchOrders = createAsyncThunk(
   "orders/fetchOrders",
   async (token, { rejectWithValue }) => {
     try {
-      const response = await Api.get(`${API_BASE_URL}/Technician/service-requests`, {
+      const response = await Api.get(`${API_BASE_URL}/Technician/service-requests?status=active` , {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      // toast.success("لیست سفارشات با موفقیت دریافت شد.");
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.Message || "خطا در دریافت سفارشات");
+      return rejectWithValue(error.response?.data || error.Message);
+    }
+  }
+);
+export const fetchOrdersCompleted = createAsyncThunk(
+  "orders/fetchOrdersCompleted",
+  async (token, { rejectWithValue }) => {
+    try {
+      const response = await Api.get(`${API_BASE_URL}/Technician/service-requests?status=completed` , {
         headers: { Authorization: `Bearer ${token}` },
       });
       // toast.success("لیست سفارشات با موفقیت دریافت شد.");
@@ -180,6 +195,13 @@ const ordersSlice = createSlice({
         state.loading = false;
       })
       .addCase(fetchOrders.rejected, setError)
+
+      .addCase(fetchOrdersCompleted.pending, setLoading)
+      .addCase(fetchOrdersCompleted.fulfilled, (state, action) => {
+        state.orders = action.payload;
+        state.loading = false;
+      })
+      .addCase(fetchOrdersCompleted.rejected, setError)
   
       .addCase(fetchOrderDetail.pending, setLoading)
       .addCase(fetchOrderDetail.fulfilled, (state, action) => {

@@ -1,118 +1,143 @@
-import React from "react";
-import {
-  HiOutlineUser,
-  HiOutlineClipboardList,
-  HiOutlineAdjustments,
-  HiOutlineShoppingCart,
-} from "react-icons/hi";
+import React, { useRef } from "react";
+import Container from "../container/Container";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+import icon1 from "../../assets/icons/3.svg";
+import icon2 from "../../assets/icons/4.svg";
+import icon3 from "../../assets/icons/5.svg";
+import icon4 from "../../assets/icons/6.svg";
+import icon5 from "../../assets/icons/1.svg";
+import faqImage from "../../assets/img/timeline.webp";
 
-// آرایه مراحل
 const steps = [
   {
-    title: "راهنما",
-    icon: <HiOutlineClipboardList size={28} />,
+    title: "صرفه‌جویی در مصرف برق و آب",
+    icon: icon1,
     description:
-      "کاهش پسماندهای خانگی و جلوگیری از آلودگی خاک و آب با خرید و فروش مواد بازیافتی.",
-    mt: "mt-0",
+      "با استفاده از موتورهای BLDC مصرف برق و آب کولر شما تا 60٪ کاهش پیدا می‌کند.",
   },
   {
-    title: "کاربری",
-    icon: <HiOutlineUser size={28} />,
+    title: "تنظیم دمای هوشمند",
+    icon: icon5,
     description:
-      "با انتخاب نوع کاربری مناسب، فرآیند ثبت‌نام و استفاده از سامانه راحت‌تر می‌شود.",
-    mt: "mt-4 md:mt-0",
+      "موتورهای جدید قابلیت تنظیم دقیق سرعت و دمای خروجی بر اساس محیط را دارند.",
   },
   {
-    title: "ثبت نام",
-    icon: <HiOutlineAdjustments size={28} />,
+    title: "تعویض موتور بدون نیاز به خرید کولر جدید",
+    icon: icon4,
     description:
-      "فرآیند ثبت‌نام سریع و آسان برای شروع همکاری در پلتفرم سبزماند.",
-    mt: "mt-4 md:mt-0",
+      "با حفظ بدنه‌ی فعلی کولر، تنها موتور را تعویض کرده و عملکرد آن را ارتقاء دهید.",
   },
   {
-    title: "خرید و فروش",
-    icon: <HiOutlineShoppingCart size={28} />,
+    title: "انجام خدمات در محل",
+    icon: icon2,
     description:
-      "آغاز خرید و فروش هوشمندانه مواد بازیافتی با سودآوری و کمک به محیط زیست.",
-    mt: "mt-4 md:mt-0",
+      "نصاب‌های حرفه‌ای در زمان مقرر به محل شما مراجعه کرده و خدمات را کامل انجام می‌دهند.",
+  },
+  {
+    title: "۲ سال گارانتی و ۱۰ سال خدمات پس از فروش",
+    icon: icon3,
+    description:
+      "خدمات ما شامل گارانتی معتبر و خدمات پشتیبانی بلندمدت است.",
   },
 ];
 
-// کامپوننت نشانگر اشکی
-const Marker = ({ icon, title }) => {
-  return (
-    <div className="relative w-20 h-28 flex flex-col items-center transition-all duration-300 hover:scale-105">
-      {/* شکل اشکی با گرادیان */}
-      <svg
-        width="120"
-        height="140"
-        viewBox="0 0 64 80"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="drop-shadow-xl"
-      >
-        <path
-          d="M32 0C14.3 0 0 14.3 0 32C0 51.4 32 80 32 80C32 80 64 51.4 64 32C64 14.3 49.7 0 32 0Z"
-          fill="#1662A3" // هر رنگ دلخواه
-        />
-      </svg>
-
-      {/* دایره سفید با آیکن */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white rounded-full p-8 w-14 h-14 flex flex-col items-center justify-center shadow-lg">
-        <div className="text-[#00a491]">{icon}</div>
-        <span className="text-[10px] text-[#00a491] font-semibold mt-1 whitespace-nowrap">
-          {title}
-        </span>
-      </div>
-    </div>
-  );
-};
+const Marker = ({ icon }) => (
+  <div className="w-20 h-20 z-10 rounded-full bg-white/60 border border-white shadow-xl flex items-center justify-center text-primary transition-transform hover:scale-105 duration-300">
+    <img src={icon} alt="آیکون مرحله" className="w-14 h-14" />
+  </div>
+);
 
 const StepsTimeline = () => {
+  const prevRef = useRef(null);
+  const nextRef = useRef(null);
+
   return (
-    <section className="relative py-20 px-4 overflow-hidden" dir="rtl">
-      <div className="absolute top-0 left-0 w-full h-64 bg-[url('/wave-top.svg')] bg-no-repeat bg-cover" />
+    <section className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto md:mt-[-100px]">
+      <Container>
+        {/* تیتر */}
+        <div className="relative flex items-center my-5">
+          <h3 className="relative text-lg lg:text-2xl px-8 py-4 bg-white shadow-lg font-bold text-blue-900 text-right rounded-lg">
+            مزایای تعویض موتور کولرهای شما
+          </h3>
+          <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+        </div>
 
-      {/* پس‌زمینه گرادیان ملایم */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#e6faf5] to-white -z-10" />
+        {/* محتوا */}
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-2 items-end">
+          {/* اسلایدر مراحل */}
+          <div className="relative w-full">
+            <Swiper
+              modules={[Autoplay, Navigation]}
+              spaceBetween={30}
+              slidesPerView={1}
+              navigation={{
+                prevEl: prevRef.current,
+                nextEl: nextRef.current,
+              }}
+              onInit={(swiper) => {
+                swiper.params.navigation.prevEl = prevRef.current;
+                swiper.params.navigation.nextEl = nextRef.current;
+                swiper.navigation.init();
+                swiper.navigation.update();
+              }}
+              pagination={{ clickable: true }}
+              autoplay={{ delay: 4000 }}
+              breakpoints={{
+                640: { slidesPerView: 5 },
+                768: { slidesPerView: 5 },
+                1024: { slidesPerView: 5 },
+              }}
+              dir="rtl"
+            >
+              {steps.map((step, index) => (
+                <SwiperSlide key={index}>
+                  <div className="flex flex-col items-center text-center p-2">
+                    <Marker icon={step.icon} />
+                    <div className="mt-[-10px] bg-white p-2 pt-6 rounded-2xl shadow-lg text-gray-700 text-sm leading-6 h-[110px] md:h-[150px] flex flex-col justify-between transition duration-300">
+                      <h4 className="text-[#1662A3] text-base mb-2">
+                        {step.title}
+                      </h4>
+                      <p className="text-sm text-gray-600">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
 
-      <h2 className="text-3xl md:text-4xl font-bold text-center text-[#00a491] mb-16">
-        مسیر راهنما و شروع در طرح
-      </h2>
-
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-12">
-        {steps.map((step, index) => (
-          <div
-            key={index}
-            className={`flex flex-col p-5 items-center text-center relative ${step.mt} md:flex-1`}
-          >
-            {/* نشانگر اشکی */}
-            <Marker icon={step.icon} title={step.title} />
-
-            {/* خط‌چین بین مراحل - در حالت دسکتاپ */}
-            {index < steps.length - 1 && (
-              <div
-                className="
-                  hidden md:block
-                  absolute
-                  top-[50px]
-                 
-                  w-16
-                  h-0.5
-                  border-t-2
-                  border-dashed
-                  border-[#00a491]
-                "
-              />
-            )}
-
-            {/* توضیحات هر مرحله */}
-            <div className="mt-6 bg-white p-4 rounded-2xl shadow-md max-w-xs text-sm text-gray-700 leading-6 hover:shadow-xl transition-shadow duration-300">
-              {step.description}
+            {/* دکمه‌های ناوبری */}
+            <div className="flex justify-center gap-4 mt-2">
+              <button
+                ref={prevRef}
+                className="swiper-button-prev-custom w-10 h-10 bg-white border border-secondary rounded-full text-secondary shadow hover:bg-secondary hover:text-white transition"
+              >
+                ‹
+              </button>
+              <button
+                ref={nextRef}
+                className="swiper-button-next-custom w-10 h-10 bg-white border border-secondary rounded-full text-secondary shadow hover:bg-secondary hover:text-white transition"
+              >
+                ›
+              </button>
             </div>
           </div>
-        ))}
-      </div>
+
+          {/* تصویر کنار فقط در دسکتاپ */}
+          {/* <div className="hidden lg:flex justify-center items-center">
+            <img
+              src={faqImage}
+              alt="موتور کولر هوشمند"
+              className="w-full max-w-[500px] h-auto object-contain drop-shadow-xl"
+              loading="lazy"
+            />
+          </div> */}
+        </div>
+      </Container>
     </section>
   );
 };

@@ -11,7 +11,6 @@ import StepFive from "../../components/repairSteps/StepFive";
 import FinalSubmit from "../../components/registerStep/FinalSubmitSummary";
 import PaymentSuccess from "../../components/repairSteps/PaymentSucces";
 import TimePicker from "../../components/repairSteps/TimePicker";
-import Summary from "../../components/repairSteps/Summary";
 import { useRepairContext } from "../../context/RepairContext";
 import fill from "../../assets/img/fillform.png"
 import fillform from "../../assets/img/backform.jpg";
@@ -25,7 +24,6 @@ import { FaPhoneAlt } from 'react-icons/fa';
 
 import { FaMapMarkedAlt, FaTools } from "react-icons/fa";
 import { MdMiscellaneousServices, MdAccessTime, MdPayment } from "react-icons/md";
-import { RiDoorLockLine } from "react-icons/ri";
 import { BsCardText } from "react-icons/bs";
 
 

@@ -55,16 +55,17 @@ const Header = ({ toggleSidebar }) => {
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [navigate]);
-
   const handleLogout = async () => {
     try {
+      navigate("/login");
       await dispatch(logout());
       await dispatch(getGuestToken());
-      navigate("/login");
     } catch (error) {
       console.error("❌ خطا در خروج:", error);
     }
   };
+  
+  
   
 
   return (
