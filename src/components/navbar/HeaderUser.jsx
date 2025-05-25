@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { FaUserAlt, FaClipboardList, FaSignOutAlt, FaHeadset } from "react-icons/fa";
 import { AiOutlineUser, AiFillHome } from "react-icons/ai";
 import { Link as ScrollLink } from "react-scroll";
-import logo from "../../assets/img/farsi.svg";
+import logo from "../../assets/img/farsi.png";
 import Container from "../container/Container";
 import { logout } from "../../redux/auth/authSlice";
 import { getGuestToken } from "../../redux/auth/authThunks";
@@ -75,7 +75,7 @@ const HeaderUser = () => {
                   {isOpen && (
                     <div className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 z-50">
                       <ScrollLink
-                        to="profile-section"
+                        to="user-info-section"
                         smooth={true}
                         duration={500}
                         onClick={() => setIsOpen(false)}
@@ -135,7 +135,7 @@ const HeaderUser = () => {
             <AiFillHome size={20} />
             <span>خانه</span>
           </ScrollLink>
-          <ScrollLink to="profile-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+          <ScrollLink to="user-info-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
             <AiOutlineUser size={20} />
             <span>پروفایل</span>
           </ScrollLink>

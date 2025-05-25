@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FaUserPlus, FaSignInAlt, FaHardHat, FaHome } from "react-icons/fa";
-import logo from "../../assets/img/farsi.svg";
+import logo from "../../assets/img/farsi.png";
 import Container from "../../components/container/Container";
 import Constraction from "../../assets/icons/Counstraction.svg";
 

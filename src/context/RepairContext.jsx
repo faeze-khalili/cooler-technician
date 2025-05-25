@@ -25,6 +25,7 @@ export const RepairProvider = ({ children }) => {
     }, 
     paymentMethod: "", 
     paymentStatus: null, 
+    DeliveryTimeSlotId:"",
   });
   
 

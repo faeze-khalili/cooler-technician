@@ -1,6 +1,6 @@
 import React from "react";
 import Container from "../container/Container";
-import repairman from "../../assets/img/call.png";
+import repairman from "../../assets/img/call.webp";
 import { FaCheckCircle, FaPhoneAlt } from "react-icons/fa";
 
 // const features = [

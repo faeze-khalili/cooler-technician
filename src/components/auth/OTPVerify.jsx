@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { loginTechnician } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
 
+
 const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();

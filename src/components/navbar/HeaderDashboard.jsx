@@ -10,7 +10,7 @@ import {
   FaHeadset,
   FaSignOutAlt,
 } from "react-icons/fa";
-import logo from "../../assets/img/farsi.svg";
+import logo from "../../assets/img/farsi.png";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { useDispatch } from "react-redux";

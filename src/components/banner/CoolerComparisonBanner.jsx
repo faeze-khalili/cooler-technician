@@ -105,17 +105,20 @@ import motorOld from "../../assets/img/before.png";
 
 const CoolerComparisonBanner = () => {
   return (
-    <div className="mt-1 py-10 px-6 md:px-8 rounded-lg max-w-6xl mx-auto">
-         <div className="relative flex items-center mb-4">
-           <h3 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
-              مقایسه موتور کولرهای جدید و قدیم
-            </h3>
-            <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
-         </div>
-
+    <div
+      className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
+      data-aos="fade-up"
+    >
+    
+      <div className="relative flex items-center mb-4">
+      <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+      مقایسه موتور کولرهای جدید و قدیم
+        </h3>
+        <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+      </div>
       {/* کارت‌ها */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-right justify-center mx-auto">
-      {/* موتور جدید */}
+        {/* موتور جدید */}
         <div className="bg-white p-6 rounded-2xl shadow-md border border-blue-200 flex flex-col justify-between">
           <div>
             <h3 className="text-lg font-bold text-blue-700 mb-2 text-right">
@@ -160,12 +163,12 @@ const CoolerComparisonBanner = () => {
             {/* برچسب انرژی */}
             <div className="mt-6 bg-green-100 border border-green-400 rounded-xl px-4 py-2 flex items-center gap-2 text-green-700 font-semibold text-sm justify-center">
               <FaBolt className="text-green-500" />
-              <span>برچسب انرژی: +++A (بسیار کم‌مصرف)</span>
+              <span>برچسب انرژی: ++A (بسیار کم‌مصرف)</span>
             </div>
           </div>
 
           <p className="mt-4 text-sm text-gray-600 text-center leading-relaxed">
-            بی‌صداتر، مصرف کمتر، هوشمند با کنترل دقیق
+            بی‌صداتر، مصرف کمتر، مجهز به کنترل هوشمند
           </p>
         </div>
 
@@ -214,7 +217,7 @@ const CoolerComparisonBanner = () => {
             {/* فاقد برچسب انرژی */}
             <div className="mt-6 bg-red-100 border border-red-400 rounded-xl px-4 py-2 flex items-center gap-2 text-red-700 font-semibold text-sm justify-center">
               <FaTimesCircle className="text-red-500" />
-              <span>برچسب انرژی ندارد - مصرف بالا</span>
+              <span>برچسب انرژی: G  (مصرف بالا)</span>
             </div>
           </div>
 
@@ -228,4 +231,3 @@ const CoolerComparisonBanner = () => {
 };
 
 export default CoolerComparisonBanner;
-

@@ -3,7 +3,7 @@ import { API_BASE_URL } from "../../services/Api";
 import Api from "../../services/Api";
 
 // API URLs
-const AVAILABLE_DAYS_URL = `${API_BASE_URL}/Delivery/available-days`;
+const AVAILABLE_DAYS_URL = `${API_BASE_URL}/Customer/available-TimeSlot`;
 const TIME_SLOT_SELECTION_URL = (id) => `${API_BASE_URL}/Delivery/time-slots/${id}`;
 
 // Thunks

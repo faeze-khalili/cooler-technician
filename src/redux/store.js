@@ -10,6 +10,7 @@ import availableDaysReducer  from './slices/availableDaysSlice';
 import userDashboardReducer from "./slices/userDashboardSlice";
 import deliveryReducer from "./delivery/deliverySlice";
 import serviceRequestReducer from "./customer/serviceRequestSlice";
+import requestReducer from "./customer/requestSlice"
 
 
 const store = configureStore({
@@ -25,6 +26,7 @@ const store = configureStore({
     userDashboard: userDashboardReducer,
     delivery: deliveryReducer,
     serviceRequest: serviceRequestReducer,
+    request: requestReducer
 
 
   },

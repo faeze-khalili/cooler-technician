@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa";
 import { AiOutlineUser, AiFillHome } from "react-icons/ai";
 import { Link as ScrollLink } from "react-scroll";
-import logo from "../../assets/img/farsi.svg";
+import logo from "../../assets/img/farsi.png";
 import Container from "../container/Container";
 import { logout } from "../../redux/auth/authSlice";
 import {useNavigate } from "react-router-dom";

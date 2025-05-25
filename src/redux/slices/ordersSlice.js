@@ -15,9 +15,6 @@ const setError = (state, action) => {
 };
 
 const token = localStorage.getItem("accessToken");
-if (!token) {
-  toast.error("خطا در احراز هویت. لطفا دوباره وارد شوید.");
-  }
 
 
 // اکشن برای دریافت همه سفارشات

@@ -12,7 +12,7 @@ export const fetchTechnicianProfile = createAsyncThunk(
         `${API_BASE_URL}/Technician/profile`
         );
         
-        // لاگ کردن داده‌های دریافتی از سرور
+       
         console.log('Data received from server:', response.data);
   
         return response.data;

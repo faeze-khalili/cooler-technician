@@ -25,6 +25,7 @@ const Home = lazy(() => import("./pages/home/Home"));
 const ContactUs = lazy(() => import("./pages/contact/ContactUs.jsx"));
 const AboutUs = lazy(() => import("./pages/about/AboutUs.jsx"));
 const FAQSection = lazy(()=> import("./pages/FAQ/FAQSection.jsx"));
+const News = lazy(()=> import("./pages/articles/NewsPage.jsx"));
 const TechnologyIntro = lazy(() => import("./pages/technology/TechnologyIntro.jsx"));
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
@@ -95,6 +96,7 @@ function App() {
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/about" element={<AboutUs />} />
             <Route path="/faq" element={<FAQSection />} />
+            <Route path="/news" element={<News />} />
             <Route path="/technology" element={<TechnologyIntro />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/projects" element={<Projects />} />

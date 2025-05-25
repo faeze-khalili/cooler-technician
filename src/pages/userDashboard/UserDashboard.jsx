@@ -43,49 +43,44 @@ const UserDashboard = () => {
       <HeaderUser />
 
       <div className="p-2 lg:p-6 max-w-5xl mx-auto space-y-6">
-        <OrderSummaryBanner
-          orderInfo={{
-            DeliveryCode: orderInfo?.DeliveryCode,
-            InstallationCode: orderInfo?.InstallationCode,
-            VisitTime: orderInfo?.VisitTime,
-            DeliveryTime: orderInfo?.DeliveryTime,
-          }}
-          title="داشبورد"
-          description="مدیریت و پیگیری سفارشات"
-          icon={<FaClipboardList />}
-          iconColor="text-blue-500"
-          bgColor="bg-blue-100"
-          textColor="text-blue-800"
-          user={user}
-        />
-
-        {loading && (
-          <p className="text-center text-blue-700">در حال بارگیری...</p>
-        )}
-        {error && (
-          <p className="text-red-500 text-center">خطا در بارگذاری اطلاعات</p>
-        )}
-
-        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6">
+        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="orders-section">
           <h2 className="text-xl font-bold text-center text-blue-900 mb-4">
             پیگیری سفارشات
           </h2>
 
           {Array.isArray(orders) && orders.length > 0 ? (
             <OrdersAccordion
-            orders={orders}
-            onSelect={handleSelectOrder}
-            selectedId={activeOrderId}
-            user={user}
-            currentOrder={currentOrder}
-          />
-          
+              orders={orders}
+              onSelect={handleSelectOrder}
+              selectedId={activeOrderId}
+              user={user}
+              currentOrder={currentOrder}
+            />
           ) : (
-            <p className="text-center text-gray-600">
-              هیچ سفارشی وجود ندارد.
-            </p>
+            <p className="text-center text-gray-600">هیچ سفارشی وجود ندارد.</p>
           )}
+          <OrderSummaryBanner
+            orderInfo={{
+              DeliveryCode: orderInfo?.DeliveryCode,
+              InstallationCode: orderInfo?.InstallationCode,
+              VisitTime: orderInfo?.VisitTime,
+              DeliveryTime: orderInfo?.DeliveryTime,
+            }}
+            title="داشبورد"
+            description="مدیریت و پیگیری سفارشات"
+            icon={<FaClipboardList />}
+            iconColor="text-blue-500"
+            bgColor="bg-blue-100"
+            textColor="text-blue-800"
+            user={user}
+          />
 
+          {loading && (
+            <p className="text-center text-blue-700">در حال بارگیری...</p>
+          )}
+          {error && (
+            <p className="text-red-500 text-center">خطا در بارگذاری اطلاعات</p>
+          )}
           {currentOrder && (
             <div className="mt-6">
               {typeof currentOrder?.Status === "number" && (
@@ -109,22 +104,39 @@ const UserDashboard = () => {
           )}
         </section>
 
-        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6">
+        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="user-info-section">
           <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">
             اطلاعات پروفایل کاربری
           </h2>
 
-          <UserInfo user={user} />
+          {/* <UserInfo user={user} /> */}
 
-          {user?.phone && (
-            <p className="text-center text-blue-800 mt-4">
-              شماره تماس:{" "}
-              <span className="font-semibold">{user.phone}</span>
-            </p>
-          )}
+          <OrderSummaryBanner
+          orderInfo={{
+            DeliveryCode: orderInfo?.DeliveryCode,
+            InstallationCode: orderInfo?.InstallationCode,
+            VisitTime: orderInfo?.VisitTime,
+            DeliveryTime: orderInfo?.DeliveryTime,
+          }}
+          title="داشبورد"
+          description="مدیریت و پیگیری سفارشات"
+          icon={<FaClipboardList />}
+          iconColor="text-blue-500"
+          bgColor="bg-blue-100"
+          textColor="text-blue-800"
+          user={user}
+        />
+
+        {loading && (
+          <p className="text-center text-blue-700">در حال بارگیری...</p>
+        )}
+        {error && (
+          <p className="text-red-500 text-center">خطا در بارگذاری اطلاعات</p>
+        )}
+        
         </section>
 
-        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6">
+        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="support-section">
           <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">
             تماس با پشتیبانی
           </h2>

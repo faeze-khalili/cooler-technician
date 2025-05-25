@@ -8,6 +8,8 @@ import Footer from "../../components/footer/Footer";
 import Container from "../../components/container/Container.jsx";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import defaultImg from "../../assets/img/payment2.webp";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+import BackToTopButton from "../../components/button/BackToTopButton.jsx";
 
 const aboutData = [
   {
@@ -67,84 +69,86 @@ const AboutUs = () => {
       <Header />
       <div className="bg-blue-50 min-h-screen">
         <PageBanner
-          title="درباره ارج"
+          title="درباره ارج و روایت آن از کولر آبی"
           description="اولین سازنده کولر آبی ایران، ماندگارترین نام در صنعت لوازم خانگی"
         />
 
         <Container>
-          <section className="py-16 px-4 sm:px-8 lg:px-24">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-blue-900 mb-4">
-                  مسیر تحول ارج
-                </h2>
-                <p className="text-gray-600 max-w-xl mx-auto">
-                  نگاهی به تاریخچه یکی از نمادهای صنعت ایران، از آغاز تا
-                  بازآفرینی
-                </p>
+          <section className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto my-5">
+            {" "}
+            <div className="text-center">
+              <div className="relative flex items-center my-5">
+                <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+                درباره ارج و روایت آن از کولر آبی              
+                  </h3>
+                <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
               </div>
+              <p className="text-gray-600 text-base sm:text-sm mb-2 text-right">
+                نگاهی به تاریخچه یکی از نمادهای صنعت ایران، از آغاز تا بازآفرینی
+              </p>
+            </div>
+            <div className="space-y-20">
+              {aboutData.map((item, index) => {
+                const isEven = index % 2 === 0;
+                const isOpen = expandedIndex === index;
+                const words = item.content.split(" ");
+                const preview = words.slice(0, 70).join(" ") + " ...";
 
-              <div className="space-y-20">
-                {aboutData.map((item, index) => {
-                  const isEven = index % 2 === 0;
-                  const isOpen = expandedIndex === index;
-                  const words = item.content.split(" ");
-                  const preview = words.slice(0, 70).join(" ") + " ...";
-
-                  return (
-                    <div
-                      key={index}
-                      className={`flex flex-col md:flex-row ${
-                        !isEven ? "md:flex-row-reverse" : ""
-                      } items-start gap-8`}
-                      data-aos={isEven ? "fade-right" : "fade-left"}
-                    >
-                      {/* Image */}
-                      <div className="w-full md:w-1/3">
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          className="rounded-xl shadow-lg object-cover w-full max-h-[400px]"
-                        />
-                      </div>
-
-                      {/* Text */}
-                      <div className="w-full md:w-2/3 text-right">
-                        <div className="flex items-center gap-3 mb-3">
-                          {item.icon}
-                          <h3 className="text-xl font-bold text-blue-900 relative inline-block">
-                            {item.title}
-                            <span className="absolute bottom-[-10px] right-0 w-14 h-1 bg-[#00a491] rounded-full"></span>
-                          </h3>
-                        </div>
-
-                        <p
-                          className={`transition-all duration-500 ease-in-out overflow-hidden text-sm sm:text-base text-gray-800 text-justify ${
-                            isOpen ? "max-h-[1000px]" : "max-h-[140px]"
-                          }`}
-                        >
-                          {item.content}
-                        </p>
-
-                        <button
-                          onClick={() => handleToggle(index)}
-                          className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#00a491] hover:text-blue-800 transition group"
-                        >
-                          {isOpen ? "بستن" : "مطالعه بیشتر"}
-                          <span className="transform group-hover:translate-x-1 transition-all duration-200">
-                            →
-                          </span>
-                        </button>
-                      </div>
+                return (
+                  <div
+                    key={index}
+                    className={`flex flex-col md:flex-row ${
+                      !isEven ? "md:flex-row-reverse" : ""
+                    } items-start gap-8`}
+                    data-aos={isEven ? "fade-right" : "fade-left"}
+                  >
+                    {/* Image */}
+                    <div className="w-full md:w-1/3">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="rounded-xl shadow-lg object-cover w-full max-h-[400px]"
+                      />
                     </div>
-                  );
-                })}
-              </div>
+
+                    {/* Text */}
+                    <div className="w-full md:w-2/3 text-right">
+                      <div className="flex items-center gap-3 mb-3">
+                        {item.icon}
+                        <h3 className="text-xl font-bold text-blue-900 relative inline-block">
+                          {item.title}
+                          <span className="absolute bottom-[-10px] right-0 w-14 h-1 bg-[#00a491] rounded-full"></span>
+                        </h3>
+                      </div>
+
+                      <p
+                        className={`transition-all duration-500 ease-in-out overflow-hidden text-sm sm:text-base text-gray-800 text-justify ${
+                          isOpen ? "max-h-[1000px]" : "max-h-[140px]"
+                        }`}
+                      >
+                        {item.content}
+                      </p>
+
+                      <button
+                        onClick={() => handleToggle(index)}
+                        className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#00a491] hover:text-blue-800 transition group"
+                      >
+                        {isOpen ? "بستن" : "مطالعه بیشتر"}
+                        <span className="transform group-hover:translate-x-1 transition-all duration-200">
+                          →
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </section>
         </Container>
       </div>
       <Footer />
+      <BackToTopButton />
+      <GlobalFloatingActions />
     </>
   );
 };

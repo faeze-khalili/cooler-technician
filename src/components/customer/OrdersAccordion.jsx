@@ -1,109 +1,143 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  FaChevronDown,
-  FaChevronUp,
   FaMapMarkerAlt,
   FaCalendarAlt,
   FaMoneyBill,
+  FaClipboardList,
+  FaUser,
+  FaTools,
 } from "react-icons/fa";
-import OrderDetailsModal from "./OrderDetailsModal"; // حتما import کن
+import { useDispatch, useSelector } from "react-redux";
+import { fetchServiceRequestById } from "../../redux/customer/serviceRequestSlice";
+import { toast } from "react-toastify";
+import OrderProgress from "./OrderProgress";
+import OrderTabsModal from "./OrderTabsModal";
 
-const OrdersAccordion = ({ orders = [], onSelect, selectedId, user, currentOrder }) => {
-  const [openId, setOpenId] = useState(null);
-  const [selectedOrder, setSelectedOrder] = useState(null);
+const OrdersAccordion = ({ orders = [], user }) => {
+  const dispatch = useDispatch();
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const orderDetails = useSelector((state) => state.serviceRequest.detail);
 
-  const toggleAccordion = (id) => {
-    if (openId === id) {
-      setOpenId(null);
-    } else {
-      onSelect(id);
-      setOpenId(id);
+  const handleShowDetails = async (orderId) => {
+    try {
+      await dispatch(fetchServiceRequestById(orderId)).unwrap();
+      setSelectedOrderId(orderId);
+    } catch (err) {
+      toast.error("دریافت جزئیات سفارش با خطا مواجه شد.");
     }
   };
 
-  const handleShowDetails = (order) => {
-    setSelectedOrder(order);
-  };
+  useEffect(() => {
+    document.body.style.overflow = selectedOrderId ? "hidden" : "auto";
+    return () => (document.body.style.overflow = "auto");
+  }, [selectedOrderId]);
 
   return (
-    <>
-      <div className="space-y-2">
-        {orders.map((order) => (
-          <div
-            key={order.Id}
-            className="border border-gray-300 bg-white rounded shadow-sm"
-          >
-            <button
-              onClick={() => toggleAccordion(order.Id)}
-              className="w-full p-3 flex justify-between items-center text-right hover:bg-gray-50 transition-all"
-            >
-              <div className="flex flex-col text-sm text-gray-800 text-right">
-                <span className="font-bold text-blue-800">
-                  سفارش #{order.Id}
-                </span>
-
-                {order.RequestDate && (
-                  <span className="flex items-center gap-1 text-xs text-gray-500 mt-1">
-                    <FaCalendarAlt />
-                    {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
-                  </span>
-                )}
-
-                <span className="flex items-center gap-1 text-xs text-gray-500 mt-1">
-                  <FaMapMarkerAlt />
-                  {typeof order.Address === "string"
-                    ? order.Address
-                    : "آدرس نامشخص"}
-                </span>
+    <div className="space-y-8">
+      {orders.map((order) => (
+        <div
+          key={order.Id}
+          className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg hover:shadow-xl transition-all duration-300"
+        >
+          {/* هدر سفارش */}
+          <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-bold text-blue-700">
+                سفارش شماره {order.Id}
+              </h2>
+              <div className="flex items-center gap-2 text-sm text-gray-500 mt-2">
+                <FaCalendarAlt className="text-gray-400" />
+                {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
               </div>
+            </div>
 
-              <div className="text-gray-500">
-                {openId === order.Id ? <FaChevronUp /> : <FaChevronDown />}
-              </div>
-            </button>
-
-            {openId === order.Id && (
-              <div className="bg-gray-50 p-4 text-sm text-right space-y-2 text-gray-700">
-                <div>
-                  وضعیت سفارش:{" "}
-                  <span className="font-semibold text-blue-700">
-                    {order.StatusName || "نامشخص"}
-                  </span>
-                </div>
-
-                {typeof order.TotalPrice === "number" &&
-                  order.TotalPrice > 0 && (
-                    <div className="flex items-center gap-1">
-                      <FaMoneyBill />
-                      مبلغ کل:{" "}
-                      <span className="font-bold text-green-600">
-                        {order.TotalPrice.toLocaleString("fa-IR")} تومان
-                      </span>
-                    </div>
-                  )}
-
-                <button
-                  onClick={() => handleShowDetails(order)}
-                  className="mt-2 text-blue-600 hover:underline text-sm"
-                >
-                  مشاهده جزئیات
-                </button>
-              </div>
-            )}
+            <div className="flex items-center gap-2 text-sm text-gray-600 max-w-md truncate">
+              <FaMapMarkerAlt className="text-blue-500" />
+              <span>{order.Address || "آدرس نامشخص"}</span>
+            </div>
           </div>
-        ))}
-      </div>
 
-      {/* 📦 Modal */}
-      <OrderDetailsModal
-        isOpen={!!selectedOrder}
-        onClose={() => setSelectedOrder(null)}
-        order={selectedOrder}
-        user={user}
-        currentOrder={currentOrder}
-      />
-    </>
+          {/* نوار وضعیت */}
+          <div className="mb-5">
+            <OrderProgress currentStep={order.Status?.Id || 0} />
+          </div>
+
+          {/* اطلاعات کلی سفارش */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-gray-700 mb-4">
+            <InfoRow
+              icon={<FaClipboardList className="text-blue-800 text-base" />}
+              label="وضعیت سفارش"
+              value={order.Status?.Title || "نامشخص"}
+            />
+            <InfoRow
+              icon={<FaMoneyBill className="text-blue-800 text-base" />}
+              label="مبلغ کل"
+              value={
+                order.TotalPrice
+                  ? `${order.TotalPrice.toLocaleString("fa-IR")} ریال`
+                  : "۰"
+              }
+            />
+            <InfoRow
+              icon={<FaUser className="text-blue-800 text-base" />}
+              label="وضعیت پرداخت"
+              value={order.PaymentStatus?.Title || "نامشخص"}
+            />
+            <InfoRow
+              icon={<FaTools className="text-blue-800 text-base" />}
+              label="تعداد اقلام"
+              value={order.ItemsCount ?? 0}
+            />
+          </div>
+
+          {/* دکمه مشاهده جزئیات */}
+          <div className="flex justify-center items-center gap-10 w-full">
+            {/* <button
+              onClick={() => handleShowDetails(order.Id)}
+              className="px-4 py-2 rounded-lg text-blue-600 border border-blue-500 hover:bg-blue-50 transition-all duration-200 text-sm font-medium"
+            >
+              صدور فاکتور خرید
+            </button>
+            <button
+              onClick={() => handleShowDetails(order.Id)}
+              className="px-4 py-2 rounded-lg text-blue-600 border border-blue-500 hover:bg-blue-50 transition-all duration-200 text-sm font-medium"
+            >
+              مشاهده کد تحویل و کد نصب
+            </button> */}
+            <button
+              onClick={() => handleShowDetails(order.Id)}
+              className="px-4 py-2 rounded-lg text-blue-600 border border-blue-500 hover:bg-blue-50 transition-all duration-200 text-sm font-medium"
+            >
+              مشاهده جزئیات سفارش
+            </button>
+            {/* <button
+              onClick={() => handleShowDetails(order.Id)}
+              className="px-4 py-2 rounded-lg text-blue-600 border border-blue-500 hover:bg-blue-50 transition-all duration-200 text-sm font-medium"
+            >
+              اطلاعات نصاب{" "}
+            </button> */}
+          </div>
+
+          {/* نمایش مودال تب‌ها */}
+          <OrderTabsModal
+            isOpen={selectedOrderId === order.Id}
+            onClose={() => setSelectedOrderId(null)}
+            orderInfo={orderDetails}
+          />
+        </div>
+      ))}
+    </div>
   );
 };
+
+const InfoRow = ({ icon, label, value }) => (
+  <div className="flex items-start gap-3 bg-blue-50/30 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+    <div className="mt-1">{icon}</div>
+    <div className="flex flex-col">
+      <span className="text-xs text-gray-500">{label}</span>
+      <span className="text-sm font-semibold text-gray-800">{value}</span>
+    </div>
+  </div>
+);
 
 export default OrdersAccordion;

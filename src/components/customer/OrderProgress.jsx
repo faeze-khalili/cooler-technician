@@ -1,11 +1,10 @@
 import React from "react";
 import {
-  FaClipboardList,
-  FaUser,
-  FaTools,
-  FaTruck,
-  FaCheckCircle,
-  FaTimesCircle,
+  FaMoneyCheckAlt,     
+  FaUserCheck,        
+  FaTruckLoading,     
+  FaBoxOpen,         
+  FaTools,             
 } from "react-icons/fa";
 
 // مراحل مطابق با enum بک‌اند
@@ -13,39 +12,40 @@ const statusSteps = [
   {
     value: 0,
     key: "Pending",
-    label: "در انتظار تخصیص",
-    description: "سفارش شما ثبت شده و در انتظار تخصیص به نصاب است.",
-    icon: FaClipboardList,
+    label: "در انتظار پرداخت",
+    description: "سفارش شما ثبت شده و در انتظار پرداخت است.",
+    icon: FaMoneyCheckAlt,
   },
   {
     value: 1,
     key: "Assigned",
     label: "تخصیص داده شده",
-    description: "سفارش به نصاب تخصیص داده شده است.",
-    icon: FaUser,
+    description: "سفارش شما با موفقیت ثبت شده و در حال بررسی است.",
+    icon: FaUserCheck,
   },
   {
     value: 2,
     key: "InProgress",
-    label: "در حال انجام",
-    description: "نصاب در حال انجام سفارش شماست.",
-    icon: FaTools,
+    label: "تحویل پیک",
+    description: "سفارش شما به پیک تحویل داده شده و تا ساعات آینده به دستتان خواهد رسید.",
+    icon: FaTruckLoading,
   },
   {
     value: 3,
-    key: "Completed",
+    key: "Delivered",
     label: "تکمیل شده",
-    description: "سفارش شما با موفقیت انجام شده است.",
-    icon: FaCheckCircle,
+    description: "سفارش شما با موفقیت تحویل داده شده است.",
+    icon: FaBoxOpen,
   },
   {
     value: 4,
-    key: "Cancelled",
-    label: "لغو شده",
-    description: "سفارش شما لغو شده است.",
-    icon: FaTimesCircle,
+    key: "Completed",
+    label: "نصب شده",
+    description: "سفارش شما با موفقیت نصب شده است.",
+    icon: FaTools,
   },
 ];
+
 
 const OrderProgress = ({ currentStep = 0 }) => {
   const currentStepData = statusSteps.find((step) => step.value === currentStep);

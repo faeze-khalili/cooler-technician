@@ -8,6 +8,9 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import BLDCEnergyChart from "./BLDCEnergyChart";
+import Chart from "../../components/charts/chartMainPage/BldcComparisonChart";
+import EnergyWaterComparisonTable from "./EnergyWaterComparisonTable";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -73,12 +76,14 @@ const ElectricityComparisonChart = () => {
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-12">
-        <h3 className="text-xl font-extrabold text-blue-900 text-center">
-          آمار و ارقام صرفه‌جویی
-        </h3>
-
+        <div className="relative flex items-center my-5">
+          <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+            آمار و ارقام صرفه‌جویی
+          </h3>
+          <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+        </div>
         {/* توضیحات متنی */}
-        <div className="bg-blue-50 border-r-4 border-[#00a491] p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
+        <div className="bg-blue-50 border-r-4  p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
           <p className="mb-4">
             موتورهای جدید BLDC به میزان قابل توجهی مصرف انرژی الکتریکی را کاهش
             می‌دهند. بررسی‌های فنی این امر را ناشی از سه علت می‌داند:
@@ -93,17 +98,14 @@ const ElectricityComparisonChart = () => {
             پس از نصب موتورهای BLDC را تأیید می‌کنند.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-6">
           {/* نمودار مصرف برق */}
-          <div className="bg-gray-50 p-6 rounded-xl shadow">
-            <Bar
-              data={electricityData}
-              options={chartOptions("مقایسه مصرف برق سالانه")}
-            />
+          <div className=" p-6 rounded-xl shadow">
+            <BLDCEnergyChart />
           </div>
 
           {/* نمودار کنترل دما */}
-          <div className="bg-gray-50 p-6 rounded-xl shadow">
+          {/* <div className="bg-gray-50 p-6 rounded-xl shadow">
             <Bar
               data={temperatureData}
               options={chartOptions("مقایسه دمای کارکرد موتور")}
@@ -111,16 +113,16 @@ const ElectricityComparisonChart = () => {
           </div>
 
           {/* نمودار دور موتور */}
-          <div className="bg-gray-50 p-6 rounded-xl shadow">
-            <Bar
-              data={speedData}
-              options={chartOptions("توان مصرفی در دورهای مختلف")}
-            />
+          <div className=" p-6 rounded-xl shadow">
+            <Chart />
           </div>
+        </div>
+        <div className="">
+          <EnergyWaterComparisonTable />
         </div>
 
         {/* تحلیل نهایی */}
-        <div className="bg-blue-50 border-r-4 border-[#00a491] p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
+        <div className="bg-blue-50 border-r-4 p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
           <p className="mb-4">
             برچسب انرژی کولر آبی پس از تعویض موتور قدیمی با موتور جدید از G و F
             به ++A ارتقا خواهد یافت. در جدول بالا میزان مصرف برق یک کولر آبی با

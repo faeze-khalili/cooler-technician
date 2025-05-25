@@ -10,6 +10,8 @@ import PageBanner from "../../components/banner/PageBanner";
 import Header from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import Container from "../../components/container/Container";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
+import BackToTopButton from "../../components/button/BackToTopButton";
 
 const TechnologyIntro = () => {
   const chartData = {
@@ -34,11 +36,11 @@ const TechnologyIntro = () => {
       <div className="bg-blue-50 min-h-screen">
         <PageBanner
           title="آشنایی با فناوری‌ جدید الکتروموتور کولر آبی"
-          description="اولین سازنده کولر آبی ایران، ماندگارترین نام در صنعت لوازم خانگی"
+          description="موتورهای بدون جاروبک، نسل جدید موتور های الکتریکی"
         />
 
         <Container>
-          <section className="py-12 px-4 md:px-16">
+          <section className="py-12 px-4">
             <div className="max-w-7xl mx-auto">
               {/* معرفی فناوری */}
               <MotorComparison />
@@ -51,6 +53,8 @@ const TechnologyIntro = () => {
         </Container>
       </div>
       <Footer />
+      <BackToTopButton />
+      <GlobalFloatingActions />
     </>
   );
 };

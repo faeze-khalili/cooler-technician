@@ -14,22 +14,24 @@ import FeaturesSection1 from "../../components/features1/FeaturesSection1";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import StepsTimeline from "../../components/stepsTimeline/StepsTimeline";
 import CoolerComparisonBanner from "../../components/banner/CoolerComparisonBanner";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
+import Bg from "../../assets/img/waves.webp"; 
 
 
 const faqsData = [
   {
-    question: "چگونه کولر را نصب کنیم؟",
-    answer: "برای نصب کولر، باید از یک نصاب مجرب کمک بگیرید.",
+    question: "طرح تعویض در چه شهرهایی انجام می‌شود؟",
+    answer: "در حال حاضر در شهر تهران.",
   },
   {
-    question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟",
-    answer:
-      "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند.",
+    question:
+      "پس از خرید الکتروموتور جدید عملیات تعویض در چه زمانی انجام می‌شود؟",
+    answer: "بین ۷ تا ۱۰ روز کاری.",
   },
   {
-    question: "گارانتی محصولات چگونه است؟",
+    question: "صرفه‌جویی آب در فناوری ایکول چگونه محقق می‌شود؟",
     answer:
-      "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند.",
+      "به دلیل بازدهی بیشتر موتورهای جدید و استفاده از سیستم تنظیم دمای هوشمند، تا ۳۸ درصد در مصرف آب صرفه‌جویی خواهد شد.",
   },
 ];
 const promoData = {
@@ -50,7 +52,15 @@ const promoData = {
 function Home() {
   return (
     <>
-      <div className="bg-blue-50">
+      <div className="bg-blue-50"
+       style={{ 
+            backgroundImage: `url(${Bg})`,
+            
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            
+      
+           }}>
         <Navbar />
         <Banner />
         <StepsTimeline />
@@ -74,6 +84,7 @@ function Home() {
 
         <Footer />
         <BackToTopButton />
+        <GlobalFloatingActions />
       </div>
     </>
   );

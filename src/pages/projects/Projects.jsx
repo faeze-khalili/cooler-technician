@@ -22,62 +22,62 @@ import elec from "../../assets/img/elec.png";
 import water from "../../assets/img/water.png";
 import cost from "../../assets/img/14.png";
 import cool from "../../assets/img/cool.png";
+import cost2 from "../../assets/img/cost.png";
 import Button from "../../components/button/ButtonCom.jsx";
 import MainImage from "../../assets/img/reprep.webp";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import FAQSection from "../../components/FAQSection/FAQSection";
+import { Link } from "react-router-dom";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+
 
 const benefit = [
   {
     icon: elec,
-    title: "کاهش مصرف برق",
-    description: "مصرف برق تا ۳۰٪ کاهش پیدا می‌کند.",
+    title: "صرفه جویی در مصرف برق و آب",
+    // description: "مصرف برق تا ۳۰٪ کاهش پیدا می‌کند.",
     color: "bg-blue-500",
   },
   {
     icon: water,
-    title: "کاهش مصرف آب",
-    description: "سیستم خنک‌کننده جدید آب کمتری مصرف می‌کند.",
+    title: "تنظیم دمای هوشمند با کمک پنل های هوشمند",
+    // description: "سیستم خنک‌کننده جدید آب کمتری مصرف می‌کند.",
     color: "bg-blue-500",
   },
   {
     icon: cost,
-    title: "کاهش هزینه خانوار",
-    description: "هزینه‌های خانوار تا ۴۰٪ کاهش می‌یابد.",
+    title: "تعویض موتور بدون نیاز به خرید کولر جدید",
+    // description: "هزینه‌های خانوار تا ۴۰٪ کاهش می‌یابد.",
     color: "bg-blue-500",
   },
   {
     icon: cool,
-    title: "خنک‌کنندگی بیشتر",
-    description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
+    title: "2 سال گارانتی و 10 سال خدمات پس از فروش",
+    // description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
     color: "bg-blue-500",
   },
-];
-const features = [
-  "بررسی وضعیت کولر",
-  "انتخاب نوع پرداخت",
-  "ثبت درخواست در سامانه",
-  "تحویل موتور کولر",
-  "هماهنگی زمان مراجعه نصاب",
-  "حضور نصاب ",
-  "لذت از خنک‌کنندگی",
- 
+  {
+    icon: cost2,
+    title: "انجام خدمت در محل",
+    // description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
+    color: "bg-blue-500",
+  },
 ];
 
 const faqsData = [
   {
-    question: "چگونه کولر را نصب کنیم؟",
-    answer: "برای نصب کولر، باید از یک نصاب مجرب کمک بگیرید.",
+    question: "طرح تعویض در چه شهرهایی انجام می‌شود؟",
+    answer: "در حال حاضر در شهر تهران.",
   },
   {
-    question: "آیا کولرهای کم‌مصرف واقعاً مؤثرند؟",
-    answer:
-      "بله، این کولرها مصرف برق کمتری دارند و هزینه برق شما را کاهش می‌دهند.",
+    question:
+      "پس از خرید الکتروموتور جدید عملیات تعویض در چه زمانی انجام می‌شود؟",
+    answer: "بین ۷ تا ۱۰ روز کاری.",
   },
   {
-    question: "گارانتی محصولات چگونه است؟",
+    question: "صرفه‌جویی آب در فناوری ایکول چگونه محقق می‌شود؟",
     answer:
-      "تمامی محصولات دارای ۲ سال گارانتی تعویض و ۵ سال خدمات پس از فروش هستند.",
+      "به دلیل بازدهی بیشتر موتورهای جدید و استفاده از سیستم تنظیم دمای هوشمند، تا ۳۸ درصد در مصرف آب صرفه‌جویی خواهد شد.",
   },
 ];
 
@@ -90,7 +90,6 @@ const Projects = () => {
         <PageBanner
           title="معرفی طرح تعویض ایکول"
           description="«کولرت رو نو کن، بدون خرید کولر!»"
-         
         />
 
         <Container>
@@ -103,19 +102,22 @@ const Projects = () => {
                 معرفی پروژه{" "}
               </span>
               <h3 className="text-3xl font-bold text-blue-900 text-right">
-              چرا باید طرح ایکول را انتخاب کنیم؟
-
+                چرا باید طرح ایکول را انتخاب کنیم؟
               </h3>
               <p className="mt-4 text-gray-700 leading-relaxed text-justify">
-              در طرح تعویض ایکول بدون نیاز به خرید کولر جدید، به راحتی می‌توانید با پرداخت کمترین هزینه موتور قدیمی و پرمصرف کولر آبی را با یک موتور پیشرفته و کم‌مصرف (BLDC) عوض کنید. برای این کار روی «ثبت درخواست تعویض» کلیک کنید. فرآیند ثبت درخواست و خرید الکتروموتور تماماً از طریق همین سایت صورت خواهد گرفت. پس از دریافت الکتروموتور جدید نصاب‌های ما بین 7 تا 10 روز کاری در محل مورد نظر شما و با اعلام قبلی از طریق پیامک حضور یافته و در کمتر از 2 ساعت، موتور کولر را تعویض خواهند کرد. 
-
+                در طرح تعویض ایکول بدون نیاز به خرید کولر جدید، به راحتی
+                می‌توانید با پرداخت کمترین هزینه موتور قدیمی و پرمصرف کولر آبی
+                را با یک موتور پیشرفته و کم‌مصرف (BLDC) عوض کنید. برای این کار
+                روی «ثبت درخواست تعویض» کلیک کنید. فرآیند ثبت درخواست و خرید
+                الکتروموتور تماماً از طریق همین سایت صورت خواهد گرفت. پس از
+                دریافت الکتروموتور جدید نصاب‌های ما بین 7 تا 10 روز کاری در محل
+                مورد نظر شما و با اعلام قبلی از طریق پیامک حضور یافته و در کمتر
+                از 2 ساعت، موتور کولر را تعویض خواهند کرد.
               </p>
-             
-             
             </div>
 
             <div
-              className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 gap-6"
+              className="w-full md:w-1/2 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3"
               data-aos="fade-up" // انیمیشن AOS
             >
               {benefit.map((item, index) => (
@@ -141,15 +143,30 @@ const Projects = () => {
                 data-aos="fade-up" // انیمیشن AOS
               >
                 <h3 className="text-2xl md:text-3xl text-blue-400 text-center md:text-right">
-                  راهنمای شرکت در طرح
+                  راهنمای شرکت در طرح ایکول{" "}
                 </h3>
-                <p className="mt-2 text-gray-300 text-center md:text-right">
-                  ما با شما هستیم تا با خیالی آسوده در طرح ما شرکت کرده و نسبت
-                  به تعویض موتور کولر های خود اقدام نمایید. جهت اطلاع از هزینه
-                  ها و نحوه پرداخت به صفحه محاسبه آنلاین مراجعه نمایید.
+                <p className="mt-2 text-gray-300 text-center md:text-right leading-relaxed text-sm md:text-base">
+                  این طرح برای تمامی کولرهای آبی 5500 و 7500 قابل اجراست. در
+                  سایت ایکول به راحتی وارد منوی{" "}
+                  <Link
+                    to="/repair"
+                    className="text-secondary hover:underline font-medium"
+                  >
+                    ثبت سفارش
+                  </Link>{" "}
+                  شده و پس از وارد نمودن اطلاعات درخواستی مراحل ثبت نام و خرید
+                  آغاز می‌گردد. برای کسب اطلاعات بیشتر می‌توانید از منوهای صفحه
+                  اصلی استفاده کنید یا از{" "}
+                  <Link
+                    to="tel:02144565496"
+                    className="text-secondary hover:underline font-medium"
+                  >
+                    پشتیبانی آنلاین
+                  </Link>{" "}
+                  کمک بگیرید.
                 </p>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 w-full">
+                {/* <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-6 w-full">
                   {features.map((feature, index) => (
                     <div
                       key={index}
@@ -159,10 +176,10 @@ const Projects = () => {
                       <span>{feature}</span>
                     </div>
                   ))}
-                </div>
+                </div> */}
 
                 {/* ✅ بخش تماس */}
-                <div
+                {/* <div
                   className="flex flex-col md:flex-row items-center justify-center md:justify-start mt-6 gap-4"
                   data-aos="fade-up" // انیمیشن AOS
                 >
@@ -170,16 +187,19 @@ const Projects = () => {
                     <span className="text-lg font-bold">021-123456789</span>
                     <FaPhoneAlt className="text-secondary text-xl" />
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
+          <FAQSection faqs={faqsData} />
         </Container>
 
         {/* ✅ بخش آمار و ارقام */}
-      
+
         <Footer />
+       
         <BackToTopButton />
+        <GlobalFloatingActions />
       </div>
     </>
   );

@@ -12,7 +12,7 @@ import Button from "../button/ButtonCom";
 import { sendOtp } from "../../services/Api";
 import Api, { API_BASE_URL } from "../../services/Api";
 import { toast } from "react-toastify";
-import RulesModal from "../../pages/rules/RulesModal";
+import RulesModal from "../../pages/rules/CustomerPolicyModal";
 
 
 
@@ -141,7 +141,6 @@ const navigate = useNavigate();
               </p>
             )}
 
-            {/* تیک پذیرش قوانین و مقررات */}
           {/* تیک پذیرش قوانین و مقررات */}
           <div className="flex items-center gap-2 mt-4">
               <input
@@ -149,25 +148,30 @@ const navigate = useNavigate();
                 {...register("acceptTerms")}
                 className="w-4 h-4 accent-blue-600"
               />
-              <label className="text-gray-700 text-sm">
-                با{" "}
-                <a href="/terms-and-conditions" target="_blank" className="text-blue-600 hover:underline">
-                  شرایط و قوانین
-                </a>{" "}
-                موافقم.
-              </label>
+              <div className="text-center text-sm text-gray-600">
+                <p>
+                  با ثبت‌نام، شما با{" "}
+                  <button
+                    className="text-blue-600 underline hover:text-blue-800"
+                    onClick={() => setShowRules(true)}
+                  >
+                    قوانین و مقررات
+                  </button>{" "}
+                  موافقت می‌کنید.
+                </p>
+
+                <RulesModal
+                  isOpen={showRules}
+                  onClose={() => setShowRules(false)}
+                />
+              </div>
             </div>
             {errors.acceptTerms && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.acceptTerms.message}
               </p>
-              
             )}
-            {errors.acceptTerms && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.acceptTerms.message}
-              </p>
-            )}
+
 
             {/* دکمه ارسال OTP */}
             <Button

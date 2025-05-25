@@ -43,10 +43,10 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-blue-900 text-lg mb-4">
-          آیا نیاز به توضیحات اضافی دارید؟
+          آیا نیاز به توضیحات بیشتر دارید؟
         </h2>
         <p className="text-sm text-gray-600 mb-4">
-          اگر نیاز به توضیحات اضافی دارید، لطفاً آن را در کادر زیر وارد کنید.
+          اگر نیاز به توضیحات بیشتر دارید، لطفاً آن را در کادر زیر وارد کنید.
         </p>
         
         <form onSubmit={handleSubmit(onSubmit)}>

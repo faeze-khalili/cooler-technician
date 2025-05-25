@@ -1,10 +1,7 @@
-
-
 import React, { useEffect, useState } from "react";
 import Button from "../button/ButtonCom";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight, FaLock } from "react-icons/fa";
 import { MdBuild } from "react-icons/md";
-
 
 const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
   const [coolerServices, setCoolerServices] = useState({});
@@ -20,6 +17,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
           Title: service.Title,
           Price: service.Price,
           Selected: service.IsAutoAdd ? 1 : 0,
+          IsAutoAdd: service.IsAutoAdd, // 🔁 اضافه شد
         })) || [];
     });
 
@@ -72,7 +70,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
     >
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-sm sm:text-base lg:text-lg text-blue-900 mb-4">
-          خدمات اضافی برای کولرهای انتخاب‌شده
+          خدمات جانبی برای کولرهای انتخاب‌شده
         </h2>
 
         {formData.coolerSelection.map((cooler) => (
@@ -81,13 +79,24 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
               خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Title})
             </p>
 
-            {coolerServices[cooler.Id]?.map((service) => (
-              <label
-                key={service.ServiceId}
-                className="flex items-center gap-2 mb-1 text-sm text-gray-600"
-              >
-                <span
-                  className="flex items-center cursor-pointer"
+            {coolerServices[cooler.Id]?.map((service) =>
+              service.IsAutoAdd ? (
+                // 🔒 آیتم قفل‌شده
+                <div
+                  key={service.ServiceId}
+                  className="flex items-center gap-2 mb-1 text-sm text-gray-600 opacity-70 cursor-not-allowed"
+                >
+                  <FaLock className="text-gray-600 text-lg" />
+                  <span className="text-sm">
+                    {service.Title || "خدمت بدون عنوان"} -{" "}
+                    {Number(service.Price).toLocaleString()} ریال
+                  </span>
+                </div>
+              ) : (
+                // ✅ آیتم معمولی قابل انتخاب
+                <label
+                  key={service.ServiceId}
+                  className="flex items-center gap-2 mb-1 text-sm text-gray-600 cursor-pointer"
                   onClick={() =>
                     handleServiceChange(
                       cooler.Id,
@@ -123,20 +132,20 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
                   {/* Label */}
                   <span className="mr-2 text-sm">
                     {service.Title || "خدمت بدون عنوان"} -{" "}
-                    {Number(service.Price).toLocaleString()} تومان
+                    {Number(service.Price).toLocaleString()} ریال
                   </span>
 
                   {/* Icon */}
                   <MdBuild
                     className={`ml-auto text-xl transition-all duration-300 ${
                       service.Selected === 1
-                        ? "text-sky-500 rotate-0 scale-100 opacity-100"
-                        : "text-gray-300 scale-90 opacity-50"
+                        ? "text-sky-500"
+                        : "text-gray-300"
                     }`}
                   />
-                </span>
-              </label>
-            ))}
+                </label>
+              )
+            )}
           </div>
         ))}
       </div>

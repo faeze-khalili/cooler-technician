@@ -50,7 +50,7 @@ const advantages = [
   {
     icon: <FaCogs />,
     title: "نصب مستقیم موتور",
-    desc: "نصب سریع روی شفت پروانه، بدون نیاز به تسمه.",
+    desc: "نصب سریع روی شفت پروانه.",
   },
   {
     icon: <FaToggleOn />,

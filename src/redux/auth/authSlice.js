@@ -34,6 +34,8 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       localStorage.removeItem("accessToken");
       localStorage.removeItem("userInfo");
+      localStorage.removeItem("FullName");
+      localStorage.removeItem("name");
       localStorage.setItem("guest", "true");
       localStorage.setItem("name", "guest");
       state.name = "guest";
@@ -76,7 +78,9 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.guest = false;
         state.loading = false;
-        state.name = action.payload.fullName || "customer";
+        state.name = action.payload.name || "customer";
+        state.FullName = action.payload.fullName;
+        localStorage.setItem("FullName", action.payload.fullName);
         localStorage.setItem("name", action.payload.name || "customer");
         state.status = "succeeded";
         localStorage.setItem("accessToken", action.payload.token);
@@ -137,6 +141,8 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.loading = false;
         state.name = action.payload.fullName || "customer";
+        state.FullName = action.payload.FullName;
+        localStorage.setItem("FullName", action.payload.FullName);
         localStorage.setItem("name", action.payload.name  || "customer");
         state.status = "succeeded";
         localStorage.setItem("guest", "false");

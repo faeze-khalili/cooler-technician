@@ -1,132 +1,163 @@
-import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
-import { useRepairContext } from "../../context/RepairContext";
-import Api, { API_BASE_URL } from "../../services/Api";
+import { verifyPayment } from "../../redux/customer/requestSlice";
+import { ClipLoader } from "react-spinners";
 
 const PaymentSuccess = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("در حال بررسی پرداخت...");
-  const [status, setStatus] = useState("pending"); // pending | success | failed
+  const dispatch = useDispatch();
+  const location = useLocation();
 
-  const { repairData, updateRepairData } = useRepairContext();
-  const { transactionId, totalCost, coolerSelection } = repairData;
-
-  // ✅ چک کردن وضعیت توسعه
+  const { RequestIds, totalPrice, error } = useSelector(
+    (state) => state.request
+  );
+  const requestId = RequestIds?.[0];
+  const transactionId = new URLSearchParams(location.search).get(
+    "transactionId"
+  );
   const isDevelopment = process.env.NODE_ENV === "development";
+  const isTest = isDevelopment || !transactionId;
 
-  // ⏳ تابع تأیید پرداخت
+  const [status, setStatus] = useState("pending");
+  const [message, setMessage] = useState("در حال بررسی پرداخت...");
+  const [redirectTime, setRedirectTime] = useState(10);
+  const hasFetched = useRef(false);
+
   useEffect(() => {
-    const verifyPayment = async () => {
+    if (!requestId || hasFetched.current) return;
+    hasFetched.current = true;
+
+    const checkPayment = async () => {
       try {
-        setLoading(true);
+        const result = await dispatch(
+          verifyPayment({ requestId, transactionId, isTest })
+        ).unwrap();
 
-        // 💳 اطلاعات تراکنش برای دیباگ
-        if (isDevelopment) {
-          console.log("🔧 [DEV] اطلاعات پرداخت:");
-          console.log("Transaction ID:", transactionId);
-          console.log("Service Request IDs:", coolerSelection.map((cooler) => cooler.Id));
-          console.log("Amount:", totalCost);
-        }
-
-        // 💳 ارسال درخواست تأیید پرداخت
-        const response = await Api.post(
-          `${API_BASE_URL}/ServiceRequest/verify-payment`,
-          {
-            transactionId,
-            serviceRequestIds: coolerSelection.map((cooler) => cooler.Id),
-            amount: totalCost,
-          }
-        );
-
-        // 💡 نمایش پاسخ دریافتی در حالت توسعه
-        if (isDevelopment) {
-          console.log("✅ [DEV] پاسخ از سرور برای تأیید پرداخت:", response.data);
-        }
-
-        if (response.data.status === "success") {
+        if (result.ignore === true || result.paymentStatus === "پرداخت شده") {
           setStatus("success");
-          setMessage("پرداخت شما با موفقیت تأیید شد! 🎉");
-          updateRepairData("paymentStatus", true);
-
-          // 💾 پاک کردن اطلاعات تراکنش از حافظه
-          updateRepairData("transactionId", null);
-          updateRepairData("totalCost", 0);
+          setMessage(result.message || "پرداخت با موفقیت انجام شد ✅");
         } else {
-          throw new Error("پرداخت ناموفق بود.");
+          setStatus("failed");
+          setMessage(
+            result.message || "پرداخت تأیید نشد. لطفاً مجدد تلاش کنید."
+          );
         }
       } catch (err) {
-        console.error("❌ خطا در تأیید پرداخت:", err);
         setStatus("failed");
-        setMessage("پرداخت شما تأیید نشد. لطفاً مجدداً تلاش کنید.");
-
-        // 🔴 نمایش جزئیات خطا در حالت توسعه
-        if (isDevelopment) {
-          console.error("🔧 [DEV] جزئیات خطا:", err.response?.data || err.message);
-        }
-      } finally {
-        setLoading(false);
+        setMessage(err || "خطا در بررسی پرداخت. لطفاً بعداً تلاش کنید.");
       }
     };
 
-    if (transactionId) {
-      verifyPayment();
-    } else {
-      setStatus("failed");
-      setMessage("شناسه تراکنش یافت نشد!");
-      setLoading(false);
-    }
-  }, [transactionId, coolerSelection, totalCost, updateRepairData, isDevelopment]);
+    checkPayment();
+  }, [dispatch, requestId, transactionId, isTest]);
 
-  // 📝 محتوای نمایشی براساس وضعیت
-  const renderStatusIcon = () => {
+  useEffect(() => {
     if (status === "success") {
-      return <FaCheckCircle className="text-green-500 text-6xl animate-bounce" />;
+      const timer = setInterval(() => {
+        setRedirectTime((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            navigate("/user-dashboard");
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
     }
-    if (status === "failed") {
-      return <FaTimesCircle className="text-red-500 text-6xl animate-shake" />;
+  }, [status, navigate]);
+
+  const renderIcon = () => {
+    if (status === "pending") {
+      return (
+        <div className="flex justify-center items-center mb-4">
+          <ClipLoader size={60} color="#3B82F6" />
+        </div>
+      );
     }
-    return null;
+
+    return status === "success" ? (
+      <FaCheckCircle className="text-green-500 text-7xl mb-4" />
+    ) : (
+      <FaTimesCircle className="text-red-500 text-7xl mb-4" />
+    );
+  };
+
+  const renderTitle = () => {
+    if (status === "pending") return "در حال بررسی پرداخت...";
+    if (status === "success") return "پرداخت موفق بود!";
+    return "پرداخت ناموفق";
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-green-50 to-white p-6">
-      <div className="bg-white p-8 rounded-lg shadow-xl text-center max-w-md w-full border-t-4 border-green-500">
-        {/* آیکون وضعیت پرداخت */}
-        <div className="flex justify-center mb-4">{renderStatusIcon()}</div>
-
-        {/* تیتر و پیام وضعیت */}
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">
-          {status === "success" ? "پرداخت موفق!" : "پرداخت ناموفق"}
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-green-50 px-4">
+      <div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 text-center border-t-4 border-green-500"
+      >
+        {renderIcon()}
+        <h2
+          className={`text-2xl font-bold mb-2 ${
+            status === "success"
+              ? "text-green-600"
+              : status === "failed"
+              ? "text-red-600"
+              : "text-blue-600"
+          }`}
+        >
+          {renderTitle()}
         </h2>
-        <p className="text-gray-600 mb-4">{message}</p>
 
-        {/* 💡 اطلاعات توسعه‌دهنده */}
-        {isDevelopment && (
-          <div className="bg-gray-100 p-4 rounded-lg text-left text-sm text-gray-700 mb-4">
-            <h3 className="font-semibold">🔧 اطلاعات پرداخت (حالت توسعه):</h3>
-            <p>Transaction ID: {transactionId}</p>
-            <p>Amount: {totalCost?.toLocaleString()} تومان</p>
-            <p>Service Request IDs: {coolerSelection.map((cooler) => cooler.Id).join(", ")}</p>
-          </div>
+        <p className="text-gray-700 text-sm mb-4 whitespace-pre-line">
+          {message}
+        </p>
+
+        {status === "success" && (
+          <>
+            <div className="relative w-full bg-gray-200 h-3 rounded-full mb-3 overflow-hidden">
+              <div
+                className="bg-green-500 h-3 rounded-full transition-all"
+                style={{
+                  width: `${((10 - redirectTime) / 10) * 100}%`,
+                  transition: "width 1s linear",
+                }}
+              />
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              در حال انتقال به صفحه پیگیری سفارش در {redirectTime} ثانیه...
+            </p>
+          </>
         )}
 
-        {loading ? (
-          <p className="text-blue-500">⏳ در حال بررسی...</p>
-        ) : (
+        {status === "failed" && (
           <button
             onClick={() => navigate("/")}
-            className="mt-6 px-6 py-2 bg-blue-500 text-white rounded-md shadow-md hover:bg-blue-600 transition"
+            className="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded transition duration-300"
           >
-            بازگشت به صفحه اصلی
+            بازگشت به خانه
           </button>
         )}
 
-        <p className="text-sm text-gray-500 mt-4">
-          در صورت نیاز به اطلاعات بیشتر، لطفاً با پشتیبانی تماس بگیرید.
-        </p>
+        {isDevelopment && (
+          <div className="mt-6 text-right text-sm bg-gray-50 border border-gray-200 rounded-md p-4">
+            <h4 className="font-semibold text-gray-700 mb-2">
+              {" "}
+              اطلاعات پرداخت:
+            </h4>
+            <p>شماره سفارش: {requestId}</p>
+            <p>شماره پرداخت: {transactionId || "1234 (تستی)"}</p>
+            <p>مبلغ پرداخت شده: {totalPrice?.toLocaleString()} تومان</p>
+          </div>
+        )}
+
+        {status === "failed" && error && (
+          <div className="mt-4 bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded whitespace-pre-line">
+            {error}
+          </div>
+        )}
       </div>
     </div>
   );

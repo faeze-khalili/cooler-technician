@@ -35,7 +35,7 @@ export const loginCustomer = createAsyncThunk(
       return {
         id: data.UserId,
         token: data.Token,
-        // fullName: data.FullName,
+        fullName: data.FullName,
         phone,
         message: data.Message,
         role: "customer"
@@ -116,10 +116,13 @@ export const registerCustomer = createAsyncThunk(
       return {
         id: response.UserId,
         token: response.Token,
+        FullName: response.FullName,
         fullName: name,
         phone: phone,
         role: "customer"
       };
+      localStorage.setItem("FullName", name);
+
     } catch (err) {
         return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
     }

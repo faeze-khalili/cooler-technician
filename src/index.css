@@ -248,7 +248,6 @@ h3::before{
 .swiper-button-prev {
   color: #1662a3; 
   padding: 10px;
-  border-radius: 9999px;
   transition: all 0.3s ease;
 }
 
@@ -257,3 +256,4 @@ h3::before{
   background-color: #1662a3;
 }
 
+ 

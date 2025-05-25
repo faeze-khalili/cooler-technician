@@ -1,51 +1,49 @@
 import React from "react";
-import PaymentTabs from "../../components/payment/PaymentTabs";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import Header from "../../components/navbar/Navbar.jsx";
 import Footer from "../../components/footer/Footer.jsx";
 import Container from "../../components/container/Container.jsx";
 import PaymentSummary from "../../components/payment/PaymentSummary.jsx";
-import BackToTopButton  from "../../components/button/BackToTopButton"
+import BackToTopButton from "../../components/button/BackToTopButton";
 import Payment3D from "../../assets/img/payment1.webp";
-import Installment3D from "../../assets/img/payment2.webp";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
 
 import {
   AiOutlineHome,
   AiOutlineCloud,
   AiOutlineFileText,
 } from "react-icons/ai";
+import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
 
 const PaymentGuide = () => {
- 
-
   return (
     <>
       <Header />
       <div className="bg-blue-50 min-h-screen flex flex-col">
         {/* ✅ بنر صفحه */}
         <PageBanner
-          title="محاسبه آنلاین هزینه ها"
-          description="راهنمای پرداخت نقد و اقساط طرح تعویض موتور کولر"
-          breadcrumbs={[
-            { id: 1, text: "خانه", icon: <AiOutlineHome /> },
-            { id: 2, text: "قوانین و مقررات", icon: <AiOutlineCloud /> },
-            { id: 3, text: "راهنمای پرداخت", icon: <AiOutlineFileText /> },
-          ]}
+          title="محاسبه گر آنلاین"
+          description="قیمت بسته کامل/تعرفه خدمات ایکول "
         />
+          <div
+          className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
+          data-aos="fade-up"
+        >
 
         <Container className="flex-grow flex flex-col gap-12 p-12 my-10  bg-blue-100">
           <div className="w-full relative flex items-center justify-start gap-12 my-10">
             {/* عنوان */}
             <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
-              محاسبه آنلاین هزینه های تعویض موتور کولر های فرسوده{" "}
+              محاسبه گر آنلاین{" "}
             </h2>
             <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
 
             {/* خط عمودی کنار عنوان */}
           </div>
           <p className="text-gray-700 text-lg leading-relaxed">
-            قبل از انتخاب شیوه پرداخت با ما هزینه های احتمالی را پیش بینی و سپس
-            نسبت به انتخاب روش پرداخت اقدام نمایید.
+            در طرح ایکول هزینه ایاب و ذهاب نصاب و تعویض موتور رایگان است. در
+            صورت تقاضای شما برای دریافت خدمات جانبی، هزینه آن را بر اساس تعرفه
+            اعلام شده به نصاب پرداخت خواهید نمود.
           </p>
           <div
             className="mx-auto flex flex-col md:flex-row-reverse items-center justify-between rounded-lg p-8"
@@ -70,49 +68,22 @@ const PaymentGuide = () => {
             </div>
           </div>
           <div className="w-full relative flex items-center justify-start gap-12 my-10">
-            {/* عنوان */}
-            <h2 className="relative text-lg px-8 py-4 bg-white shadow-lg lg:text-2xl font-bold text-blue-900 text-right rounded-lg">
-              راهنمای پرداخت هزینه های به صورت نقدی و اقساطی{" "}
-            </h2>
-            <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
-
-            {/* خط عمودی کنار عنوان */}
-          </div>
-          <p className="text-gray-700 text-lg leading-relaxed">
-            شرایط پرداخت نقدی و اقساطی را مطالعه کرده و سپس نسبت به شیوه پرداخت
-            تصمیم گرفته و اقدامات مقتضی را اعمال نمایید. در صورت پیش آمدن هر
-            گونه سوال با همکاران ما در واحد پشتیبانی تماس حاصل نمایید.
-          </p>
+        </div>
 
           {/* ✅ سکشن ۲ - متن چپ، عکس راست */}
           <div
             className="mx-auto flex flex-col md:flex-row-reverse items-center justify-between rounded-lg p-8"
             data-aos="fade-up" // انیمیشن AOS
           >
-            {/* متن */}
-            <div className="w-full md:w-1/2 text-center md:text-left">
-              <div className="flex flex-col items-center gap-8 mt-8">
-                <PaymentTabs />
-              </div>
-            </div>
-
-            {/* تصویر */}
-            <div className="w-full max-w-md max-h-md md:w-1/2 flex justify-center rounded-full shadow-lg border-2">
-              <img
-                src={Installment3D}
-                alt="پرداخت اقساطی"
-                className="w-full h-auto object-contain animate-float"
-                loading="lazy"
-                width="400"
-                height="300"
-              />
-            </div>
+            
+           
           </div>
         </Container>
+        </div>
       </div>
       <Footer />
-      < BackToTopButton />
-
+      <BackToTopButton />
+      <GlobalFloatingActions />
     </>
   );
 };

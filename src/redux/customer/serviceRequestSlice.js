@@ -9,7 +9,7 @@ export const fetchServiceRequests = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("accessToken");
-      const res = await Api.get(`${API_BASE_URL}/ServiceRequest`, {
+      const res = await Api.get(`${API_BASE_URL}/Customer/requests`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -28,7 +28,7 @@ export const fetchServiceRequestById = createAsyncThunk(
     async (id, { rejectWithValue }) => {
       try {
         const token = localStorage.getItem("accessToken");
-        const res = await Api.get(`${API_BASE_URL}/ServiceRequest/${id}`, {
+        const res = await Api.get(`${API_BASE_URL}/Customer/request/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

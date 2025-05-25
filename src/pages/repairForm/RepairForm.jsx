@@ -31,22 +31,22 @@ import { BsCardText } from "react-icons/bs";
 
 const steps = [
   {
-    title: "ثبت",
+    title: "مشخصات اولیه",
     description: "شماره موبایل را وارد کنید",
     icon: FaPhoneAlt, // ✅ بدون JSX
   },
   {
-    title: "انتخاب لوکیشن",
+    title: "اعلام آدرس",
     description: "محل ارائه خدمات را مشخص کنید",
     icon: FaMapMarkedAlt,
   },
   {
-    title: "نوع کولر",
+    title: "انتخاب نوع کولر",
     description: "نوع و تعداد کولر را مشخص کنید",
     icon: FaTools,
   },
   {
-    title: "خدمات اضافی",
+    title: "خدمات جانبی",
     description: "انتخاب خدمات اضافی",
     icon: MdMiscellaneousServices,
   },
@@ -56,12 +56,12 @@ const steps = [
     icon: BsCardText,
   },
   {
-    title: "انتخاب بازه زمانی ارسال ",
+    title: "انتخاب بازه زمانی ارسال موتور",
     description: "انتخاب بازه زمانی",
     icon: MdAccessTime,
   },
   {
-    title: "انتخاب بازه زمانی نصب",
+    title: "انتخاب بازه زمانی حضور نصاب",
     description: "انتخاب بازه زمانی",
     icon: MdAccessTime,
   },
