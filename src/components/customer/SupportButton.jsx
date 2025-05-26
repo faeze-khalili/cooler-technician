@@ -27,7 +27,7 @@ const SupportButton = () => {
             <FaPhoneAlt className="text-blue-600 text-xl" />
             <span className="flex-1">
               جهت تماس با پشتیبانی با شماره
-              <span className="font-bold text-blue-900 mx-1">123456789</span>
+              <span className="font-bold text-blue-900 mx-1">02144565495</span>
               تماس بگیرید.
             </span>
             <button

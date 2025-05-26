@@ -98,7 +98,7 @@ const Navbar = () => {
 
             {/* Desktop Menu Center */}
             <div className="hidden lg:flex absolute left-1/2 transform -translate-x-1/2 items-center">
-              <nav className="flex gap-x-4 lg:gap-x-6">
+              <nav className="flex gap-x-4 lg:gap-x-4 text-xs">
                 {[
                   {
                     to: "/projects",
@@ -136,7 +136,7 @@ const Navbar = () => {
                   <NavLink
                     key={to}
                     to={to}
-                    className="flex items-center gap-2 text-sm text-white hover:text-blue-100 relative group transition"
+                    className="flex items-center gap-2 text-xs text-white hover:text-blue-100 relative group transition"
                   >
                     {icon}
                     {label}

@@ -2,11 +2,13 @@ import React from "react";
 import logo from "../../assets/img/farsi.svg";
 import back from "../../assets/img/back2.webp";
 import { FaCheck } from "react-icons/fa";
+import { NavLink, useNavigate } from "react-router-dom";
 
 const Timeline = ({ title, currentStep, steps }) => {
   const totalSteps = steps.length;
   const stepWidth = 100 / (totalSteps - 1);
   const progressWidth = currentStep * stepWidth;
+  const navigate = useNavigate();
 
   return (
     <div
@@ -20,7 +22,9 @@ const Timeline = ({ title, currentStep, steps }) => {
     >
       {/* لوگو و عنوان */}
       <div className="flex flex-row-reverse justify-between items-center mb-6">
-        <img src={logo} alt="لوگو" className="w-24" />
+        <NavLink to="/" className="hover:opacity-80 transition-opacity">
+          <img src={logo} alt="لوگو" className="w-24" />
+        </NavLink>
         <h3 className="text-xl font-bold text-primary-blue">{title}</h3>
       </div>
 
@@ -48,11 +52,13 @@ const Timeline = ({ title, currentStep, steps }) => {
 
           return (
             <div
-            key={index}
-            className="absolute top-1/2"
-            style={{ right: `${leftPosition}%`, transform: "translate(50%, -50%)" }}
-          >
-          
+              key={index}
+              className="absolute top-1/2"
+              style={{
+                right: `${leftPosition}%`,
+                transform: "translate(50%, -50%)",
+              }}
+            >
               {/* دایره وضعیت */}
               <div
                 className={`w-8 h-8 border-2 border-white rounded-full flex items-center justify-center text-white shadow-xl relative z-20 transition-all duration-500 ${

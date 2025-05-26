@@ -1,6 +1,5 @@
 import axios from "axios";
-
-import { set } from "lodash";
+import { toast } from "react-toastify";
 
 export const API_BASE_URL = "https://ecoolapi.ecool.myways.pro/api";
 
@@ -10,16 +9,34 @@ const Api = axios.create({
   // withCredentials: true,
 });
 
-//بررسی اتصال اینترنت
 Api.interceptors.request.use(
   (config) => {
     if (!navigator.onLine) {
-      return Promise.reject(new Error("❌ اتصال اینترنت برقرار نیست."));
+      // toast.error("❌ اتصال به اینترنت برقرار نیست!");
+      return Promise.reject(new Error("اتصال اینترنت قطع است."));
     }
     return config;
   },
   (error) => Promise.reject(error)
 );
+
+// 👉 هندل کردن خطاهای عمومی پاسخ
+// Api.interceptors.response.use(
+//   (res) => res,
+//   (err) => {
+//     const status = err.response?.status;
+//     const message = err.response?.data?.message || err.message;
+
+//     if (status === 401 || status === 403) {
+//       localStorage.removeItem("accessToken");
+//       window.location.href = "/login";
+//     } else {
+//       toast.error(message || "خطایی رخ داده است.");
+//     }
+
+//     return Promise.reject(err);
+//   }
+// );
 
 // افزودن توکن در هدر درخواست‌ها (در صورت موجود بودن)
 Api.interceptors.request.use(

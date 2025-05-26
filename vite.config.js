@@ -110,6 +110,11 @@ export default defineConfig({
       output: {
         comments: false,
       },
+      onwarn(warning, warn) {
+        if (warning.code !== 'UNUSED_EXTERNAL_IMPORT') {
+          warn(warning)
+        }
+      },
     },
     terserOptions: {
       compress: {

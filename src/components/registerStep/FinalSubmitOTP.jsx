@@ -1,13 +1,17 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+// ... سایر import ها
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginOrRegisterT, sendOtpTech } from "../../services/Api";
+import { sendOtpTech } from "../../services/Api";
 import { useFormContext } from "../../context/FormContext";
 import Button from "../button/ButtonCom";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import { ClipLoader } from "react-spinners";
+import { FaArrowRight } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { registerTechnician } from "../../redux/auth/authThunks";
+
+const OTP_LENGTH = 5;
+const MAX_ATTEMPTS = 3;
+const INITIAL_TIMER = 180;
 
 const formatTime = (seconds) => {
   const m = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -46,66 +50,69 @@ const FinalSubmitOTP = ({ onPrevious }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { formData = {} } = useFormContext();
-  const [otp, setOtp] = useState(["", "", "", "", ""]);
+  const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
   const [otpError, setOtpError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [timer, setTimer] = useState(180);
+  const [timer, setTimer] = useState(INITIAL_TIMER);
   const [isTimerActive, setIsTimerActive] = useState(true);
   const [resendDisabled, setResendDisabled] = useState(true);
   const [attempts, setAttempts] = useState(0);
+  const [expired, setExpired] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [inputsDisabled, setInputsDisabled] = useState(false);
 
   const inputsRef = useRef([]);
 
   useEffect(() => {
-    let interval;
-    if (isTimerActive && timer > 0) {
-      interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-    } else if (timer === 0) {
-      setResendDisabled(false);
-      setIsTimerActive(false);
-      setOtp(["", "", "", "", ""]);
+    if (timer <= 0) {
+      setExpired(true);
+      return;
     }
+
+    const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
     return () => clearInterval(interval);
-  }, [isTimerActive, timer]);
+  }, [timer]);
+
+  useEffect(() => {
+    inputsRef.current[0]?.focus();
+  }, []);
 
   const handleOtpChange = (e, index) => {
-    const value = e.target.value;
-    if (!/^\d?$/.test(value)) return;
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-  
-    // حرکت به فیلد بعدی اگر کاراکتر وارد شده
-    if (value && index < otp.length - 1) {
+    const val = e.target.value;
+    if (!/^\d?$/.test(val)) return;
+
+    const updated = [...otp];
+    updated[index] = val;
+    setOtp(updated);
+
+    if (val && index < OTP_LENGTH - 1) {
       inputsRef.current[index + 1]?.focus();
     }
-  
-    // 🎯 اگر همه ارقام پر شد، خودکار verify کن
-    if (newOtp.every((digit) => digit !== "")) {
-      setTimeout(() => {
-        handleVerify(newOtp.join(""));
-      }, 300); // تاخیر کوچک برای اینکه input کامل بشه
+
+    if (updated.every((d) => d !== "")) {
+      setTimeout(() => handleVerify(updated.join("")), 200);
     }
   };
-  
 
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace") {
-      const newOtp = [...otp];
-      if (newOtp[index]) {
-        newOtp[index] = "";
+      const updated = [...otp];
+      if (updated[index]) {
+        updated[index] = "";
       } else if (index > 0) {
-        newOtp[index - 1] = "";
+        updated[index - 1] = "";
         inputsRef.current[index - 1]?.focus();
       }
-      setOtp(newOtp);
+      setOtp(updated);
+    }
+
+    if (e.key === "Enter" && otp.every((d) => d !== "")) {
+      handleVerify(otp.join(""));
     }
   };
 
   const handleVerify = async (enteredOtp) => {
-    if (attempts >= 5) {
+    if (attempts >= MAX_ATTEMPTS) {
       toast.error(
         "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
       );
@@ -114,10 +121,15 @@ const FinalSubmitOTP = ({ onPrevious }) => {
     }
     if (timer <= 0) {
       toast.error("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      setResendDisabled(false);
+      setExpired(true);
+      setInputsDisabled(true);
       return;
     }
-    if (enteredOtp.length !== 5) {
+    if (enteredOtp.length !== OTP_LENGTH) {
       toast.error("❌ کد تأیید باید ۵ رقم باشد.");
+      setOtpError("❌ کد تأیید باید ۵ رقم باشد.");
+      setShake(true);
       return;
     }
     setLoading(true);
@@ -133,30 +145,40 @@ const FinalSubmitOTP = ({ onPrevious }) => {
         ServiceAreaIds: formData.ServiceAreaIds || [],
       };
 
-      console.log("📤 ارسال داده‌های نهایی به سرور:", requestData);
-      const response = await dispatch(registerTechnician(requestData)
-    ).unwrap();
+      const response = await dispatch(registerTechnician(requestData)).unwrap();
 
       toast.success(
         response?.Message || response?.data?.Message || "ورود موفقیت‌آمیز بود"
       );
       navigate("/dashboard");
-    } catch (errMessage) {
-      setAttempts(attempts + 1);
-      console.error("خطا در تایید OTP:", err.response?.data || err.message);
-      toast.error("❌ کد اشتباه است یا منقضی شده.");
-      document
+    } catch (err) {
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+      const msg = err?.response?.data?.Message || "کد وارد شده صحیح نیست.";
+      setOtp(Array(OTP_LENGTH).fill(""));
+      setAttempts((prev) => {
+        const next = prev + 1;
+        if (next >= MAX_ATTEMPTS) setInputsDisabled(true);
+        return next;
+      });
+      setOtpError(msg);
+      toast.error(msg);
+      inputsRef.current[0]?.focus();
+      setResendDisabled(false);
     } finally {
       setLoading(false);
     }
   };
-   
 
   const handleResendOtp = async () => {
-    setResendDisabled(true);
-    setTimer(180);
-    setOtpError("");
     setLoading(true);
+    setInputsDisabled(false);
+    setOtp(Array(OTP_LENGTH).fill(""));
+    setOtpError("");
+    setAttempts(0);
+    setTimer(INITIAL_TIMER);
+    setExpired(false);
+    setResendDisabled(true);
     try {
       const response = await sendOtpTech(formData.phone);
       toast.info(
@@ -172,20 +194,17 @@ const FinalSubmitOTP = ({ onPrevious }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-lg mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-lg font-bold mb-4 text-center">
           کد ارسال شده را وارد کنید
         </h2>
-        {isTimerActive && timer > 0 && (
-          <p
-            className={`text-sm text-center mb-4 ${
-              timer < 30 ? "text-red-600 font-bold" : "text-gray-600"
-            }`}
-          >
+        {timer > 0 && (
+          <p className="text-sm text-blue-900 text-center mb-4">
             زمان باقی‌مانده: {formatTime(timer)}
           </p>
         )}
+
         <div className="flex gap-2 justify-center mb-4 otp-container">
           {otp.map((digit, index) => (
             <OtpInput
@@ -194,19 +213,28 @@ const FinalSubmitOTP = ({ onPrevious }) => {
               index={index}
               onChange={handleOtpChange}
               onKeyDown={handleKeyDown}
+              dir="ltr"
               inputRef={(el) => (inputsRef.current[index] = el)}
-              disabled={loading || timer <= 0}
-              error={!!otpError}
+              disabled={inputsDisabled || expired}
+              error={shake}
             />
           ))}
         </div>
+
         {otpError && (
-          <p className="text-red-500 text-sm text-center animate-shake">
+          <p className="text-sm text-red-600 bg-red-100 px-4 py-2 rounded shadow mb-4 text-center">
             {otpError}
+          </p>
+        )}
+
+        {inputsDisabled && attempts >= MAX_ATTEMPTS && (
+          <p className="text-sm text-orange-700 bg-orange-100 px-4 py-2 rounded shadow mb-4 text-center">
+            تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید.
           </p>
         )}
       </div>
 
+      {/* دکمه‌ها */}
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white p-4 flex justify-between gap-4 shadow-lg">
         <Button
           className="rounded w-[45%]"
@@ -215,28 +243,23 @@ const FinalSubmitOTP = ({ onPrevious }) => {
         >
           <FaArrowRight /> مرحله قبل
         </Button>
-        {timer > 0 ? (
-          <Button
-            className="rounded w-[45%]"
-            onClick={() => handleVerify(otp.join(""))}
-            disabled={loading}
-          >
-            {loading ? <ClipLoader size={20} color="#000123" /> : "تأیید کد"}
-            <FaArrowLeft />
-          </Button>
-        ) : (
-          <Button
-            className="rounded w-[45%]"
-            onClick={handleResendOtp}
-            disabled={loading || resendDisabled}
-          >
-            {loading ? (
-              <ClipLoader size={20} color="#000123" />
-            ) : (
-              "ارسال مجدد کد"
-            )}
-          </Button>
-        )}
+        <Button
+        className="rounded w-[45%]"
+          onClick={
+            resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp
+          }
+          disabled={
+            loading || inputsDisabled || (resendDisabled && otp.includes(""))
+          }
+        >
+          {loading
+            ? resendDisabled
+              ? "در حال بررسی..."
+              : "در حال ارسال..."
+            : resendDisabled
+            ? "تأیید و ورود"
+            : "ارسال مجدد کد"}
+        </Button>
       </div>
     </div>
   );

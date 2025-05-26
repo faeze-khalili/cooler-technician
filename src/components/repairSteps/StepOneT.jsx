@@ -29,6 +29,10 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   const warnedRef = useRef(false);
   const inputsRef = useRef([]);
+  
+  const MAX_ATTEMPTS = 3;
+  const OTP_LENGTH = 5;
+  const INITIAL_TIMER = 180;
 
   const schema = yup.object().shape({
     fullName: yup
@@ -94,6 +98,17 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     }
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
+
+   // فعال‌سازی دکمه "ارسال مجدد"
+    useEffect(() => {
+      if (timer <= 0 || errors || attempts >= MAX_ATTEMPTS) {
+        setResendDisabled(false);
+      }
+    }, [timer, errors, attempts]);
+
+   useEffect(() => {
+      inputsRef.current[0]?.focus();
+    }, []);
 
   const handleSendOtp = async () => {
     const phone = getValues("phone");

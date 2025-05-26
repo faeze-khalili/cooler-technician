@@ -15,6 +15,7 @@ import { setupAxiosInterceptors } from "./services/setupAxiosInterceptors.jsx";
 import PublicRouteLogin from "./components/protectedRoute/PublicRouteLogin.jsx";
 import PublicRouteLoginU from "./components/protectedRoute/PublicRouteLoginU.jsx";
 import PublicRouteLoginD from "./components/protectedRoute/PublicRouteLoginD.jsx";
+import NetworkStatus from "./services/NetworkStatus.jsx";
 
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
@@ -24,9 +25,11 @@ import "./App.css";
 const Home = lazy(() => import("./pages/home/Home"));
 const ContactUs = lazy(() => import("./pages/contact/ContactUs.jsx"));
 const AboutUs = lazy(() => import("./pages/about/AboutUs.jsx"));
-const FAQSection = lazy(()=> import("./pages/FAQ/FAQSection.jsx"));
-const News = lazy(()=> import("./pages/articles/NewsPage.jsx"));
-const TechnologyIntro = lazy(() => import("./pages/technology/TechnologyIntro.jsx"));
+const FAQSection = lazy(() => import("./pages/FAQ/FAQSection.jsx"));
+const News = lazy(() => import("./pages/articles/NewsPage.jsx"));
+const TechnologyIntro = lazy(() =>
+  import("./pages/technology/TechnologyIntro.jsx")
+);
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
 const LoginU = lazy(() => import("./components/authUser/LoginU"));
@@ -85,7 +88,7 @@ function App() {
         <ScrollToTop />
         <GlobalLoader />
         <NProgressLoader />
-
+        <NetworkStatus />
         {/* //    <ErrorBoundary> */}
         <Suspense fallback={<PageLoader />}>
           <Routes>
@@ -125,7 +128,7 @@ function App() {
                 </PublicRouteLogin>
               }
             />
-             <Route
+            <Route
               path="/loginU"
               element={
                 <PublicRouteLoginU>
@@ -133,7 +136,7 @@ function App() {
                 </PublicRouteLoginU>
               }
             />
-             <Route
+            <Route
               path="/loginD"
               element={
                 <PublicRouteLoginD>
@@ -141,7 +144,6 @@ function App() {
                 </PublicRouteLoginD>
               }
             />
-            
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>

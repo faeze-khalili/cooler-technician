@@ -134,7 +134,7 @@ const DeliveryTime = ({ onNext, onPrevious, formData, updateFormData }) => {
           </p>
         )}
 
-        <div className="flex flex-col gap-3 mb-6">
+        <div className="grid grid-cols-2 gap-3 mb-6">
           {selectedDay ? (
             selectedDay.DeliveryDayDeteils.map((timeSlot) => (
               <button

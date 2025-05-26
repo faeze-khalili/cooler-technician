@@ -112,7 +112,7 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
         {message && <p className="text-green-500 mt-2">{message}</p>}
         {error && <p className="text-red-500 mt-2">{error}</p>}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 mt-10">
           <input
             type="checkbox"
             checked={accepted}
