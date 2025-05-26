@@ -8,12 +8,7 @@ import BackToTopButton from "../../components/button/BackToTopButton";
 import Payment3D from "../../assets/img/payment1.webp";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
 
-import {
-  AiOutlineHome,
-  AiOutlineCloud,
-  AiOutlineFileText,
-} from "react-icons/ai";
-import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+
 
 const PaymentGuide = () => {
   return (
