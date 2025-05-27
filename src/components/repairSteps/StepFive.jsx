@@ -33,7 +33,7 @@ const StepFive = ({ onPrevious, formData }) => {
     selectedTimeSlots = [],
     Notes = "",
     ElectricMeterNumber = "",
-    DeliveryTimeSlotId="",
+    DeliveryTimeSlotId = "",
   } = formData || {};
 
   // فرستادن سفارش فقط یک‌بار
@@ -55,15 +55,16 @@ const StepFive = ({ onPrevious, formData }) => {
   const handlePayment = () => {
     if (!confirmAmount || !confirmTerms) {
       if (!confirmAmount) toast.warning("لطفاً ابتدا مبلغ را تأیید کنید.");
-      if (!confirmTerms) toast.warning("لطفاً ابتدا قوانین و مقررات را بپذیرید.");
+      if (!confirmTerms)
+        toast.warning("لطفاً ابتدا قوانین و مقررات را بپذیرید.");
       return;
     }
-  
+
     if (!RequestIds?.length) {
       toast.error("هیچ سفارش معتبری برای پرداخت وجود ندارد.");
       return;
     }
-  
+
     dispatch(initiatePayment(RequestIds))
       .unwrap()
       .then(({ PaymentUrl }) => {
@@ -74,10 +75,9 @@ const StepFive = ({ onPrevious, formData }) => {
         toast.error(err || "خطا در پرداخت");
       });
   };
-  
 
   return (
-    <div className="p-6 bg-white max-w-xl mx-auto shadow-2xl flex flex-col max-h-screen pb-32">
+    <div className="p-6 bg-white max-w-xl mx-auto shadow-2xl flex flex-col h-screen pb-32">
       <div className="flex-grow overflow-y-auto">
         {loading ? (
           <p className="text-center text-blue-500">⏳ در حال پردازش...</p>
@@ -99,7 +99,7 @@ const StepFive = ({ onPrevious, formData }) => {
                     >
                       <div className="flex flex-col">
                         <span className="font-medium">
-                          {cooler.count} عدد از{" "}
+                          {cooler.count} عدد {" "}
                           <span className="text-blue-600">
                             {cooler.Title} {cooler.SizeTitle || ""}
                           </span>
@@ -132,8 +132,8 @@ const StepFive = ({ onPrevious, formData }) => {
               </h3>
               <p className="text-2xl font-bold text-blue-700 text-center mt-2">
                 {typeof totalPrice === "number"
-                  ? totalPrice.toLocaleString()
-                  : "۰"}
+                  ? `${totalPrice.toLocaleString("fa-IR")} ریال`
+                  : "۰ ریال"}
               </p>
             </div>
 

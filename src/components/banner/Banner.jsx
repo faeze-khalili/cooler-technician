@@ -16,7 +16,7 @@ const Banner = () => {
 
   useEffect(() => {
     const updateBackground = () => {
-      setBgImage(window.innerWidth < 760 ? mobileBanner : backbanner);
+      setBgImage(window.innerWidth < 768 ? mobileBanner : backbanner);
     };
 
     updateBackground();
@@ -65,9 +65,11 @@ const Banner = () => {
               src={arrow}
               alt="arrow"
               className="w-16 mb-2 hidden md:block"
+              loading="lazy"
             />
+            <div className="grid grid-cols-2 md:grid-cols-1 gap-4 w-full">
              <NavLink to="/repair" className="w-full">
-              <ButtonCom className="glowing-button font-extralight text-white text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+              <ButtonCom className="glowing-button !font-light text-white !text-sm py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
                 <span className="flex items-center justify-center gap-2">
                   <SiGoogleforms className="text-base" />
                   ثبت سفارش
@@ -75,7 +77,7 @@ const Banner = () => {
               </ButtonCom>
             </NavLink>
             <NavLink to="/loginU" className="w-full">
-              <ButtonCom className="glowing-button font-thin text-white text-sm  py-2.5 px-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+              <ButtonCom className="glowing-button !font-light text-white !text-sm  py-2.5 px-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
                 <span className="flex items-center justify-center gap-2">
                   <FaClipboardCheck className="text-base" />
                   پیگیری سفارش{" "}
@@ -84,7 +86,7 @@ const Banner = () => {
             </NavLink>
 
             <NavLink to="/paymentguide" className="w-full">
-              <ButtonCom className="glowing-button text-white text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+              <ButtonCom className="glowing-button text-white !font-light !text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
                 <span className="flex items-center justify-center gap-2">
                   <FaCalculator className="text-base" />
                   محاسبه‌گر آنلاین
@@ -93,7 +95,7 @@ const Banner = () => {
             </NavLink>
 
             <NavLink to="/technician" className="w-full">
-              <ButtonCom className="glowing-button text-white text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+              <ButtonCom className="glowing-button text-white !font-light !text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
                 <span className="flex items-center justify-center gap-2">
                   <FaTools className="text-base" />
                   پنل نصاب
@@ -101,7 +103,7 @@ const Banner = () => {
               </ButtonCom>
             </NavLink>
 
-            
+            </div>
           </div>
         </div>
       </Container>

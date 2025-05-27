@@ -22,11 +22,11 @@ import { FaMapLocationDot } from "react-icons/fa6";
 
 const schema = yup.object().shape({
   address: yup.string().required("آدرس الزامی است"),
-  plateNumber: yup.string().required("شماره پلاک الزامی است"),
-  unitNumber: yup
-    .string()
-    .required("شماره واحد الزامی است")
-    .matches(/^\d+$/, "شماره واحد باید عدد باشد"),
+  // plateNumber: yup.string().required("شماره پلاک الزامی است"),
+  // unitNumber: yup
+  //   .string()
+  //   .required("شماره واحد الزامی است")
+  //   .matches(/^\d+$/, "شماره واحد باید عدد باشد"),
 });
 
 const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -254,6 +254,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
               دریافت موقعیت مکانی
             </span>
           </Button>
+
         </div>
 
         {error && <div className="text-center text-red-500 mt-2">{error}</div>}
@@ -282,6 +283,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
               }}
             />
           </div>
+         
 
           <div className="flex gap-2 mt-[-40px] mb-4">
             <div className="w-full">

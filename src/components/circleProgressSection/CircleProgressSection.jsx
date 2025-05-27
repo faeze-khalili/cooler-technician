@@ -68,8 +68,7 @@ const CircleProgressSection = () => {
           {progressData.map((item, index) => (
             <div
               key={index}
-              className="flex flex-col items-center text-center bg-white border border-gray-200 rounded-xl shadow-lg p-5 w-full max-w-[230px] hover:shadow-xl transition"
-            >
+              className="flex flex-col items-center text-center bg-white/70 backdrop-blur-md border border-white/30 rounded-xl shadow-lg p-5 w-full max-w-[230px] hover:shadow-xl transition"            >
               {/* دایره پیشرفت */}
               <CircularProgress value={progress[index]} max={item.max} unit={item.unit} />
 

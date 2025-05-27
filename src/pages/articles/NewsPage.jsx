@@ -33,7 +33,7 @@ const NewsPage = () => {
         />
 
         <Container>
-          <section className="relative py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-blue-50 to-white shadow-inner rounded-xl">
+          <section className="relative py-12 max-w-6xl px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-blue-50 to-white shadow-inner rounded-xl">
             <div className="max-w-7xl mx-auto">
               {/* Header Title */}
               <div className="relative flex items-center justify-between mb-8">

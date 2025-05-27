@@ -12,8 +12,9 @@ import icon4 from "../../assets/icons/6.svg";
 import icon5 from "../../assets/icons/1.svg";
 import faqImage from "../../assets/img/timeline.webp";
 import SmartText from "./SmartText";
+import ProjectBenefitCard from "../projects/ProjectBenefitCard";
 
-const steps = [
+const benefit = [
   {
     title: "صرفه‌جویی در مصرف برق و آب",
     icon: icon1,
@@ -71,7 +72,7 @@ const StepsTimeline = () => {
           </div>
 
           {/* محتوا */}
-          <div className="grid grid-cols-1 lg:grid-cols-1 gap-2 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-2 items-center justify-center">
             {/* اسلایدر مراحل */}
             <div className="relative w-full">
               <Swiper
@@ -88,33 +89,18 @@ const StepsTimeline = () => {
                   swiper.navigation.init();
                   swiper.navigation.update();
                 }}
-                pagination={{ clickable: true }}
                 autoplay={{ delay: 4000 }}
                 breakpoints={{
-                  480: { slidesPerView: 1 },
+                  480: { slidesPerView: 2 },
                   640: { slidesPerView: 2 },
                   768: { slidesPerView: 3 },
                   1024: { slidesPerView: 5 },
                 }}
                 dir="rtl"
               >
-                {steps.map((step, index) => (
-                  <SwiperSlide key={index}>
-                    <div className="flex flex-col items-center text-center p-2">
-                      <Marker icon={step.icon} />
-                      <div className="mt-[-10px] bg-white p-4 pt-6 rounded-2xl shadow-lg text-gray-700 min-h-[150px] lg:min-h-[250px] flex flex-col transition duration-300 w-full max-w-[250px]">
-                        <h4 className="text-[#1662A3] text-base font-semibold mb-2">
-                          {step.title}
-                        </h4>
-
-                        <SmartText
-                          text={step.description}
-                          threshold={120}
-                          clampLines={3}
-                          maxHeight={100}
-                        />
-                      </div>
-                    </div>
+                {benefit.map((item, index) => (
+                  <SwiperSlide key={index}  className="flex justify-center items-center">
+                    <ProjectBenefitCard {...item} />
                   </SwiperSlide>
                 ))}
               </Swiper>

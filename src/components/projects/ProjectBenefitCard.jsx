@@ -9,7 +9,7 @@ const ProjectBenefitCard = ({ icon, title, description }) => {
       data-aos-delay="200"
     >
       {/* ✅ افکت نور ملایم پشت کارت */}
-      <div className="absolute -top-14 mt-10 left-1/2 -translate-x-1/2 w-28 h-28 bg-blue-200 blur-[60px] opacity-50 rounded-full" />
+      <div className="absolute -top-14 mt-10 left-1/2 -translate-x-1/2 w-28 h-28 bg-with blur-[60px] opacity-50 rounded-full" />
 
       {/* ✅ آیکون کمی بالاتر برای تعادل بهتر */}
       <div className="w-20 h-20 bg-gray-100 bg-opacity-80 rounded-full flex items-center justify-center mx-auto shadow-inner border border-white/50">

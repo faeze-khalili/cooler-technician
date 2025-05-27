@@ -161,7 +161,7 @@ const Projects = () => {
                     to="tel:02144565496"
                     className="text-secondary hover:underline font-medium"
                   >
-                    پشتیبانی آنلاین
+                    پشتیبانی 
                   </Link>{" "}
                   کمک بگیرید.
                 </p>

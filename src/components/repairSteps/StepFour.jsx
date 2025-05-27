@@ -6,6 +6,7 @@ import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft, FaCheckCircle } from "react-icons/fa";
 import useCoolerData from "../../hooks/useCoolerData";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
 
 // اعتبارسنجی با Yup: حداقل یک کولر باید انتخاب شود.
@@ -64,7 +65,9 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   useEffect(() => {
     if (errors.coolerCounts?.message) {
-      toast.error(errors.coolerCounts.message);
+      // toast.error(errors.coolerCounts.message);
+      showToastOnce(TOAST_IDS.STEP_FOUR_ERROR, errors.coolerCounts.message);
+      showToastOnce(errors.coolerCounts.message, "error", TOAST_IDS.ERROR);
     }
   }, [errors.coolerCounts]);
    

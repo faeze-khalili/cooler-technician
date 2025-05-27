@@ -73,10 +73,27 @@ function App() {
   // console.log("Local token:", localStorage.getItem("accessToken"));
 
   useEffect(() => {
-    if (!token) {
-      dispatch(getGuestToken());
-    }
-  }, [dispatch, token]);
+    const ensureGuest = async () => {
+      const token = localStorage.getItem("accessToken");
+      const name = localStorage.getItem("name");
+      const guest = localStorage.getItem("guest");
+  
+      if (!token || !name || !guest) {
+        const action = await dispatch(getGuestToken());
+  
+        if (getGuestToken.fulfilled.match(action)) {
+          console.log("✅ Guest data fetched and stored");
+        } else {
+          console.error("❌ Failed to fetch guest token");
+        }
+      } else {
+        console.log("✔️ Guest data already exists");
+      }
+    };
+  
+    ensureGuest();
+  }, [dispatch]);
+  
 
   useEffect(() => {
     setupAxiosInterceptors(navigate);
@@ -172,7 +189,7 @@ function App() {
         {/* Toast */}
         <ToastContainer
           position="top-center"
-          autoClose={5000}
+          autoClose={4000}
           draggable={false}
           pauseOnHover={true}
           closeButton={true}

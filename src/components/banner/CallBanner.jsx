@@ -20,10 +20,10 @@ const PromoBanner = () => {
           {/* ✅ سکشن اطلاعات و تماس */}
           <div className="w-full md:w-2/3 text-white flex flex-col items-center md:items-start">
             <h2 className="text-2xl md:text-3xl font-bold text-blue-400 text-center md:text-right">
-              پشتیبانی آنلاین{" "}
+              پشتیبانی{" "}
             </h2>
             <p className="mt-2 text-gray-300 text-center md:text-right">
-              تیم پشتیبانی آنلاین ایکول از لحظه انتخاب تا نصب و خدمات پس از
+              تیم پشتیبانی ایکول از لحظه انتخاب تا نصب و خدمات پس از
               فروش، همراهی مطمئن و همیشگی برای شما خواهند بود.
             </p>
 

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
 
 // ساختن schema اعتبارسنجی با yup
@@ -12,7 +13,7 @@ const schema = yup.object({
   notes: yup
     .string()
     .max(500, "توضیحات نباید بیشتر از 500 کاراکتر باشد.")
-    .required("توضیحات الزامی است."),
+    // .required("توضیحات الزامی است."),
 }).required();
 
 const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -24,7 +25,8 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   useEffect(() => {
     if (errors.notes?.message) {
-      toast.error(errors.notes.message);
+      // toast.error(errors.notes.message);
+      showToastOnce(errors.notes.message, "error", TOAST_IDS.ERROR);
     }
   }, [errors.notes]);
 

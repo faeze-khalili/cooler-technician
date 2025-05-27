@@ -51,11 +51,6 @@ const steps = [
     icon: MdMiscellaneousServices,
   },
   {
-    title: "توضیخات بیشتر",
-    description: "در صورت نیاز توضیحاتی اضافه کنید",
-    icon: BsCardText,
-  },
-  {
     title: "انتخاب بازه زمانی ارسال موتور",
     description: "انتخاب بازه زمانی",
     icon: MdAccessTime,
@@ -64,6 +59,11 @@ const steps = [
     title: "انتخاب بازه زمانی حضور نصاب",
     description: "انتخاب بازه زمانی",
     icon: MdAccessTime,
+  },
+  {
+    title: "توضیخات بیشتر",
+    description: "در صورت نیاز توضیحاتی اضافه کنید",
+    icon: BsCardText,
   },
   {
     title: "پرداخت",
@@ -143,16 +143,9 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )} */}
-           {currentStep === 4 && (
-            <AddNotes
-              onNext={handleNext}
-              onPrevious={handlePrevious}
-              formData={repairData}
-              updateFormData={updateRepairData}
-            />
-          )}
+          
 
-          {currentStep === 5 && (
+          {currentStep === 4 && (
             <DeliveryTime
               onNext={handleNext}
               onPrevious={handlePrevious}
@@ -160,8 +153,16 @@ const RepairForm = () => {
               updateFormData={updateRepairData}
             />
           )}
-           {currentStep === 6 && (
+           {currentStep === 5 && (
             <TimePicker
+              onNext={handleNext}
+              onPrevious={handlePrevious}
+              formData={repairData}
+              updateFormData={updateRepairData}
+            />
+          )}
+           {currentStep === 6 && (
+            <AddNotes
               onNext={handleNext}
               onPrevious={handlePrevious}
               formData={repairData}

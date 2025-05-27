@@ -16,6 +16,7 @@ import { Navigate } from "react-router-dom";
 const initialState = {
   user: initUserFromToken(),
   token: localStorage.getItem("accessToken") || null, 
+  name: localStorage.getItem("name") || null,
   loading: false,
   error: null,
   status: "idle",
@@ -152,6 +153,9 @@ const authSlice = createSlice({
       })
 
       // Guest Token
+      .addCase(getGuestToken.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(getGuestToken.fulfilled, (state, action) => {
         state.token = action.payload;
         localStorage.setItem("accessToken", action.payload);
@@ -161,9 +165,12 @@ const authSlice = createSlice({
         state.loading = false;
         localStorage.setItem("name", "guest");
         state.isAuthenticated = true;  
+      })
+
+      .addCase(getGuestToken.rejected, (state) => {
+        state.loading = false;
+        state.isAuthenticated = false;
       });
-
-
 
 
 

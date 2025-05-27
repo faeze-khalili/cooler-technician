@@ -11,12 +11,16 @@ import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { ClipLoader } from "react-spinners";
 import { FaArrowLeft } from "react-icons/fa";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
   const reduxName = useSelector((state) => state.auth.name);
-  const { token, name: localName } = getTokenAuthInfo();
-
+  const reduxToken = useSelector((state)=> state.auth.token)
+  const token = localStorage.getItem("accessToken")
+ // const { token, name: localName } = getTokenAuthInfo();
+ const localName = localStorage.getItem("name");
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpSent, setOtpSent] = useState(false);
   const [otpError, setOtpError] = useState("");
@@ -69,7 +73,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     const isAuthenticated =
       token && reduxName !== "guest" && localName !== "guest";
     if (isAuthenticated && !warnedRef.current) {
-      toast.success("✅ کاربر شناسایی شد");
+      showToastOnce("✅ کاربر شناسایی شد", "success", TOAST_IDS.SUCCESS);
       warnedRef.current = true;
       onNext();
     }

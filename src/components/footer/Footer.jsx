@@ -61,7 +61,7 @@ const Footer = () => {
 
       {/* فوتر اصلی */}
       <footer className="bg-blue-950 text-white py-20 px-6 relative z-0">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 text-center md:text-right">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center md:text-right">
           {/* معرفی */}
           <div
             className="bg-white/5 backdrop-blur-lg p-6 rounded-xl shadow-md border border-white/10"
@@ -90,7 +90,7 @@ const Footer = () => {
             </h3>
             <ul className="space-y-3 text-sm">
               {links.map(({ label, path, icon }, i) => (
-                <li key={i} className="flex items-center gap-2">
+                <li key={i} className="flex items-center gap-2  justify-center md:justify-start">
                   <span className="bg-blue-800 p-2 rounded-full">{icon}</span>
 
                   <Link
