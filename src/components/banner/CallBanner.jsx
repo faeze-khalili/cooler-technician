@@ -46,7 +46,7 @@ const PromoBanner = () => {
               <a href="tel:02144565496" className="inline-block">
                 <div className="flex items-center space-x-reverse space-x-2 bg-[#14153D] px-6 py-3 rounded-lg hover:bg-[#1c1d4f] transition">
                   <span className="text-lg font-bold text-white">
-                    021-44565496
+                    021-44565495
                   </span>
                   <FaPhoneAlt className="text-secondary text-xl" />
                 </div>
