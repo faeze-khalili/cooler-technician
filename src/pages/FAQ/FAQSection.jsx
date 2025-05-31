@@ -195,40 +195,39 @@ const FaqSection = () => {
         />
 
         <Container>
-          <section className="bg-blue-50 py-12 px-4 md:px-8 max-w-6xl">
-            <div className="flex flex-row items-start justify-between gap-10">
-              
-
-              <div className="lg:w-2/3 x-auto">
-                <div className="relative flex items-center my-5">
-                  <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
-                    پاسخ به سوالات شما{" "}
-                  </h3>
-                  <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+          <section className="bg-gradient-to-b from-blue-50 to-white py-16 px-4 md:px-8 max-w-6xl mx-auto rounded-2xl shadow-sm">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+              {/* ستون چپ: محتوا */}
+              <div className="lg:col-span-2">
+                {/* عنوان */}
+                <div className="relative flex items-center mb-8">
+                  <h2 className="text-xl md:text-3xl font-bold text-blue-800 relative z-10 pr-6">
+                    پاسخ به سوالات متداول
+                  </h2>
+                  <span className="absolute right-0 w-1 h-full bg-secondary rounded-r-lg" />
                 </div>
 
                 {/* فیلد جستجو */}
-                <div className="relative mb-6" data-aos="fade-up">
+                <div className="relative mb-6">
                   <input
                     type="text"
-                    placeholder="جستجو در سوالات..."
+                    placeholder="عبارتی برای جستجو وارد کنید..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pr-10 pl-4 py-3 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-sm text-sm"
+                    className="w-full pr-12 pl-4 py-3 rounded-lg border border-blue-200 focus:ring-2 focus:ring-secondary focus:outline-none shadow-md placeholder-gray-400 text-sm bg-white transition"
                   />
-                  <FiSearch className="absolute right-3 top-3 text-blue-500 text-xl" />
+                  <FiSearch className="absolute right-4 top-3.5 text-blue-500 text-xl" />
                 </div>
+
+                {/* نتیجه جستجو */}
                 {searchTerm && (
-                  <p
-                    className="text-sm text-blue-700 mb-4 text-center"
-                    data-aos="fade-up"
-                  >
+                  <p className="text-sm text-blue-600 mb-4 text-center">
                     {filteredFaqs.length} سوال یافت شد
                   </p>
                 )}
 
                 {/* لیست سوالات */}
-                <div className="bg-white rounded-xl shadow-md overflow-hidden divide-y divide-blue-100">
+                <div className="bg-white rounded-xl shadow-xl divide-y divide-gray-100 border border-blue-100 overflow-hidden">
                   {filteredFaqs.length > 0 ? (
                     filteredFaqs.map((faq, i) => (
                       <AccordionItem
@@ -241,14 +240,25 @@ const FaqSection = () => {
                       />
                     ))
                   ) : (
-                    <div className="p-6 text-center text-gray-500">
-                      سوالی با این عنوان یافت نشد.
+                    <div className="p-6 text-center text-gray-400">
+                      هیچ سوالی مطابق جستجوی شما یافت نشد.
                     </div>
                   )}
                 </div>
               </div>
-              <div className="w-full md:w-1/3 mt-10">
-                <img src={faqsec} alt="سوالات متداول" className="w-72 h-auto" />
+
+              {/* ستون راست: تصویر */}
+              <div className="lg:col-span-1 flex justify-center lg:justify-end">
+                <div className="bg-white shadow-lg rounded-xl p-6 w-fit">
+                  <img
+                    src={faqsec}
+                    alt="سوالات متداول"
+                    className="w-64 h-auto object-contain rounded-md"
+                  />
+                  <p className="mt-4 text-sm text-center text-gray-500">
+                    اگر سوالی دارید، شاید جوابش اینجا باشه!
+                  </p>
+                </div>
               </div>
             </div>
           </section>
@@ -257,7 +267,6 @@ const FaqSection = () => {
       <Footer />
       <BackToTopButton />
       <GlobalFloatingActions />
-
     </>
   );
 };

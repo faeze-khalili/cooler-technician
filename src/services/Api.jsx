@@ -1,7 +1,8 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 
-export const API_BASE_URL = "https://ecoolapi.ecool.myways.pro/api";
+export const API_BASE_URL = "https://ecoolapi.e-cool.app/api";
+
 
 const Api = axios.create({
   baseURL: API_BASE_URL,
@@ -49,9 +50,6 @@ Api.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
-
-
-
 
 let isOtpSending = false;
 
@@ -133,7 +131,7 @@ export const loginOrRegisterT = async ({
     );
 
     console.log("✅ اطلاعات کاربر و اکسس توکن:", response.data);
-    
+
     const {
       Message,
       TechnicianId,
@@ -141,24 +139,27 @@ export const loginOrRegisterT = async ({
       FullName: resFullName,
       PhoneNumber: phone,
       IsActive,
-      NeedsApproval
+      NeedsApproval,
     } = response.data;
-    
+
     if (Token) {
       localStorage.removeItem("accessToken");
       localStorage.setItem("accessToken", Token);
       Api.defaults.headers.Authorization = `Bearer ${Token}`;
       localStorage.setItem("guest", "false");
     }
-    
-    localStorage.setItem("userInfo", JSON.stringify({
-      id: TechnicianId,
-      fullName: resFullName || "",
-      phone: phone,
-      IsActive,
-      NeedsApproval,
-    }));
-    
+
+    localStorage.setItem(
+      "userInfo",
+      JSON.stringify({
+        id: TechnicianId,
+        fullName: resFullName || "",
+        phone: phone,
+        IsActive,
+        NeedsApproval,
+      })
+    );
+
     setUser({
       id: TechnicianId,
       token: Token,
@@ -167,7 +168,7 @@ export const loginOrRegisterT = async ({
       IsActive: IsActive,
       NeedsApproval: NeedsApproval,
     });
-    
+
     if (data.Message) {
       toast("📢 " + data.Message);
     }
@@ -198,39 +199,40 @@ export const loginOrRegisterT = async ({
 
 export const loginOrRegisterTechLog = async ({ phone, otp }) => {
   const response = await Api.post(
-   `${API_BASE_URL}/Technician/login-or-register`
-, {
-    PhoneNumber: phone,
-    Code: otp,
-  });
+    `${API_BASE_URL}/Technician/login-or-register`,
+    {
+      PhoneNumber: phone,
+      Code: otp,
+    }
+  );
   return response.data; // باید شامل: TechnicianId, Token, FullName, IsActive, NeedsApproval باشه
 };
 
 export const loginOrRegisterCusLog = async ({ phone, otp }) => {
   const response = await Api.post(
- `${API_BASE_URL}/Customer/login-or-register`
-, {
-    PhoneNumber: phone,
-    Code: otp,
-  });
+    `${API_BASE_URL}/Customer/login-or-register`,
+    {
+      PhoneNumber: phone,
+      Code: otp,
+    }
+  );
   return response.data; // باید شامل: UserId, Token, FullName
 };
 
 export const loginCourier = async ({ Username, Password }) => {
-  const response = await Api.post(
-   `${API_BASE_URL}/Courier/login`
-, {
-    Username: Username,
+  const response = await Api.post(`${API_BASE_URL}/Courier/login`, {
+    PhoneNumber: Username,
     Password: Password,
   });
   console.log("1جواب سرور", response);
-  return response; 
+  return response;
 };
 
 export const registerTechLog = async (formData) => {
   const response = await Api.post(
-     `${API_BASE_URL}/Technician/login-or-register`
-, formData);
+    `${API_BASE_URL}/Technician/login-or-register`,
+    formData
+  );
   return response.data; // باید شامل: TechnicianId, Token, FullName
 };
 
@@ -238,23 +240,24 @@ export const registerCusLog = async ({ phone, otp, name }) => {
   console.log("📤 ارسال داده به API:3", { phone, otp, name });
 
   const response = await Api.post(
-     `${API_BASE_URL}/Customer/login-or-register`
-, {
-  PhoneNumber: phone,
-  Code: otp,
-  FullName: name,
-});
+    `${API_BASE_URL}/Customer/login-or-register`,
+    {
+      PhoneNumber: phone,
+      Code: otp,
+      FullName: name,
+    }
+  );
   console.log("📥 پاسخ از API:222", response.data);
-  return response.data; 
+  return response.data;
 };
 
-Api.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response?.status === 404) {
-      window.location.href = "/NotFound";
-    }
-    return Promise.reject(error);
-  }
-);
+// Api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 404) {
+//       window.location.href = "/NotFound";
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 export default Api;

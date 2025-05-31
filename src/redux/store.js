@@ -11,6 +11,10 @@ import userDashboardReducer from "./slices/userDashboardSlice";
 import deliveryReducer from "./delivery/deliverySlice";
 import serviceRequestReducer from "./customer/serviceRequestSlice";
 import requestReducer from "./customer/requestSlice"
+import courierReducer from "./courier/courierSlice";
+import uiReducer from "../components/delivery/uiSlice";
+import qrScannerReducer from "./courier/qrScannerSlice";
+
 
 
 const store = configureStore({
@@ -26,8 +30,10 @@ const store = configureStore({
     userDashboard: userDashboardReducer,
     delivery: deliveryReducer,
     serviceRequest: serviceRequestReducer,
-    request: requestReducer
-
+    request: requestReducer,
+    courier: courierReducer,
+    ui: uiReducer,
+    qrScanner: qrScannerReducer,
 
   },
 });

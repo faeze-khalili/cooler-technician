@@ -79,8 +79,8 @@ const AboutUs = () => {
             <div className="text-center">
               <div className="relative flex items-center my-5">
                 <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
-                درباره ارج و روایت آن از کولر آبی              
-                  </h3>
+                  درباره ارج و روایت آن از کولر آبی
+                </h3>
                 <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
               </div>
               <p className="text-gray-600 text-base sm:text-sm mb-2 text-right">
@@ -112,29 +112,34 @@ const AboutUs = () => {
                     </div>
 
                     {/* Text */}
-                    <div className="w-full md:w-2/3 text-right">
-                      <div className="flex items-center gap-3 mb-3">
-                        {item.icon}
-                        <h3 className="text-xl font-bold text-blue-900 relative inline-block">
+                    <div className="w-full md:w-2/3 text-right space-y-4">
+                      {/* عنوان و آیکون */}
+                      <div className="flex items-center gap-3">
+                        <div className="text-[#00a491] text-2xl">
+                          {item.icon}
+                        </div>
+                        <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-blue-900 relative inline-block leading-snug">
                           {item.title}
-                          <span className="absolute bottom-[-10px] right-0 w-14 h-1 bg-[#00a491] rounded-full"></span>
+                          <span className="absolute bottom-[-6px] right-0 w-16 h-[3px] bg-gradient-to-l from-[#00a491] to-blue-400 rounded-full"></span>
                         </h3>
                       </div>
 
+                      {/* متن محتوا */}
                       <p
-                        className={`transition-all duration-500 ease-in-out overflow-hidden text-sm sm:text-base text-gray-800 text-justify ${
+                        className={`transition-all duration-500 ease-in-out overflow-hidden text-[15px] sm:text-base md:text-[17px] text-gray-800 leading-relaxed ${
                           isOpen ? "max-h-[1000px]" : "max-h-[140px]"
                         }`}
                       >
                         {item.content}
                       </p>
 
+                      {/* دکمه مطالعه بیشتر */}
                       <button
                         onClick={() => handleToggle(index)}
-                        className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#00a491] hover:text-blue-800 transition group"
+                        className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#00a491] hover:text-blue-700 transition-all group"
                       >
                         {isOpen ? "بستن" : "مطالعه بیشتر"}
-                        <span className="transform group-hover:translate-x-1 transition-all duration-200">
+                        <span className="transform group-hover:translate-x-1 transition-transform duration-200 text-lg">
                           →
                         </span>
                       </button>

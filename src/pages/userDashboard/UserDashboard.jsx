@@ -59,6 +59,8 @@ const UserDashboard = () => {
           ) : (
             <p className="text-center text-gray-600">هیچ سفارشی وجود ندارد.</p>
           )}
+                  <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="user-info-section">
+
           <OrderSummaryBanner
             orderInfo={{
               DeliveryCode: orderInfo?.DeliveryCode,
@@ -102,16 +104,17 @@ const UserDashboard = () => {
               </div>
             </div>
           )}
+          </section>
         </section>
 
-        <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="user-info-section">
+        {/* <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="user-info-section">
           <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">
             اطلاعات پروفایل کاربری
           </h2>
 
           {/* <UserInfo user={user} /> */}
 
-          <OrderSummaryBanner
+         {/* <OrderSummaryBanner
           orderInfo={{
             DeliveryCode: orderInfo?.DeliveryCode,
             InstallationCode: orderInfo?.InstallationCode,
@@ -134,7 +137,7 @@ const UserDashboard = () => {
           <p className="text-red-500 text-center">خطا در بارگذاری اطلاعات</p>
         )}
         
-        </section>
+        </section> */}
 
         <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="support-section">
           <h2 className="text-2xl font-bold text-center text-blue-900 mb-6">

@@ -94,6 +94,10 @@
     font-family: "Vazir" !important;
   }
   
+#qr-scanner > video {
+  object-fit: cover !important;
+  border-radius: 8px;
+}
 
 
 

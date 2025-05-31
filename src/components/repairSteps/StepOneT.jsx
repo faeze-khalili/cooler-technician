@@ -11,7 +11,8 @@ import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { ClipLoader } from "react-spinners";
 import { FaArrowLeft } from "react-icons/fa";
-import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
+import { set } from "lodash";
 
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
@@ -45,6 +46,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
     phone: yup
       .string()
+      .transform((value) => value.replace(/\s/g, ""))
       .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
       .required("شماره همراه الزامی است"),
   });
@@ -78,7 +80,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       onNext();
     }
     if (!isAuthenticated && !warnedRef.current) {
-      toast.info("👤 ابتدا وارد شوید");
+      // toast.info("👤 ابتدا وارد شوید");
       warnedRef.current = true;
     }
   }, [token, reduxName, localName]);
@@ -143,7 +145,12 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
       setTimeout(() => inputsRef.current[0]?.focus(), 100);
     } catch {
-      toast.error("❌ خطا در ارسال OTP");
+      showToastOnce("❌ خطا در ارسال OTP", "error", TOAST_IDS.ERROR);
+      setOtpError("❌ خطا در ارسال کد تأیید. لطفاً دوباره تلاش کنید.");
+      setResendDisabled(false);
+      setTimer(0);
+      setIsTimerActive(false);
+      setInputsDisabled(true);
       
     } finally {
       setLoading(false);
@@ -156,6 +163,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     if (enteredOtp.length !== 5) {
       setOtpError("کد تأیید باید 5 رقمی باشد");
       toast.error("❌ کد تأیید ناقص است");
+      setInputsDisabled(true);
+      
       return;
     }
 
@@ -239,6 +248,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setTimer(180);
     setResendDisabled(true);
     setIsTimerActive(false);
+    setLoading(true);
+    
 
     const phoneNumber = getValues("phone") || formData.phone;
 
@@ -255,9 +266,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
         inputsRef.current[0]?.focus();
       }, 100);
     } catch (err) {
-      console.error("❌ خطا در ارسال مجدد کد:", err?.response?.data || err.message);
       setOtpError("❌ خطا در ارسال مجدد کد.");
-      toast.error("❌ خطا در ارسال مجدد کد.");
+      showToastOnce("❌ خطا در ارسال مجدد کد", "error", TOAST_IDS.ERROR);
+      setInputsDisabled(true);
       setResendDisabled(false);
       setTimer(0);
     }

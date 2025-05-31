@@ -17,7 +17,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
           Title: service.Title,
           Price: service.Price,
           Selected: service.IsAutoAdd ? 1 : 0,
-          IsAutoAdd: service.IsAutoAdd, // 🔁 اضافه شد
+          IsAutoAdd: service.IsAutoAdd, 
         })) || [];
     });
 
@@ -50,10 +50,10 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
       0
     );
 
-    if (totalServicesSelected === 0) {
-      alert("حداقل باید یک خدمت برای حداقل یک کولر انتخاب شود.");
-      return;
-    }
+    // if (totalServicesSelected === 0) {
+    //   alert("حداقل باید یک خدمت برای حداقل یک کولر انتخاب شود.");
+    //   return;
+    // }
 
     updateFormData({
       ...formData,

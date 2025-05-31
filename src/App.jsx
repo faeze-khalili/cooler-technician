@@ -58,9 +58,20 @@ const TermsAndConditions = lazy(() =>
   import("./pages/rules/TermsAndConditions.jsx")
 );
 const DeliveryDashboard = lazy(() =>
-  import("./pages/deliveryDashboard/DeliveryDashboard.jsx")
+  import("./components/delivery/DeliveryDashboard.jsx")
 );
-
+const OrdersDelivery = lazy(() =>
+  import("./components/delivery/TodayOrders.jsx")
+);
+const ProfileDelivery = lazy(() =>
+  import("./components/delivery/ProfileDelivery.jsx")
+);
+const QrCode = lazy(() =>
+  import("./components/qrcodeScanner/BatchQrScanner.jsx")
+);
+const DashboardHome = lazy(() =>
+  import("./components/delivery/DashboardHome.jsx")
+);
 const PrivacyPolicy = lazy(() => import("./pages/rules/PrivacyPolicy.jsx"));
 
 function App() {
@@ -77,10 +88,10 @@ function App() {
       const token = localStorage.getItem("accessToken");
       const name = localStorage.getItem("name");
       const guest = localStorage.getItem("guest");
-  
+
       if (!token || !name || !guest) {
         const action = await dispatch(getGuestToken());
-  
+
         if (getGuestToken.fulfilled.match(action)) {
           console.log("✅ Guest data fetched and stored");
         } else {
@@ -90,10 +101,9 @@ function App() {
         console.log("✔️ Guest data already exists");
       }
     };
-  
+
     ensureGuest();
   }, [dispatch]);
-  
 
   useEffect(() => {
     setupAxiosInterceptors(navigate);
@@ -171,13 +181,23 @@ function App() {
               <Route path="/user-dashboard/*" element={<UserDashboard />} />
             </Route>
 
-            <Route element={<ProtectedRoute />}>
+            {/* <Route element={<ProtectedRoute />}>
               <Route
                 path="/delivery-dashboard/*"
                 element={<DeliveryDashboard />}
               />
+              <Route path="/ordersDelivery" element={<Orders />} />
+              <Route path="/profileDelivery" element={<ProfileDelivery />} />
+              <Route path="/qr-code" element={<QrCode />} />
+            </Route> */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/delivery-dashboard" element={<DeliveryDashboard />}>
+                <Route index element={<DashboardHome />} />
+                <Route path="ordersDelivery" element={<OrdersDelivery />} />
+                <Route path="profileDelivery" element={<ProfileDelivery />} />
+                <Route path="qr-code" element={<QrCode />} />
+              </Route>
             </Route>
-
             {/* Error Handling */}
             <Route path="/server-error" element={<ServerErrorPage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />

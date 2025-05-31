@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import {
   FaUserAlt,
   FaClipboardList,
@@ -7,18 +8,16 @@ import {
   FaHeadset,
 } from "react-icons/fa";
 import { AiOutlineUser, AiFillHome } from "react-icons/ai";
-import { Link as ScrollLink } from "react-scroll";
+import { logout } from "../../redux/auth/authSlice";
 import logo from "../../assets/img/farsi.png";
 import Container from "../container/Container";
-import { logout } from "../../redux/auth/authSlice";
-import {useNavigate } from "react-router-dom";
 
-const HeaderUser = () => {
+const HeaderDelivery = () => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -36,9 +35,8 @@ const HeaderUser = () => {
 
   const handleLogout = async () => {
     try {
-      navigate("/loginD");
       await dispatch(logout());
-      await dispatch(getGuestToken());
+      navigate("/loginD");
     } catch (error) {
       console.error("❌ خطا در خروج:", error);
     }
@@ -46,57 +44,57 @@ const HeaderUser = () => {
 
   return (
     <>
-      <header className="shadow-center px-1 py-2 bg-gradient-to-r from-blue-950 to-blue-900 fixed top-0 w-full h-14 lg:h-16 z-50 text-white">
+      {/* هدر بالا */}
+      <header className="fixed top-0 w-full h-14 lg:h-16 z-50 bg-gradient-to-r from-blue-950 to-blue-900 text-white shadow-md">
         <Container>
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center h-full px-4">
             <a href="/" className="flex items-center gap-2">
-              <img src={logo} alt="Logo" className="h-10 lg:h-10" />
+              <img src={logo} alt="Logo" className="h-10" />
             </a>
-            <div className="lg:flex items-center gap-4">
+            <div className="relative" ref={menuRef}>
               {user ? (
-                <div className="relative" ref={menuRef}>
+                <>
                   <button
                     onClick={toggleMenu}
-                    className="flex items-center gap-2 text-lg px-6 py-2 rounded-md border-2 border-secondary hover:bg-primary-blue hover:border-0"
+                    className="flex items-center gap-2 px-4 py-1 rounded-md border-2 border-white hover:bg-white hover:text-blue-900 transition-all"
                   >
                     <AiOutlineUser size={20} />
-                    {user.name || user.phone}
+                    <span className="hidden sm:block">{user.name || user.phone}</span>
                   </button>
                   {isOpen && (
-                    <div className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48">
-                      <ScrollLink
-                        to="profile-section"
-                        smooth={true}
-                        duration={500}
-                        onClick={() => setIsOpen(false)}
+                    <div className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 overflow-hidden z-50">
+                      <div
+                        onClick={() => {
+                          setIsOpen(false);
+                          navigate("/delivery-dashboard/profileDelivery");
+                        }}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                       >
                         <FaUserAlt />
                         پروفایل
-                      </ScrollLink>
-                      <ScrollLink
-                        to="orders-section"
-                        smooth={true}
-                        duration={500}
-                        onClick={() => setIsOpen(false)}
+                      </div>
+                      <div
+                        onClick={() => {
+                          setIsOpen(false);
+                          navigate("/delivery-dashboard/ordersDelivery");
+                        }}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                       >
                         <FaClipboardList />
                         سفارش‌ها
-                      </ScrollLink>
-                      <ScrollLink
-                        to="support-section"
-                        smooth={true}
-                        duration={500}
-                        onClick={() => setIsOpen(false)}
+                      </div>
+                      <div
+                        onClick={() => {
+                          setIsOpen(false);
+                          navigate("/delivery-dashboard/support");
+                        }}
                         className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                       >
                         <FaHeadset />
                         پشتیبانی
-                      </ScrollLink>
+                      </div>
                       <button
                         onClick={handleLogout}
-                        type="button"
                         className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 w-full text-left"
                       >
                         <FaSignOutAlt />
@@ -104,7 +102,7 @@ const HeaderUser = () => {
                       </button>
                     </div>
                   )}
-                </div>
+                </>
               ) : (
                 <a
                   href="/loginD"
@@ -118,42 +116,62 @@ const HeaderUser = () => {
         </Container>
       </header>
 
-      <footer className="bg-blue-900 fixed bottom-0 w-full z-50 text-white lg:hidden shadow-[0_-2px_6px_rgba(0,0,0,0.2)]">
-        <div className="flex justify-around items-center p-2">
-          <ScrollLink to="home" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+      {/* منوی پایین موبایل */}
+      <footer className="bg-blue-900 fixed bottom-0 w-full z-40 text-white lg:hidden shadow-[0_-2px_6px_rgba(0,0,0,0.2)]">
+        <div className="flex justify-around items-center p-2 text-sm">
+          <div
+            onClick={() => navigate("/")}
+            className="flex flex-col items-center cursor-pointer hover:text-secondary"
+          >
             <AiFillHome size={20} />
-            <span>خانه</span>
-          </ScrollLink>
-          <ScrollLink to="profile-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+            خانه
+          </div>
+          <div
+            onClick={() => navigate("/delivery-dashboard/profileDelivery")}
+            className="flex flex-col items-center cursor-pointer hover:text-secondary"
+          >
             <AiOutlineUser size={20} />
-            <span>پروفایل</span>
-          </ScrollLink>
-          <ScrollLink to="orders-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+            پروفایل
+          </div>
+          <div
+            onClick={() => navigate("/delivery-dashboard/ordersDelivery")}
+            className="flex flex-col items-center cursor-pointer hover:text-secondary"
+          >
             <FaClipboardList size={20} />
-            <span>سفارش‌ها</span>
-          </ScrollLink>
-          <ScrollLink to="support-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+            سفارش‌ها
+          </div>
+          <div
+            onClick={() => navigate("/delivery-dashboard/support")}
+            className="flex flex-col items-center cursor-pointer hover:text-secondary"
+          >
             <FaHeadset size={20} />
-            <span>پشتیبانی</span>
-          </ScrollLink>
+            پشتیبانی
+          </div>
           {user ? (
-            <div onClick={handleLogout} className="flex flex-col items-center cursor-pointer hover:text-secondary">
+            <div
+              onClick={handleLogout}
+              className="flex flex-col items-center cursor-pointer hover:text-secondary"
+            >
               <FaSignOutAlt size={20} />
-              <span>خروج</span>
+              خروج
             </div>
           ) : (
-            <a href="/loginU" className="flex flex-col items-center cursor-pointer hover:text-secondary">
+            <a
+              href="/loginD"
+              className="flex flex-col items-center cursor-pointer hover:text-secondary"
+            >
               <FaUserAlt size={20} />
-              <span>ورود</span>
+              ورود
             </a>
           )}
         </div>
       </footer>
 
-      <div className="pt-16 lg:pt-18"></div>
+      {/* فاصله از بالا و پایین برای اجتناب از overlap */}
+      <div className="pt-16 lg:pt-20"></div>
       <div className="pb-16 lg:pb-0"></div>
     </>
   );
 };
 
-export default HeaderUser;
+export default HeaderDelivery;

@@ -17,6 +17,7 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import logoarj from "../../assets/img/arjlogo.png";
+import { IoCall } from "react-icons/io5";
 
 const Footer = () => {
   useEffect(() => {
@@ -32,46 +33,65 @@ const Footer = () => {
   ];
 
   return (
-    <div className="relative mt-8">
-      {/* موج بالا */}
-      <div className="absolute top-[-80px] left-0 w-full overflow-hidden leading-[0] z-0">
-        <svg
-          className="relative block w-full h-[100px]"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1440 100"
-          preserveAspectRatio="none"
-        >
-          <path
-            fill="#172554"
-            d="M0,0L60,5.3C120,11,240,21,360,26.7C480,32,600,32,720,32C840,32,960,32,1080,26.7C1200,21,1320,11,1380,5.3L1440,0V100H1380C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100H0Z"
-          ></path>
-        </svg>
-      </div>
+    // <div className="relative mt-20 !bg-blue-50">
+    //   {/* موج بالا */}
+    //   <div className="absolute top-[-80px] left-0 w-full overflow-hidden leading-[0] z-0">
+    //     <svg
+    //       className="relative block w-full h-[100px]"
+    //       xmlns="http://www.w3.org/2000/svg"
+    //       viewBox="0 0 1440 100"
+    //       preserveAspectRatio="none"
+    //     >
+    //       <defs>
+    //         <linearGradient id="footerWaveGradient" x1="0" y1="0" x2="1" y2="1">
+    //           <stop offset="0%" stop-color="#0f172a" />
+    //           <stop offset="100%" stop-color="#1e3a8a" />
+    //         </linearGradient>
+    //       </defs>
 
-      {/* دکمه تماس سریع */}
-      <a
-        href="tel:02144565496"
-        className="absolute left-1/2 top-[-30px] transform -translate-x-1/2 z-10"
-      >
-        <button className="bg-white text-blue-900 font-semibold flex items-center gap-2 px-5 py-3 rounded-full shadow-lg hover:scale-105 hover:shadow-xl transition">
-          <FaPhoneAlt />
-          تماس سریع
-        </button>
-      </a>
+    //       <path
+    //         fill="#172554"
+    //         d="M0,0L60,5.3C120,11,240,21,360,26.7C480,32,600,32,720,32C840,32,960,32,1080,26.7C1200,21,1320,11,1380,5.3L1440,0V100H1380C1320,100,1200,100,1080,100C960,100,840,100,720,100C600,100,480,100,360,100C240,100,120,100,60,100H0Z"
+    //       ></path>
+    //     </svg>
+    //   </div>
 
+    //   {/* دکمه تماس سریع */}
+    //   <a
+    //     href="tel:02144565496"
+    //     className="absolute left-1/2 top-[-30px] transform -translate-x-1/2 z-10"
+    //   >
+    //     <button className="bg-gradient-to-r from-[#00a491] to-[#007a69] text-white font-bold flex items-center gap-2 px-6 py-3 rounded-full shadow-lg hover:scale-105 hover:shadow-xl transition-all duration-300">
+    //       <FaPhoneAlt />
+    //       تماس سریع
+    //     </button>
+    //   </a>
+<div className="relative bg-blue-950 text-white pt-10 pb-10">
+
+  {/* دکمه تماس سریع داخل برش */}
+  <div className="mx-auto z-10">
+    <a href="tel:02144565496">
+      <button className="bg-gradient-to-r from-[#00a491] to-[#007a69] text-white font-bold flex items-center gap-2 px-5 py-2 rounded-full shadow-md hover:scale-105 transition">
+     <IoCall />
+        تماس سریع
+      </button>
+    </a>
+  </div>
       {/* فوتر اصلی */}
-      <footer className="bg-blue-950 text-white py-20 px-6 relative z-0">
+      <footer className="bg-blue-950 text-white py-10 px-6 relative z-0">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center md:text-right">
           {/* معرفی */}
           <div
             className="bg-white/5 backdrop-blur-lg p-6 rounded-xl shadow-md border border-white/10"
             data-aos="fade-up"
           >
-            <div className="flex flex-row">
-              <img src={logoarj} alt="logo arj"
-              className="w-16 h-auto" />
-              <h2 className="text-2xl font-bold text-white">شرکت ارج</h2>
+            <div className="flex items-center gap-4 bg-white/10 rounded-2xl shadow-inner p-4 border border-white/20">
+              <div className="rounded-full p-2 shadow-md">
+                <img src={logoarj} alt="logo arj" className="w-14 h-auto" />
+              </div>
+              <h2 className="text-2xl font-extrabold text-white">شرکت ارج</h2>
             </div>
+
             <p className="mt-4 text-gray-300 leading-loose text-sm">
               هموطن عزیز، از اعتماد شما صمیمانه سپاسگزاریم و مایه‌ افتخار ماست
               که با ارائه‌ خدمات حرفه‌ای و بهره‌گیری از فناوری‌های روز، در
@@ -85,13 +105,20 @@ const Footer = () => {
             data-aos="fade-up"
             data-aos-delay="100"
           >
-            <h3 className="text-xl font-semibold text-white mb-4">
+            <h3 className="text-xl font-extrabold text-white mb-4 relative inline-block">
               دسترسی سریع
+              <span className="absolute bottom-[-6px] right-0 w-12 h-[3px] bg-[#00a491] rounded-full"></span>
             </h3>
+
             <ul className="space-y-3 text-sm">
               {links.map(({ label, path, icon }, i) => (
-                <li key={i} className="flex items-center gap-2  justify-center md:justify-start">
-                  <span className="bg-blue-800 p-2 rounded-full">{icon}</span>
+                <li
+                  key={i}
+                  className="flex items-center gap-2  justify-center md:justify-start"
+                >
+                  <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">
+                    {icon}
+                  </span>
 
                   <Link
                     to={path}
@@ -110,28 +137,31 @@ const Footer = () => {
             data-aos="fade-up"
             data-aos-delay="200"
           >
-            <h3 className="text-xl font-semibold text-white mb-4">
-              ارتباط با ما
+            <h3 className="text-xl font-extrabold text-white mb-4 relative inline-block">
+              ارتباط با ما{" "}
+              <span className="absolute bottom-[-6px] right-0 w-12 h-[3px] bg-[#00a491] rounded-full"></span>
             </h3>
             <ul className="space-y-4 text-sm">
               <li className="flex items-center space-x-reverse space-x-2 justify-center md:justify-start text-gray-300">
-                <span className="bg-blue-800 p-2 rounded-full">
+                <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">
                   <FaPhoneAlt />
                 </span>
                 <span>021-44565495</span>
               </li>
               <li className="flex items-center space-x-reverse space-x-2 justify-center md:justify-start text-gray-300">
-                <span className="bg-blue-800 p-2 rounded-full">
+                <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">
                   <FaEnvelope />
                 </span>
                 <span>info@noavar-tadbir.ir</span>
               </li>
               <li className="flex items-center space-x-reverse space-x-2 justify-center md:justify-start text-gray-300">
-                <span className="bg-blue-800 p-2 rounded-full">
+                <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">
                   <FaMapMarkerAlt />
                 </span>
                 <span>
-                شهرک فرهنگیان-آزادی - خیابان ش مصطفی خمینی - بزرگراه امیر سر لشگر ش حسین لشگری - صنعتی ارج                </span>
+                  شهرک فرهنگیان-آزادی - خیابان ش مصطفی خمینی - بزرگراه امیر سر
+                  لشگر ش حسین لشگری - صنعتی ارج{" "}
+                </span>
               </li>
             </ul>
           </div>
@@ -142,7 +172,10 @@ const Footer = () => {
             data-aos="fade-up"
             data-aos-delay="300"
           >
-            <h3 className="text-xl font-semibold text-white mb-4">مجوزها</h3>
+            <h3 className="text-xl font-extrabold text-white mb-4 relative inline-block">
+              مجوزها{" "}
+              <span className="absolute bottom-[-6px] right-0 w-12 h-[3px] bg-[#00a491] rounded-full"></span>
+            </h3>
             <ul className="space-y-2 text-gray-300 text-sm">
               <li>
                 {/* <a href="https://trustseal.enamad.ir/Verify.aspx?id=YOUR_ID&p=YOUR_CODE" target="_blank" rel="noopener noreferrer">

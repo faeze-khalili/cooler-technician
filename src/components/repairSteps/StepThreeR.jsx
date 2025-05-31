@@ -49,7 +49,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
     resolver: yupResolver(schema),
     mode: "onBlur",
     defaultValues: {
-      address: formData.address || "",
+      address: formData.formatted_address || "",
       plateNumber: formData.plateNumber || "",
       unitNumber: formData.unitNumber || "",
     },
@@ -190,9 +190,9 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
       );
       const data = response.data;
 
-      if (!data?.address) throw new Error("آدرس معتبر نیست");
+      if (!data?.formatted_address) throw new Error("آدرس معتبر نیست");
 
-      const formattedAddress = `${data.city}, ${data.state}, ${data.address}`;
+      const formattedAddress = `${data.city}, ${data.state}, ${data.formatted_address}`;
       updateFormData("address", formattedAddress);
       updateFormData("zone", data.municipality_zone);
       updateFormData("CityId", data.city);
@@ -210,10 +210,10 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   const onSubmit = (values) => {
-    const fullAddress = `${values.address} پلاک ${values.plateNumber} واحد ${values.unitNumber}`;
+    const fullAddress = `${values.formatted_address} پلاک ${values.plateNumber} واحد ${values.unitNumber}`;
     updateFormData("plateNumber", values.plateNumber);
     updateFormData("unitNumber", values.unitNumber);
-    updateFormData("address", values.address);
+    updateFormData("address", values.formatted_address);
     updateFormData("fullAddress", fullAddress);
     onNext();
   };
@@ -276,7 +276,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                     {...field}
                     label="آدرس:"
                     value={displayValue}
-                    error={errors.address?.message}
+                    error={errors.formatted_address?.message}
                     // touched={touchedFields.address}
                   />
                 );
