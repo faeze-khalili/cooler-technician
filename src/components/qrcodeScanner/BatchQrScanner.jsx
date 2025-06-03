@@ -1,176 +1,3 @@
-// import React, { useEffect, useRef, useState } from "react";
-// import { Html5Qrcode } from "html5-qrcode";
-// import { useDispatch, useSelector } from "react-redux";
-// import {
-//   addQrCode,
-//   resetQrCodes,
-//   assignSerialNumbers,
-// } from "../../redux/courier/qrScannerSlice";
-// import { FiSend, FiXCircle } from "react-icons/fi";
-
-// const MAX_SCANS = 50;
-
-// const BatchQrScanner = ({ coolerId }) => {
-//   const dispatch = useDispatch();
-//   const { qrCodes, assignStatus, assignError } = useSelector(
-//     (state) => state.qrScanner || {}
-//   );
-
-//   const scannerRef = useRef(null);
-//   const isScannerRunning = useRef(false);
-//   const hasInitialized = useRef(false); // جلوگیری از اجرای مجدد
-//   const [isLoading, setIsLoading] = useState(true);
-//   const [cameraError, setCameraError] = useState(null);
-
-//   useEffect(() => {
-//     if (hasInitialized.current) return; // جلوگیری از اجرای مجدد
-//     hasInitialized.current = true;
-
-//     let html5QrCodeInstance;
-
-//     const initScanner = async () => {
-//       try {
-//         const el = document.getElementById("qr-scanner");
-//         if (el) {
-//           el.innerHTML = ""; // پاک‌سازی محتوای قبلی
-//         }
-
-//         html5QrCodeInstance = new Html5Qrcode("qr-scanner", {
-//           verbose: false,
-//         });
-//         scannerRef.current = html5QrCodeInstance;
-
-//         await html5QrCodeInstance.start(
-//           { facingMode: "environment" },
-//           {
-//             fps: 10,
-//             qrbox: (viewfinderWidth, viewfinderHeight) => {
-//               const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-//               return { width: minEdge * 0.6, height: minEdge * 0.6 };
-//             },
-//           },
-//           (decodedText) => {
-//             if (!qrCodes.includes(decodedText)) {
-//               dispatch(addQrCode(decodedText));
-//               navigator.vibrate?.(100);
-//             }
-//           }
-//         );
-
-//         isScannerRunning.current = true;
-//         setIsLoading(false);
-//       } catch (err) {
-//         console.error("⛔ Scanner error:", err);
-//         setCameraError("🚫 دسترسی به دوربین ممکن نیست.");
-//         setIsLoading(false);
-//       }
-//     };
-
-//     initScanner();
-
-//     return () => {
-//       if (html5QrCodeInstance && isScannerRunning.current) {
-//         html5QrCodeInstance.stop().then(() => {
-//           html5QrCodeInstance.clear();
-//           isScannerRunning.current = false;
-//         });
-//       }
-//     };
-//   }, []);
-
-//   useEffect(() => {
-//     if (qrCodes.length === MAX_SCANS) {
-//       handleSend();
-//     }
-//     // eslint-disable-next-line react-hooks/exhaustive-deps
-//   }, [qrCodes]);
-
-//   const handleSend = async () => {
-//     if (scannerRef.current && isScannerRunning.current) {
-//       try {
-//         await scannerRef.current.stop();
-//         await scannerRef.current.clear();
-//         isScannerRunning.current = false;
-//       } catch (e) {
-//         console.warn("⛔ خطا در توقف اسکنر:", e.message);
-//       }
-//     }
-
-//     dispatch(assignSerialNumbers({ coolerId, serialNumbers: qrCodes }));
-//   };
-
-//   const handleReset = () => {
-//     dispatch(resetQrCodes());
-//   };
-
-//   return (
-//     <div className="w-full max-w-md mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
-//       <h2 className="text-lg font-bold text-blue-900 text-center">
-//         📦 اسکن QR برای کولر #{coolerId}
-//       </h2>
-
-//       <div className="w-full h-64 border-2 border-dashed border-gray-300 rounded-md bg-gray-50 flex items-center justify-center">
-//         {isLoading && !cameraError && (
-//           <span className="text-gray-400 animate-pulse">
-//             در حال راه‌اندازی دوربین...
-//           </span>
-//         )}
-//         {cameraError && <span className="text-red-500">{cameraError}</span>}
-//         <div id="qr-scanner" className="w-full h-full" />
-//       </div>
-
-//       <div className="text-center text-sm text-gray-600">
-//         تعداد اسکن‌شده:{" "}
-//         <span className="text-blue-600 font-semibold">{qrCodes.length}</span> /{" "}
-//         {MAX_SCANS}
-//       </div>
-
-//       {qrCodes.length > 0 && (
-//         <div className="bg-gray-50 border text-xs text-gray-600 p-2 rounded max-h-32 overflow-y-auto">
-//           {qrCodes.map((code, i) => (
-//             <div key={i} className="truncate">
-//               {i + 1}. {code}
-//             </div>
-//           ))}
-//         </div>
-//       )}
-
-//       <div className="flex justify-between">
-//         <button
-//           onClick={handleReset}
-//           className="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded"
-//         >
-//           <FiXCircle className="text-lg" /> پاک‌سازی
-//         </button>
-//         <button
-//           onClick={handleSend}
-//           disabled={qrCodes.length === 0 || assignStatus === "loading"}
-//           className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded disabled:opacity-40"
-//         >
-//           <FiSend className="text-lg" /> ارسال
-//         </button>
-//       </div>
-
-//       {assignStatus === "loading" && (
-//         <p className="text-blue-500 text-center text-sm animate-pulse">
-//           ⏳ در حال ارسال...
-//         </p>
-//       )}
-//       {assignStatus === "succeeded" && (
-//         <p className="text-green-600 text-center text-sm">
-//           ✅ سریال‌نامبرها با موفقیت اختصاص داده شدند.
-//         </p>
-//       )}
-//       {assignStatus === "failed" && (
-//         <p className="text-red-500 text-center text-sm">
-//           ❌ خطا: {assignError}
-//         </p>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default BatchQrScanner;
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -178,27 +5,79 @@ import {
   resetQrCodes,
   assignSerialNumbers,
 } from "../../redux/courier/qrScannerSlice";
-import { FiSend, FiXCircle, FiCamera } from "react-icons/fi";
+import {
+  FiSend,
+  FiXCircle,
+  FiCamera,
+  FiPlusCircle,
+  FiHelpCircle,
+} from "react-icons/fi";
+import { BiQrScan } from "react-icons/bi";
 import QrScannerModal from "./QrScannerModal";
+import useCoolerData from "../../hooks/useCoolerData";
+import ScanGuideModal from "./ScanGuideModal";
 
 const MAX_SCANS = 50;
 
-const BatchQrScanner = ({ coolerId }) => {
+const BatchQrScanner = () => {
   const dispatch = useDispatch();
-  const { qrCodes, assignStatus, assignError } = useSelector(
+  const { assignments, assignStatus, assignError } = useSelector(
     (state) => state.qrScanner || {}
   );
 
+  const { data: coolers, loading, error } = useCoolerData();
+  const [selectedCoolerId, setSelectedCoolerId] = useState("");
   const [showScanner, setShowScanner] = useState(false);
+  const [manualCode, setManualCode] = useState("");
+  const [showHelpModal, setShowHelpModal] = useState(false);
 
-  const handleScan = (code) => {
-    if (!qrCodes.includes(code) && qrCodes.length < MAX_SCANS) {
-      dispatch(addQrCode(code));
+  const normalize = (code) => code.trim().toLowerCase();
+
+  const handleScan = (codesArray) => {
+    if (!Array.isArray(codesArray)) return;
+
+    const existing = (assignments[selectedCoolerId] || []).map(normalize);
+
+    codesArray.forEach((code) => {
+      const normalized = normalize(code);
+      if (
+        !existing.includes(normalized) &&
+        (assignments[selectedCoolerId]?.length || 0) < MAX_SCANS
+      ) {
+        dispatch(addQrCode({ coolerId: selectedCoolerId, code }));
+      }
+    });
+
+    // برای اطمینان از به‌روز شدن UI:
+    setSelectedCoolerId((prev) => prev);
+  };
+
+  const handleManualAdd = () => {
+    const trimmed = manualCode.trim();
+    const normalized = normalize(trimmed);
+    const existing = (assignments[selectedCoolerId] || []).map(normalize);
+
+    if (
+      trimmed &&
+      !existing.includes(normalized) &&
+      (assignments[selectedCoolerId]?.length || 0) < MAX_SCANS
+    ) {
+      dispatch(addQrCode({ coolerId: selectedCoolerId, code: trimmed }));
+      setManualCode("");
     }
   };
 
   const handleSend = () => {
-    dispatch(assignSerialNumbers({ coolerId, serialNumbers: qrCodes }));
+    const assignmentsArray = Object.entries(assignments).map(
+      ([coolerId, serialNumbers]) => ({
+        coolerId: parseInt(coolerId),
+        serialNumbers,
+      })
+    );
+
+    if (assignmentsArray.length === 0) return;
+
+    dispatch(assignSerialNumbers({ Assignments: assignmentsArray }));
     setShowScanner(false);
   };
 
@@ -206,48 +85,153 @@ const BatchQrScanner = ({ coolerId }) => {
     dispatch(resetQrCodes());
   };
 
-  return (
-    <div className="w-full max-w-md mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
-      <h2 className="text-lg font-bold text-blue-900 text-center">
-        📦 اسکن QR برای کولر #{coolerId}
-      </h2>
+  const scannedCount = assignments[selectedCoolerId]?.length || 0;
 
+  return (
+    <div className="max-w-7xl min-w-fit mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
+       <h1 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <BiQrScan className="text-secondary" />
+          اسکن  QRCode
+       </h1>
+      <div className="flex justify-end">
+        <button
+          onClick={() => setShowHelpModal(true)}
+          className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+        >
+          <FiHelpCircle /> راهنمای اسکن کالا
+        </button>
+      </div>
+     
+
+      {/* 🧊 دراپ‌داون انتخاب کولر */}
+      {loading && (
+        <p className="text-sm text-gray-500">
+          ⏳ در حال بارگذاری لیست کولرها...
+        </p>
+      )}
+      {error && <p className="text-sm text-red-600">❌ {error}</p>}
+      {coolers && (
+        <select
+          className="w-full border rounded px-3 py-2 text-sm"
+          value={selectedCoolerId}
+          onChange={(e) => setSelectedCoolerId(parseInt(e.target.value))}
+        >
+          <option value="" disabled>
+            --- انتخاب کولر ---
+          </option>
+          {coolers.map((cooler) => (
+            <option key={cooler.Id} value={cooler.Id}>
+              {cooler.Title}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {/* 🎥 دکمه باز کردن اسکنر */}
       <button
         onClick={() => setShowScanner(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded shadow"
+        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded shadow w-full justify-center disabled:opacity-50"
+        disabled={!selectedCoolerId}
       >
         <FiCamera /> باز کردن دوربین
       </button>
 
-      <div className="text-center text-sm text-gray-600">
-        تعداد اسکن‌شده:{" "}
-        <span className="text-blue-600 font-semibold">{qrCodes.length}</span> /{" "}
-        {MAX_SCANS}
+      {/* ⌨️ ورودی دستی */}
+      <div className="flex gap-2 items-center">
+        <input
+          type="text"
+          value={manualCode}
+          onChange={(e) => setManualCode(e.target.value)}
+          placeholder="کد QR را وارد کنید..."
+          className="flex-grow px-3 py-2 border rounded text-sm"
+          disabled={!selectedCoolerId}
+        />
+        <button
+          onClick={handleManualAdd}
+          className="bg-green-500 hover:bg-green-600 text-white p-2 rounded"
+          title="افزودن دستی"
+          disabled={!selectedCoolerId}
+        >
+          <FiPlusCircle />
+        </button>
       </div>
 
-      {qrCodes.length > 0 && (
-        <div className="bg-gray-50 border text-xs text-gray-600 p-2 rounded max-h-32 overflow-y-auto">
-          {qrCodes.map((code, i) => (
-            <div key={i} className="truncate">
-              {i + 1}. {code}
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="text-sm text-gray-700 space-y-1">
+        <p className="font-bold text-blue-900">
+          📊 تعداد اسکن‌شده برای کولرها:
+        </p>
+        {Object.entries(assignments).map(([cid, codes]) => {
+          const cooler = coolers?.find((c) => c.Id === parseInt(cid));
+          const title = cooler?.Title || `کولر ${cid}`;
+          return (
+            <p key={cid}>
+              • {title}:{" "}
+              <span className="text-blue-600 font-semibold">
+                {codes.length}
+              </span>
+            </p>
+          );
+        })}
+      </div>
 
-      <div className="flex justify-between">
+      {/* 🧾 لیست کدهای اسکن‌شده */}
+      {Object.entries(assignments).map(([cid, codes]) => {
+        const cooler = coolers?.find((c) => c.Id === parseInt(cid));
+        const title = cooler?.Title || `کولر ${cid}`;
+        return (
+          <div
+            key={cid}
+            className="bg-gray-50 border text-xs text-gray-800 p-3 rounded mb-4"
+          >
+            <h4 className="font-bold text-blue-800 mb-2">
+              🧊 {title} ({codes.length} عدد)
+            </h4>
+            {/* <div className="max-h-32 overflow-y-auto space-y-1">
+              {codes.map((code, i) => (
+                <div
+                  key={i}
+                  className={`truncate transition-all duration-300 ${
+                    i === codes.length - 1 ? "bg-green-50 font-bold" : ""
+                  }`}
+                >
+                  {i + 1}. {code}
+                </div>
+              ))}
+            </div> */}
+            <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1 text-[13px]">
+              {codes.map((code, i) => (
+                <div
+                  key={i}
+                  className={`truncate px-2 py-1 rounded transition-all duration-300 ${
+                    i === codes.length - 1
+                      ? "bg-green-50 font-bold"
+                      : "bg-white"
+                  }`}
+                >
+                  {i + 1}. {code}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* ⚙️ کنترل نهایی */}
+      <div className="flex justify-between items-center mt-4 gap-8 md:gap-28 lg:gap-40">
         <button
           onClick={handleReset}
           className="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded"
         >
-          <FiXCircle className="text-lg" /> پاک‌سازی
+          <FiXCircle className="text-lg" /> پاک‌سازی همه
         </button>
         <button
           onClick={handleSend}
-          disabled={qrCodes.length === 0 || assignStatus === "loading"}
+          disabled={
+            Object.keys(assignments).length === 0 || assignStatus === "loading"
+          }
           className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded disabled:opacity-40"
         >
-          <FiSend className="text-lg" /> ارسال
+          <FiSend className="text-lg" /> ارسال همه
         </button>
       </div>
 
@@ -267,11 +251,15 @@ const BatchQrScanner = ({ coolerId }) => {
         </p>
       )}
 
-      {/* 🔍 Modal scanner */}
+      {/* 🔍 مودال اسکنر */}
       <QrScannerModal
         isOpen={showScanner}
         onClose={() => setShowScanner(false)}
         onScanSuccess={handleScan}
+      />
+      <ScanGuideModal
+        isOpen={showHelpModal}
+        onClose={() => setShowHelpModal(false)}
       />
     </div>
   );

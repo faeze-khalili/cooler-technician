@@ -1,297 +1,321 @@
-import React, { useEffect, useState, useMemo, useRef } from "react";
-import DataGrid, {
+import React, { useEffect, useState, useRef } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  DataGrid,
+  SearchPanel,
+  Export,
+  ColumnChooser,
   Column,
   Paging,
-  SearchPanel,
-  Toolbar,
-  Item,
+  Pager,
 } from "devextreme-react/data-grid";
-import { Button } from "devextreme-react/button";
-import { SelectBox } from "devextreme-react/select-box";
-import ProgressBar from "devextreme-react/progress-bar";
-import { TextBox } from "devextreme-react/text-box";
-import { toast } from "react-toastify";
-import HeaderDelivery from "../../components/navbar/HeaderDelivery";
-import "devextreme/dist/css/dx.material.blue.light.compact.css";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchCourierProfile } from "../../redux/delivery/deliverySlice"; // مسیر درست رو تنظیم کن
-import ProfileDelivery from "./ProfileDelivery";
+import "devextreme/dist/css/dx.light.css";
+import NavigationButton from "./NavigationButton";
 import {
-  fetchAllOrders,
-  fetchOrderById,
-  updateOrderStatus,
+  fetchTodayOrders,
   optimizeRoute,
-} from "../../redux/delivery/deliverySlice";
+} from "../../redux/courier/courierThunks";
+import { FiAlertCircle, FiLoader, FiEye, FiPackage } from "react-icons/fi";
+import { FaRoute, FaClipboardList, FaMapMarkedAlt } from "react-icons/fa";
 
+import { MdDeliveryDining } from "react-icons/md";
 
+import OrderDetailsModal from "./OrderDetailsModal";
+import DeliveryConfirmModal from "./DeliveryConfirmModal";
 
+const getStatusBadge = (status) => {
+  const title = status?.Title || "نامشخص";
+  let color = "bg-gray-200 text-gray-700";
 
-const statusOptions = [
-  { value: "", label: "همه وضعیت‌ها" },
-  { value: "queued", label: "در صف" },
-  { value: "on_the_way", label: "در مسیر" },
-  { value: "delivered", label: "تحویل شده" },
-  { value: "pending_code", label: "تحویل بدون کد" },
-  { value: "failed", label: "تحویل ناموفق" },
-];
-
-const colorMap = {
-  delivered: "#D1FAD7",
-  pending_code: "#FFD699",
-  on_the_way: "#CCE5FF",
-  failed: "#F5A9A9",
-  queued: "#E8E8E8",
-};
-
-const TodayOrders = () => {
-  const [orders, setOrders] = useState([]);
-  // const orders = useSelector((state) => state.delivery.orders);
-  const selectedOrder = useSelector((state) => state.delivery.selectedOrder);
-  const status = useSelector((state) => state.delivery.status);
-
-  const [selectedOrderId, setSelectedOrderId] = useState(null);  const [filterStatus, setFilterStatus] = useState("");
-  const gridRef = useRef(null); 
-  const dispatch = useDispatch();
-
-useEffect(() => {
-  dispatch(fetchCourierProfile());
-}, [dispatch]);
-
-useEffect(() => {
-  dispatch(fetchAllOrders());
-}, [dispatch]);
-
-useEffect(() => {
-  if (selectedOrderId) {
-    dispatch(fetchOrderById(selectedOrderId));
+  switch (title) {
+    case "تحویل پیک":
+      color = "bg-green-100 text-green-700";
+      break;
+    case "در حال پردازش":
+      color = "bg-yellow-100 text-yellow-800";
+      break;
+    case "لغو شده":
+      color = "bg-red-100 text-red-700";
+      break;
+    default:
+      break;
   }
-}, [selectedOrderId, dispatch]);
-
-  useEffect(() => {
-    const fakeOrders = Array.from({ length: 30 }, (_, i) => ({
-      id: i + 1,
-      customerName: `مشتری ${i + 1}`,
-      phone: `0912${Math.floor(1000000 + Math.random() * 8999999)}`,
-      address: `آدرس مشتری ${i + 1}`,
-      distance: (Math.random() * 30).toFixed(2),
-      status: "queued",
-      deliveryCode: "",
-    }));
-    setOrders(fakeOrders);
-  }, []);
-
-  const refreshGrid = () => {
-    setTimeout(() => {
-      gridRef.current?.instance?.refresh();
-    }, 0);
-  };
-
-  const handleStatusChange = (id, newStatus) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === id ? { ...order, status: newStatus } : order
-      )
-    );
-    toast.info("✅ وضعیت سفارش بروزرسانی شد.");
-    refreshGrid(); // 🛠️ رفرش بعد از تغییر
-  };
-
-  const handleDeliveryCodeChange = (id, newCode) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === id ? { ...order, deliveryCode: newCode } : order
-      )
-    );
-    refreshGrid(); // 🛠️ رفرش بعد از تغییر
-  };
-
-  const handleNavigate = (address) => {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      address
-    )}`;
-    window.open(url, "_blank");
-  };
-
-  const handleCompleteOrder = (id) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === id ? { ...order, status: "delivered" } : order
-      )
-    );
-    toast.success("🎯 سفارش با موفقیت تحویل داده شد!");
-    refreshGrid(); // 🛠️ رفرش بعد از تکمیل
-  };
-
-  const deliveredCount = orders.filter((o) => o.status === "delivered").length;
-
-  const filteredOrders = useMemo(() => {
-    if (!filterStatus) return orders;
-    return orders.filter((order) => order.status === filterStatus);
-  }, [orders, filterStatus]);
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-blue-100 min-h-screen p-4">
-      <HeaderDelivery />
-      <div className="max-w-6xl mx-auto mt-6">
-        <section className="mb-6" id="profile-section"> 
-        <ProfileDelivery />
-        </section>
-        <section className="mb-6" id="orders-section">
-        <h1 className="text-2xl font-bold text-center text-blue-900 mb-6">
-          مدیریت تحویل سفارشات
-        </h1>
+    <span className={`px-2 py-1 rounded text-xs font-medium ${color}`}>
+      {title}
+    </span>
+  );
+};
 
-        {/* 🔵 Progress */}
-        <div className="mb-6">
-          <ProgressBar
-            min={0}
-            max={orders.length}
-            value={deliveredCount}
-            statusFormat={() =>
-              `${deliveredCount} از ${orders.length} تحویل داده شده`
-            }
-            showStatus={true}
-            height={30}
-          />
+const TodayRequests = () => {
+  const dispatch = useDispatch();
+  const {
+    today: requests,
+    loadingStates,
+    error,
+  } = useSelector((state) => state.courier);
+
+  const status = loadingStates.todayOrders;
+  const optimizeStatus = loadingStates.optimize;
+  const [showModal, setShowModal] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [showDeliveryModal, setShowDeliveryModal] = useState(false);
+  const [deliveredIds, setDeliveredIds] = useState([]);
+  const fetchedOnceRef = useRef(false);
+
+  const handleViewDetails = (id) => {
+    setSelectedOrderId(id);
+    setShowModal(true);
+  };
+
+  useEffect(() => {
+    if (!fetchedOnceRef.current) {
+      dispatch(fetchTodayOrders());
+      fetchedOnceRef.current = true;
+    }
+  }, []);
+
+  const isDataReady =
+    (status === "succeeded" || optimizeStatus === "succeeded") &&
+    requests.length > 0;
+     const sortedRequests = [...requests].sort((a, b) => {
+    const aDelivered = deliveredIds.includes(a.Id);
+    const bDelivered = deliveredIds.includes(b.Id);
+    if (aDelivered === bDelivered) return 0;
+    return aDelivered ? 1 : -1; // تحویلی‌ها پایین برن
+  });
+
+  return (
+    <div className="p-4 min-h-screen">
+    <div className="max-w-7xl min-w-fit mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
+        <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <FaClipboardList className="text-emerald-600" />
+            لیست سفارشات امروز
+          </h1>
+        
+
+          <button
+            onClick={() => dispatch(optimizeRoute())}
+            disabled={optimizeStatus === "pending"}
+            className="flex items-center gap-2 px-4 py-2 text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <FaRoute />
+            {optimizeStatus === "pending"
+              ? "در حال بهینه‌سازی..."
+              : "بهینه‌سازی مسیر"}
+          </button>
         </div>
 
-        {/* 🔵 فیلتر وضعیت */}
-        <div className="mb-4 flex justify-center">
-          <SelectBox
-            dataSource={statusOptions}
-            displayExpr="label"
-            valueExpr="value"
-            value={filterStatus}
-            onValueChanged={(e) => setFilterStatus(e.value)}
-            placeholder="فیلتر بر اساس وضعیت"
-            width={250}
-            stylingMode="outlined"
-            showClearButton={true}
-          />
-        </div>
+        {/* 🔄 Loading */}
+        {status === "loading" && (
+          <div className="flex flex-col items-center justify-center py-24 text-blue-600 animate-pulse gap-3">
+            <FiLoader className="text-4xl animate-spin" />
+            <span className="text-sm sm:text-base">
+              در حال دریافت اطلاعات...
+            </span>
+          </div>
+        )}
 
-        {/* 🔵 جدول */}
-        <DataGrid
-          ref={gridRef}
-          dataSource={filteredOrders}
-          keyExpr="id"
-          showBorders={true}
-          rowAlternationEnabled={false} 
-          columnAutoWidth
-          className="bg-white rounded-lg shadow-md overflow-hidden"
-          onRowPrepared={(e) => {
-            if (e.rowType === "data") {
-              const background = colorMap[e.data.status] || "#ffffff";
+        {/* ❌ Error */}
+        {status === "failed" && (
+          <div className="flex flex-col items-center justify-center py-24 text-red-600 gap-3">
+            <FiAlertCircle className="text-4xl" />
+            <span className="text-sm sm:text-base">
+              خطا در دریافت سفارش‌ها: {error}
+            </span>
+          </div>
+        )}
 
-              e.rowElement.style.background = background;
+        {/* 💤 No Orders */}
+        {status === "succeeded" && requests.length === 0 && (
+          <div className="text-center text-gray-500 text-lg font-medium py-20">
+            😕 سفارشی برای امروز ثبت نشده است.
+          </div>
+        )}
 
-              // اگر بخوای رنگ زوج فرد هم حفظ بشه:
-              if (!colorMap[e.data.status]) {
-                const isEven = e.rowIndex % 2 === 0;
-                e.rowElement.style.background = isEven ? "#f8f8f8" : "#ffffff";
+        {/* ✅ Orders Table */}
+        {isDataReady && (
+          <div className="overflow-x-auto">
+            <DataGrid
+                dataSource={sortedRequests}
+
+              keyExpr="Id"
+              showBorders
+              rowAlternationEnabled
+              wordWrapEnabled
+              allowColumnResizing
+              columnAutoWidth
+              showColumnLines
+              showRowLines
+              rtlEnabled
+              className="min-w-full text-sm sm:text-base"
+              columnHidingEnabled
+              columnChooser={{ enabled: true }}
+              rowClassName={(row) =>
+                deliveredIds.includes(row.data.Id) ? "bg-green-50 row-delivered" : ""
               }
-
-              e.rowElement.style.transition = "background-color 0.4s ease";
-            }
-          }}
-        >
-          <Toolbar>
-            <Item location="before" text="سفارشات امروز" />
-          </Toolbar>
-          <SearchPanel visible={true} width={300} placeholder="جستجو..." />
-          <Paging defaultPageSize={8} />
-
-          <Column
-            dataField="customerName"
-            caption="نام مشتری"
-            alignment="center"
-          />
-
-          <Column
-            dataField="phone"
-            caption="موبایل"
-            alignment="center"
-            cellRender={({ data }) => (
-              <a
-                href={`tel:${data.phone}`}
-                className="text-blue-700 font-semibold hover:underline hover:text-blue-900 transition"
-              >
-                {data.phone}
-              </a>
-            )}
-          />
-
-          <Column dataField="address" caption="آدرس" alignment="center" />
-          <Column
-            dataField="distance"
-            caption="فاصله (km)"
-            alignment="center"
-          />
-
-          <Column
-            caption="کد تحویل"
-            alignment="center"
-            cellRender={({ data }) => (
-              <TextBox
-                defaultValue={data.deliveryCode}
-                stylingMode="outlined"
-                valueChangeEvent="input"
-                onValueChanged={(e) =>
-                  handleDeliveryCodeChange(data.id, e.value)
-                }
-                placeholder="مثلاً: 123456"
-                disabled={data.status === "delivered"}
+            >
+              <SearchPanel visible highlightCaseSensitive={false} width={250} />
+              <ColumnChooser enabled />
+              <Paging defaultPageSize={10} />
+              <Pager
+                showPageSizeSelector
+                allowedPageSizes={[10, 20, 50]}
+                showInfo
               />
-            )}
-          />
-
-          <Column
-            caption="وضعیت"
-            alignment="center"
-            cellRender={({ data }) => (
-              <SelectBox
-                items={statusOptions.filter((opt) => opt.value)}
-                value={data.status}
-                displayExpr="label"
-                valueExpr="value"
-                stylingMode="filled"
-                dropDownOptions={{ width: 150 }}
-                onValueChanged={(e) => handleStatusChange(data.id, e.value)}
-                disabled={data.status === "delivered"}
+              <Export enabled allowExportSelectedData />
+              <Column dataField="Index" caption="ترتیب تحویل" width={50} />
+              <Column
+                dataField="CustomerName"
+                caption="نام مشتری"
+                width={120}
               />
-            )}
-          />
+              <Column
+                dataField="CustomerPhone"
+                caption="شماره تماس"
+                width={120}
+                cellRender={({ data }) => (
+                  <a
+                    href={`tel:${data.CustomerPhone}`}
+                    className="text-blue-600 hover:text-blue-800 underline text-xs sm:text-sm transition"
+                    title="تماس مستقیم"
+                  >
+                    {data.CustomerPhone}
+                  </a>
+                )}
+              />
 
-          <Column
-            caption="عملیات"
-            alignment="center"
-            cellRender={({ data }) => (
-              <div className="flex flex-col gap-2 items-center">
-                <Button
-                  text="مسیر یابی"
-                  icon="map"
-                  type="normal"
-                  stylingMode="outlined"
-                  width={120}
-                  onClick={() => handleNavigate(data.address)}
-                />
-                <Button
-                  text="تکمیل سفارش"
-                  icon="check"
-                  type="success"
-                  stylingMode="contained"
-                  width={120}
-                  disabled={data.status === "delivered"}
-                  onClick={() => handleCompleteOrder(data.id)}
-                />
-              </div>
-            )}
-          />
-        </DataGrid>
-      </section>
+              <Column
+                caption="وضعیت سفارش"
+                cellRender={({ data }) => getStatusBadge(data.Status)}
+                width={100}
+              />
+              <Column
+                dataField="DeliveryTimeDisplay"
+                caption="زمان تحویل"
+                width={150}
+              />
+              <Column
+                dataField="ItemsCount"
+                caption="تعداد آیتم‌ها"
+                width={50}
+              />
+              <Column
+                dataField="Address"
+                caption="آدرس"
+                width={200}
+                cellRender={({ data }) => (
+                  <div className="text-xs text-gray-700 whitespace-pre-line">
+                    {data.Address}
+                  </div>
+                )}
+              />
+
+              <Column
+                caption="مسیریابی"
+                width={100}
+                cellRender={({ data }) => (
+                  <div className="flex justify-center items-center h-full">
+                    {data.Location ? (
+                      <NavigationButton
+                        destination={{
+                          lat: data.Location.Latitude,
+                          lng: data.Location.Longitude,
+                        }}
+                        className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-white border border-blue-300 text-blue-700 hover:bg-blue-50 hover:text-blue-800 transition-all duration-200 text-xs font-medium shadow-sm"
+                        title="مسیریابی به آدرس"
+                        icon={<FaMapMarkedAlt className="w-4 h-4" />}
+                      >
+                        <span className="hidden sm:inline">مسیر </span>
+                      </NavigationButton>
+                    ) : (
+                      <span className="text-gray-400 text-xs">نامشخص</span>
+                    )}
+                  </div>
+                )}
+              />
+
+              <Column
+                caption="جزئیات"
+                width={120}
+                cellRender={({ data }) => (
+                  <div className="flex justify-center items-center h-full">
+                    <button
+                      onClick={() => handleViewDetails(data.Id)}
+                      title="مشاهده جزئیات سفارش"
+                      className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-white border border-blue-300 text-blue-700 hover:bg-blue-50 hover:text-blue-800 transition-all duration-200 text-xs font-medium shadow-sm"
+                    >
+                      <FiEye className="w-4 h-4" />
+                      <span className="hidden sm:inline">جزئیات</span>
+                    </button>
+                  </div>
+                )}
+              />
+
+              <Column
+                caption="تحویل"
+                width={120}
+                cellRender={({ data }) => (
+                  <div className="flex justify-center items-center h-full">
+                    <button
+                      onClick={() => {
+                        setSelectedOrderId(data.Id);
+                        setShowDeliveryModal(true);
+                      }}
+                      title="ثبت تحویل سفارش"
+                      className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-green-50 border border-green-300 text-green-700 hover:bg-green-100 hover:text-green-800 transition-all duration-200 text-xs font-medium shadow-sm"
+                    >
+                      <MdDeliveryDining className="w-4 h-4" />
+                      <span className="hidden sm:inline">تحویل</span>
+                    </button>
+                  </div>
+                )}
+              />
+
+              <Paging defaultPageSize={5} />
+              <Pager
+                showPageSizeSelector
+                allowedPageSizes={[5, 10, 20]}
+                showInfo
+              />
+            </DataGrid>
+          </div>
+        )}
+
+        {/* 🧭 Optimize Status */}
+        {optimizeStatus === "pending" && (
+          <p className="text-blue-600 text-sm sm:text-base text-center mt-6 animate-pulse">
+            ⏳ در حال بهینه‌سازی مسیر...
+          </p>
+        )}
+        {optimizeStatus === "succeeded" && (
+          <p className="text-green-600 text-sm sm:text-base text-center mt-6">
+            ✅ مسیر سفارش‌ها با موفقیت بهینه‌سازی شد.
+          </p>
+        )}
+        {optimizeStatus === "failed" && (
+          <p className="text-red-500 text-sm sm:text-base text-center mt-6">
+            ❌ خطا در بهینه‌سازی مسیر: {error}
+          </p>
+        )}
       </div>
+      {showModal && (
+        <OrderDetailsModal
+          orderId={selectedOrderId}
+          onClose={() => setShowModal(false)}
+        />
+      )}
+       {showDeliveryModal && (
+        <DeliveryConfirmModal
+          requestId={selectedOrderId}
+          onClose={() => setShowDeliveryModal(false)}
+          onSuccess={() => handleDeliverSuccess(selectedOrderId)}
+        />
+      )}
     </div>
   );
 };
 
-export default TodayOrders;
+export default TodayRequests;

@@ -1,0 +1,148 @@
+import React, { useEffect } from "react";
+import Popup from "devextreme-react/popup";
+import { useDispatch, useSelector } from "react-redux";
+import { clearCurrentOrder } from "../../redux/courier/courierSlice";
+import { getOrderById } from "../../redux/courier/courierThunks";
+import {
+  FaMapMarkedAlt,
+  FaPhone,
+  FaRegFileAlt,
+  FaCalendarAlt,
+  FaUserCircle,
+  FaBoxes,
+  FaBarcode,
+  FaTruckMoving,
+} from "react-icons/fa";
+
+const OrderDetailsModal = ({ orderId, onClose }) => {
+  const dispatch = useDispatch();
+  const { current: order, loadingStates } = useSelector((state) => state.courier);
+
+  useEffect(() => {
+    if (orderId) dispatch(getOrderById(orderId));
+    document.body.classList.add("overflow-hidden");
+
+    return () => {
+      dispatch(clearCurrentOrder());
+      document.body.classList.remove("overflow-hidden");
+    };
+  }, [dispatch, orderId]);
+
+  return (
+    <Popup
+      visible
+      onHiding={onClose}
+      dragEnabled
+      closeOnOutsideClick
+      showTitle
+      title="🔍 جزئیات سفارش"
+      width={Math.min(800, window.innerWidth - 40)}
+      height="90vh"
+      wrapperAttr={{ class: "z-[9999]" }}
+      contentRender={() => (
+        <div className="p-4 md:p-6 overflow-y-auto h-full text-[14px] leading-relaxed text-gray-700 font-iranyekan space-y-6">
+
+          {loadingStates.current === "pending" ? (
+            <div className="text-center text-blue-700 font-semibold animate-pulse">
+              ⏳ در حال بارگذاری اطلاعات سفارش...
+            </div>
+          ) : order ? (
+            <>
+              {/* اطلاعات کلی */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <InfoRow icon={<FaRegFileAlt />} label="کد سفارش" value={order.Id} />
+                <InfoRow icon={<FaCalendarAlt />} label="زمان تحویل" value={order.DeliveryTimeDisplay} />
+                <InfoRow icon={<FaMapMarkedAlt />} label="شهر" value={order.CityName} />
+                <InfoRow icon={<FaMapMarkedAlt />} label="آدرس" value={order.Address || "—"} />
+              </div>
+
+              {/* اطلاعات مشتری */}
+              <SectionCard title="اطلاعات مشتری" icon={<FaUserCircle />} bg="blue">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                  <InfoRow icon={<FaUserCircle />} label="نام" value={order.CustomerInfo?.Name} />
+                  <InfoRow icon={<FaPhone />} label="تلفن" value={order.CustomerInfo?.PhoneNumber} />
+                </div>
+              </SectionCard>
+
+              {/* وضعیت و یادداشت */}
+              <SectionCard title="وضعیت سفارش" icon={<FaTruckMoving />} bg="green">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">
+                    {order.Status?.Title}
+                  </span>
+                </div>
+                {order.Notes && (
+                  <p className="text-gray-700 text-sm whitespace-pre-wrap">
+                    📝 {order.Notes}
+                  </p>
+                )}
+              </SectionCard>
+
+              {/* آیتم‌ها */}
+              <SectionCard title="آیتم‌های سفارش" icon={<FaBoxes />} bg="blue">
+                <ul className="space-y-4 text-sm">
+                  {order.RequestItems?.map((item) => (
+                    <li
+                      key={item.Id}
+                      className="p-3 border border-blue-100 rounded-lg bg-white shadow-sm space-y-2"
+                    >
+                      <div className="flex justify-between items-center font-semibold text-blue-900">
+                        <span>{item.CoolerUnit?.Title}</span>
+                        <span className="text-sm text-gray-600">
+                          تعداد: {item.Quantity}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-xs text-gray-600">
+                        {item.AssignedItems?.map((ai) => (
+                          <span
+                            key={ai.Id}
+                            className="bg-gray-100 px-2 py-1 rounded flex items-center gap-1"
+                          >
+                            <FaBarcode className="text-blue-400" />
+                            {ai.Barcode}
+                          </span>
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </SectionCard>
+            </>
+          ) : (
+            <div className="text-center text-red-600 font-semibold">
+              ❌ خطا در دریافت اطلاعات سفارش
+            </div>
+          )}
+        </div>
+      )}
+    />
+  );
+};
+
+const InfoRow = ({ icon, label, value }) => (
+  <div className="flex items-start gap-2">
+    <span className="mt-1 text-blue-700">{icon}</span>
+    <span>
+      <strong>{label}:</strong> {value || "—"}
+    </span>
+  </div>
+);
+
+const SectionCard = ({ title, icon, children, bg = "gray" }) => {
+  const base = {
+    blue: "bg-blue-50 border-blue-200 text-blue-900",
+    green: "bg-green-50 border-green-200 text-green-800",
+    gray: "bg-gray-50 border-gray-200 text-gray-800",
+  }[bg];
+
+  return (
+    <div className={`border p-4 rounded-lg shadow-inner ${base}`}>
+      <h3 className="font-bold mb-3 flex items-center gap-2 text-[15px]">
+        {icon} {title}
+      </h3>
+      {children}
+    </div>
+  );
+};
+
+export default OrderDetailsModal;

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import Sidebar from "./SidebarDelivery";
-import HeaderDashboard from "../navbar/HeaderDelivery";
 import { Outlet } from "react-router-dom";
+import HeaderDelivery from "../navbar/HeaderDelivery";
+import "devextreme/dist/css/dx.light.css";
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -11,31 +12,33 @@ const DashboardLayout = () => {
 
   return (
     <div className="flex h-screen bg-blue-50" dir="rtl">
-      {/* Sidebar */}
-      <div
-        className={`fixed top-0 right-0 h-full bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg z-30 transition-transform duration-300 ${
-          isSidebarOpen ? "translate-x-0" : "translate-x-full"
-        } md:translate-x-0 md:w-64`}
+      {/* Mobile Menu Button */}
+      <button
+        onClick={toggleSidebar}
+        className="fixed top-4 right-4 z-50 p-2 bg-blue-900 text-white rounded-full shadow-lg md:hidden"
+        aria-label="باز کردن منو"
       >
-        <Sidebar
-          isOpen={isSidebarOpen}
-          toggleSidebar={toggleSidebar}
-          closeSidebar={closeSidebar}
-        />
-      </div>
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
 
-      {/* Overlay for Mobile */}
+      {/* Sidebar */}
+      <Sidebar isOpen={isSidebarOpen} closeSidebar={closeSidebar} />
+
+      {/* Mobile Overlay */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black opacity-40 z-20 md:hidden"
-          onClick={toggleSidebar}
-        ></div>
+          className="fixed inset-0 bg-black opacity-40 z-40 md:hidden"
+          onClick={closeSidebar}
+        />
       )}
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col transition-all duration-300 md:pr-64">
-        <HeaderDashboard toggleSidebar={toggleSidebar} />
-        <main className="flex-1 p-4 md:p-6 mt-4 overflow-y-auto">
+         <div className="flex-1 flex flex-col transition-all duration-300">
+        {/* Header */}
+        <HeaderDelivery closeSidebar={closeSidebar} />
+        <main className="flex-1 max-w-7xl p-6 mt-4 overflow-y-auto">
           <Outlet />
         </main>
       </div>

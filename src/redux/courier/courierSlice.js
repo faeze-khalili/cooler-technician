@@ -1,4 +1,3 @@
-// src/redux/courier/courierSlice.js
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchTodayOrders,
@@ -6,7 +5,7 @@ import {
   fetchFutureOrders,
   getOrderById,
   deliverRequest,
-  optimizeRoute
+  optimizeRoute,
 } from "./courierThunks";
 
 const initialState = {
@@ -14,7 +13,15 @@ const initialState = {
   past: [],
   future: [],
   current: null,
-  loading: false,
+  totalCount: 0,
+  loadingStates: {
+    todayOrders: "idle",
+    pastOrders: "idle",
+    futureOrders: "idle",
+    optimize: "idle",
+    deliver: "idle",
+    current: "idle",
+  },
   error: null,
 };
 
@@ -22,41 +29,96 @@ const courierSlice = createSlice({
   name: "courier",
   initialState,
   reducers: {
-    clearCurrentOrder: (state) => {
-      state.current = null;
-    },
+     clearCurrentOrder: (state) => {
+    state.current = null;
+    state.loadingStates.current = "idle";
+  },
   },
   extraReducers: (builder) => {
     builder
+      // 📦 سفارشات امروز
       .addCase(fetchTodayOrders.pending, (state) => {
-        state.loading = true;
+        state.loadingStates.todayOrders = "pending";
       })
       .addCase(fetchTodayOrders.fulfilled, (state, action) => {
-        state.today = action.payload;
-        state.loading = false;
+        state.today = action.payload.items || action.payload; // اگر API فقط آرایه می‌فرسته
+        state.totalCount = action.payload.totalCount || 0;
+        state.loadingStates.todayOrders = "succeeded";
       })
-      .addCase(fetchPastOrders.fulfilled, (state, action) => {
-        state.past = action.payload;
+      .addCase(fetchTodayOrders.rejected, (state, action) => {
+        state.loadingStates.todayOrders = "failed";
+        state.error = action.payload || "خطا در دریافت سفارشات امروز";
+      })
+
+      // 🕒 سفارشات گذشته
+      .addCase(fetchPastOrders.pending, (state) => {
+        state.loadingStates.pastOrders = "pending";
+      })
+    .addCase(fetchPastOrders.fulfilled, (state, action) => {
+  state.past = action.payload.items;
+  state.totalCount = action.payload.totalCount;
+  state.loadingStates.pastOrders = "succeeded";
+})
+
+      .addCase(fetchPastOrders.rejected, (state, action) => {
+        state.loadingStates.pastOrders = "failed";
+        state.error = action.payload || "خطا در دریافت سفارشات گذشته";
+      })
+
+      // 🕔 سفارشات آینده
+      .addCase(fetchFutureOrders.pending, (state) => {
+        state.loadingStates.futureOrders = "pending";
       })
       .addCase(fetchFutureOrders.fulfilled, (state, action) => {
-        state.future = action.payload;
+        state.future = action.payload.items || action.payload;
+        state.totalCount = action.payload.totalCount || 0;
+        state.loadingStates.futureOrders = "succeeded";
+      })
+      .addCase(fetchFutureOrders.rejected, (state, action) => {
+        state.loadingStates.futureOrders = "failed";
+        state.error = action.payload || "خطا در دریافت سفارشات آینده";
+      })
+
+      // 🚚 سفارش جاری (نمایش یک سفارش خاص)
+      .addCase(getOrderById.pending, (state) => {
+        state.loadingStates.current = "pending";
       })
       .addCase(getOrderById.fulfilled, (state, action) => {
         state.current = action.payload;
+        state.loadingStates.current = "succeeded";
       })
-      .addCase(deliverRequest.fulfilled, (state, action) => {
+      .addCase(getOrderById.rejected, (state, action) => {
+        state.loadingStates.current = "failed";
+        state.error = action.payload || "خطا در دریافت سفارش فعلی";
+      })
+
+      // ✅ تحویل سفارش
+      .addCase(deliverRequest.pending, (state) => {
+        state.loadingStates.deliver = "pending";
+      })
+      .addCase(deliverRequest.fulfilled, (state) => {
         state.current = null;
+        state.loadingStates.deliver = "succeeded";
       })
-      .addCase(optimizeRoute.fulfilled, (state, action) => {
-        state.today = action.payload; // فرض: مسیر بهینه‌شده سفارشات امروز رو باز می‌فرسته
+      .addCase(deliverRequest.rejected, (state, action) => {
+        state.loadingStates.deliver = "failed";
+        state.error = action.payload || "خطا در تحویل سفارش";
       })
-      .addMatcher(
-        (action) => action.type.endsWith("rejected"),
-        (state, action) => {
-          state.error = action.payload || "خطا در درخواست";
-          state.loading = false;
-        }
-      );
+
+      // 🧭 بهینه‌سازی مسیر
+     .addCase(optimizeRoute.pending, (state) => {
+  state.loadingStates.optimize = 'pending';
+})
+.addCase(optimizeRoute.fulfilled, (state, action) => {
+  state.loadingStates.optimize = 'succeeded';
+  state.today = action.payload; 
+})
+
+.addCase(optimizeRoute.rejected, (state, action) => {
+  state.loadingStates.optimize = 'failed';
+  state.error = action.payload;
+});
+
   },
 });
 

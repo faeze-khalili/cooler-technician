@@ -63,11 +63,20 @@ const DeliveryDashboard = lazy(() =>
 const OrdersDelivery = lazy(() =>
   import("./components/delivery/TodayOrders.jsx")
 );
+const PastOrders = lazy(() =>
+  import("./components/delivery/PastOrders.jsx")
+);
+const FutureOrders = lazy(() =>
+  import("./components/delivery/FutureOrders.jsx")
+);
 const ProfileDelivery = lazy(() =>
   import("./components/delivery/ProfileDelivery.jsx")
 );
 const QrCode = lazy(() =>
   import("./components/qrcodeScanner/BatchQrScanner.jsx")
+);
+const Optimize = lazy(() =>
+  import("./components/delivery/Optimize.jsx")
 );
 const DashboardHome = lazy(() =>
   import("./components/delivery/DashboardHome.jsx")
@@ -196,6 +205,9 @@ function App() {
                 <Route path="ordersDelivery" element={<OrdersDelivery />} />
                 <Route path="profileDelivery" element={<ProfileDelivery />} />
                 <Route path="qr-code" element={<QrCode />} />
+                <Route path="past" element={<PastOrders />} />
+                <Route path="future" element={<FutureOrders />} />
+                <Route path="optimize" element={<Optimize />} />
               </Route>
             </Route>
             {/* Error Handling */}

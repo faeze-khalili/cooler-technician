@@ -1,44 +1,50 @@
-// src/redux/qrScannerSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import Api from '../../services/Api';
+import { API_BASE_URL } from '../../services/Api';
 
+// 📦 ارسال کدهای QR برای ثبت تحویل کالا
 export const sendQrCodes = createAsyncThunk(
   'qrScanner/sendQrCodes',
   async (qrCodes, { rejectWithValue }) => {
     try {
-      const res = await fetch('/api/Courier/deliver-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qrCodes }),
+      const res = await Api.post(`${API_BASE_URL}/Courier/deliver-request`, {
+        qrCodes,
       });
-      if (!res.ok) throw new Error('ارسال با خطا مواجه شد');
-      return await res.json();
+      return res.data;
     } catch (err) {
-      return rejectWithValue(err.message);
+      return rejectWithValue(err.response?.data?.message || 'ارسال با خطا مواجه شد');
     }
   }
 );
 
-// ✅ thunk جدید: اختصاص سریال‌نامبرها به کولر
+// 🎯 اختصاص سریال‌نامبرها به کولر
 export const assignSerialNumbers = createAsyncThunk(
   'qrScanner/assignSerialNumbers',
-  async ({ coolerId, serialNumbers }, { rejectWithValue }) => {
+  async (payload, { rejectWithValue }) => {
     try {
-      const res = await fetch('/api/Courier/assign-serial-numbers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          Assignments: [
-            {
-              CoolerId: coolerId,
-              SerialNumbers: serialNumbers,
-            },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error('خطا در اختصاص سریال‌نامبر');
-      return await res.json();
+      const res = await Api.post(`${API_BASE_URL}/Courier/assign-serial-numbers`, payload);
+
+      if (!res.data.Success) {
+        return rejectWithValue(res.data.Errors?.join(" / ") || res.data.Message || "خطا در تخصیص سریال‌نامبر");
+      }
+
+      return res.data;
     } catch (err) {
-      return rejectWithValue(err.message);
+      return rejectWithValue(err.response?.data?.message || "خطای ناشناخته از سرور");
+    }
+  }
+);
+
+
+// 📥 دریافت QRهای در انتظار
+export const pendingQrCodes = createAsyncThunk(
+  'qrScanner/pendingQrCodes',
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await Api.get(`${API_BASE_URL}/Courier/pending-coolers`);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'خطا در دریافت کدهای QR');
     }
   }
 );
@@ -49,21 +55,38 @@ const qrScannerSlice = createSlice({
     qrCodes: [],
     status: 'idle',
     error: null,
+    
+    assignments: {},
     assignStatus: 'idle',
     assignError: null,
+
+    pendingQrCodesList: [],
+    pendingStatus: 'idle',
+    pendingError: null,
   },
   reducers: {
-    addQrCode: (state, action) => {
-      if (!state.qrCodes.includes(action.payload)) {
-        state.qrCodes.push(action.payload);
-      }
-    },
-    resetQrCodes: (state) => {
-      state.qrCodes = [];
-    },
+   addQrCode: (state, action) => {
+  const { coolerId, code } = action.payload;
+  if (!coolerId || !code) return;
+
+  const normalized = code.trim();
+  if (!state.assignments[coolerId]) {
+    state.assignments[coolerId] = [];
+  }
+
+  if (!state.assignments[coolerId].includes(normalized)) {
+    state.assignments[coolerId].push(normalized);
+  }
+},
+
+resetQrCodes: (state) => {
+  state.assignments = {};
+}
+
   },
   extraReducers: (builder) => {
     builder
+      // ⏳ ارسال QR
       .addCase(sendQrCodes.pending, (state) => {
         state.status = 'loading';
         state.error = null;
@@ -77,18 +100,33 @@ const qrScannerSlice = createSlice({
         state.error = action.payload;
       })
 
-      // 🎯 assignSerialNumbers status
+      // ✅ ثبت سریال‌نامبر
       .addCase(assignSerialNumbers.pending, (state) => {
         state.assignStatus = 'loading';
         state.assignError = null;
       })
       .addCase(assignSerialNumbers.fulfilled, (state) => {
-        state.assignStatus = 'succeeded';
-        state.qrCodes = [];
-      })
+  state.assignStatus = 'succeeded';
+  state.assignments = {}; // پاک کردن QRها بعد از ارسال موفق
+})
+
       .addCase(assignSerialNumbers.rejected, (state, action) => {
         state.assignStatus = 'failed';
         state.assignError = action.payload;
+      })
+
+      // 📥 دریافت QRهای در انتظار
+      .addCase(pendingQrCodes.pending, (state) => {
+        state.pendingStatus = 'loading';
+        state.pendingError = null;
+      })
+      .addCase(pendingQrCodes.fulfilled, (state, action) => {
+        state.pendingStatus = 'succeeded';
+state.pendingQrCodesList = action.payload?.CoolerGroups || [];
+      })
+      .addCase(pendingQrCodes.rejected, (state, action) => {
+        state.pendingStatus = 'failed';
+        state.pendingError = action.payload;
       });
   },
 });
