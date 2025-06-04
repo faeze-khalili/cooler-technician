@@ -106,13 +106,12 @@ import motorOld from "../../assets/img/before.png";
 const CoolerComparisonBanner = () => {
   return (
     <div
-      className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
+      className=" bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
       data-aos="fade-up"
     >
-    
       <div className="relative flex items-center mb-4">
-      <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
-      مقایسه موتور کولرهای جدید و قدیم
+        <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+          مقایسه موتور کولرهای جدید و قدیم
         </h3>
         <div className="absolute h-16 right-0 w-2 ml-4 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
       </div>
@@ -191,7 +190,7 @@ const CoolerComparisonBanner = () => {
               </p>
               <div className="relative w-full bg-gray-200 rounded-full h-4">
                 <div
-                  className="absolute top-0 left-0 bg-red-500 h-4 rounded-full text-white text-xs flex items-center justify-center"
+                  className="absolute top-0 left-0 bg-[#920000] h-4 rounded-full text-white text-xs flex items-center justify-center"
                   style={{ width: "100%" }}
                 >
                   100٪
@@ -206,7 +205,7 @@ const CoolerComparisonBanner = () => {
               </p>
               <div className="relative w-full bg-gray-200 rounded-full h-4">
                 <div
-                  className="absolute top-0 left-0 bg-red-500 h-4 rounded-full text-white text-xs flex items-center justify-center"
+                  className="absolute top-0 left-0 bg-[#920000] h-4 rounded-full text-white text-xs flex items-center justify-center"
                   style={{ width: "100%" }}
                 >
                   100٪
@@ -215,9 +214,9 @@ const CoolerComparisonBanner = () => {
             </div>
 
             {/* فاقد برچسب انرژی */}
-            <div className="mt-6 bg-red-100 border border-red-400 rounded-xl px-4 py-2 flex items-center gap-2 text-red-700 font-semibold text-sm justify-center">
+            <div className="mt-6 bg-red-100 border border-red-400 rounded-xl px-4 py-2 flex items-center gap-2 text-[#920000] font-semibold text-sm justify-center">
               <FaTimesCircle className="text-red-500" />
-              <span>برچسب انرژی: G  (مصرف بالا)</span>
+              <span>برچسب انرژی: G (مصرف بالا)</span>
             </div>
           </div>
 

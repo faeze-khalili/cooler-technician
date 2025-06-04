@@ -3,54 +3,41 @@ import Container from "../container/Container";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
-import "swiper/css/pagination";
 import "swiper/css/navigation";
 import icon1 from "../../assets/icons/3.svg";
 import icon2 from "../../assets/icons/4.svg";
 import icon3 from "../../assets/icons/5.svg";
 import icon4 from "../../assets/icons/6.svg";
 import icon5 from "../../assets/icons/1.svg";
-import faqImage from "../../assets/img/timeline.webp";
-import SmartText from "./SmartText";
 import ProjectBenefitCard from "../projects/ProjectBenefitCard";
 
 const benefit = [
   {
     title: "صرفه‌جویی در مصرف برق و آب",
     icon: icon1,
-    description:
-      "کاهش 50 درصدی مصرف برق. میزان مصرف انرژی کولر آبی پس از تعویض از G و F به A++ ارتقا خواهد یافت. کاهش 38 درصدی مصرف آب.",
+    description: "کاهش 50 درصدی در مصرف برق و 40 درصدی در مصرف آب",
   },
   {
     title: "تنظیم دمای هوشمند",
     icon: icon5,
-    description: "موتورهای جدید قابلیت تنظیم دمای دقیق و مطلوب محیط را دارند.",
+    description: "تنظیم هوشمند دور موتور براساس دمای تنظیم شده بر روی پنل",
   },
   {
     title: "تعویض موتور بدون نیاز به خرید کولر جدید.",
     icon: icon4,
-    description:
-      "با حفظ بدنه ی کولر، صرفاً موتور را تعویض کرده و عملکرد آن به تعمیر و نگهداری کمتری نیاز خواهد داشت. ",
+    description: "کاهش هزینه تعمیر و نگهداری کولر و کاهش خرابی قطعات",
   },
   {
     title: "انجام خدمت در محل",
     icon: icon2,
-    description:
-      "نصاب‌های حرفه‌ای در زمان مقرر به محل شما مراجعه کرده و خدمات را کامل انجام می‌دهند.",
+    description: "انجام کلیه مراحل تعویض توسط نصاب های مجرب در کوتاهترین زمان",
   },
   {
     title: "۲ سال گارانتی و ۱۰ سال خدمات پس از فروش",
     icon: icon3,
-    description:
-      "خدمات ما شامل گارانتی معتبر ارج و خدمات پشتیبانی بلندمدت است.",
+    description: "2 سال گارانتی و 10 سال خدمات پس از فروش شرکت ارج",
   },
 ];
-
-const Marker = ({ icon }) => (
-  <div className="w-20 h-20 z-10 rounded-full bg-white/60 border border-white shadow-xl flex items-center justify-center text-primary transition-transform hover:scale-105 duration-300">
-    <img src={icon} alt="آیکون مرحله" className="w-14 h-14" />
-  </div>
-);
 
 const StepsTimeline = () => {
   const prevRef = useRef(null);
@@ -58,15 +45,12 @@ const StepsTimeline = () => {
 
   return (
     <div className="w-full p-0">
-      <div
-        className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
-        data-aos="fade-up"
-      >
+      <div className="relative bg-blue-50 py-5 rounded-xl max-w-6xl mx-auto mt-5">
         <Container>
           {/* تیتر */}
           <div className="relative flex items-center my-5 lg:mt-[-50px]">
             <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
-              مزایای تعویض موتور کولرهای شما
+              مزایای تعویض موتور کولر
             </h3>
             <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
           </div>
@@ -96,10 +80,11 @@ const StepsTimeline = () => {
                   768: { slidesPerView: 3 },
                   1024: { slidesPerView: 5 },
                 }}
+                watchOverflow={true}
                 dir="rtl"
               >
                 {benefit.map((item, index) => (
-                  <SwiperSlide key={index}  className="flex justify-center items-center">
+                  <SwiperSlide key={index} className="flex justify-center items-center p-2 pb-4">
                     <ProjectBenefitCard {...item} />
                   </SwiperSlide>
                 ))}
@@ -121,16 +106,6 @@ const StepsTimeline = () => {
                 </button>
               </div>
             </div>
-
-            {/* تصویر کنار فقط در دسکتاپ */}
-            {/* <div className="hidden lg:flex justify-center items-center">
-            <img
-              src={faqImage}
-              alt="موتور کولر هوشمند"
-              className="w-full max-w-[500px] h-auto object-contain drop-shadow-xl"
-              loading="lazy"
-            />
-          </div> */}
           </div>
         </Container>
       </div>

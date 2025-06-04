@@ -39,7 +39,7 @@ const CircularProgress = ({ value, max, unit }) => {
         </svg>
 
         {/* مقدار داخل دایره */}
-        <div className="absolute inset-0 flex items-center justify-center text-blue-900 font-bold text-lg">
+        <div className="absolute inset-0 flex items-center justify-center text-blue-900 font-bold text-lg lg:text-xl">
           {progress}
           {unit}
         </div>

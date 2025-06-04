@@ -13,7 +13,7 @@ import { BsTelephone } from "react-icons/bs";
 import { AiOutlineMail } from "react-icons/ai";
 import { BiSupport } from "react-icons/bi";
 import { toast } from "react-toastify";
-import contactImage from "../../assets/img/contact2.png";
+import contactImage from "../../assets/img/contact.png";
 import call from "../../assets/img/contactphone.png";
 import date from "../../assets/img/contactdate.png";
 import location from "../../assets/img/contactlocation.png";

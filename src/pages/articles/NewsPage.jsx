@@ -29,7 +29,7 @@ const NewsPage = () => {
       <main className="bg-blue-50 min-h-screen">
         <PageBanner
           title="اخبار و مقالات"
-          description="جدیدتریت اخبار و مقالات در زمینه فناوری کولر آبی و موتورهای BLDC"
+          description="جدیدترین اخبار و مقالات در زمینه فناوری کولر آبی و موتورهای BLDC"
         />
 
         <Container>

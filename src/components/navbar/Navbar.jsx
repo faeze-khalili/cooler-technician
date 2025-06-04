@@ -97,22 +97,22 @@ const Navbar = () => {
             </NavLink>
 
             {/* Desktop Menu Center */}
-            <div className="hidden lg:flex absolute left-1/2 transform -translate-x-1/2 items-center">
-              <nav className="flex gap-x-4 lg:gap-x-4 text-xs">
+            <div className="hidden lg:flex  items-center">
+              <nav className="flex w-full gap-x-4 lg:gap-x-8 text-xs">
                 {[
                   {
                     to: "/projects",
-                    label: "طرح تعویض ایکول",
+                    label: "طرح تعویض",
                     icon: <FaRecycle className="text-base md:text-lg" />,
                   },
                   {
                     to: "/technology",
-                    label: "آشنایی با فناوری جدید الکتروموتور کولر آبی",
+                    label: "فناوری جدید الکتروموتور",
                     icon: <FaBolt className="text-base md:text-lg" />,
                   },
                   {
                     to: "/about",
-                    label: "درباره ارج و کولر آبی",
+                    label: "درباره ارج",
                     icon: <FaBuilding className="text-base md:text-lg" />,
                   },
                   {
@@ -158,7 +158,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Menu Icon */}
-            <div className="lg:hidden absolute left-1/2 transform -translate-x-1/2">
+            <div className="lg:hidden absolute left-1/2 transform -translate-x-1/2 z-50">
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="text-white text-2xl"
@@ -173,7 +173,7 @@ const Navbar = () => {
       {/* ===== Mobile Menu ===== */}
       <nav
         ref={menuRef}
-        className={`fixed top-0 right-0 w-2/3 h-screen bg-blue-950 bg-opacity-95 shadow-lg transform transition-transform duration-300 z-50 md:hidden flex flex-col items-center pt-20 space-y-6 ${
+        className={`fixed top-0 right-0 w-2/3 h-screen bg-blue-950 bg-opacity-95 shadow-lg transform transition-transform duration-300 z-40 md:hidden flex flex-col items-center pt-20 space-y-6 ${
           menuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -188,7 +188,7 @@ const Navbar = () => {
 
         {[
           { to: "/projects", label: "طرح تعویض ایکول" },
-          { to: "/technology", label: "موتورهای BLDC" },
+          { to: "/technology", label: "فناوری جدید الکتروموتور" },
           { to: "/about", label: "درباره ارج" },
           { to: "/faq", label: "سوالات متداول" },
           { to: "/news", label: "اخبار و مقالات" },
@@ -203,7 +203,17 @@ const Navbar = () => {
             {label}
           </NavLink>
         ))}
+          <div className="flex justify-end">
+        <NavLink to="/" className="hover:opacity-80 transition-opacity">
+          <img
+            src={arjlogo}
+            alt="arj"
+            className="h-10 md:h-12 object-contain"
+          />
+        </NavLink>
+      </div>
       </nav>
+    
 
       {/* Header spacing */}
       <div className="h-[80px] md:h-[100px]" />

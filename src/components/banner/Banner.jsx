@@ -45,10 +45,10 @@ const Banner = () => {
           </div>
           {/* متن */}
           <div className="w-full md:w-3/6 text-center md:text-right ">
-            <span className="font-custom md:text-right text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
-            طرح تعویض موتورهای فرسوده کولر آبی            </span>
+            {/* <span className="font-custom md:text-right text-secondary mb-6 border-b border-secondary border-opacity-50 inline-block">
+            طرح تعویض موتورهای فرسوده کولر آبی            </span> */}
             <h1 className="font-custom md:text-right text-2xl sm:text-4xl font-extrabold text-gray-100 mb-6">
-              طرح تعویض ایکول
+              معرفی طرح تعویض ایکول
             </h1>
             <p className="font-custom md:text-right text-gray-300 mb-8 leading-relaxed text-justify">
               در طرح تعویض ایکول بدون نیاز به خرید کولر جدید، به راحتی می‌توانید

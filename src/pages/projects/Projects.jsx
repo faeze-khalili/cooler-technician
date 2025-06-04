@@ -18,51 +18,12 @@ import {
   FaPhoneAlt,
   FaCheckCircle,
 } from "react-icons/fa";
-import elec from "../../assets/img/elec.png";
-import water from "../../assets/img/water.png";
-import cost from "../../assets/img/14.png";
-import cool from "../../assets/img/cool.png";
-import cost2 from "../../assets/img/cost.png";
-import Button from "../../components/button/ButtonCom.jsx";
+import elec from "../../assets/img/Why.png";
 import MainImage from "../../assets/img/reprep.webp";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import FAQSection from "../../components/FAQSection/FAQSection";
 import { Link } from "react-router-dom";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
-
-
-const benefit = [
-  {
-    icon: elec,
-    title: "صرفه جویی در مصرف برق و آب",
-    // description: "مصرف برق تا ۳۰٪ کاهش پیدا می‌کند.",
-    color: "bg-blue-500",
-  },
-  {
-    icon: water,
-    title: "تنظیم دمای هوشمند با کمک پنل های هوشمند",
-    // description: "سیستم خنک‌کننده جدید آب کمتری مصرف می‌کند.",
-    color: "bg-blue-500",
-  },
-  {
-    icon: cost,
-    title: "تعویض موتور بدون نیاز به خرید کولر جدید",
-    // description: "هزینه‌های خانوار تا ۴۰٪ کاهش می‌یابد.",
-    color: "bg-blue-500",
-  },
-  {
-    icon: cool,
-    title: "2 سال گارانتی و 10 سال خدمات پس از فروش",
-    // description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
-    color: "bg-blue-500",
-  },
-  {
-    icon: cost2,
-    title: "انجام خدمت در محل",
-    // description: "سیستم جدید بازدهی سرمایشی بهتری دارد.",
-    color: "bg-blue-500",
-  },
-];
 
 const faqsData = [
   {
@@ -93,7 +54,7 @@ const Projects = () => {
         />
 
         <Container>
-          <div className="flex flex-col md:flex-row items-center gap-28 p-8">
+          <div className="flex flex-col md:flex-row justify-between items-center my-4 md:my-12 gap-28 p-8">
             <div
               className="w-full md:w-1/2"
               data-aos="fade-up" // انیمیشن AOS
@@ -116,13 +77,15 @@ const Projects = () => {
               </p>
             </div>
 
-            <div
-              className="w-full md:w-1/2 grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3"
-              data-aos="fade-up" // انیمیشن AOS
-            >
-              {benefit.map((item, index) => (
-                <ProjectBenefitCard key={index} {...item} />
-              ))}
+            <div className="w-full md:w-1/2" data-aos="fade-up">
+              <div className="relative w-full h-auto">
+                <img
+                  src={elec}
+                  alt="صرفه‌جویی در مصرف برق"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
 
@@ -161,7 +124,7 @@ const Projects = () => {
                     to="tel:02144565496"
                     className="text-secondary hover:underline font-medium"
                   >
-                    پشتیبانی 
+                    پشتیبانی
                   </Link>{" "}
                   کمک بگیرید.
                 </p>
@@ -197,7 +160,7 @@ const Projects = () => {
         {/* ✅ بخش آمار و ارقام */}
 
         <Footer />
-       
+
         <BackToTopButton />
         <GlobalFloatingActions />
       </div>

@@ -17,7 +17,7 @@ const ProjectBenefitCard = ({ icon, title, description }) => {
       </div>
 
       {/* ✅ عنوان و توضیحات */}
-      <h3 className="text-sm font-semibold text-blue-900 mt-6">{title}</h3>
+      {/* <h3 className="text-sm font-semibold text-blue-900 mt-6">{title}</h3> */}
       <p
         className="text-gray-600 text-sm mt-3 leading-relaxed transition-opacity duration-500 ease-in-out group-hover:opacity-100"
       >

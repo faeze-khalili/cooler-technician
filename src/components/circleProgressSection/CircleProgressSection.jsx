@@ -19,7 +19,7 @@ const progressData = [
   },
   {
     icon: <FaBolt />,
-    title: "میانگین صرفه جویی انرژی",
+    title: "کاهش مصرف برق",
     max: 100,
     value: 50,
     unit: "%",
@@ -27,7 +27,7 @@ const progressData = [
   },
   {
     icon: <FaClock />,
-    title: "زمان نصب",
+    title: "زمان تقریبی نصب",
     max: 24,
     value: 2,
     unit: "ساعت",
@@ -35,7 +35,7 @@ const progressData = [
   },
   {
     icon: <FaCompressAlt />,
-    title: "کاهش قطعات مصرفی",
+    title: "کاهش قطعات موردنیاز",
     max: 100,
     value: 30,
     unit: "%",

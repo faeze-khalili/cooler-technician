@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Container from "../container/Container";
-import faqImage from "../../assets/img/quest2.png";
+import faqImage from "../../assets/img/faq (2).png";
 import { FaChevronDown } from "react-icons/fa";
 
 const FAQSection = ({ faqs }) => {
@@ -11,27 +11,24 @@ const FAQSection = ({ faqs }) => {
   };
 
   return (
-    <div className="relative w-full mt-16 py-8 px-4 md:px-8 rounded-lg shadow-xl bg-gradient-to-b from-blue-50 via-white to-blue-100">
+    <div className="w-full mt-16 py-8 px-4 md:px-8">
       <Container>
         <div
-          className="relative grid grid-cols-1 lg:grid-cols-2 items-center gap-10 min-h-[500px]"
+          className="grid grid-cols-1 lg:grid-cols-2 items-end justify-between gap-10"
           data-aos="fade-up"
         >
           {/* ✅ ستون چپ: تصویر */}
-          <div className="relative flex justify-center">
+          <div className="relative w-full h-auto">
             <img
               src={faqImage}
               alt="FAQ Illustration"
-              className="w-full max-w-[700px] h-auto object-contain animate-float drop-shadow-2xl"
+              className="w-full object-cover"
               loading="lazy"
-              width="700"
-              height="300"
             />
           </div>
 
           {/* ✅ ستون راست: سوالات متداول */}
           <div className="relative w-full bg-white bg-opacity-70 backdrop-blur-lg rounded-2xl shadow-2xl p-6 md:p-10 border-r-4 border-blue-800">
-            
             {/* عنوان */}
             <div className="relative mb-10">
               <h2 className="text-xl md:text-2xl lg:text-3xl font-extrabold text-blue-900 relative inline-block pr-4">

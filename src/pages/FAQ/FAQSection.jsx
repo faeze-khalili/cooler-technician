@@ -7,7 +7,7 @@ import Header from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import Container from "../../components/container/Container.jsx";
 import PageBanner from "../../components/banner/PageBanner.jsx";
-import faqsec from "../../assets/img/faqsec.png";
+import faqsec from "../../assets/img/FAQ.webp";
 import BackToTopButton from "../../components/button/BackToTopButton.jsx";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
 
@@ -191,11 +191,11 @@ const FaqSection = () => {
       <div className="bg-blue-50 min-h-screen">
         <PageBanner
           title="سوالات متداول"
-          description="پاسخ به سوالات پرتکرار کاربران"
+          description="پاسخ به برخی از سوالات در خصوص طرح تعویض"
         />
 
         <Container>
-          <section className="bg-gradient-to-b from-blue-50 to-white py-16 px-4 md:px-8 max-w-6xl mx-auto rounded-2xl shadow-sm">
+          <section className="py-16 px-4 md:px-8 max-w-6xl mx-auto rounded-2xl shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
               {/* ستون چپ: محتوا */}
               <div className="lg:col-span-2">
@@ -214,7 +214,7 @@ const FaqSection = () => {
                     placeholder="عبارتی برای جستجو وارد کنید..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pr-12 pl-4 py-3 rounded-lg border border-blue-200 focus:ring-2 focus:ring-secondary focus:outline-none shadow-md placeholder-gray-400 text-sm bg-white transition"
+                    className="w-full pr-12 pl-4 py-3 rounded-lg border border-blue-200 focus:ring-2 focus:ring-secondary focus:outline-none shadow-md placeholder-gray-400 text-sm transition"
                   />
                   <FiSearch className="absolute right-4 top-3.5 text-blue-500 text-xl" />
                 </div>
@@ -227,7 +227,7 @@ const FaqSection = () => {
                 )}
 
                 {/* لیست سوالات */}
-                <div className="bg-white rounded-xl shadow-xl divide-y divide-gray-100 border border-blue-100 overflow-hidden">
+                <div className="rounded-xl shadow-xl divide-y divide-gray-100 border border-blue-100 overflow-hidden">
                   {filteredFaqs.length > 0 ? (
                     filteredFaqs.map((faq, i) => (
                       <AccordionItem
@@ -248,16 +248,19 @@ const FaqSection = () => {
               </div>
 
               {/* ستون راست: تصویر */}
-              <div className="lg:col-span-1 flex justify-center lg:justify-end">
-                <div className="bg-white shadow-lg rounded-xl p-6 w-fit">
-                  <img
-                    src={faqsec}
-                    alt="سوالات متداول"
-                    className="w-64 h-auto object-contain rounded-md"
-                  />
-                  <p className="mt-4 text-sm text-center text-gray-500">
-                    اگر سوالی دارید، شاید جوابش اینجا باشه!
-                  </p>
+              {/* ستون راست: تصویر همراه با اسکرول */}
+              <div className="lg:col-span-1 hidden lg:block h-full">
+                <div className="sticky top-20">
+                  <div className="shadow-lg rounded-xl p-6 w-full max-w-xs mx-auto">
+                    <img
+                      src={faqsec}
+                      alt="سوالات متداول"
+                      className="w-full h-auto object-contain rounded-md"
+                    />
+                    <p className="mt-4 text-sm text-center text-gray-500">
+                      اگر سوالی دارید، شاید جوابش اینجا باشه!
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
