@@ -96,7 +96,7 @@ const PaymentSuccess = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 text-center border-t-4 border-green-500"
+        className="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 text-center border-t-4 border-green-500 flex justify-center"
       >
         {renderIcon()}
         <h2
@@ -141,7 +141,7 @@ const PaymentSuccess = () => {
           </button>
         )}
 
-        {isDevelopment && (
+        
           <div className="mt-6 text-right text-sm bg-gray-50 border border-gray-200 rounded-md p-4">
             <h4 className="font-semibold text-gray-700 mb-2">
               {" "}
@@ -149,9 +149,9 @@ const PaymentSuccess = () => {
             </h4>
             <p>شماره سفارش: {requestId}</p>
             <p>شماره پرداخت: {transactionId || "1234 (تستی)"}</p>
-            <p>مبلغ پرداخت شده: {totalPrice?.toLocaleString()} تومان</p>
+            <p>مبلغ پرداخت شده: {totalPrice?.toLocaleString()}ریال</p>
           </div>
-        )}
+      
 
         {status === "failed" && error && (
           <div className="mt-4 bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded whitespace-pre-line">

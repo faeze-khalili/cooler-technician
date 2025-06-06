@@ -5,8 +5,8 @@ import IncomeChart from "../../components/charts/chartDashboard/IncomChart";
 import OrdersChart from "../../components/charts/chartDashboard/OrdersChart";
 import OrdersLineChart from "../../components/charts/chartDashboard/OrdersLineChart";
 import OrdersGauge from "../../components/charts/chartDashboard/OrdersGauge";
-import BestOrderComponent from "./BestOrderComponent";
 import DashboardSummary from "./DashboardSummary";
+import AssignmentFetcher from "./AssignmentFetcher.jsx";
 
 const DashboardHome = () => {
   const { data: user, loading, error } = useSelector((state) => state.profile);
@@ -59,8 +59,7 @@ const DashboardHome = () => {
         ActiveRequestCount={user.ActiveRequestCount}
         // AvailableInventoryCount={user.AvailableInventoryCount}
       />
-<BestOrderComponent />
-
+<AssignmentFetcher />
       {/* دکمه وضعیت فعال بودن */}
       {/* <div className="flex items-center justify-between mb-6 bg-white p-4 shadow rounded-lg">
         <span className="text-xl font-semibold">وضعیت فعال بودن</span>

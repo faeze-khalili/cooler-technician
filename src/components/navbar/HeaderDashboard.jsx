@@ -55,6 +55,8 @@ const Header = ({ toggleSidebar }) => {
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [navigate]);
+
+  
   const handleLogout = async () => {
     try {
       navigate("/login");

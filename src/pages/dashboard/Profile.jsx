@@ -1,86 +1,183 @@
+import React from "react";
 import { useSelector } from "react-redux";
-import { useEffect } from "react";
-import { FaUser, FaPhone, FaMapMarkerAlt, FaCalendarAlt, FaIdCard, FaGraduationCap } from "react-icons/fa";
+import {
+  FaUser,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaCalendarAlt,
+  FaIdCard,
+  FaGraduationCap,
+  FaStar,
+  FaRegStar,
+} from "react-icons/fa";
 
 const Profile = () => {
-  const { data: technician, loading, error } = useSelector((state) => state.profile);
+  const {
+    data: technician,
+    loading,
+    error,
+  } = useSelector((state) => state.profile);
   const user = useSelector((state) => state.auth.user);
+  const techInfo = technician?.AdditionalInfo || {};
 
   const InfoCard = ({ icon: Icon, label, value }) => (
-    <div className="bg-white shadow rounded-lg p-4 flex items-start gap-4">
-      <Icon className="text-blue-500 mt-1" size={20} />
+    <div className="bg-white rounded-lg shadow-md p-4 sm:p-5 flex items-start gap-4 transition-all hover:shadow-lg">
+      <div className="bg-blue-100 p-2 rounded-full">
+        <Icon className="text-blue-600" size={20} />
+      </div>
       <div>
-        <p className="text-sm text-gray-500">{label}</p>
-        <p className="text-base font-semibold text-blue-900 break-words">{value || "—"}</p>
+        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-sm sm:text-base font-semibold text-blue-900 break-words">
+          {value || "—"}
+        </p>
       </div>
     </div>
   );
 
-  const renderServiceAreas = () => {
-    if (!technician?.ServiceAreas?.length) return "—";
+  const renderRatingStars = (ratingStr) => {
+    const filledStars = ratingStr?.length || 0;
     return (
-      <div className="flex flex-wrap gap-2">
-        {technician.ServiceAreas.map((area) => (
-          <span
-            key={area.Id}
-            className={`px-3 py-1 text-xs rounded-full font-medium text-white ${
-              area.ApprovalStatus === "Approved" ? "bg-green-500" : "bg-yellow-500"
-            }`}
-          >
-            {area.Name}
-          </span>
-        ))}
+      <div className="flex items-center justify-center gap-1 text-yellow-500 mb-6">
+        {[...Array(5)].map((_, index) =>
+          index < filledStars ? (
+            <FaStar key={index} className="w-4 h-4 sm:w-5 sm:h-5" />
+          ) : (
+            <FaRegStar key={index} className="w-4 h-4 sm:w-5 sm:h-5" />
+          )
+        )}
+        <span className="ml-2 text-gray-600 text-sm">{ratingStr}</span>
       </div>
     );
   };
 
-  const base64Image = technician?.Photo ? `data:image/jpeg;base64,${technician.Photo}` : null;
+  const base64Image = technician?.Photo
+    ? `data:image/jpeg;base64,${technician.Photo}`
+    : null;
 
-  if (loading) return <p className="text-center text-xl text-blue-600 mt-10">⏳ در حال بارگذاری...</p>;
-  if (error) return <p className="text-red-500 text-center text-xl mt-10">{error}</p>;
+  if (loading || !technician) {
+    return (
+      <p className="text-center text-xl text-blue-600 mt-10">
+        ⏳ در حال بارگذاری اطلاعات پروفایل...
+      </p>
+    );
+  }
+
+  if (error) {
+    return <p className="text-red-500 text-center text-xl mt-10">{error}</p>;
+  }
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 px-4 py-4">
-      <h1 className="text-2xl font-bold text-blue-900 mb-10 text-center">
-        پروفایل نصاب {technician?.FullName}
-      </h1>
+    <div className="min-h-screen">
+      <div className="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden px-6 py-10">
+        <div className="flex flex-col items-center">
+          <div className="relative w-36 h-36 md:w-44 md:h-44 rounded-full overflow-hidden border-4 border-blue-300 shadow-md mb-6">
+            {base64Image ? (
+              <img
+                src={base64Image}
+                alt="پروفایل"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex items-center justify-center w-full h-full bg-gray-200 text-gray-500">
+                <FaUser size={60} />
+              </div>
+            )}
+          </div>
 
-      {/* تصویر پروفایل */}
-      <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-secondary shadow-lg mb-8">
-        {base64Image ? (
-          <img src={base64Image} alt="پروفایل" className="w-full h-full object-cover" />
-        ) : (
-          <div className="flex items-center justify-center w-full h-full bg-gray-300 text-gray-600">
-            <FaUser size={60} />
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-blue-900 mb-2">
+            {technician.FullName}
+          </h1>
+
+          {/* امتیاز */}
+          {technician.Rating && renderRatingStars(technician.Rating)}
+        </div>
+
+        {/* اطلاعات */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+          <InfoCard
+            icon={FaUser}
+            label="نام کامل"
+            value={technician.FullName}
+          />
+          <InfoCard
+            icon={FaPhone}
+            label="شماره تماس"
+            value={technician.PhoneNumber}
+          />
+          <InfoCard
+            icon={FaMapMarkerAlt}
+            label="شهر"
+            value={technician.City?.Name}
+          />
+          <InfoCard
+            icon={FaIdCard}
+            label="کد ملی"
+            value={techInfo.NationalId}
+          />
+          <InfoCard
+            icon={FaCalendarAlt}
+            label="تاریخ تولد"
+            value={
+              techInfo.BirthDate
+                ? new Date(techInfo.BirthDate).toLocaleDateString("fa-IR")
+                : "—"
+            }
+          />
+          <InfoCard
+            icon={FaIdCard}
+            label="شماره شناسنامه"
+            value={techInfo.BirthCertificateNumber}
+          />
+          <InfoCard
+            icon={FaMapMarkerAlt}
+            label="محل صدور"
+            value={techInfo.PlaceOfIssuance}
+          />
+          <InfoCard
+            icon={FaGraduationCap}
+            label="تحصیلات"
+            value={techInfo.EducationLevel}
+          />
+          <InfoCard
+            icon={FaMapMarkerAlt}
+            label="محل فعالیت"
+            value={techInfo.PlaceOfActivity}
+          />
+          <InfoCard
+            icon={FaMapMarkerAlt}
+            label="کد پستی"
+            value={techInfo.PostalCode}
+          />
+          <InfoCard
+            icon={FaMapMarkerAlt}
+            label="نشانی محل سکونت"
+            value={technician.Residence}
+          />
+          <InfoCard
+            icon={FaUser}
+            label="یادداشت اضافه"
+            value={techInfo.AdditionalNotes}
+          />
+        </div>
+        {/* مناطق کاری */}
+        {technician.ServiceAreas?.length > 0 && (
+          <div className="mt-12">
+            <h2 className="text-lg font-semibold text-blue-800 mb-4 text-center">
+              مناطق کاری انتخاب‌شده
+            </h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              {technician.ServiceAreas.map((area) => (
+                <span
+                  key={area.Id}
+                  className="bg-blue-100 text-blue-800 text-sm font-medium px-4 py-1 rounded-full shadow"
+                >
+                  {area.Name} ({area.CityName})
+                </span>
+              ))}
+            </div>
           </div>
         )}
       </div>
-
-      {/* اطلاعات */}
-      {technician && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl w-full">
-          <InfoCard icon={FaUser} label="نام کامل" value={technician.FullName} />
-          <InfoCard icon={FaPhone} label="شماره تماس" value={technician.PhoneNumber} />
-          <InfoCard icon={FaMapMarkerAlt} label="شهر" value={technician.City?.Name} />
-          <InfoCard icon={FaIdCard} label="کد ملی" value={technician.TechnicianInfo?.NationalId} />
-          <InfoCard icon={FaCalendarAlt} label="تاریخ تولد" value={new Date(technician.TechnicianInfo?.BirthDate).toLocaleDateString('fa-IR')} />
-          <InfoCard icon={FaIdCard} label="شماره شناسنامه" value={technician.TechnicianInfo?.BirthCertificateNumber} />
-          <InfoCard icon={FaMapMarkerAlt} label="محل صدور" value={technician.TechnicianInfo?.PlaceOfIssuance} />
-          <InfoCard icon={FaGraduationCap} label="تحصیلات" value={technician.TechnicianInfo?.EducationLevel} />
-          <InfoCard icon={FaMapMarkerAlt} label="محل فعالیت" value={technician.TechnicianInfo?.PlaceOfActivity} />
-          <InfoCard icon={FaMapMarkerAlt} label="کد پستی" value={technician.TechnicianInfo?.PostalCode} />
-          <InfoCard icon={FaMapMarkerAlt} label="نشانی محل سکونت" value={technician.TechnicianInfo?.Residence} />
-          <InfoCard icon={FaUser} label="یادداشت اضافه" value={technician.TechnicianInfo?.AdditionalNotes} />
-          <InfoCard icon={FaUser} label="درخواست‌های فعال" value={technician.ActiveRequestCount} />
-          <InfoCard icon={FaUser} label="درخواست‌های تکمیل‌شده" value={technician.TotalCompletedRequests} />
-          <InfoCard icon={FaUser} label="موجودی انبار" value={technician.AvailableInventoryCount} />
-          <div className="bg-white shadow rounded-lg p-4 col-span-full">
-            <p className="text-sm text-gray-500 mb-2">مناطق کاری</p>
-            {renderServiceAreas()}
-            <p>سبز تائید شده زرد در انتطار تائید</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

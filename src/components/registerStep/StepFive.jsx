@@ -98,7 +98,7 @@ const StepFive = ({ onNext, onPrevious }) => {
   return (
     <div className="p-4 bg-white max-w-xl w-full mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
-        <p className="text-center mb-4 text-gray-600">
+        <p className="text-right text-primary-blue text-sm mb-4">
           لطفاً ابتدا شهر و سپس مناطق کاری مورد نظر را انتخاب کنید:
         </p>
 

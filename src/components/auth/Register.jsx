@@ -25,13 +25,13 @@ import {
 } from "react-icons/fa";
 
 const steps = [
-  { title: "ثبت", description: "ثبت‌نام و ورود اطلاعات", icon: FaMobileAlt },
+  { title: "مشخصات اولیه", description: "ثبت‌نام و ورود اطلاعات", icon: FaMobileAlt },
   // { title: "مرحله دوم", description: "تایید اطلاعات و اسناد", icon: FaUser  },
-  { title: "انتخاب لوکیشن", description: "انتخاب لوکیشن", icon: FaMapMarkerAlt  },
+  { title: "آدرس محل استقرار", description: "انتخاب لوکیشن", icon: FaMapMarkerAlt  },
   // { title: "مرحله چهارم", description: "ثبت مدارک", icon: <FaRegBuilding /> },
-  { title: "انتخاب مناطق کاری", description: "انتخاب مناطق کاری", icon: FaMap  }, 
-  { title: "اعتبار سنجی شماره همراه", description: "شماره همراه", icon: FaCheckCircle  },
-  { title: "اعتبار سنجی", description: "شماره همراه", icon: FaCheckCircle  },
+  { title: "تعیین محدوده کاری شما", description: "انتخاب مناطق کاری", icon: FaMap  }, 
+  { title: "خلاصه اطلاعات", description: "شماره همراه", icon: FaCheckCircle  },
+  { title: "تائید تلفن همراه", description: "شماره همراه", icon: FaCheckCircle  },
 
 ];
 

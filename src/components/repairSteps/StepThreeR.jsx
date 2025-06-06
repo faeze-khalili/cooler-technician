@@ -19,14 +19,13 @@ import { API_BASE_URL } from "../../services/Api";
 import Api from "../../services/Api";
 import { toast } from "react-toastify";
 import { FaMapLocationDot } from "react-icons/fa6";
+import { TiTickOutline } from "react-icons/ti";
+
 
 const schema = yup.object().shape({
-  address: yup.string().required("آدرس الزامی است"),
-  // plateNumber: yup.string().required("شماره پلاک الزامی است"),
-  // unitNumber: yup
-  //   .string()
-  //   .required("شماره واحد الزامی است")
-  //   .matches(/^\d+$/, "شماره واحد باید عدد باشد"),
+  formatted_address: yup.string().required("آدرس الزامی است"),
+  plateNumber: yup.string(),
+  unitNumber: yup.string(),
 });
 
 const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -49,7 +48,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
     resolver: yupResolver(schema),
     mode: "onBlur",
     defaultValues: {
-      address: formData.formatted_address || "",
+      formatted_address: formData.formatted_address || "",
       plateNumber: formData.plateNumber || "",
       unitNumber: formData.unitNumber || "",
     },
@@ -192,13 +191,13 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
 
       if (!data?.formatted_address) throw new Error("آدرس معتبر نیست");
 
-      const formattedAddress = `${data.city}, ${data.state}, ${data.formatted_address}`;
+     const formattedAddress = `${data.city}, ${data.state}, ${data.formatted_address}`;
       updateFormData("address", formattedAddress);
       updateFormData("zone", data.municipality_zone);
       updateFormData("CityId", data.city);
       updateFormData("LocationId", data.LocationId);
-
-      setValue("address", formattedAddress);
+      console.log("Received address data:", formattedAddress);
+      setValue("formatted_address", formattedAddress);
       setZone(data.municipality_zone);
       setCityID(data.city);
     } catch (err) {
@@ -254,7 +253,6 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
               دریافت موقعیت مکانی
             </span>
           </Button>
-
         </div>
 
         {error && <div className="text-center text-red-500 mt-2">{error}</div>}
@@ -263,7 +261,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
           <div className="mt-4">
             <Controller
               control={control}
-              name="address"
+              name="formatted_address"
               render={({ field }) => {
                 const realValue = field.value ?? "";
                 const displayValue = loading
@@ -283,7 +281,6 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
               }}
             />
           </div>
-         
 
           <div className="flex gap-2 mt-[-40px] mb-4">
             <div className="w-full">
@@ -315,7 +312,12 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                 )}
               />
             </div>
+            
           </div>
+           <p className="text-primary-blue text-sm mx-4">
+                      <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
+                    </p>
 
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">

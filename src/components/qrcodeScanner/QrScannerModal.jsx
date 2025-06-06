@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import Modal from "react-modal";
 import { FiX } from "react-icons/fi";
@@ -19,20 +18,19 @@ const QrScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
     }
   }, [devices]);
 
-const handleScan = (codes) => {
-  if (codes.length === 0) return;
+  const handleScan = (codes) => {
+    if (codes.length === 0) return;
 
-  const code = codes[0].rawValue;
-  setScannedCodes((prevCodes) => {
-    if (!prevCodes.includes(code)) {
-      navigator.vibrate?.(80);
-      beep.current.play().catch(() => {});
-      return [...prevCodes, code];
-    }
-    return prevCodes;
-  });
-};
-
+    const code = codes[0].rawValue;
+    setScannedCodes((prevCodes) => {
+      if (!prevCodes.includes(code)) {
+        navigator.vibrate?.(80);
+        beep.current.play().catch(() => {});
+        return [...prevCodes, code];
+      }
+      return prevCodes;
+    });
+  };
 
   const handleError = (error) => {
     setCameraError("❌ خطا در دسترسی به دوربین یا عدم پشتیبانی مرورگر.");
@@ -55,18 +53,22 @@ const handleScan = (codes) => {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={handleClose}
-      className="bg-white max-w-md w-full mx-auto mt-20 p-4 rounded-lg shadow-lg outline-none"
-      overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-start z-50"
-    >
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="text-blue-700 font-bold text-lg">اسکن QR</h2>
-        <button onClick={handleClose} className="text-gray-500 hover:text-red-500">
-          <FiX size={20} />
-        </button>
-      </div>
+   <Modal
+  isOpen={isOpen}
+  onRequestClose={handleClose}
+  className="bg-white max-w-md w-full mx-auto mt-20 p-4 rounded-lg shadow-lg outline-none overflow-hidden"
+  overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-start z-50"
+>
+  <div className="flex flex-col max-h-[70vh] overflow-hidden"> {/* 👈 قاب کلی */}
+
+    <div className="flex justify-between items-center mb-3">
+      <h2 className="text-blue-700 font-bold text-lg">اسکن QR</h2>
+      <button onClick={handleClose} className="text-gray-500 hover:text-red-500">
+        <FiX size={20} />
+      </button>
+    </div>
+
+    <div className="flex-1 overflow-y-auto pr-1"> {/* 👈 محتوای اسکرول‌پذیر */}
 
       <div className="mb-3">
         <label className="text-sm font-medium text-gray-600">انتخاب دوربین:</label>
@@ -117,16 +119,20 @@ const handleScan = (codes) => {
           ))}
         </ul>
       </div>
+    </div>
 
-      <div className="flex justify-end">
-        <button
-          onClick={handleConfirm}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          تأیید و ارسال
-        </button>
-      </div>
-    </Modal>
+    {/* دکمه پایین ثابت ولی داخل بدنه فشرده‌شده */}
+    <div className="mt-3">
+      <button
+        onClick={handleConfirm}
+        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full"
+      >
+        تأیید و ارسال
+      </button>
+    </div>
+  </div>
+</Modal>
+
   );
 };
 

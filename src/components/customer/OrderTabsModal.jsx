@@ -94,15 +94,15 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
                     <InfoRow label="تعداد" value={item.Quantity} />
                     <InfoRow
                       label="قیمت واحد"
-                      value={`${item.UnitPrice.toLocaleString("fa-IR")} تومان`}
+                      value={`${item.UnitPrice.toLocaleString("fa-IR")} ریال`}
                     />
                     <InfoRow
                       label="هزینه خدمات"
-                      value={`${item.ServicesPrice.toLocaleString("fa-IR")} تومان`}
+                      value={`${item.ServicesPrice.toLocaleString("fa-IR")} ریال`}
                     />
                     <InfoRow
                       label="مبلغ کل"
-                      value={`${item.TotalPrice.toLocaleString("fa-IR")} تومان`}
+                      value={`${item.TotalPrice.toLocaleString("fa-IR")} ریال`}
                     />
                   </div>
 
@@ -114,7 +114,7 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
                       <ul className="list-disc text-sm pr-4 text-gray-700 space-y-1">
                         {item.Services.map((s) => (
                           <li key={s.Id}>
-                            {s.Title} - {s.UnitPrice.toLocaleString("fa-IR")} تومان × {s.Quantity} = {s.TotalPrice.toLocaleString("fa-IR")} تومان
+                            {s.Title} - {s.UnitPrice.toLocaleString("fa-IR")} ریال × {s.Quantity} = {s.TotalPrice.toLocaleString("fa-IR")} ریال
                           </li>
                         ))}
                       </ul>
@@ -168,7 +168,7 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
             <>
               <InfoBox icon={<FaMoneyBill />} title="مبلغ کل" value={
                 orderInfo?.TotalPrice
-                  ? `${orderInfo.TotalPrice.toLocaleString("fa-IR")} تومان`
+                  ? `${orderInfo.TotalPrice.toLocaleString("fa-IR")} ریال`
                   : "۰"
               } />
               <InfoBox icon={<FaUserAlt />} title="وضعیت پرداخت" value={orderInfo?.PaymentStatus?.Title || "نامشخص"} />

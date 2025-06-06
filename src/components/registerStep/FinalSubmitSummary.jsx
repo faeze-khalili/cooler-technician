@@ -4,6 +4,7 @@ import { useFormContext } from "../../context/FormContext";
 import Button from "../button/ButtonCom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
 import { Link } from "react-router-dom";
 import RulesModal from "../../pages/rules/RulesModal";
 
@@ -81,8 +82,6 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
   return (
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
-        <h3 className="text-center text-lg font-bold mb-4">خلاصه اطلاعات</h3>
-
         <table className="w-full border border-gray-200 rounded-lg">
           <tbody>
             <tr>
@@ -104,7 +103,7 @@ const FinalSubmitSummary = ({ onNext, onPrevious }) => {
             </tr>
             <tr>
               <td className="border px-4 py-2 font-semibold">آدرس</td>
-              <td className="border px-4 py-2">{formData.address}</td>
+              <td className="border px-4 py-2">{formData.fullAddress}</td>
             </tr>
           </tbody>
         </table>

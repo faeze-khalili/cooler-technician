@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import RulesModal from "../../pages/rules/RulesModal";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
 
 const CourierLogin = () => {
   const dispatch = useDispatch();
@@ -20,11 +21,13 @@ const CourierLogin = () => {
 
   useEffect(() => {
     if (status === "succeeded" && user?.token) {
-      toast.success(user.message || "ورود موفق بود");
+      showToastOnce(user.message || "ورود موفق بود", "success", TOAST_IDS.SUCCESS);
+      
       formikRef.current?.resetForm();
       navigate("/delivery-dashboard");
     } else if (status === "failed") {
-      toast.error(error || "خطا در ورود");
+     showToastOnce(error || "خطا در ورود", "error", TOAST_IDS.SUCCESS);
+
     }
   }, [status, user, error, navigate]);
 
@@ -39,7 +42,6 @@ const CourierLogin = () => {
       .required("شماره تلفن الزامی است")
       .matches(/^09\d{9}$/, "شماره تلفن معتبر نیست"),
     password: Yup.string().required("رمز عبور الزامی است"),
-    acceptTerms: Yup.boolean().oneOf([true], "پذیرش قوانین الزامی است"),
   });
 
   const handleSubmit = async (values, { setSubmitting, validateForm }) => {
@@ -48,7 +50,8 @@ const CourierLogin = () => {
     const errors = await validateForm();
 
     if (errors.acceptTerms) {
-      toast.error(errors.acceptTerms);
+     showToastOnce(errors.acceptTerms, "error", TOAST_IDS.SUCCESS);
+
       setSubmitting(false);
       return;
     }
@@ -118,28 +121,7 @@ const CourierLogin = () => {
                 />
               </div>
 
-              <div className="flex items-start gap-2 mt-4">
-                <Field
-                  type="checkbox"
-                  name="acceptTerms"
-                  className="mt-1 w-4 h-4 accent-blue-600"
-                />
-                <div className="text-sm text-gray-600">
-                  با ورود به سامانه، شما با{" "}
-                  <button
-                    type="button"
-                    className="text-blue-600 underline hover:text-blue-800"
-                    onClick={() => setShowRules(true)}
-                  >
-                    قوانین و مقررات
-                  </button>{" "}
-                  موافقت می‌کنید.
-                  <RulesModal
-                    isOpen={showRules}
-                    onClose={() => setShowRules(false)}
-                  />
-                </div>
-              </div>
+           
 
               <ErrorMessage
                 name="acceptTerms"
@@ -154,7 +136,7 @@ const CourierLogin = () => {
               <button
                 type="submit"
                 disabled={isSubmitting || status === "loading"}
-                className="w-full px-4 py-2 text-white bg-blue-600 rounded hover:bg-blue-700"
+                className="w-full px-4 py-2 my-10 text-white bg-blue-600 rounded hover:bg-blue-700"
               >
                 {status === "loading" ? "در حال ورود..." : "ورود"}
               </button>

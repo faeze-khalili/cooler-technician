@@ -14,7 +14,7 @@ const PublicRouteLogin = ({ children }) => {
 
   useEffect(() => {
     const isAuthenticated =
-      token && reduxName !== "guest" && localName !== "guest";
+      token && reduxName === "courier" && localName !== "guest";
 
     if (isAuthenticated && !warnedRef.current) {
       toast.success("ورود به پنل کاربری");

@@ -9,7 +9,9 @@ const Dashboard = lazy(() => import("./pages/dashboard/DashboardHome"));
 const DashboardSummary = lazy(() => import("./pages/dashboard/DashboardSummary")); 
 const Profile = lazy(() => import("./pages/dashboard/Profile"));
 const Orders = lazy(() => import("./pages/dashboard/Orders"));
-const BestOrders = lazy(() => import("./pages/dashboard/BestOrder"));
+const AssignmentFetcher = lazy(() => import("./pages/dashboard/AssignmentFetcher"));
+const PastOrders = lazy(() => import("./pages/dashboard/PastOrders"));
+const FutureOrders = lazy(() => import("./pages/dashboard/FutureOrders"));
 const CompletedOrders = lazy(() => import("./pages/dashboard/CompletedOrders"));
 const Settings = lazy(() => import("./pages/dashboard/Settings"));
 const ServiceAreas = lazy(() => import("./pages/dashboard/ServiceAreaSelector"));
@@ -30,7 +32,9 @@ const DashboardRoutes = () => {
             <Route path="dashboardSummary" element={<DashboardSummary />} />
             <Route path="profile" element={<Profile />} />
             <Route path="orders" element={<Orders />} />
-            <Route path="BestOrder" element={<BestOrders />} />
+            <Route path="assignmentFetcher" element={<AssignmentFetcher />} />
+            <Route path="past-orders" element={<PastOrders />} />
+            <Route path="future-orders" element={<FutureOrders />} />
             <Route path="OrdersWithInstallation" element={<OrdersWithInstallation />} />
             <Route path="completed-orders" element={<CompletedOrders />} />
             <Route path="settings" element={<Settings />} />

@@ -35,7 +35,7 @@ const DashboardLayout = () => {
       )}
 
       {/* Main content */}
-         <div className="flex-1 flex flex-col transition-all duration-300">
+         <div className="flex-1 flex flex-col max-w-7xl transition-all duration-300">
         {/* Header */}
         <HeaderDelivery closeSidebar={closeSidebar} />
         <main className="flex-1 max-w-7xl p-6 mt-4 overflow-y-auto">

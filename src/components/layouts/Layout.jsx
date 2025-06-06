@@ -17,21 +17,6 @@ const Layout = () => {
     if (!profile) {
       dispatch(fetchTechnicianProfile());
     }
-
-    // هر ۵ دقیقه پروفایل رو رفرش کن (300000 میلی‌ثانیه = 5 دقیقه)
-    const intervalId = setInterval(() => {
-      if (navigator.onLine) {
-        dispatch(fetchTechnicianProfile());
-        console.log("⏳ پروفایل به صورت خودکار رفرش شد");
-      } else {
-        console.log("⚡ کاربر آفلاینه، رفرش انجام نشد");
-      }
-    }, 300000); // هر ۵ دقیقه
-
-    setRefreshIntervalId(intervalId);
-
-    // Cleanup => وقتی Layout حذف شد یا کاربر لاگ‌اوت کرد
-    return () => clearInterval(intervalId);
   }, [dispatch, profile]);
 
   const toggleSidebar = () => setIsSidebarOpen(prev => !prev);

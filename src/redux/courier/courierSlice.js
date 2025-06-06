@@ -29,10 +29,10 @@ const courierSlice = createSlice({
   name: "courier",
   initialState,
   reducers: {
-     clearCurrentOrder: (state) => {
-    state.current = null;
-    state.loadingStates.current = "idle";
-  },
+    clearCurrentOrder: (state) => {
+      state.current = null;
+      state.loadingStates.current = "idle";
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -54,11 +54,11 @@ const courierSlice = createSlice({
       .addCase(fetchPastOrders.pending, (state) => {
         state.loadingStates.pastOrders = "pending";
       })
-    .addCase(fetchPastOrders.fulfilled, (state, action) => {
-  state.past = action.payload.items;
-  state.totalCount = action.payload.totalCount;
-  state.loadingStates.pastOrders = "succeeded";
-})
+      .addCase(fetchPastOrders.fulfilled, (state, action) => {
+        state.past = action.payload.items;
+        state.totalCount = action.payload.totalCount;
+        state.loadingStates.pastOrders = "succeeded";
+      })
 
       .addCase(fetchPastOrders.rejected, (state, action) => {
         state.loadingStates.pastOrders = "failed";
@@ -106,19 +106,18 @@ const courierSlice = createSlice({
       })
 
       // 🧭 بهینه‌سازی مسیر
-     .addCase(optimizeRoute.pending, (state) => {
-  state.loadingStates.optimize = 'pending';
-})
-.addCase(optimizeRoute.fulfilled, (state, action) => {
-  state.loadingStates.optimize = 'succeeded';
-  state.today = action.payload; 
-})
+      .addCase(optimizeRoute.pending, (state) => {
+        state.loadingStates.optimize = "pending";
+      })
+      .addCase(optimizeRoute.fulfilled, (state, action) => {
+        state.loadingStates.optimize = "succeeded";
+        state.today = action.payload;
+      })
 
-.addCase(optimizeRoute.rejected, (state, action) => {
-  state.loadingStates.optimize = 'failed';
-  state.error = action.payload;
-});
-
+      .addCase(optimizeRoute.rejected, (state, action) => {
+        state.loadingStates.optimize = "failed";
+        state.error = action.payload;
+      });
   },
 });
 

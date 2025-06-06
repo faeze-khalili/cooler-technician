@@ -5,6 +5,7 @@ import * as yup from "yup";
 import InputComponent from "./InputComponent";
 import Button from "../button/ButtonCom";
 import { FaArrowLeft } from "react-icons/fa";
+import { TiTickOutline } from "react-icons/ti";
 
 
 const schema = yup.object().shape({
@@ -73,16 +74,12 @@ const StepOneInfo = ({ onNext, formData, updateFormData }) => {
             {errors.phone.message}
           </p>
         )} */}
+        <p className="text-primary-blue text-sm mx-4">
+          <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+          دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد بود.
+        </p>
       </div>
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-        {/* <Button
-          type="button"
-          onClick={() => (window.location.href = "/")}
-          className="rounded w-[45%] border-blue-600"
-        >
-          <FaArrowRight />
-          صفحه اصلی
-        </Button> */}
         <Button type="submit" className="rounded w-full">
           مرحله بعد <FaArrowLeft />
         </Button>

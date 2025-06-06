@@ -8,6 +8,8 @@ import { FaArrowRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { registerTechnician } from "../../redux/auth/authThunks";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
+
 
 const OTP_LENGTH = 5;
 const MAX_ATTEMPTS = 3;
@@ -113,21 +115,24 @@ const FinalSubmitOTP = ({ onPrevious }) => {
 
   const handleVerify = async (enteredOtp) => {
     if (attempts >= MAX_ATTEMPTS) {
-      toast.error(
-        "⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید."
-      );
+            showToastOnce("⚠️ شما بیش از حد کد اشتباه وارد کرده‌اید. لطفاً مجدداً درخواست ارسال کد دهید.", "error", TOAST_IDS.SUCCESS);
+      
+      setInputsDisabled(true);
+      setOtp(Array(OTP_LENGTH).fill(""));
       setResendDisabled(false);
       return;
     }
     if (timer <= 0) {
-      toast.error("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      showToastOnce("❌ کد منقضی شده است. لطفاً ارسال مجدد را بزنید.", "error", TOAST_IDS.EXPIRED);
+      setOtp(Array(OTP_LENGTH).fill(""));
       setResendDisabled(false);
       setExpired(true);
       setInputsDisabled(true);
       return;
     }
     if (enteredOtp.length !== OTP_LENGTH) {
-      toast.error("❌ کد تأیید باید ۵ رقم باشد.");
+      showToastOnce("❌ کد تأیید باید ۵ رقم باشد.", "error", TOAST_IDS.INVALID_OTP);
+      setOtp(Array(OTP_LENGTH).fill(""));
       setOtpError("❌ کد تأیید باید ۵ رقم باشد.");
       setShake(true);
       return;

@@ -26,20 +26,24 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
   const location = useLocation();
   const dispatch = useDispatch();
 
-  const handleItemClick = async (path) => {
-    if (path === "/logout") {
+ const handleItemClick = async (path) => {
+  if (path === "/logout") {
       try {
+        navigate("/loginD");
         await dispatch(logout());
         await dispatch(getGuestToken());
-        navigate("/loginD");
-      } catch (err) {
-        console.error("خروج با خطا مواجه شد ❌", err);
+      } catch (error) {
+        console.error("❌ خطا در خروج:", error);
       }
-    } else {
-      navigate(path);
-    }
-    if (window.innerWidth < 768) closeSidebar();
-  };
+    
+    
+  } else {
+    navigate(path);
+  }
+
+  if (window.innerWidth < 768) closeSidebar();
+};
+
 
   return (
     <aside

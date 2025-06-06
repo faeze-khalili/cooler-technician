@@ -70,16 +70,23 @@ const Sidebar = ({}) => {
       items: [
         {
           id: "all-orders",
-          text: "سفارشات فعال",
+          text: "سفارشات فعلی",
           icon: "orderedlist",
           path: "/dashboard/orders",
         },
         {
-          id: "best-orders",
-          text: "سفارش فعلی",
+          id: "past-orders",
+          text: "سفارشات گذشته",
           icon: "gift",
-          path: "/dashboard/BestOrder",
+          path: "/dashboard/past-orders",
         },
+         {
+          id: "future-orders",
+          text: "سفارشات آینده",
+          icon: "gift",
+          path: "/dashboard/future-orders",
+        },
+
         {
           id: "installation-form",
           text: "فرم نصب",
@@ -133,18 +140,7 @@ const Sidebar = ({}) => {
     //     },
     //   ],
     // },
-    {
-      id: "alerts",
-      text: "اعلانات",
-      icon: "bell",
-      path: "/dashboard/Notifications",
-    },
-    {
-      id: "support",
-      text: "پشتیبانی",
-      icon: "help",
-      path: "/dashboard/support",
-    },
+ 
     // {
     //   id: "analytics",
     //   text: "داده‌ها و تحلیل‌ها",

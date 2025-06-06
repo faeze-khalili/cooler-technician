@@ -19,14 +19,12 @@ import { API_BASE_URL } from "../../services/Api";
 import Api from "../../services/Api";
 import { toast } from "react-toastify";
 import { FaMapLocationDot } from "react-icons/fa6";
+import { TiTickOutline } from "react-icons/ti";
 
 const schema = yup.object().shape({
-  address: yup.string().required("آدرس الزامی است"),
-  plateNumber: yup.string().required("شماره پلاک الزامی است"),
-  unitNumber: yup
-    .string()
-    .required("شماره واحد الزامی است")
-  ,
+  formatted_address: yup.string().required("آدرس الزامی است"),
+  plateNumber: yup.string(),
+  unitNumber: yup.string(),
 });
 
 const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -49,7 +47,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
     resolver: yupResolver(schema),
     mode: "onChange",
     defaultValues: {
-      address: formData.formatted_address || "",
+      formatted_address: formData.formatted_address || "",
       plateNumber: formData.plateNumber || "",
       unitNumber: formData.unitNumber || "",
     },
@@ -197,8 +195,8 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
       updateFormData("zone", data.municipality_zone);
       updateFormData("CityId", data.city);
       updateFormData("LocationId", data.LocationId);
-
-      setValue("address", formattedAddress);
+      console.log("Received address data:", formattedAddress);
+      setValue("formatted_address", formattedAddress);
       setZone(data.municipality_zone);
       setCityID(data.city);
     } catch (err) {
@@ -262,7 +260,7 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
           <div className="mt-4">
             <Controller
               control={control}
-              name="address"
+              name="formatted_address"
               render={({ field }) => (
                 <InputComponent
                   isTextarea
@@ -311,7 +309,12 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
                 )}
               />
             </div>
+            
           </div>
+          <p className="text-primary-blue text-sm mx-4 mt-2">
+              <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+              لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
+            </p>
 
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">
