@@ -22,7 +22,7 @@ export const acceptAssignment = createAsyncThunk(
   'assignment/accept',
   async (id, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/technician/assignments/${id}/accept`);
+      const response = await Api.post(`${API_BASE_URL}/technician/assignments/${id}/accept`);
       return { id, data: response.data };
     } catch (err) {
       return rejectWithValue(err.response?.data || err.message);

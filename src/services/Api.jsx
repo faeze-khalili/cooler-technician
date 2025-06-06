@@ -251,15 +251,15 @@ export const registerCusLog = async ({ phone, otp, name }) => {
   return response.data;
 };
 
-Api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 404) {
-      window.location.href = "/NotFound";
-    }
-    return Promise.reject(error);
-  }
-);
+// Api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 404) {
+//       window.location.href = "/NotFound";
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 
 // ❗ پاسخ‌ها: مدیریت 401
 Api.interceptors.response.use(

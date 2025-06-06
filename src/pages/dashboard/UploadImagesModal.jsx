@@ -16,6 +16,33 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const MAX_SIZE = 512 * 1024; // 500KB
+const VALID_TYPES = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+
+const handleFiles = (files, field) => {
+  Array.from(files).forEach((file) => {
+    if (!VALID_TYPES.includes(file.type)) {
+      showToastOnce("❌ فرمت فایل مجاز نیست", "error", TOAST_IDS.ERROR);
+      return;
+    }
+
+    if (file.size > MAX_SIZE) {
+      showToastOnce("⚠️ حجم تصویر نباید بیشتر از ۵۰۰ کیلوبایت باشد", "warning", TOAST_IDS.ERROR);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (field === "motor") {
+        setMotorPhotos((prev) => [...prev, reader.result]);
+      } else {
+        setMethodPhotos((prev) => [...prev, reader.result]);
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
 
   const startCamera = (field) => {
     setCurrentField(field);
@@ -56,19 +83,7 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
 });
 
 
-  const handleFiles = (files, field) => {
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (field === 'motor') {
-          setMotorPhotos((prev) => [...prev, reader.result]);
-        } else {
-          setMethodPhotos((prev) => [...prev, reader.result]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  };
+  
 
   const handleRemove = (field, index) => {
     if (field === 'motor') {

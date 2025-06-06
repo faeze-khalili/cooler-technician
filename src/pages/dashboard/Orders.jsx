@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  fetchPastRequests,
+  fetchTodayRequests,
   fetchRequestById,
 } from "../../redux/slices/technicianRequestSlice";
 
@@ -32,12 +32,12 @@ const Orders = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
 
   // 📦 Redux data
-  const pastOrders = useSelector((state) => state.technicianRequests.past);
+  const TodayOrders = useSelector((state) => state.technicianRequests.today);
   const orderDetails = useSelector((state) => state.technicianRequests.current);
 
   // 📥 Load data
   useEffect(() => {
-    dispatch(fetchPastRequests());
+    dispatch(fetchTodayRequests());
   }, [dispatch]);
 
   // 👇 Handlers
@@ -71,7 +71,7 @@ const Orders = () => {
 
       <div className="bg-white rounded-xl shadow overflow-hidden">
         <DataGrid
-          dataSource={pastOrders.data}
+          dataSource={TodayOrders.data}
           keyExpr="Id"
           showBorders={true}
           columnAutoWidth={true}
@@ -105,8 +105,7 @@ const Orders = () => {
           <Column dataField="Id" caption="شناسه" width={80} />
           <Column dataField="Customer.FullName" caption="مشتری" />
           <Column dataField="Customer.PhoneNumber" caption="موبایل" />
-          <Column dataField="CityName" caption="شهر" />
-          <Column dataField="Address" caption="آدرس" />
+          <Column dataField="Address" caption="آدرس" width={180} />
           <Column
             dataField="TotalPrice"
             caption="مبلغ کل"
@@ -155,7 +154,7 @@ const Orders = () => {
           onClose={handleCloseModals}
           onSuccess={() => {
             handleCloseModals();
-            dispatch(fetchPastRequests());
+            dispatch(fetchTodayRequests());
           }}
         />
       )}
@@ -166,7 +165,7 @@ const Orders = () => {
           onClose={handleCloseModals}
           onSuccess={() => {
             handleCloseModals();
-            dispatch(fetchPastRequests());
+            dispatch(fetchTodayRequests());
           }}
         />
       )}
