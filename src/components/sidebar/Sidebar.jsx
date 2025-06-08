@@ -94,12 +94,6 @@ const Sidebar = ({}) => {
           path: "/dashboard/OrdersWithInstallation",
         },
 
-        {
-          id: "completed-orders",
-          text: "سفارشات تکمیل‌شده",
-          icon: "check",
-          path: "/dashboard/completed-orders",
-        },
       ],
     },
     // {
