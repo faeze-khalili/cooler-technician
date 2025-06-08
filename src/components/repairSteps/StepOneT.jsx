@@ -11,17 +11,17 @@ import InputComponent from "../registerStep/InputComponent";
 import Button from "../button/ButtonCom";
 import { ClipLoader } from "react-spinners";
 import { FaArrowLeft } from "react-icons/fa";
-import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
-import { set } from "lodash";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+import { TiTickOutline } from "react-icons/ti";
 
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
   const reduxName = useSelector((state) => state.auth.name);
-  const reduxToken = useSelector((state)=> state.auth.token)
-  const token = localStorage.getItem("accessToken")
- // const { token, name: localName } = getTokenAuthInfo();
- const localName = localStorage.getItem("name");
+  const reduxToken = useSelector((state) => state.auth.token);
+  const token = localStorage.getItem("accessToken");
+  // const { token, name: localName } = getTokenAuthInfo();
+  const localName = localStorage.getItem("name");
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpSent, setOtpSent] = useState(false);
   const [otpError, setOtpError] = useState("");
@@ -34,7 +34,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   const warnedRef = useRef(false);
   const inputsRef = useRef([]);
-  
+
   const MAX_ATTEMPTS = 3;
   const OTP_LENGTH = 5;
   const INITIAL_TIMER = 180;
@@ -105,16 +105,16 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
 
-   // فعال‌سازی دکمه "ارسال مجدد"
-    useEffect(() => {
-      if (timer <= 0 || errors || attempts >= MAX_ATTEMPTS) {
-        setResendDisabled(false);
-      }
-    }, [timer, errors, attempts]);
+  // فعال‌سازی دکمه "ارسال مجدد"
+  useEffect(() => {
+    if (timer <= 0 || errors || attempts >= MAX_ATTEMPTS) {
+      setResendDisabled(false);
+    }
+  }, [timer, errors, attempts]);
 
-   useEffect(() => {
-      inputsRef.current[0]?.focus();
-    }, []);
+  useEffect(() => {
+    inputsRef.current[0]?.focus();
+  }, []);
 
   const handleSendOtp = async () => {
     const phone = getValues("phone");
@@ -134,7 +134,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       updateFormData("phone", phone);
       updateFormData("fullName", fullName);
 
-      
       setOtp(["", "", "", "", ""]);
       setTimer(180);
       setAttempts(0);
@@ -151,7 +150,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setTimer(0);
       setIsTimerActive(false);
       setInputsDisabled(true);
-      
     } finally {
       setLoading(false);
     }
@@ -164,7 +162,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setOtpError("کد تأیید باید 5 رقمی باشد");
       toast.error("❌ کد تأیید ناقص است");
       setInputsDisabled(true);
-      
+
       return;
     }
 
@@ -249,7 +247,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     setResendDisabled(true);
     setIsTimerActive(false);
     setLoading(true);
-    
 
     const phoneNumber = getValues("phone") || formData.phone;
 
@@ -314,10 +311,22 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               value={getValues("phone")}
               touched={touchedFields.phone}
             />
-
+            <p className="text-primary-blue text-sm mx-4">
+              <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+              دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد
+              بود.
+            </p>
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-              <Button type="submit" className="rounded w-full" disabled={loading}>
-                {loading ? <ClipLoader size={20} color="#1e3a8a" /> : "ارسال کد"}
+              <Button
+                type="submit"
+                className="rounded w-full"
+                disabled={loading}
+              >
+                {loading ? (
+                  <ClipLoader size={20} color="#1e3a8a" />
+                ) : (
+                  "ارسال کد"
+                )}
                 <FaArrowLeft />
               </Button>
               <a href="/" className="text-center text-sm text-gray-500">

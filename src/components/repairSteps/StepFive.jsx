@@ -64,16 +64,16 @@ const StepFive = ({ onPrevious, formData }) => {
       toast.error("هیچ سفارش معتبری برای پرداخت وجود ندارد.");
       return;
     }
-
-    dispatch(initiatePayment(RequestIds))
-      .unwrap()
-      .then(({ PaymentUrl }) => {
-        toast.success("در حال انتقال به درگاه پرداخت...");
-        navigate("/payment-success");
-      })
-      .catch((err) => {
-        toast.error(err || "خطا در پرداخت");
-      });
+dispatch(initiatePayment(RequestIds))
+  .unwrap()
+  .then(({ paymentUrl }) => {
+    toast.success("در حال انتقال به درگاه پرداخت...");
+    window.location.href = paymentUrl; 
+  })
+  .catch((err) => {
+    toast.error(err || "خطا در پرداخت");
+  });
+  
   };
 
   return (

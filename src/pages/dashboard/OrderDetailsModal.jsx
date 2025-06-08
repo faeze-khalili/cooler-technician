@@ -1,68 +1,92 @@
 import React from 'react';
+import { FaTimes, FaUserAlt, FaPhoneAlt, FaCity, FaMapMarkerAlt, FaMoneyBillWave, FaCheckCircle, FaTools, FaBarcode, FaStickyNote } from 'react-icons/fa';
 
 const OrderDetailsModal = ({ data, onClose }) => {
   if (!data) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-60 flex items-center justify-center px-4">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center px-0 sm:px-4">
       <div
-        className="bg-white dark:bg-gray-900 dark:text-gray-200 rounded-xl shadow-lg overflow-y-auto max-h-[90vh] w-full max-w-5xl animate-fade-in transition-all duration-300"
+        className="relative w-full h-full sm:h-[95vh] sm:rounded-2xl bg-white dark:bg-gray-900 dark:text-gray-100 overflow-y-auto shadow-xl"
         onClick={(e) => e.stopPropagation()}
+        data-aos="fade-up"
+        data-aos-duration="600"
       >
-        <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 p-4">
-          <h2 className="text-xl font-semibold">جزئیات سفارش #{data.Id}</h2>
-          <button onClick={onClose} className="text-2xl text-gray-500 hover:text-red-600">&times;</button>
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-4 bg-blue-600 text-white sticky top-0 z-10">
+          <h2 className="text-lg md:text-xl font-bold flex items-center gap-2">
+            📋 سفارش #{data.Id}
+          </h2>
+          <button
+            onClick={onClose}
+            className="text-white hover:text-red-200 text-2xl"
+            aria-label="بستن"
+          >
+            <FaTimes />
+          </button>
         </div>
 
-        <div className="p-6 space-y-6 text-right text-sm sm:text-base">
+        {/* Content */}
+        <div className="p-6 space-y-10 text-right text-sm sm:text-base">
           {/* اطلاعات کلی */}
           <section>
-            <h3 className="font-bold text-gray-700 dark:text-gray-300 mb-2">📋 اطلاعات کلی</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              <p><span className="font-semibold">مشتری:</span> {data.Customer.FullName}</p>
-              <p><span className="font-semibold">موبایل:</span> {data.Customer.PhoneNumber}</p>
-              <p><span className="font-semibold">شهر:</span> {data.CityName}</p>
-              <p className="col-span-1 sm:col-span-2 md:col-span-3"><span className="font-semibold">آدرس:</span> {data.Address}</p>
-              <p><span className="font-semibold">زمان تحویل:</span> {data.DeliveryTimeDisplay}</p>
-              <p><span className="font-semibold">مبلغ کل:</span> {data.TotalPrice.toLocaleString()} تومان</p>
-              <p><span className="font-semibold">وضعیت:</span> {data.Status.Title}</p>
+            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-blue-700 dark:text-blue-300">
+              🧾 اطلاعات سفارش
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              <p className="flex items-center gap-2"><FaUserAlt /> <strong>مشتری:</strong> {data.Customer.FullName}</p>
+              <p className="flex items-center gap-2"><FaPhoneAlt /> <strong>موبایل:</strong> {data.Customer.PhoneNumber}</p>
+              <p className="flex items-center gap-2"><FaCity /> <strong>شهر:</strong> {data.CityName}</p>
+              <p className="col-span-full flex items-center gap-2"><FaMapMarkerAlt /> <strong>آدرس:</strong> {data.Address}</p>
+              <p><strong>زمان تحویل:</strong> {data.DeliveryTimeDisplay}</p>
+              <p className="flex items-center gap-2"><FaCheckCircle /> <strong>وضعیت:</strong> <span className="badge bg-blue-100 text-blue-700 px-2 py-1 rounded">{data.Status.Title}</span></p>
             </div>
           </section>
 
           {/* آیتم‌ها */}
           <section>
-            <h3 className="font-bold text-gray-700 dark:text-gray-300 mb-2">📦 آیتم‌ها</h3>
-            {data.RequestItems.map((item, i) => (
-              <div key={i} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800 space-y-2 mb-4">
-                <p><span className="font-semibold">کولر:</span> {item.CoolerUnit.Title}</p>
-                <p><span className="font-semibold">تعداد:</span> {item.Quantity}</p>
-                <p><span className="font-semibold">قیمت کل:</span> {item.TotalPrice.toLocaleString()} تومان</p>
+            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-green-700 dark:text-green-300">
+              📦 آیتم‌های سفارش
+            </h3>
+            {data.RequestItems.map((item, index) => (
+              <div
+                key={index}
+                className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 bg-gray-50 dark:bg-gray-800 space-y-4 shadow-sm"
+              >
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  <p><strong>کولر:</strong> {item.CoolerUnit.Title}</p>
+                  <p><strong>تعداد:</strong> {item.Quantity}</p>
+                </div>
 
-                {/* خدمات */}
-                {item.Services.length > 0 && (
+                {item.Services?.length > 0 && (
                   <div>
-                    <h4 className="font-semibold mt-2">🔧 خدمات:</h4>
-                    <ul className="list-disc pr-4">
-                      {item.Services.map(s => (
-                        <li key={s.Id}>
-                          {s.Title} - {s.TotalPrice.toLocaleString()} تومان
-                        </li>
+                    <h4 className="font-semibold text-green-600 flex items-center gap-2 mt-2"><FaTools /> خدمات:</h4>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {item.Services.map(service => (
+                        <span
+                          key={service.Id}
+                          className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium"
+                        >
+                          {service.Title}
+                        </span>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
 
-                {/* بارکدها */}
-                {item.AssignedItems.length > 0 && (
+                {item.AssignedItems?.length > 0 && (
                   <div>
-                    <h4 className="font-semibold mt-2">🏷️ بارکدها:</h4>
-                    <ul className="list-disc pr-4">
-                      {item.AssignedItems.map(ai => (
-                        <li key={ai.Id}>
-                          <strong>{ai.Barcode}</strong> | {ai.Status}
-                        </li>
+                    <h4 className="font-semibold text-indigo-600 flex items-center gap-2 mt-2"><FaBarcode /> بارکدها:</h4>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      {item.AssignedItems.map(barcode => (
+                        <span
+                          key={barcode.Id}
+                          className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-mono"
+                        >
+                          {barcode.Barcode} | {barcode.Status}
+                        </span>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
               </div>
@@ -70,18 +94,23 @@ const OrderDetailsModal = ({ data, onClose }) => {
           </section>
 
           {/* یادداشت‌ها */}
-          <section>
-            <h3 className="font-bold text-gray-700 dark:text-gray-300 mb-2">📝 یادداشت‌ها</h3>
-            <pre className="bg-gray-100 dark:bg-gray-800 p-4 rounded-md whitespace-pre-wrap max-h-[200px] overflow-y-auto text-xs sm:text-sm leading-relaxed">
-              {data.Notes}
-            </pre>
-          </section>
+          {data.Notes && (
+            <section>
+              <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-yellow-600 dark:text-yellow-300">
+                <FaStickyNote /> یادداشت تکنسین
+              </h3>
+              <pre className="bg-yellow-50 dark:bg-gray-800 p-4 rounded-md whitespace-pre-wrap overflow-y-auto text-xs sm:text-sm text-gray-700 dark:text-gray-100 leading-relaxed border border-yellow-200 dark:border-gray-600">
+                {data.Notes}
+              </pre>
+            </section>
+          )}
         </div>
 
-        <div className="flex justify-end px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+        {/* Footer */}
+        <div className="sticky bottom-0 w-full bg-gray-50 dark:bg-gray-800 border-t px-6 py-4 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-gray-700 text-white hover:bg-gray-800 transition"
+            className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition"
           >
             بستن
           </button>

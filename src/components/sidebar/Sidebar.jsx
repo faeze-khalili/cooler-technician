@@ -177,7 +177,7 @@ const Sidebar = ({}) => {
   };
 
   return (
-    <div className="sidebar-container backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900">
+    <div className="sidebar-container py-4 px-2">
       {isMobile && (
         <Toolbar className="mobile-toolbar">
           <Button

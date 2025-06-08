@@ -116,10 +116,7 @@ const ContactUs = () => {
                       پاسخ‌گویی
                     </h4>
                     <p>شنبه تا چهارشنبه: ۸ تا ۱۶</p>
-                    <p>پنج‌شنبه‌ها: ۸ تا ۱۲</p>
-                    <p className="text-red-500">
-                      جمعه و تعطیلات رسمی: پاسخ‌گویی انجام نمی‌شود
-                    </p>
+                    <p>پنج‌شنبه‌ها: ۸ تا ۱۲</p>   
                   </div>
 
                   <div className="bg-blue-50 border-2 border-blue-200 p-6 rounded-xl shadow-2xl text-right space-y-2 m-2 group px-10 py-5 bg-white/10 flex flex-col gap-2 relative after:absolute after:h-full after:bg-blue-200 z-20  after:-z-20 after:w-full after:inset-0 after:rounded-lg transition-all duration-300 hover:transition-all hover:duration-300 after:transition-all after:duration-500 after:hover:transition-all after:hover:duration-500 overflow-hidden cursor-pointer after:-translate-y-full after:hover:translate-y-0 [&amp;_p]:delay-200 [&amp;_p]:transition-all">

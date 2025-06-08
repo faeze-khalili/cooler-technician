@@ -16,7 +16,8 @@ import PublicRouteLogin from "./components/protectedRoute/PublicRouteLogin.jsx";
 import PublicRouteLoginU from "./components/protectedRoute/PublicRouteLoginU.jsx";
 import PublicRouteLoginD from "./components/protectedRoute/PublicRouteLoginD.jsx";
 import NetworkStatus from "./services/NetworkStatus.jsx";
-
+import PaymentVerify from "./components/payment/PaymentVerify.jsx";
+import PaymentFailed from "./components/payment/PaymentFailed.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 import "./App.css";
@@ -63,9 +64,7 @@ const DeliveryDashboard = lazy(() =>
 const OrdersDelivery = lazy(() =>
   import("./components/delivery/TodayOrders.jsx")
 );
-const PastOrders = lazy(() =>
-  import("./components/delivery/PastOrders.jsx")
-);
+const PastOrders = lazy(() => import("./components/delivery/PastOrders.jsx"));
 const FutureOrders = lazy(() =>
   import("./components/delivery/FutureOrders.jsx")
 );
@@ -75,9 +74,7 @@ const ProfileDelivery = lazy(() =>
 const QrCode = lazy(() =>
   import("./components/qrcodeScanner/BatchQrScanner.jsx")
 );
-const Optimize = lazy(() =>
-  import("./components/delivery/Optimize.jsx")
-);
+const Optimize = lazy(() => import("./components/delivery/Optimize.jsx"));
 const DashboardHome = lazy(() =>
   import("./components/delivery/DashboardHome.jsx")
 );
@@ -138,6 +135,8 @@ function App() {
             <Route path="/news" element={<News />} />
             <Route path="/technology" element={<TechnologyIntro />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
+            <Route path="/payment/verify" element={<PaymentVerify />} />
+            <Route path="/payment-failed" element={<PaymentFailed />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/paymentguide" element={<PaymentGuide />} />
             <Route path="/technician" element={<TechLandingPage />} />

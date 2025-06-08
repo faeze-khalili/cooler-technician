@@ -14,9 +14,7 @@ const PaymentSuccess = () => {
     (state) => state.request
   );
   const requestId = RequestIds?.[0];
-  const transactionId = new URLSearchParams(location.search).get(
-    "transactionId"
-  );
+  const transactionId = new URLSearchParams(location.search).get("transactionId");
   const isDevelopment = process.env.NODE_ENV === "development";
   const isTest = isDevelopment || !transactionId;
 
@@ -40,13 +38,11 @@ const PaymentSuccess = () => {
           setMessage(result.message || "پرداخت با موفقیت انجام شد ✅");
         } else {
           setStatus("failed");
-          setMessage(
-            result.message || "پرداخت تأیید نشد. لطفاً مجدد تلاش کنید."
-          );
+          setMessage(result.message || "پرداخت تأیید نشد. لطفاً مجدد تلاش کنید.");
         }
       } catch (err) {
         setStatus("failed");
-        setMessage(err || "خطا در بررسی پرداخت. لطفاً بعداً تلاش کنید.");
+        setMessage(err?.message || "خطا در بررسی پرداخت. لطفاً بعداً تلاش کنید.");
       }
     };
 
@@ -64,25 +60,25 @@ const PaymentSuccess = () => {
           return prev - 1;
         });
       }, 1000);
+
       return () => clearInterval(timer);
     }
   }, [status, navigate]);
 
-  const renderIcon = () => {
-    if (status === "pending") {
-      return (
-        <div className="flex justify-center items-center mb-4">
-          <ClipLoader size={60} color="#3B82F6" />
-        </div>
-      );
-    }
+const renderIcon = () => {
+  return (
+    <div className="w-full flex justify-center items-center mb-6">
+      {status === "pending" ? (
+        <ClipLoader size={60} color="#3B82F6" />
+      ) : status === "success" ? (
+        <FaCheckCircle className="text-green-500 text-7xl" />
+      ) : (
+        <FaTimesCircle className="text-red-500 text-7xl" />
+      )}
+    </div>
+  );
+};
 
-    return status === "success" ? (
-      <FaCheckCircle className="text-green-500 text-7xl mb-4" />
-    ) : (
-      <FaTimesCircle className="text-red-500 text-7xl mb-4" />
-    );
-  };
 
   const renderTitle = () => {
     if (status === "pending") return "در حال بررسی پرداخت...";
@@ -92,13 +88,9 @@ const PaymentSuccess = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-white to-green-50 px-4">
-      <div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 text-center border-t-4 border-green-500 flex justify-center"
-      >
+      <div className="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 text-center border-t-4 border-green-500">
         {renderIcon()}
+
         <h2
           className={`text-2xl font-bold mb-2 ${
             status === "success"
@@ -111,9 +103,7 @@ const PaymentSuccess = () => {
           {renderTitle()}
         </h2>
 
-        <p className="text-gray-700 text-sm mb-4 whitespace-pre-line">
-          {message}
-        </p>
+        <p className="text-gray-700 text-sm mb-4 whitespace-pre-line">{message}</p>
 
         {status === "success" && (
           <>
@@ -141,17 +131,12 @@ const PaymentSuccess = () => {
           </button>
         )}
 
-        
-          <div className="mt-6 text-right text-sm bg-gray-50 border border-gray-200 rounded-md p-4">
-            <h4 className="font-semibold text-gray-700 mb-2">
-              {" "}
-              اطلاعات پرداخت:
-            </h4>
-            <p>شماره سفارش: {requestId}</p>
-            <p>شماره پرداخت: {transactionId || "1234 (تستی)"}</p>
-            <p>مبلغ پرداخت شده: {totalPrice?.toLocaleString()}ریال</p>
-          </div>
-      
+        <div className="mt-6 text-right text-sm bg-gray-50 border border-gray-200 rounded-md p-4">
+          <h4 className="font-semibold text-gray-700 mb-2">اطلاعات پرداخت:</h4>
+          <p>شماره سفارش: {requestId}</p>
+          <p>شماره پرداخت: {transactionId || "1234 (تستی)"}</p>
+          <p>مبلغ پرداخت شده: {totalPrice?.toLocaleString()} ریال</p>
+        </div>
 
         {status === "failed" && error && (
           <div className="mt-4 bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded whitespace-pre-line">

@@ -78,7 +78,7 @@ const ElectricityComparisonChart = () => {
       <div className="max-w-6xl mx-auto space-y-12">
         <div className="relative flex items-center my-5">
           <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
-            آمار و ارقام صرفه‌جویی
+دلایل کاهش مصرف برق در الکتروموتور های BLDC
           </h3>
           <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
         </div>

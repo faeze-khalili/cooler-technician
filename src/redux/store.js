@@ -1,7 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
 import profileReducer from './slices/profileSlice';
-import notificationsReducer from "./slices/notificationsSlice"
-import readinessReducer from "./slices/readinessSlice"
 import dashboardReducer from "./slices/dashboardSlice";  
 import serviceAreaReducer from "./slices/serviceAreaSlice"
 import authReducer from './auth/authSlice';
@@ -20,8 +18,6 @@ import technicianRequestReducer from "./slices/technicianRequestSlice";
 const store = configureStore({
   reducer: {
     profile: profileReducer,
-    notifications: notificationsReducer,
-    readiness: readinessReducer,
     dashboard: dashboardReducer,
     serviceArea: serviceAreaReducer,
     auth: authReducer,

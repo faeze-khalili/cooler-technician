@@ -65,17 +65,18 @@ const ServiceAreaSelector = () => {
     );
   };
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
   try {
-    for (let id of selectedAreas) {
-      const response = await dispatch(addServiceArea(id)).unwrap();
-      showToastOnce(response.Message || "منطقه با موفقیت اضافه شد", "success", TOAST_IDS.SUCCESS);
-    }
+    const payload = { ServiceAreaIds: selectedAreas };
+    const response = await dispatch(addServiceArea({ ServiceAreaIds: selectedAreas })).unwrap();
+    
+    showToastOnce(response.Message || "مناطق با موفقیت اضافه شدند", "success", TOAST_IDS.SUCCESS);
     setSelectedAreas([]);
   } catch (err) {
     showToastOnce(`خطا در ثبت مناطق: ${err?.Message || "خطای ناشناخته"}`, "error", TOAST_IDS.ERROR);
   }
 };
+
 
 const handleDelete = async (id) => {
   try {

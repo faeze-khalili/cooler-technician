@@ -18,15 +18,19 @@ export const fetchServiceAreaList = createAsyncThunk(
 
 export const addServiceArea = createAsyncThunk(
   "serviceArea/addServiceArea",
-  async (ServiceAreaId, { rejectWithValue }) => {
+  async ({ ServiceAreaIds }, { rejectWithValue }) => {
     try {
-      const response = await Api.post(`${API_BASE_URL}/Technician/service-area`, { ServiceAreaId });
-      return { ...response.data, ServiceAreaId }; // اضافه کردن ID برای استفاده در reducer
+      const response = await Api.post(
+        `${API_BASE_URL}/Technician/service-area`,
+        { ServiceAreaIds }
+      );
+      return { ...response.data, ServiceAreaIds }; // ارسال همه IDها به reducer در صورت نیاز
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
+
 
 export const deleteServiceArea = createAsyncThunk(
   "serviceArea/deleteServiceArea",

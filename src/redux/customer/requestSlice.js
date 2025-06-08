@@ -55,35 +55,32 @@ export const initiatePayment = createAsyncThunk(
 
 export const verifyPayment = createAsyncThunk(
   "request/verify",
-  async ({ requestId, transactionId, isTest = false }, { rejectWithValue }) => {
+  async ({ authority }, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("accessToken");
 
-      const payload = {
-        RequestId: requestId,
-        TransactionId: transactionId || "1234", // fallback تستی
-      Ignore: isTest, // در تست true باشه
-      };
+      const payload = { Authority: authority, RequestId: requestId };
+
 
       const response = await Api.post(
-        `${API_BASE_URL}/Customer/verify-payment`,
+        `${API_BASE_URL}/Customer/request/verify-payment`,
         payload,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
 
-      const { Success, Message, ignore, PaymentUrl, Status, PaymentStatus } = response.data;
+      const { Success, Message, PaymentStatus, Status } = response.data;
 
       if (!Success) {
         return rejectWithValue(Message || "تأیید پرداخت با خطا مواجه شد.");
       }
 
       return {
-        ignore,
+        success: true,
         status: Status,
         paymentStatus: PaymentStatus,
-        paymentUrl: PaymentUrl,
+        message: Message,
       };
     } catch (err) {
       return rejectWithValue("ارتباط با سرور جهت تأیید پرداخت ناموفق بود.");

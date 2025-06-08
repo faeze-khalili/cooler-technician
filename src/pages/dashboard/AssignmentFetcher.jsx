@@ -1,7 +1,6 @@
+
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Modal from "react-modal";
-import { ToastContainer, toast } from "react-toastify";
 import {
   MapContainer,
   TileLayer,
@@ -10,16 +9,16 @@ import {
   Polyline,
 } from "react-leaflet";
 import L from "leaflet";
-
+import { FaPlay } from "react-icons/fa";
+import { FiX, FiMapPin, FiPhone } from "react-icons/fi";
+import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import {
   fetchPendingAssignments,
   acceptAssignment,
 } from "../../redux/slices/assignmentSlice";
-
-import "react-toastify/dist/ReactToastify.css";
+import AssignmentModal from "./AssignmentModal";
 import "leaflet/dist/leaflet.css";
-
-Modal.setAppElement("#root");
 
 const customMarker = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png",
@@ -27,21 +26,83 @@ const customMarker = new L.Icon({
   iconAnchor: [12, 41],
 });
 
+const ModalWrapper = ({ isOpen, onClose, children }) => {
+  if (!isOpen) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-4 py-8"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-xl shadow-xl w-full max-w-3xl relative p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+          aria-label="بستن"
+        >
+          <FiX size={24} />
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+const InfoRow = ({ icon: Icon, label, value }) => (
+  <div className="flex items-start gap-2 text-gray-800 mb-2">
+    <Icon className="mt-1 text-gray-600" />
+    <div>
+      <div className="text-sm font-bold">{label}</div>
+      <div className="text-sm">{value}</div>
+    </div>
+  </div>
+);
+
 const AssignmentFetcher = () => {
   const dispatch = useDispatch();
   const { loading, error } = useSelector((state) => state.assignment || {});
   const [modalOpen, setModalOpen] = useState(false);
   const [assignmentData, setAssignmentData] = useState(null);
   const [coords, setCoords] = useState(null);
+  const [activeRequest, setActiveRequest] = useState(null);
 
-  const getLocation = () =>
-    new Promise((res, rej) => {
-      if (!navigator.geolocation) rej(new Error("Geolocation not supported."));
-      navigator.geolocation.getCurrentPosition(
-        (pos) => res({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => rej(new Error("Permission denied or error"))
-      );
-    });
+  const getLocation = async () => {
+    try {
+      return await new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          return reject(new Error("Geolocation not supported"));
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) =>
+            resolve({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              source: "browser",
+            }),
+          () => reject(new Error("Permission denied")),
+          { timeout: 5000 }
+        );
+      });
+    } catch {
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        const data = await res.json();
+        if (data.latitude && data.longitude) {
+          showToastOnce(
+            "موقعیت تقریبی با IP دریافت شد.",
+            "warning",
+            TOAST_IDS.SUCCESS
+          );
+          return { lat: data.latitude, lng: data.longitude, source: "ip" };
+        }
+        throw new Error("IP failed");
+      } catch {
+        throw new Error("دریافت موقعیت ناموفق بود.");
+      }
+    }
+  };
 
   const handleGetAssignment = async () => {
     try {
@@ -54,8 +115,24 @@ const AssignmentFetcher = () => {
         })
       );
 
-      if (fetchPendingAssignments.fulfilled.match(result) && result.payload?.Assignment) {
-        const assign = result.payload.Assignment;
+      const { payload } = result;
+
+      if (fetchPendingAssignments.fulfilled.match(result)) {
+        if (payload?.Message) toast.info(payload.Message);
+
+        const assign = payload.Assignment || [];
+
+        // if (payload.HasActiveRequest && payload.ActiveRequest && assignments.length === 0) {
+        //   setActiveRequest(payload.ActiveRequest);
+        //   setModalOpen(true);
+        //   return;
+        // }
+
+        if (assign.length === 0) {
+          toast.info("سفارشی برای شما وجود ندارد.");
+          return;
+        }
+
         const req = assign.Request;
         const loc = {
           lat: req.Location?.Latitude,
@@ -67,21 +144,28 @@ const AssignmentFetcher = () => {
           return;
         }
 
-        if (loc.lat < 35.4 || loc.lat > 35.9 || loc.lng < 51.1 || loc.lng > 51.6) {
-          toast.warning(
-            "سفارش خارج از محدوده تهران است. لطفاً فیلترشکن را خاموش کنید ❗"
+        if (
+          loc.lat < 35.4 ||
+          loc.lat > 35.9 ||
+          loc.lng < 51.1 ||
+          loc.lng > 51.6
+        ) {
+          showToastOnce(
+            "سفارش خارج از محدوده تهران است. لطفاً فیلترشکن را خاموش کنید ❗",
+            "warning",
+            TOAST_IDS.SUCCESS
           );
           return;
         }
 
         setAssignmentData(assign);
         setModalOpen(true);
-        toast.success("سفارش جدید دریافت شد! 📦");
+        showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
       } else {
-        toast.info("سفارشی یافت نشد.");
+        toast.error(payload?.Message || "خطا در دریافت سفارش.");
       }
-    } catch {
-      toast.error("خطا در دریافت موقعیت یا سفارش.");
+    } catch (e) {
+      toast.error("خطا در دریافت موقعیت یا ارتباط با سرور.");
     }
   };
 
@@ -102,121 +186,43 @@ const AssignmentFetcher = () => {
 
   return (
     <div className="flex flex-col items-center mt-20 px-4">
-      <ToastContainer />
       <button
         onClick={handleGetAssignment}
-        className={`mb-6 px-8 py-4 text-xl font-medium text-white rounded-lg transition ${
-          loading ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
-        }`}
         disabled={loading}
+        className={`relative w-28 h-28 flex items-center justify-center rounded-full text-white text-4xl font-bold transition-transform duration-150 ${
+          loading
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-gradient-to-br from-green-400 to-secondary shadow-lg hover:scale-105 active:scale-95"
+        }`}
       >
-        {loading ? "در حال دریافت سفارش..." : "گرفتن سفارش"}
-      </button>
-
-      {error && <p className="text-red-500 mb-4">{error}</p>}
-
-      <Modal
-        isOpen={modalOpen}
-        onRequestClose={() => setModalOpen(false)}
-        className="bg-white rounded-lg max-w-2xl mx-auto mt-10 p-6 outline-none"
-        overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-start z-50"
-      >
-        <h2 className="text-2xl font-semibold mb-4 text-center">سفارش جدید 🚀</h2>
-        {assignmentData && (
-          <>
-            <p className="text-lg mb-2">
-              <span className="font-bold">آدرس:</span>{" "}
-              {assignmentData.Request.Address}
-            </p>
-
-            <div className="h-64 mb-4">
-              <MapContainer
-                center={[
-                  assignmentData.Request.Location.Latitude,
-                  assignmentData.Request.Location.Longitude,
-                ]}
-                zoom={13}
-                scrollWheelZoom={true}
-                className="h-full rounded-md"
-              >
-                <TileLayer
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  attribution="© OpenStreetMap contributors"
-                />
-
-                {/* سفارش */}
-                <Marker
-                  position={[
-                    assignmentData.Request.Location.Latitude,
-                    assignmentData.Request.Location.Longitude,
-                  ]}
-                  icon={customMarker}
-                >
-                  <Popup>موقعیت سفارش</Popup>
-                </Marker>
-
-                {/* کاربر */}
-                {coords && (
-                  <Marker position={[coords.lat, coords.lng]} icon={customMarker}>
-                    <Popup>موقعیت شما</Popup>
-                  </Marker>
-                )}
-
-                {/* مسیر بین کاربر و سفارش */}
-                {coords && (
-                  <Polyline
-                    positions={[
-                      [coords.lat, coords.lng],
-                      [
-                        assignmentData.Request.Location.Latitude,
-                        assignmentData.Request.Location.Longitude,
-                      ],
-                    ]}
-                    color="blue"
-                  />
-                )}
-              </MapContainer>
-            </div>
-
-            <button
-              onClick={handleAccept}
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition mb-4"
-            >
-              بزن بریم!
-            </button>
-
-            {/* لینک‌های مسیر */}
-            <div className="flex justify-center gap-4 mt-4">
-              <a
-                href={navLinks().google}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg shadow hover:bg-blue-50 transition"
-              >
-                <img
-                  src="https://www.google.com/images/icons/product/maps-64.png"
-                  alt="Google Maps"
-                  className="w-5 h-5"
-                />
-                Google Maps
-              </a>
-              <a
-                href={navLinks().neshan}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-green-500 text-green-600 rounded-lg shadow hover:bg-green-50 transition"
-              >
-                <img
-                  src="https://neshan.org/favicon.ico"
-                  alt="Neshan"
-                  className="w-5 h-5"
-                />
-                نشان
-              </a>
-            </div>
-          </>
+        {!loading && (
+          <span className="absolute top-1 left-1 w-24 h-24 rounded-full bg-white/10 pointer-events-none blur-sm"></span>
         )}
-      </Modal>
+        {loading ? (
+          <span className="text-sm">در حال شروع</span>
+        ) : (
+          <FaPlay className="ml-1" />
+        )}
+      </button>
+      <p className="text-lg mt-4 text-center">
+        {loading ? "در حال شروع فرآیند نصب..." : "برای شروع فرآیند نصب، دکمه را فشار دهید."}
+      </p>
+      {error && <p className="text-red-500 mt-4">{error}</p>}
+
+     <AssignmentModal
+  isOpen={modalOpen}
+  onClose={() => {
+    setModalOpen(false);
+    setActiveRequest(null);
+    setAssignmentData(null);
+  }}
+  activeRequest={activeRequest}
+  assignmentData={assignmentData}
+  coords={coords}
+  onAccept={handleAccept}
+  navLinks={navLinks}
+/>
+
     </div>
   );
 };
