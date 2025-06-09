@@ -37,7 +37,7 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
     try {
       const result = await dispatch(completeRequest(payload)).unwrap();
       showToastOnce(
-        result?.Message || "✅ تحویل با موفقیت انجام شد",
+        result?.Message || "✅ نصب با موفقیت انجام شد",
         "success",
         TOAST_IDS.SUCCESS
       );
@@ -50,7 +50,7 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
       : err?.response?.data ||
         err?.Message ||
         err?.message ||
-        "❌ خطا در ثبت تحویل";
+        "❌ خطا در ثبت نصب";
 
   showToastOnce(errorMsg, "error", TOAST_IDS.ERROR);
 
@@ -66,11 +66,11 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
       dragEnabled
       closeOnOutsideClick
       showTitle
-      title="📦 ثبت تحویل سفارش"
+      title="📦 ثبت نصب سفارش"
       width={Math.min(500, window.innerWidth - 40)}
       height="auto"
     >
-      <div className="p-4 space-y-5 font-iranyekan text-sm text-gray-700">
+      <div className="p-4 space-y-5 font-vazir text-sm text-gray-700">
         <div className="flex items-center gap-2">
           <AiOutlineNumber className="text-lg text-gray-500" />
           <label className="font-bold">شماره سفارش</label>
@@ -84,7 +84,7 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
         <div>
           <div className="flex items-center gap-2 mt-4">
             <MdDeliveryDining className="text-lg text-gray-500" />
-            <label className="font-bold">کد تحویل</label>
+            <label className="font-bold">کد نصب</label>
           </div>
           <input
             type="number"
@@ -127,7 +127,7 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
           ) : (
             <>
               <IoCheckmarkDoneOutline className="text-lg" />
-              ثبت تحویل
+              ثبت نصب
             </>
           )}
         </button>

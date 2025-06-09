@@ -4,10 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { sendOtpTech } from "../../services/Api";
 import { useDispatch } from "react-redux";
 import { loginTechnician } from "../../redux/auth/authThunks";
-import {
-  notifyError,
-} from "../../utils/toastHelper";
+import { notifyError } from "../../utils/toastHelper";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
 const OTP_LENGTH = 5;
 const MAX_ATTEMPTS = 3;
@@ -29,18 +28,17 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
 
   const inputsRef = useRef([]);
 
-  // ⏱ تایمر شمارش معکوس
+  // ⏱ تایمر
   useEffect(() => {
     if (timer <= 0) {
       setExpired(true);
       return;
     }
-
     const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
     return () => clearInterval(interval);
   }, [timer]);
 
-  // ❌ ارور بیرونی و کنترل تلاش
+  // ❌ ارور بیرونی
   useEffect(() => {
     if (externalError) {
       setOtpError(externalError);
@@ -48,10 +46,12 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     }
   }, [externalError]);
 
-  // ✅ فعال‌سازی ارسال مجدد
+  // ✅ وضعیت ارسال مجدد
   useEffect(() => {
     if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
       setResendDisabled(false);
+    } else {
+      setResendDisabled(true);
     }
   }, [timer, attempts, externalError]);
 
@@ -118,7 +118,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       const res = await sendOtpTech(phone);
       toast.success(res.data?.Message || "کد تأیید مجدد ارسال شد.");
     } catch {
-      toast.error("خطا در ارسال مجدد کد");
+      showToastOnce("خطا در ارسال مجدد کد", "error", TOAST_IDS.ERROR);
       setResendDisabled(false);
     } finally {
       setLoading(false);
@@ -127,27 +127,26 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
 
   const handleVerify = async (enteredOtp) => {
     if (attempts >= MAX_ATTEMPTS) {
-      toast.error("تعداد تلاش بیش از حد مجاز است.");
+      showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       setResendDisabled(false);
       return;
     }
 
     if (expired || timer <= 0) {
-      toast.error("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      showToastOnce("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       return;
     }
 
     if (enteredOtp.length !== OTP_LENGTH) {
-      toast.error("کد باید دقیقاً ۵ رقمی باشد.");
+      showToastOnce("کد باید دقیقاً ۵ رقمی باشد.", "error", TOAST_IDS.ERROR);
       return;
     }
 
     setLoading(true);
     try {
       await dispatch(loginTechnician({ phone, otp: enteredOtp })).unwrap();
-      // toast.success("ورود با موفقیت انجام شد");
       onSuccess?.();
     } catch (err) {
       setShake(true);
@@ -161,6 +160,8 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       });
       setOtpError(msg);
       notifyError(msg);
+      showToastOnce(msg , "error", TOAST_IDS.ERROR);
+
       inputsRef.current[0]?.focus();
     } finally {
       setLoading(false);
@@ -202,17 +203,21 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         ))}
       </div>
 
-      {otpError && (
-        <p className="text-sm text-red-600 bg-red-100 px-4 py-2 rounded shadow mb-4 text-center">
-          {otpError}
+      {/* ✨ فضای رزرو‌شده برای پیام‌ها، بدون پرش */}
+      <div
+        className={`min-h-[48px] w-full mb-4 transition-all duration-300 text-center ${
+          (otpError || (inputsDisabled && attempts >= MAX_ATTEMPTS))
+            ? "text-red-600 bg-red-100 px-4 py-2 rounded shadow fade-in-up"
+            : ""
+        }`}
+      >
+        <p className="text-sm">
+          {otpError ||
+            (inputsDisabled && attempts >= MAX_ATTEMPTS
+              ? "تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید."
+              : "\u00A0")}
         </p>
-      )}
-
-      {inputsDisabled && attempts >= MAX_ATTEMPTS && (
-        <p className="text-sm text-orange-700 bg-orange-100 px-4 py-2 rounded shadow mb-4 text-center">
-          تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید.
-        </p>
-      )}
+      </div>
 
       <Button
         onClick={

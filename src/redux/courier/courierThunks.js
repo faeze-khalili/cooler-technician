@@ -117,16 +117,38 @@ export const optimizeRoute = createAsyncThunk(
       const state = getState();
       const token = state.auth.token;
       const orders = state.courier.today;
-
       const RequestIds = orders.map((o) => o.Id);
 
-      const position = await new Promise((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject)
-      );
+      // 📍 گرفتن موقعیت با fallback
+      let coords;
+      try {
+        const pos = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })
+        );
+        coords = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          source: "geolocation",
+        };
+      } catch {
+        // 🌐 تلاش با IP در صورت شکست geolocation
+        try {
+          const res = await fetch("https://ipapi.co/json/");
+          const data = await res.json();
+          if (!data.latitude || !data.longitude) throw new Error("Invalid IP location");
+          coords = {
+            lat: data.latitude,
+            lng: data.longitude,
+            source: "ip",
+          };
+        } catch {
+          return rejectWithValue("❌ خطا در دریافت موقعیت مکانی از مرورگر و IP");
+        }
+      }
 
       const payload = {
-        CurrentLatitude: position.coords.latitude,
-        CurrentLongitude: position.coords.longitude,
+        CurrentLatitude: coords.lat,
+        CurrentLongitude: coords.lng,
         RequestIds,
       };
 
@@ -134,16 +156,15 @@ export const optimizeRoute = createAsyncThunk(
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      // 🛠 فقط بخش OptimizedRequests رو برگردون
       return res.data.OptimizedRequests || [];
-      return res.TotalDistanceInKm;
-      return res.TotalDurationInMinutes;
-
     } catch (err) {
       const message =
         err.code === 1
           ? "❌ دسترسی به موقعیت مکانی رد شد"
-          : err.response?.data?.message || "❌ خطا در بهینه‌سازی مسیر";
+          : err.response?.data?.Message ||
+            err.response?.data?.message ||
+            err.message ||
+            "❌ خطا در بهینه‌سازی مسیر";
       return rejectWithValue(message);
     }
   }

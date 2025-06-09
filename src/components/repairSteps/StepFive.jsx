@@ -38,18 +38,27 @@ const StepFive = ({ onPrevious, formData }) => {
 
   // فرستادن سفارش فقط یک‌بار
   useEffect(() => {
-    if (!requestSentRef.current) {
-      requestSentRef.current = true;
-      dispatch(sendRequest(formData))
-        .unwrap()
-        .then(() => {
-          toast.success("سفارش با موفقیت ثبت شد");
-        })
-        .catch((errMsg) => {
-          toast.error(errMsg || "خطا در ثبت سفارش");
-          requestSentRef.current = false; // اجازه دوباره تلاش دادن
-        });
-    }
+    if (requestSentRef.current) return;
+    requestSentRef.current = true;
+
+    dispatch(sendRequest(formData))
+      .unwrap()
+      .then((res) => {
+        toast.success("✅ سفارش با موفقیت ثبت شد");
+
+        const latestRequestId = res?.RequestId || res?.RequestIds?.[0];
+        if (latestRequestId) {
+          const expiresAt = Date.now() + 30 * 60 * 1000; // ۳۰ دقیقه
+          localStorage.setItem(
+            "latestRequestData",
+            JSON.stringify({ requestId: latestRequestId, expiresAt })
+          );
+        }
+      })
+      .catch((errMsg) => {
+        toast.error(errMsg || "❌ خطا در ثبت سفارش");
+        requestSentRef.current = false; // اجازه تلاش مجدد
+      });
   }, [dispatch, formData]);
 
   const handlePayment = () => {

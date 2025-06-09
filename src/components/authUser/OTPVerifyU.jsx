@@ -5,6 +5,8 @@ import { sendOtp } from "../../services/Api";
 import { useDispatch, useSelector } from "react-redux";
 import { loginCustomer } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+
 
 const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   const MAX_ATTEMPTS = 3;
@@ -46,11 +48,14 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   }, [externalError]);
 
   // ✅ فعال‌سازی ارسال مجدد
-  useEffect(() => {
-    if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
-      setResendDisabled(false);
-    }
-  }, [timer, attempts, externalError]);
+useEffect(() => {
+  if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
+    setResendDisabled(false);
+  } else {
+    setResendDisabled(true);
+  }
+}, [timer, attempts, externalError]);
+
 
   useEffect(() => {
     inputsRef.current[0]?.focus();
@@ -115,7 +120,7 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
       const res = await sendOtp(phone);
       toast.success(res.data?.Message || "کد تأیید مجدد ارسال شد.");
     } catch {
-      toast.error("خطا در ارسال مجدد کد");
+      showToastOnce("خطا در ارسال مجدد کد", "error", TOAST_IDS.ERROR);
       setResendDisabled(false);
     } finally {
       setLoading(false);
@@ -124,20 +129,20 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
 
   const handleVerify = async (enteredOtp) => {
     if (attempts >= MAX_ATTEMPTS) {
-      toast.error("تعداد تلاش بیش از حد مجاز است.");
+   showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       setResendDisabled(false);
       return;
     }
 
     if (expired || timer <= 0) {
-      toast.error("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.");
+      showToastOnce("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       return;
     }
 
     if (enteredOtp.length !== OTP_LENGTH) {
-      toast.error("کد باید دقیقاً ۵ رقمی باشد.");
+      showToastOnce("کد باید دقیقاً ۵ رقمی باشد.", "error", TOAST_IDS.ERROR);
       return;
     }
 

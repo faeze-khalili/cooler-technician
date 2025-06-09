@@ -38,55 +38,70 @@ export const initiatePayment = createAsyncThunk(
         }
       );
 
-      const { Success, PaymentUrl } = response.data;
-      console.log("✅ initiatePayment response:", response.data);
+      const { Success, PaymentUrl, Message } = response.data;
 
       if (!Success || !PaymentUrl) {
-        return rejectWithValue("خطا در پردازش پرداخت");
+        return rejectWithValue(Message || "خطا در پردازش پرداخت");
       }
 
       return { paymentUrl: PaymentUrl };
-    } catch (err) {
-      return rejectWithValue("پرداخت انجام نشد. لطفاً دوباره تلاش کنید.");
+    } catch (error) {
+      const message =
+        error.response?.data?.Message ||
+        error.response?.data?.message ||
+        error.message ||
+        "پرداخت انجام نشد. لطفاً دوباره تلاش کنید.";
+      return rejectWithValue(message);
     }
   }
 );
 
 
+
 export const verifyPayment = createAsyncThunk(
   "request/verify",
-  async ({ authority }, { rejectWithValue }) => {
+  async ({ authority, requestId }, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("accessToken");
 
-      const payload = { Authority: authority, RequestId: requestId };
+      const payload = {
+        TransactionId: authority, 
+        RequestId: requestId      
+      };
 
+      console.log("🎯 Sending payload to server:", payload);
 
       const response = await Api.post(
-        `${API_BASE_URL}/Customer/request/verify-payment`,
+        `${API_BASE_URL}/Customer/verify-payment`,
         payload,
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json", 
+          },
         }
       );
 
       const { Success, Message, PaymentStatus, Status } = response.data;
+      console.log("response payment" ,response.data )
 
       if (!Success) {
         return rejectWithValue(Message || "تأیید پرداخت با خطا مواجه شد.");
       }
-
-      return {
+     return {
         success: true,
         status: Status,
         paymentStatus: PaymentStatus,
         message: Message,
       };
     } catch (err) {
+      console.error("🔥 ERROR in verifyPayment:", err.response?.data || err);
       return rejectWithValue("ارتباط با سرور جهت تأیید پرداخت ناموفق بود.");
     }
   }
 );
+
+
 
 
 
