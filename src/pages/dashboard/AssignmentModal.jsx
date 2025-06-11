@@ -78,7 +78,7 @@ const AssignmentModal = ({
               <span className="font-bold">آدرس:</span> {assignmentData.Request.Address}
             </p>
 
-            <div className="h-64 rounded-lg overflow-hidden mb-4">
+            <div className="h-64 rounded-lg overflow-hidden mb-3">
               <MapContainer
                 center={[
                   assignmentData.Request.Location.Latitude,

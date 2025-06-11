@@ -10,8 +10,8 @@ import {
 } from "../../redux/slices/assignmentSlice";
 
 import AssignmentModal from "./AssignmentModal";
-import MapSelectorModal from "../../components/delivery/MapSelectorModal";
-import NeshanRouteModal from "./NeshanRouteModal";
+import MapSelectorModal from "../../components/navigation/MapSelectorModal";
+import NeshanRouteModal from "../../components/navigation/NeshanRouteModal";
 
 import "leaflet/dist/leaflet.css";
 

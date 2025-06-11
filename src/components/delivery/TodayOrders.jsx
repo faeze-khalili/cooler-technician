@@ -16,7 +16,7 @@ import {
 } from "../../redux/courier/courierThunks";
 import OrderDetailsModal from "./OrderDetailsModal";
 import DeliveryConfirmModal from "./DeliveryConfirmModal";
-import NavigationButton from "./NavigationButton";
+import NavigationButton from "../navigation/NavigationButton";
 
 import { FiAlertCircle, FiLoader, FiEye } from "react-icons/fi";
 import { FaRoute, FaClipboardList, FaMapMarkedAlt } from "react-icons/fa";

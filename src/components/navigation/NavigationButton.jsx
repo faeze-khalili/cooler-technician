@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import MapSelectorModal from "./MapSelectorModal";
+import MapModalController from "./MapModalController";
 
 const NavigationButton = ({
   destination,
@@ -25,7 +25,7 @@ const NavigationButton = ({
       </button>
 
       {isOpen && (
-        <MapSelectorModal
+        <MapModalController
           destination={destination}
           onClose={() => setIsOpen(false)}
         />
