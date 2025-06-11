@@ -35,6 +35,7 @@ const InfoRow = ({ label, value }) => (
 
 const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
   const [activeTab, setActiveTab] = useState("summary");
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     setActiveTab("summary");
@@ -100,7 +101,9 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
                   />
                   <InfoRow
                     label="هزینه خدمات"
-                    value={`${item.ServicesPrice?.toLocaleString("fa-IR")} ریال`}
+                    value={`${item.ServicesPrice?.toLocaleString(
+                      "fa-IR"
+                    )} ریال`}
                   />
                   <InfoRow
                     label="مبلغ کل"
@@ -117,8 +120,8 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
                       {item.Services.map((s) => (
                         <li key={s.Id}>
                           {s.Title} – {s.UnitPrice.toLocaleString("fa-IR")}×
-                          {s.Quantity} ={" "}
-                          {s.TotalPrice.toLocaleString("fa-IR")} ریال
+                          {s.Quantity} = {s.TotalPrice.toLocaleString("fa-IR")}{" "}
+                          ریال
                         </li>
                       ))}
                     </ul>
@@ -168,18 +171,53 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
           )}
 
           {activeTab === "technician" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <InfoBox
-                icon={<FaUserAlt />}
-                title="نام نصاب"
-                value={orderInfo?.TechnicianInfo?.Name}
-              />
-              <InfoBox
-                icon={<FaPhoneAlt />}
-                title="شماره تماس"
-                value={orderInfo?.TechnicianInfo?.PhoneNumber}
-              />
-            </div>
+            <>
+              <div className="flex flex-col items-center gap-4">
+                {/* عکس تکنسین */}
+                {orderInfo?.TechnicianInfo?.Photo && (
+                  <>
+                    <img
+                      src={`data:image/jpeg;base64,${orderInfo.TechnicianInfo.Photo}`}
+                      alt="تصویر نصاب"
+                      className="w-32 h-32 rounded-full shadow-md border-2 border-gray-300 object-cover cursor-pointer transition-transform duration-300 hover:scale-105"
+                      onClick={() => setShowModal(true)}
+                    />
+
+                    {showModal && (
+                      <div
+                        className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center"
+                        onClick={() => setShowModal(false)}
+                      >
+                        <div
+                          className="bg-white p-4 rounded-lg max-w-full max-h-full overflow-auto shadow-lg"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <img
+                            src={`data:image/jpeg;base64,${orderInfo.TechnicianInfo.Photo}`}
+                            alt="تصویر بزرگ نصاب"
+                            className="w-full max-w-md mx-auto rounded-lg"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* اطلاعات نصاب زیر عکس */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+                  <InfoBox
+                    icon={<FaUserAlt />}
+                    title="نام نصاب"
+                    value={orderInfo?.TechnicianInfo?.Name}
+                  />
+                  <InfoBox
+                    icon={<FaPhoneAlt />}
+                    title="شماره تماس"
+                    value={orderInfo?.TechnicianInfo?.PhoneNumber}
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>

@@ -3,8 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { FaArrowRight } from "react-icons/fa";
-import { Link } from "react-router-dom";
-
 import Button from "../button/ButtonCom";
 import RulesModal from "../../pages/rules/CustomerPolicyModal";
 import {
@@ -18,7 +16,6 @@ const StepFive = ({ onPrevious, formData }) => {
   const navigate = useNavigate();
   const requestSentRef = useRef(false);
 
-  const [confirmAmount, setConfirmAmount] = useState(false);
   const [confirmTerms, setConfirmTerms] = useState(false);
   const [showRules, setShowRules] = useState(false);
 
@@ -36,7 +33,6 @@ const StepFive = ({ onPrevious, formData }) => {
     DeliveryTimeSlotId = "",
   } = formData || {};
 
-  // فرستادن سفارش فقط یک‌بار
   useEffect(() => {
     if (requestSentRef.current) return;
     requestSentRef.current = true;
@@ -48,7 +44,7 @@ const StepFive = ({ onPrevious, formData }) => {
 
         const latestRequestId = res?.RequestId || res?.RequestIds?.[0];
         if (latestRequestId) {
-          const expiresAt = Date.now() + 30 * 60 * 1000; // ۳۰ دقیقه
+          const expiresAt = Date.now() + 30 * 60 * 1000;
           localStorage.setItem(
             "latestRequestData",
             JSON.stringify({ requestId: latestRequestId, expiresAt })
@@ -57,15 +53,13 @@ const StepFive = ({ onPrevious, formData }) => {
       })
       .catch((errMsg) => {
         toast.error(errMsg || "❌ خطا در ثبت سفارش");
-        requestSentRef.current = false; // اجازه تلاش مجدد
+        requestSentRef.current = false;
       });
   }, [dispatch, formData]);
 
   const handlePayment = () => {
-    if (!confirmAmount || !confirmTerms) {
-      if (!confirmAmount) toast.warning("لطفاً ابتدا مبلغ را تأیید کنید.");
-      if (!confirmTerms)
-        toast.warning("لطفاً ابتدا قوانین و مقررات را بپذیرید.");
+    if (!confirmTerms) {
+      toast.warning("لطفاً ابتدا قوانین و مقررات را بپذیرید.");
       return;
     }
 
@@ -73,16 +67,16 @@ const StepFive = ({ onPrevious, formData }) => {
       toast.error("هیچ سفارش معتبری برای پرداخت وجود ندارد.");
       return;
     }
-dispatch(initiatePayment(RequestIds))
-  .unwrap()
-  .then(({ paymentUrl }) => {
-    toast.success("در حال انتقال به درگاه پرداخت...");
-    window.location.href = paymentUrl; 
-  })
-  .catch((err) => {
-    toast.error(err || "خطا در پرداخت");
-  });
-  
+
+    dispatch(initiatePayment(RequestIds))
+      .unwrap()
+      .then(({ paymentUrl }) => {
+        toast.success("در حال انتقال به درگاه پرداخت...");
+        window.location.href = paymentUrl;
+      })
+      .catch((err) => {
+        toast.error(err || "خطا در پرداخت");
+      });
   };
 
   return (
@@ -108,7 +102,7 @@ dispatch(initiatePayment(RequestIds))
                     >
                       <div className="flex flex-col">
                         <span className="font-medium">
-                          {cooler.count} عدد {" "}
+                          {cooler.count} عدد{" "}
                           <span className="text-blue-600">
                             {cooler.Title} {cooler.SizeTitle || ""}
                           </span>
@@ -146,18 +140,8 @@ dispatch(initiatePayment(RequestIds))
               </p>
             </div>
 
-            {/* تایید مبلغ و قوانین */}
+            {/* فقط تایید قوانین */}
             <div className="flex flex-col gap-3 mb-6 bg-gray-50 p-4 rounded-md shadow-sm border">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={confirmAmount}
-                  onChange={() => setConfirmAmount(!confirmAmount)}
-                  className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400"
-                />
-                <span className="text-gray-700">مبلغ را تأیید می‌کنم</span>
-              </label>
-
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -190,7 +174,7 @@ dispatch(initiatePayment(RequestIds))
               <Button
                 className="mt-4 w-full"
                 onClick={handlePayment}
-                disabled={!confirmAmount || !confirmTerms || loading}
+                disabled={!confirmTerms || loading}
               >
                 ادامه به درگاه پرداخت
               </Button>

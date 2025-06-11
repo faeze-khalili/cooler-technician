@@ -87,13 +87,35 @@ const PastOrdersTable = () => {
       cell: (row) => (
         <span
           className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
-            row.Status?.Title === "تحویل پیک"
+            row.Status?.Title === "تحویل شده"
               ? "bg-green-200 text-green-800"
               : "bg-yellow-200 text-yellow-800"
           }`}
         >
           {row.Status?.Title || "نامشخص"}
         </span>
+      ),
+    },
+    {
+      name: "خلاصه خدمات",
+      grow: 2.5,
+      cell: (row) => (
+        <div className="text-[11px] text-gray-700 space-y-1 leading-5">
+          {(row.RequestSummery || []).map((item) => (
+            <div key={item.CoolerUnitId}>
+              <div className="font-semibold text-blue-800">
+                {item.CoolerUnitTitle} × {item.CoolerUnitCount}
+              </div>
+              <ul className="list-disc pr-4">
+                {item.Service?.map((s) => (
+                  <li key={s.Id}>
+                    {s.ServiceTitle} × {s.ServiceCount}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       ),
     },
     {

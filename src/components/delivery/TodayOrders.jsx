@@ -222,15 +222,41 @@ const TodayRequests = () => {
                 <Column
                   dataField="DeliveryTimeDisplay"
                   caption="زمان"
-                  minWidth={100}
-                  // hidingPriority={4}
+                   wrap={true}
+
                 />
-                <Column
+                {/* <Column
                   dataField="ItemsCount"
                   caption="تعداد"
                   width={60}
                   // hidingPriority={6}
+                /> */}
+                <Column
+                  caption="خلاصه خدمات"
+                  minWidth={120}
+                  cellRender={({ data }) => {
+                    const summary = data.RequestSummery || [];
+                    return (
+                      <div className="text-xs text-gray-700 space-y-1 leading-5">
+                        {summary.map((item) => (
+                          <div key={item.CoolerUnitId}>
+                            <div className="font-semibold text-blue-800">
+                              {item.CoolerUnitTitle} × {item.CoolerUnitCount}
+                            </div>
+                            <ul className="list-disc pr-4">
+                              {item.Service?.map((s) => (
+                                <li key={s.Id}>
+                                  {s.ServiceTitle} × {s.ServiceCount}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }}
                 />
+
                 <Column
                   dataField="Address"
                   caption="آدرس"

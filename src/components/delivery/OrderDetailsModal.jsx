@@ -12,6 +12,8 @@ import {
   FaBoxes,
   FaBarcode,
   FaTruckMoving,
+  FaMoneyBill,
+  FaWrench,
 } from "react-icons/fa";
 
 const OrderDetailsModal = ({ orderId, onClose }) => {
@@ -92,20 +94,48 @@ const OrderDetailsModal = ({ orderId, onClose }) => {
                           تعداد: {item.Quantity}
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-2 text-xs text-gray-600">
-                        {item.AssignedItems?.map((ai) => (
-                          <span
-                            key={ai.Id}
-                            className="bg-gray-100 px-2 py-1 rounded flex items-center gap-1"
-                          >
-                            <FaBarcode className="text-blue-400" />
-                            {ai.Barcode}
-                          </span>
-                        ))}
-                      </div>
+
+                      {/* بارکدها */}
+                      {item.AssignedItems?.length > 0 && (
+                        <div className="flex flex-wrap gap-2 text-xs text-gray-600">
+                          {item.AssignedItems.map((ai) => (
+                            <span
+                              key={ai.Id}
+                              className="bg-gray-100 px-2 py-1 rounded flex items-center gap-1"
+                            >
+                              <FaBarcode className="text-blue-400" />
+                              {ai.Barcode}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* خدمات */}
+                      {item.Services?.length > 0 && (
+                        <div className="text-sm text-gray-700 space-y-1 mt-2">
+                          <div className="font-semibold text-blue-800">خدمات:</div>
+                          <ul className="list-disc pr-4 space-y-1">
+                            {item.Services.map((s) => (
+                              <li key={s.Id}>
+                                {s.Title} × {s.Quantity}
+                                {s.Description && (
+                                  <span className="text-xs text-gray-500"> — {s.Description}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
+              </SectionCard>
+
+              {/* مبلغ کل */}
+              <SectionCard title="مبلغ کل" icon={<FaMoneyBill />} bg="gray">
+                <div className="text-lg font-bold text-blue-800">
+                  {order.TotalPrice?.toLocaleString("fa-IR")} ریال
+                </div>
               </SectionCard>
             </>
           ) : (
