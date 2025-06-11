@@ -157,14 +157,18 @@ const TodayRequests = () => {
               <DataGrid
                 dataSource={sortedRequests}
                 keyExpr="Id"
-                showBorders
                 rtlEnabled
-                columnAutoWidth={false}
+                showBorders
                 columnHidingEnabled
-                allowColumnResizing
-                columnMinWidth={80}
+                rowAlternationEnabled
+                columnResizingMode="widget"
+                className="text-xs sm:text-sm text-right"
                 height="auto"
-                className="text-xs sm:text-sm"
+                columnAutoWidth={true}
+                allowColumnResizing={true}
+                hoverStateEnabledAdd
+                commentMore
+                actions
                 onRowPrepared={(e) => {
                   if (
                     e.rowType === "data" &&
@@ -188,13 +192,12 @@ const TodayRequests = () => {
                   dataField="Index"
                   caption="ترتیب"
                   width={60}
-                 // hidingPriority={1}
+                  // hidingPriority={1}
                 />
                 <Column
                   dataField="CustomerName"
                   caption="نام مشتری"
-                  minWidth={100}
-                 // hidingPriority={8}
+                  // hidingPriority={8}
                 />
                 <Column
                   dataField="CustomerPhone"
@@ -213,27 +216,27 @@ const TodayRequests = () => {
                 <Column
                   caption="وضعیت"
                   minWidth={90}
-                 // hidingPriority={3}
+                  // hidingPriority={3}
                   cellRender={({ data }) => getStatusBadge(data.Status)}
                 />
                 <Column
                   dataField="DeliveryTimeDisplay"
                   caption="زمان"
                   minWidth={100}
-                 // hidingPriority={4}
+                  // hidingPriority={4}
                 />
                 <Column
                   dataField="ItemsCount"
                   caption="تعداد"
                   width={60}
-                 // hidingPriority={6}
+                  // hidingPriority={6}
                 />
                 <Column
                   dataField="Address"
                   caption="آدرس"
                   minWidth={100}
                   maxWidth={120}
-                 // hidingPriority={8}
+                  // hidingPriority={8}
                   wrap={true}
                   cellRender={({ data }) => (
                     <div className="whitespace-pre-line break-words text-xs text-gray-700">
@@ -244,7 +247,7 @@ const TodayRequests = () => {
                 <Column
                   caption="مسیریابی"
                   width={100}
-                 // hidingPriority={8}
+                  // hidingPriority={8}
                   cellRender={({ data }) =>
                     data.Location ? (
                       <NavigationButton
@@ -266,7 +269,7 @@ const TodayRequests = () => {
                 <Column
                   caption="جزئیات"
                   width={100}
-                 // hidingPriority={9}
+                  // hidingPriority={9}
                   cellRender={({ data }) => (
                     <button
                       onClick={() => handleViewDetails(data.Id)}
@@ -280,7 +283,7 @@ const TodayRequests = () => {
                 <Column
                   caption="تحویل"
                   width={100}
-                 // hidingPriority={10}
+                  // hidingPriority={10}
                   cellRender={({ data }) => (
                     <button
                       onClick={() => {
