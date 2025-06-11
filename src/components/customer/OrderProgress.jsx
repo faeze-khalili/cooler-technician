@@ -1,13 +1,14 @@
 import React from "react";
 import {
-  FaMoneyCheckAlt,     
-  FaUserCheck,        
-  FaTruckLoading,     
-  FaBoxOpen,         
-  FaTools,             
+  FaMoneyCheckAlt,    // پرداخت
+  FaUserCog,          // تخصیص تکنسین
+  FaSpinner,          // در حال انجام
+  FaBox,              // تحویل کالا
+  FaTools             // نصب نهایی
 } from "react-icons/fa";
 
-// مراحل مطابق با enum بک‌اند
+
+
 const statusSteps = [
   {
     value: 0,
@@ -20,25 +21,32 @@ const statusSteps = [
     value: 1,
     key: "Assigned",
     label: "تخصیص داده شده",
-    description: "سفارش شما با موفقیت ثبت شده و در حال بررسی است.",
-    icon: FaUserCheck,
+    description: "سفارش شما با موفقیت پرداخت و ثبت شده و در حال بررسی است.",
+    icon: FaUserCog,
   },
   {
     value: 2,
     key: "InProgress",
-    label: "تحویل پیک",
-    description: "سفارش شما به پیک تحویل داده شده و تا ساعات آینده به دستتان خواهد رسید.",
-    icon: FaTruckLoading,
+    label: "در حال انجام",
+    description: "سفارش شما در حال انجام است.",
+    icon: FaSpinner,
   },
   {
     value: 3,
     key: "Delivered",
-    label: "تکمیل شده",
-    description: "سفارش شما با موفقیت تحویل داده شده است.",
-    icon: FaBoxOpen,
+    label: "تحویل داده شده",
+    description: "سفارش شما تحویل داده شده است.",
+    icon: FaBox,
+  },
+    {
+    value: 4,
+    key: "Delivered",
+    label: "تحویل داده شده",
+    description: "سفارش شما تحویل داده شده است.",
+    icon: FaBox,
   },
   {
-    value: 4,
+    value: 5,
     key: "Completed",
     label: "نصب شده",
     description: "سفارش شما با موفقیت نصب شده است.",
@@ -47,7 +55,8 @@ const statusSteps = [
 ];
 
 
-const OrderProgress = ({ currentStep = 0 }) => {
+
+const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
   const currentStepData = statusSteps.find((step) => step.value === currentStep);
   const completedPercentage = Math.min(
     (currentStep / (statusSteps.length - 1)) * 100,
@@ -68,7 +77,9 @@ const OrderProgress = ({ currentStep = 0 }) => {
     <div className="w-full py-8 px-4 flex flex-col items-center">
       {/* اطلاعات مرحله فعلی */}
       <div className="mb-6 text-center">
-        <h2 className="text-xl font-bold text-blue-800">{currentStepData.label}</h2>
+        <h2 className="text-xl font-bold text-blue-800">
+          {statusTitle || currentStepData.label}
+        </h2>
         <p className="text-gray-700 mt-2">{currentStepData.description}</p>
 
         {isCancelled && (
@@ -92,10 +103,9 @@ const OrderProgress = ({ currentStep = 0 }) => {
           {statusSteps.map((step) => {
             const isActive = currentStep === step.value;
             const isCompleted = currentStep > step.value;
-            const isStepCancelled = step.key === "Cancelled";
 
             const getCircleStyle = () => {
-              if (isStepCancelled) return "bg-red-600";
+              if (isCancelled && step.value === currentStep) return "bg-red-600";
               if (isCompleted) return "bg-green-500";
               if (isActive) return "bg-blue-600";
               return "bg-gray-400";
@@ -115,8 +125,19 @@ const OrderProgress = ({ currentStep = 0 }) => {
           })}
         </div>
       </div>
+      {/* مرحله بعدی (اگر وجود داشته باشد) */}
+{currentStep < statusSteps.length - 1 && (
+  <div className="mt-6 text-sm text-gray-600">
+    مرحله بعد:{" "}
+    <span className="font-semibold text-blue-700">
+      {statusSteps[currentStep + 1].label}
+    </span>
+  </div>
+)}
+
     </div>
   );
 };
+
 
 export default OrderProgress;

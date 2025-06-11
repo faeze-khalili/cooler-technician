@@ -193,42 +193,68 @@ const FutureOrdersTable = () => {
   }, [searchText, data]);
 
   const columns = [
-    { name: "کد سفارش", selector: row => row.Id, sortable: true, width: '100px' },
-    { name: "نام مشتری", selector: row => row.CustomerName, sortable: true, width: '140px' },
-    { name: "آدرس", selector: row => row.Address, wrap: true, sortable: true, grow: 2 },
-    { name: "شماره تماس", selector: row => row.CustomerPhone, sortable: true, width: '140px' },
-    { name: "زمان تحویل", selector: row => row.DeliveryTimeDisplay, sortable: true, width: '160px' },
+    { name: "کد سفارش", selector: (row) => row.Id, sortable: true, grow: 0.5 },
+    {
+      name: "نام مشتری",
+      selector: (row) => row.CustomerName,
+      sortable: true,
+      wrap: true,
+      grow: 1,
+    },
+    {
+      name: "آدرس",
+      selector: (row) => row.Address,
+      wrap: true,
+      sortable: true,
+      grow: 2,
+    },
+    {
+      name: "شماره تماس",
+      selector: (row) => row.CustomerPhone,
+      sortable: true,
+      wrap: true,
+      grow: 1,
+    },
+    {
+      name: "زمان تحویل",
+      selector: (row) => row.DeliveryTimeDisplay,
+      sortable: true,
+      wrap: true,
+      grow: 1,
+    },
     {
       name: "وضعیت",
-      selector: row => row.Status?.Title,
+      selector: (row) => row.Status?.Title,
       sortable: true,
-      width: '140px',
-      cell: row => (
-        <span className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
-          row.Status?.Title === "تحویل پیک"
-            ? "bg-green-200 text-green-800"
-            : "bg-yellow-200 text-yellow-800"
-        }`}>
+      grow: 1,
+      cell: (row) => (
+        <span
+          className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
+            row.Status?.Title === "تحویل پیک"
+              ? "bg-green-200 text-green-800"
+              : "bg-yellow-200 text-yellow-800"
+          }`}
+        >
           {row.Status?.Title || "نامشخص"}
         </span>
-      )
+      ),
     },
     {
       name: "جزئیات",
       button: true,
-      width: '120px',
-      cell: row => (
+      grow: 0.5,
+      cell: (row) => (
         <button
           onClick={() => {
             setSelectedOrderId(row.Id);
             setModalOpen(true);
           }}
-          className="text-sm px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow transition-all"
+          className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
         >
           مشاهده
         </button>
-      )
-    }
+      ),
+    },
   ];
 
   const customStyles = {
@@ -237,14 +263,14 @@ const FutureOrdersTable = () => {
         borderRadius: "0.5rem",
         overflow: "hidden",
         boxShadow: "0 0 10px rgba(0,0,0,0.05)",
-      }
+      },
     },
     rows: {
       style: {
         fontSize: "14px",
         minHeight: "48px",
-        borderBottom: "1px solid #e2e8f0"
-      }
+        borderBottom: "1px solid #e2e8f0",
+      },
     },
     headCells: {
       style: {
@@ -253,16 +279,16 @@ const FutureOrdersTable = () => {
         fontSize: "13px",
         color: "#1e293b",
         borderBottom: "1px solid #e2e8f0",
-        borderRight: "1px solid #e2e8f0"
-      }
+        borderRight: "1px solid #e2e8f0",
+      },
     },
     cells: {
       style: {
         borderRight: "1px solid #e2e8f0",
         paddingTop: "0.75rem",
         paddingBottom: "0.75rem",
-      }
-    }
+      },
+    },
   };
 
   return (
@@ -284,7 +310,7 @@ const FutureOrdersTable = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <DataTable
           columns={columns}
           data={filteredData}
@@ -299,7 +325,9 @@ const FutureOrdersTable = () => {
           highlightOnHover
           striped
           customStyles={customStyles}
-          noDataComponent={<div className="text-sm text-gray-500 py-4">سفارشی پیدا نشد ❗</div>}
+          noDataComponent={
+            <div className="text-sm text-gray-500 py-4">سفارشی پیدا نشد ❗</div>
+          }
         />
       </div>
 

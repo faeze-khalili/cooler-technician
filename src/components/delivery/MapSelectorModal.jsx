@@ -10,7 +10,7 @@ import { FiX, FiMap, FiAlertCircle } from "react-icons/fi";
 import { FaMapMarkedAlt } from "react-icons/fa";
 import L from "leaflet";
 
-const MapSelectorModal = ({ destination, onClose }) => {
+const MapSelectorModal = ({ destination, onClose, onNeshanClick }) => {
   const [currentPos, setCurrentPos] = useState(null);
   const [error, setError] = useState(null);
 
@@ -85,7 +85,7 @@ const MapSelectorModal = ({ destination, onClose }) => {
           </div>
         ) : (
           <p className="text-gray-500 text-sm text-center">
-           در حال دریافت موقعیت فعلی...
+            در حال دریافت موقعیت فعلی...
           </p>
         )}
 
@@ -96,9 +96,8 @@ const MapSelectorModal = ({ destination, onClose }) => {
           >
             <FiMap size={18} /> مسیر در گوگل‌مپ
           </button>
-
           <button
-            onClick={() => window.open(urlNeshanLink, "_blank")}
+            onClick={onNeshanClick}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-gradient-to-r from-secondary to-green-800 text-white font-semibold hover:brightness-110 transition"
           >
             <FaMapMarkedAlt size={18} /> مسیر در نشان

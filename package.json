@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
+    "@neshan-maps-platform/mapbox-gl": "^1.1.5",
+    "@neshan-maps-platform/mapbox-gl-react": "^1.0.3",
     "@reduxjs/toolkit": "^2.6.1",
     "@yudiel/react-qr-scanner": "^2.3.1",
     "aos": "^2.3.4",

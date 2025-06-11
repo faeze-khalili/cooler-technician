@@ -1,157 +1,3 @@
-// import React, { useEffect, useState, useCallback } from "react";
-// import DataGrid, {
-//   Column,
-//   SearchPanel,
-//   Paging,
-//   Pager,
-//   ColumnChooser,
-//   Selection,
-//   HeaderFilter,
-//   LoadPanel,
-// } from "devextreme-react/data-grid";
-// import Button from "devextreme-react/button";
-// import { useDispatch, useSelector } from "react-redux";
-// import { fetchPastOrders } from "../../redux/courier/courierThunks";
-// import "devextreme/dist/css/dx.light.css";
-// import OrderDetailsModal from "./OrderDetailsModal";
-// import { BiHistory } from "react-icons/bi";
-// import CustomStore from "devextreme/data/custom_store";
-
-// const PastOrders = () => {
-//   const dispatch = useDispatch();
-//   const { past, totalCount, loadingStates } = useSelector((state) => state.courier);
-
-//   const [pageIndex, setPageIndex] = useState(0);
-//   const [pageSize, setPageSize] = useState(10);
-//   const [selectedOrderId, setSelectedOrderId] = useState(null);
-//   const [isModalVisible, setIsModalVisible] = useState(false);
-
-//   // گرفتن داده از API با تغییر صفحه یا اندازه صفحه
-//   const loadData = useCallback(() => {
-//     dispatch(fetchPastOrders({ page: pageIndex + 1, pageSize }));
-//   }, [dispatch, pageIndex, pageSize]);
-
-//   useEffect(() => {
-//     loadData();
-//   }, [loadData]);
-
-//   const handleViewDetails = (orderId) => {
-//     setSelectedOrderId(orderId);
-//     setIsModalVisible(true);
-//   };
-//   const dataSource = new CustomStore({
-//   key: "Id",
-//   load: () => {
-//     return Promise.resolve({
-//       data: past,
-//       totalCount,
-//     });
-//   },
-// });
-
-//   return (
-//     <div className="max-w-7xl min-w-fit mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
-//       <h1 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
-//         <BiHistory className="text-secondary" />
-//         لیست سفارشات گذشته
-//       </h1>
-
-//       <DataGrid
-//       dataSource={dataSource}
-//         keyExpr="Id"
-//         showBorders
-//         rowAlternationEnabled
-//         rtlEnabled
-//         columnAutoWidth
-//         wordWrapEnabled
-//         hoverStateEnabled
-//         allowColumnResizing
-//         focusedRowEnabled
-//         columnHidingEnabled
-//         remoteOperations={{ paging: true }}
-//         customPaging
-//         height="auto"
-//         noDataText="❗ سفارشی پیدا نشد"
-//         onContentReady={(e) => {
-//           if (e.component.pageIndex() !== pageIndex) {
-//             e.component.pageIndex(pageIndex);
-//           }
-//         }}
-//         onPagingChange={({ pageIndex: newPageIndex, pageSize: newPageSize }) => {
-//           if (newPageSize !== pageSize) {
-//             setPageSize(newPageSize);
-//             setPageIndex(0); // بازگشت به صفحه اول
-//           } else {
-//             setPageIndex(newPageIndex);
-//           }
-//         }}
-//         className="min-w-full text-sm sm:text-base"
-//       >
-//         <LoadPanel enabled={loadingStates.pastOrders === "pending"} />
-//         <SearchPanel visible highlightCaseSensitive />
-//         <HeaderFilter visible />
-//         <ColumnChooser enabled mode="select" />
-//         <Selection mode="single" />
-
-//         <Paging enabled pageSize={pageSize} />
-//         <Pager
-//           visible
-//           displayMode="full"
-//           showPageSizeSelector
-//           allowedPageSizes={[5, 10, 20, 50]}
-//           showNavigationButtons
-//           showInfo
-//         />
-
-//         {/* ستون‌ها */}
-//         <Column dataField="Id" caption="کد سفارش" width={100} alignment="center" />
-//         <Column dataField="CustomerName" caption="نام مشتری" />
-//         <Column dataField="Address" caption="آدرس" />
-//         <Column dataField="CustomerPhone" caption="شماره تماس مشتری" />
-//         <Column dataField="DeliveryTimeDisplay" caption="زمان تحویل" alignment="center" />
-//         <Column
-//           dataField="Status.Title"
-//           caption="وضعیت"
-//           alignment="center"
-//           cellRender={({ data }) => (
-//             <span
-//               className={`text-xs px-2 py-1 rounded-full font-medium ${
-//                 data.Status?.Title === "تحویل پیک"
-//                   ? "bg-green-100 text-green-700"
-//                   : "bg-yellow-100 text-yellow-700"
-//               }`}
-//             >
-//               {data.Status?.Title}
-//             </span>
-//           )}
-//         />
-//         <Column
-//           caption="عملیات"
-//           width={120}
-//           cellRender={({ data }) => (
-//             <Button
-//               text="مشاهده جزئیات"
-//               type="default"
-//               stylingMode="contained"
-//               onClick={() => handleViewDetails(data.Id)}
-//             />
-//           )}
-//         />
-//       </DataGrid>
-
-//       {/* Modal */}
-//       {isModalVisible && (
-//         <OrderDetailsModal
-//           orderId={selectedOrderId}
-//           onClose={() => setIsModalVisible(false)}
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default PastOrders;
-// src/pages/PastOrdersTable.jsx
 import React, { useEffect, useState, useMemo } from "react";
 import DataTable from "react-data-table-component";
 import { useDispatch } from "react-redux";
@@ -204,44 +50,69 @@ const PastOrdersTable = () => {
   }, [searchText, data]);
 
   const columns = [
-  { name: "کد سفارش", selector: row => row.Id, sortable: true, width: '110px' },
-  { name: "نام مشتری", selector: row => row.CustomerName, sortable: true, width: '140px' },
-  { name: "آدرس", selector: row => row.Address, wrap: true, sortable: true, grow: 2 }, 
-  { name: "شماره تماس", selector: row => row.CustomerPhone, sortable: true, width: '150px' },
-  { name: "زمان تحویل", selector: row => row.DeliveryTimeDisplay, wrap: true, sortable: true, width: '160px', grow: 2  },
-  {
-    name: "وضعیت",
-    selector: row => row.Status?.Title,
-    sortable: true,
-    width: '140px',
-    cell: row => (
-      <span className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
-        row.Status?.Title === "تحویل پیک"
-          ? "bg-green-200 text-green-800"
-          : "bg-yellow-200 text-yellow-800"
-      }`}>
-        {row.Status?.Title || "نامشخص"}
-      </span>
-    )
-  },
-  {
-    name: "جزئیات",
-    button: true,
-    width: '120px',
-    cell: row => (
-      <button
-        onClick={() => {
-          setSelectedOrderId(row.Id);
-          setModalOpen(true);
-        }}
-        className="text-sm px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow transition-all"
-      >
-        مشاهده
-      </button>
-    )
-  }
-];
-
+    { name: "کد سفارش", selector: (row) => row.Id, sortable: true, grow: 0.5 },
+    {
+      name: "نام مشتری",
+      selector: (row) => row.CustomerName,
+      sortable: true,
+      wrap: true,
+      grow: 1,
+    },
+    {
+      name: "آدرس",
+      selector: (row) => row.Address,
+      wrap: true,
+      sortable: true,
+      grow: 2,
+    },
+    {
+      name: "شماره تماس",
+      selector: (row) => row.CustomerPhone,
+      sortable: true,
+      wrap: true,
+      grow: 1,
+    },
+    {
+      name: "زمان تحویل",
+      selector: (row) => row.DeliveryTimeDisplay,
+      wrap: true,
+      sortable: true,
+      grow: 1,
+    },
+    {
+      name: "وضعیت",
+      selector: (row) => row.Status?.Title,
+      sortable: true,
+      grow: 1,
+      cell: (row) => (
+        <span
+          className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
+            row.Status?.Title === "تحویل پیک"
+              ? "bg-green-200 text-green-800"
+              : "bg-yellow-200 text-yellow-800"
+          }`}
+        >
+          {row.Status?.Title || "نامشخص"}
+        </span>
+      ),
+    },
+    {
+      name: "جزئیات",
+      button: true,
+      grow: 0.5,
+      cell: (row) => (
+        <button
+          onClick={() => {
+            setSelectedOrderId(row.Id);
+            setModalOpen(true);
+          }}
+          className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+        >
+          مشاهده
+        </button>
+      ),
+    },
+  ];
 
   const customStyles = {
     table: {
@@ -296,7 +167,8 @@ const PastOrdersTable = () => {
           />
         </div>
       </div>
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <DataTable
           columns={columns}
           data={filteredData}

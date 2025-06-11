@@ -5,29 +5,39 @@ import {
   FaPhoneAlt,
   FaCity,
   FaMapMarkerAlt,
-  FaMoneyBillWave,
   FaCheckCircle,
   FaTools,
   FaBarcode,
   FaStickyNote
 } from 'react-icons/fa';
 
-const OrderDetailsModal = ({ data, onClose }) => {
-  if (!data) return null;
+const OrderDetailsModal = ({ data, onRequestClose, isOpen, order }) => {
+  if (!isOpen || !data) return null;
+
+  const handleBackdropClick = () => {
+    onRequestClose?.();
+  };
+
+  const stopPropagation = (e) => {
+    e.stopPropagation();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 sm:px-6">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 sm:px-6"
+      onClick={handleBackdropClick}
+    >
       <div
         className="relative w-full max-w-4xl max-h-[95vh] bg-white dark:bg-gray-900 dark:text-gray-100 rounded-xl shadow-2xl overflow-y-auto animate-fadeIn"
-        onClick={(e) => e.stopPropagation()}
+        onClick={stopPropagation}
       >
         {/* Header */}
         <div className="flex justify-between items-center px-6 py-4 bg-blue-600 text-white sticky top-0 z-10 rounded-t-xl">
           <h2 className="text-lg md:text-xl font-bold flex items-center gap-2">
-            📋 سفارش #{data.Id}
+            📋 سفارش #{order?.Id ?? data?.Id}
           </h2>
           <button
-            onClick={onClose}
+            onClick={onRequestClose}
             className="text-white hover:text-red-200 text-2xl"
             aria-label="بستن"
           >
@@ -44,10 +54,10 @@ const OrderDetailsModal = ({ data, onClose }) => {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
               <p className="flex items-center gap-2">
-                <FaUserAlt /> <strong>مشتری:</strong> {data.Customer.FullName}
+                <FaUserAlt /> <strong>مشتری:</strong> {data.Customer?.FullName}
               </p>
               <p className="flex items-center gap-2">
-                <FaPhoneAlt /> <strong>موبایل:</strong> {data.Customer.PhoneNumber}
+                <FaPhoneAlt /> <strong>موبایل:</strong> {data.Customer?.PhoneNumber}
               </p>
               <p className="flex items-center gap-2">
                 <FaCity /> <strong>شهر:</strong> {data.CityName}
@@ -59,7 +69,7 @@ const OrderDetailsModal = ({ data, onClose }) => {
               <p className="flex items-center gap-2">
                 <FaCheckCircle /> <strong>وضعیت:</strong>{" "}
                 <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-semibold">
-                  {data.Status.Title}
+                  {data.Status?.Title}
                 </span>
               </p>
             </div>
@@ -70,13 +80,13 @@ const OrderDetailsModal = ({ data, onClose }) => {
             <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-green-700 dark:text-green-300">
               📦 آیتم‌های سفارش
             </h3>
-            {data.RequestItems.map((item, index) => (
+            {data.RequestItems?.map((item, index) => (
               <div
                 key={index}
                 className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 sm:p-5 bg-gray-50 dark:bg-gray-800 space-y-4"
               >
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  <p><strong>کولر:</strong> {item.CoolerUnit.Title}</p>
+                  <p><strong>کولر:</strong> {item.CoolerUnit?.Title}</p>
                   <p><strong>تعداد:</strong> {item.Quantity}</p>
                 </div>
 
@@ -135,7 +145,7 @@ const OrderDetailsModal = ({ data, onClose }) => {
         {/* Footer */}
         <div className="sticky bottom-0 w-full bg-gray-50 dark:bg-gray-800 border-t px-6 py-4 flex justify-end rounded-b-xl">
           <button
-            onClick={onClose}
+            onClick={onRequestClose}
             className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition"
           >
             بستن

@@ -53,7 +53,7 @@ const HeaderUser = () => {
 
   return (
     <>
-      <header className="shadow-center px-1 py-2 bg-gradient-to-r from-blue-950 to-blue-900 fixed top-0 w-full h-14 lg:h-16 z-50 text-white">
+      <header className="shadow-center px-1 py-1 bg-gradient-to-r from-blue-950 to-blue-900 fixed top-0 w-full h-14 lg:h-16 z-50 text-white">
         <Container>
           <div className="flex justify-between items-center">
             <a href="/" className="flex items-center gap-2">
@@ -131,10 +131,6 @@ const HeaderUser = () => {
       {/* Footer navigation for mobile */}
       <footer className="bg-blue-900 fixed bottom-0 w-full z-50 text-white lg:hidden shadow-[0_-2px_6px_rgba(0,0,0,0.2)]">
         <div className="flex justify-around items-center p-2">
-          <ScrollLink to="home" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
-            <AiFillHome size={20} />
-            <span>خانه</span>
-          </ScrollLink>
           <ScrollLink to="user-info-section" smooth duration={500} className="flex flex-col items-center cursor-pointer hover:text-secondary">
             <AiOutlineUser size={20} />
             <span>پروفایل</span>
@@ -162,8 +158,7 @@ const HeaderUser = () => {
       </footer>
 
       {/* فاصله اضافی برای جلوگیری از همپوشانی */}
-      <div className="pt-16 lg:pt-18"></div>
-      <div className="pb-16 lg:pb-0"></div>
+      <div className="pb-10 lg:pb-0"></div>
     </>
   );
 };

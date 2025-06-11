@@ -82,12 +82,6 @@ const FutureOrders = () => {
           <Column dataField="Customer.PhoneNumber" caption="موبایل" />
           <Column dataField="CityName" caption="شهر" />
           <Column dataField="DeliveryTimeDisplay" caption="زمان تحویل" />
-          <Column
-            dataField="TotalPrice"
-            caption="مبلغ کل"
-            dataType="number"
-            format={{ type: 'fixedPoint', precision: 0 }}
-          />
           <Column dataField="ItemsCount" caption="تعداد آیتم‌ها" />
           <Column dataField="Status.Title" caption="وضعیت" />
           <Column

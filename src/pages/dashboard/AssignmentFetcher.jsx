@@ -3,11 +3,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { FaPlay } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+
 import {
   fetchPendingAssignments,
   acceptAssignment,
 } from "../../redux/slices/assignmentSlice";
+
 import AssignmentModal from "./AssignmentModal";
+import MapSelectorModal from "../../components/delivery/MapSelectorModal";
+import NeshanRouteModal from "./NeshanRouteModal";
+
 import "leaflet/dist/leaflet.css";
 
 const AssignmentFetcher = () => {
@@ -15,15 +20,18 @@ const AssignmentFetcher = () => {
   const { loading, error } = useSelector((state) => state.assignment || {});
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [showMapModal, setShowMapModal] = useState(false);
+  const [showNeshanModal, setShowNeshanModal] = useState(false);
+
   const [assignmentData, setAssignmentData] = useState(null);
   const [coords, setCoords] = useState(null);
   const [activeRequest, setActiveRequest] = useState(null);
 
-  // ✅ گرفتن موقعیت مکانی کاربر
   const getUserLocation = async () => {
     try {
       return await new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error("Geolocation not supported"));
+        if (!navigator.geolocation)
+          return reject(new Error("Geolocation not supported"));
         navigator.geolocation.getCurrentPosition(
           (pos) =>
             resolve({
@@ -36,12 +44,15 @@ const AssignmentFetcher = () => {
         );
       });
     } catch {
-      // 🟡 تلاش با IP
       try {
         const res = await fetch("https://ipapi.co/json/");
         const data = await res.json();
         if (data.latitude && data.longitude) {
-          showToastOnce("موقعیت تقریبی با IP دریافت شد.", "warning", TOAST_IDS.SUCCESS);
+          showToastOnce(
+            "موقعیت تقریبی با IP دریافت شد.",
+            "warning",
+            TOAST_IDS.SUCCESS
+          );
           return { lat: data.latitude, lng: data.longitude, source: "ip" };
         }
         throw new Error("IP failed");
@@ -51,7 +62,6 @@ const AssignmentFetcher = () => {
     }
   };
 
-  // ✅ فراخوانی سفارش جدید
   const handleGetAssignment = async () => {
     try {
       const position = await getUserLocation();
@@ -65,7 +75,6 @@ const AssignmentFetcher = () => {
       );
 
       const { payload } = result;
-      console.log("payload:", payload)
 
       if (!fetchPendingAssignments.fulfilled.match(result)) {
         toast.error(payload?.Message || "❌ دریافت سفارش ناموفق بود.");
@@ -75,18 +84,8 @@ const AssignmentFetcher = () => {
       if (payload?.Message) toast.info(payload.Message);
 
       const assignment = payload.Assignment;
-      console.log("assignment", assignment);
       const request = assignment?.Request;
       const activeRequest = payload.ActiveRequest;
-      console.log("active", activeRequest)
-      const active = activeRequest?.Request;
-      console.log("orders", assignment, request, activeRequest, active )
-
-      // if (assignment || activeRequest ) {
-      //   toast.info("هیچ سفارشی برای شما موجود نیست.");
-      //   return;
-      // }
-
       const location = {
         lat: request?.Location?.Latitude,
         lng: request?.Location?.Longitude,
@@ -97,9 +96,11 @@ const AssignmentFetcher = () => {
         return;
       }
 
-      // بررسی محدوده تهران (قابل شخصی‌سازی)
       const isOutOfTehran =
-        location.lat < 35.4 || location.lat > 35.9 || location.lng < 51.1 || location.lng > 51.6;
+        location.lat < 35.4 ||
+        location.lat > 35.9 ||
+        location.lng < 51.1 ||
+        location.lng > 51.6;
 
       if (isOutOfTehran) {
         showToastOnce(
@@ -111,6 +112,7 @@ const AssignmentFetcher = () => {
       }
 
       setAssignmentData(assignment);
+      setActiveRequest(activeRequest);
       setModalOpen(true);
       showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
     } catch (e) {
@@ -118,11 +120,12 @@ const AssignmentFetcher = () => {
     }
   };
 
-  const handleAccept = async () => {
+  const handleAcceptAndShowMap = async () => {
     if (!assignmentData) return;
     await dispatch(acceptAssignment(assignmentData.Id));
     toast.success("✅ سفارش با موفقیت قبول شد!");
     setModalOpen(false);
+    setShowMapModal(true);
   };
 
   const navLinks = () => {
@@ -155,7 +158,9 @@ const AssignmentFetcher = () => {
       </button>
 
       <p className="text-lg mt-4 text-center">
-        {loading ? "در حال دریافت سفارش..." : "برای شروع فرآیند نصب، دکمه را فشار دهید."}
+        {loading
+          ? "در حال دریافت سفارش..."
+          : "برای شروع فرآیند نصب، دکمه را فشار دهید."}
       </p>
 
       {error && <p className="text-red-500 mt-4">{error}</p>}
@@ -170,9 +175,33 @@ const AssignmentFetcher = () => {
         activeRequest={activeRequest}
         assignmentData={assignmentData}
         coords={coords}
-        onAccept={handleAccept}
+        onAccept={handleAcceptAndShowMap}
         navLinks={navLinks}
       />
+
+      {showMapModal && (
+        <MapSelectorModal
+          destination={{
+            lat: assignmentData?.Request?.Location?.Latitude,
+            lng: assignmentData?.Request?.Location?.Longitude,
+          }}
+          onClose={() => setShowMapModal(false)}
+          onNeshanClick={() => {
+            setShowMapModal(false);
+            setShowNeshanModal(true);
+          }}
+        />
+      )}
+
+      {showNeshanModal && (
+        <NeshanRouteModal
+          destination={{
+            lat: assignmentData?.Request?.Location?.Latitude,
+            lng: assignmentData?.Request?.Location?.Longitude,
+          }}
+          onClose={() => setShowNeshanModal(false)}
+        />
+      )}
     </div>
   );
 };

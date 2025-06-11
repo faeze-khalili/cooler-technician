@@ -17,6 +17,7 @@ const ServiceAreas = lazy(() => import("./pages/dashboard/ServiceAreaSelector"))
 
 const TechnicianStats = lazy(() => import("./pages/dashboard/TechnicianStats"));
 
+import Order1 from "./pages/dashboard/Orders1"
 const DashboardRoutes = () => {
   const NotFound = () => <div>صفحه یافت نشد ❌</div>;
 
@@ -34,6 +35,7 @@ const DashboardRoutes = () => {
             <Route path="settings" element={<Settings />} />
             <Route path="serviceAreas" element={<ServiceAreas />} />
             <Route path="stats" element={<TechnicianStats />} />
+            <Route path="Order1" element={<Order1 />} />
             <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>

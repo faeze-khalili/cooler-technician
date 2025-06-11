@@ -37,10 +37,9 @@ const UserInfoCard = () => {
       {/* <h2 className="text-2xl font-extrabold mb-6 text-center tracking-tight">
         👤 اطلاعات کاربر
       </h2> */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
         <InfoRow icon={<FaUserAlt />} label="نام" value={name} />
         <InfoRow icon={<FaPhoneAlt />} label="شماره تماس" value={phone} />
-        <InfoRow icon={<FaUserTag />} label="نقش کاربر" value={role} />
       </div>
     </div>
   );

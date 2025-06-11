@@ -1,4 +1,5 @@
 import axios from "axios";
+
 import { toast } from "react-toastify";
 
 export const API_BASE_URL = "https://ecoolapi.e-cool.app/api";
@@ -251,48 +252,16 @@ export const registerCusLog = async ({ phone, otp, name }) => {
   return response.data;
 };
 
-// Api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     if (error.response?.status === 404) {
-//       window.location.href = "/NotFound";
-//     }
-//     return Promise.reject(error);
-//   }
-// );
+Api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 404) {
+      window.location.href = "/NotFound";
+    }
+    return Promise.reject(error);
+  }
+);
 
-// ❗ پاسخ‌ها: مدیریت 401
-// Api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     if (error.response?.status === 401) {
-//       const role = store.getState().auth?.user?.name;
-//       let redirectPath = "/login";
 
-//       switch (role) {
-//         case "customer":
-//           redirectPath = "/loginU";
-//           break;
-//         case "delivery":
-//           redirectPath = "/loginD";
-//           break;
-//         case "technician":
-//           redirectPath = "/login";
-//           break;
-//         default:
-//           redirectPath = "/login";
-//       }
 
-//       // 🚀 انتقال به صفحه لاگین مناسب
-//       window.location.href = redirectPath;
-
-//       // optionally: logout user in redux
-//       store.dispatch(logout());
-
-//       return Promise.reject("شما دسترسی ندارید. به صفحه ورود هدایت شدید.");
-//     }
-
-//     return Promise.reject(error);
-//   }
-//);
 export default Api;

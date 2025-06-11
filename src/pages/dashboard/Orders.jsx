@@ -23,13 +23,27 @@ const getStatusBadge = (statusTitle) => {
   const base = "text-xs font-medium px-2 py-1 rounded";
   switch (statusTitle) {
     case "تحویل شده":
-      return <span className={`${base} bg-green-100 text-green-800`}>{statusTitle}</span>;
+      return (
+        <span className={`${base} bg-green-100 text-green-800`}>
+          {statusTitle}
+        </span>
+      );
     case "در حال بررسی":
-      return <span className={`${base} bg-yellow-100 text-yellow-800`}>{statusTitle}</span>;
+      return (
+        <span className={`${base} bg-yellow-100 text-yellow-800`}>
+          {statusTitle}
+        </span>
+      );
     case "لغو شده":
-      return <span className={`${base} bg-red-100 text-red-700`}>{statusTitle}</span>;
+      return (
+        <span className={`${base} bg-red-100 text-red-700`}>{statusTitle}</span>
+      );
     default:
-      return <span className={`${base} bg-gray-200 text-gray-700`}>{statusTitle || "نامشخص"}</span>;
+      return (
+        <span className={`${base} bg-gray-200 text-gray-700`}>
+          {statusTitle || "نامشخص"}
+        </span>
+      );
   }
 };
 
@@ -42,9 +56,11 @@ const Orders = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
-  const { today: TodayOrders, current: orderDetails, loading } = useSelector(
-    (state) => state.technicianRequests
-  );
+  const {
+    today: TodayOrders,
+    current: orderDetails,
+    loading,
+  } = useSelector((state) => state.technicianRequests);
 
   useEffect(() => {
     dispatch(fetchTodayRequests());
@@ -98,37 +114,41 @@ const Orders = () => {
               keyExpr="Id"
               rtlEnabled
               showBorders
-              columnAutoWidth
               columnHidingEnabled
-              allowColumnResizing
               rowAlternationEnabled
               columnResizingMode="widget"
               className="text-xs sm:text-sm text-right"
               height="auto"
+              columnAutoWidth={true}
+              allowColumnResizing={true}
+              hoverStateEnabledAdd
+              commentMore
+              actions
+              noDataText="سفارشی یافت نشد"
+              isLoading={loading}
+              onRowClick={(e) => openModal(e.data)}
             >
-              <SearchPanel visible highlightCaseSensitive />
-              <FilterRow visible />
-              <ColumnChooser enabled />
-              <Export enabled allowExportSelectedData />
-              <Paging defaultPageSize={10} />
-              <Pager showPageSizeSelector allowedPageSizes={[10, 20, 50]} showInfo />
+            <SearchPanel visible highlightCaseSensitive={false} width={250} />
+            <HeaderFilter visible />
+            <ColumnChooser enabled />
+            <Paging defaultPageSize={10} />
+            <Pager
+              showPageSizeSelector
+              allowedPageSizes={[10, 20, 50]}
+              showInfo
+            />
 
-              <Column dataField="Id" caption="شناسه" width={80} />
+              <Column dataField="Id" caption="شناسه" />
               <Column dataField="Customer.FullName" caption="مشتری" />
               <Column dataField="Customer.PhoneNumber" caption="موبایل" />
               <Column
                 dataField="Address"
                 caption="آدرس"
-                minWidth={200}
                 cellRender={({ data }) => (
-                  <div className="whitespace-pre-line text-xs text-gray-700">{data.Address}</div>
+                  <div className="whitespace-pre-line text-xs text-gray-700">
+                    {data.Address}
+                  </div>
                 )}
-              />
-              <Column
-                dataField="TotalPrice"
-                caption="مبلغ کل"
-                dataType="number"
-                format={{ type: "fixedPoint", precision: 0 }}
               />
               <Column dataField="ItemsCount" caption="تعداد آیتم‌ها" />
               <Column
@@ -177,7 +197,10 @@ const Orders = () => {
 
       {/* Modals */}
       {showDetailsModal && selectedOrderId && orderDetails?.data && (
-        <OrderDetailsModal data={orderDetails.data} onClose={handleCloseModals} />
+        <OrderDetailsModal
+          data={orderDetails.data}
+          onClose={handleCloseModals}
+        />
       )}
       {showConfirmModal && selectedOrderId && (
         <TechnicianConfirmModal

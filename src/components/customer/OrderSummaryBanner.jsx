@@ -26,11 +26,10 @@ const OrderSummaryBanner = ({ orderInfo }) => {
 
   const tabs = [
     { key: "user", label: "اطلاعات کاربر", icon: <FaUserAlt className="inline mr-2" /> },
-    { key: "order", label: "خلاصه سفارش", icon: <FaCheckDouble className="inline mr-2" /> },
   ];
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 via-white to-blue-100 text-blue-900 rounded-2xl shadow-2xl p-6 mb-8 max-w-6xl mx-auto">
+    <div className=" text-blue-900 rounded-2xl mb-8 max-w-6xl mx-auto">
       <h2 className="text-3xl font-extrabold mb-6 text-center tracking-tight">
         ✨ اطلاعات سفارش و کاربر
       </h2>
@@ -54,7 +53,7 @@ const OrderSummaryBanner = ({ orderInfo }) => {
       </div>
 
       {/* محتوا براساس تب */}
-      <div className="mt-4">
+      {/* <div className="mt-4">
         {activeTab === "user" && <UserInfoCard />}
 
         {activeTab === "order" && (
@@ -65,7 +64,7 @@ const OrderSummaryBanner = ({ orderInfo }) => {
             <InfoBox icon={<BiTimeFive />} title="زمان مراجعه نصاب" value={orderInfo?.VisitTime} />
           </div>
         )}
-      </div>
+      </div> */}
     </div>
   );
 };

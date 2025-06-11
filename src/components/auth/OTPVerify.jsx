@@ -159,7 +159,6 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         return next;
       });
       setOtpError(msg);
-      notifyError(msg);
       showToastOnce(msg , "error", TOAST_IDS.ERROR);
 
       inputsRef.current[0]?.focus();
@@ -203,7 +202,6 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         ))}
       </div>
 
-      {/* ✨ فضای رزرو‌شده برای پیام‌ها، بدون پرش */}
       <div
         className={`min-h-[48px] w-full mb-4 transition-all duration-300 text-center ${
           (otpError || (inputsDisabled && attempts >= MAX_ATTEMPTS))
