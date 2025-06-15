@@ -22,6 +22,7 @@ const AssignmentFetcher = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [showMapModal, setShowMapModal] = useState(false);
   const [showNeshanModal, setShowNeshanModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const [assignmentData, setAssignmentData] = useState(null);
   const [coords, setCoords] = useState(null);
@@ -63,6 +64,15 @@ const AssignmentFetcher = () => {
   };
 
   const handleGetAssignment = async () => {
+    // اول چک میکنیم که آیا درخواست در حال پردازش هست یا نه
+    if (isProcessing) {
+      console.log("درخواست در حال پردازش است...");
+      return;
+    }
+
+    // بلافاصله state رو true میکنیم
+    setIsProcessing(true);
+    
     try {
       const position = await getUserLocation();
       setCoords(position);
@@ -77,7 +87,8 @@ const AssignmentFetcher = () => {
       const { payload } = result;
 
       if (!fetchPendingAssignments.fulfilled.match(result)) {
-        toast.error(payload?.Message || "❌ دریافت سفارش ناموفق بود.");
+              showToastOnce(payload?.Message || "❌ دریافت سفارش ناموفق بود.", "error", TOAST_IDS.ERROR);
+
         return;
       }
 
@@ -106,7 +117,7 @@ const AssignmentFetcher = () => {
         showToastOnce(
           "⚠️ سفارش خارج از محدوده تهران است. لطفاً فیلترشکن را خاموش کنید.",
           "warning",
-          TOAST_IDS.SUCCESS
+          TOAST_IDS.Warning
         );
         return;
       }
@@ -115,17 +126,30 @@ const AssignmentFetcher = () => {
       setActiveRequest(activeRequest);
       setModalOpen(true);
       showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
+      
     } catch (e) {
+      console.error("خطا در handleGetAssignment:", e);
       toast.error("❌ خطا در دریافت موقعیت یا ارتباط با سرور.");
+    } finally {
+      // حتماً در finally بلاک state رو false میکنیم
+      setIsProcessing(false);
     }
   };
 
   const handleAcceptAndShowMap = async () => {
     if (!assignmentData) return;
-    await dispatch(acceptAssignment(assignmentData.Id));
-    toast.success("✅ سفارش با موفقیت قبول شد!");
-    setModalOpen(false);
-    setShowMapModal(true);
+    
+    try {
+      await dispatch(acceptAssignment(assignmentData.Id));
+            showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
+
+      setModalOpen(false);
+      setShowMapModal(true);
+    } catch (error) {
+      console.error("خطا در قبول سفارش:", error);
+      showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);
+
+    }
   };
 
   const navLinks = () => {
@@ -140,17 +164,17 @@ const AssignmentFetcher = () => {
     <div className="flex flex-col items-center mt-2 px-4">
       <button
         onClick={handleGetAssignment}
-        disabled={loading}
+        disabled={loading || isProcessing} // هم loading و هم isProcessing رو چک میکنیم
         className={`relative w-28 h-28 flex items-center justify-center rounded-full text-white text-4xl font-bold transition-transform duration-150 ${
-          loading
+          loading || isProcessing
             ? "bg-gray-400 cursor-not-allowed"
             : "bg-gradient-to-br from-green-400 to-secondary shadow-lg hover:scale-105 active:scale-95"
         }`}
       >
-        {!loading && (
+        {!(loading || isProcessing) && (
           <span className="absolute top-1 left-1 w-24 h-24 rounded-full bg-white/10 pointer-events-none blur-sm"></span>
         )}
-        {loading ? (
+        {loading || isProcessing ? (
           <span className="text-sm">در حال شروع...</span>
         ) : (
           <FaPlay className="ml-1" />
@@ -158,7 +182,7 @@ const AssignmentFetcher = () => {
       </button>
 
       <p className="text-lg mt-4 text-center">
-        {loading
+        {loading || isProcessing
           ? "در حال دریافت سفارش..."
           : "برای شروع فرآیند نصب، دکمه را فشار دهید."}
       </p>

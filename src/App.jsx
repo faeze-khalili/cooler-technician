@@ -21,6 +21,8 @@ import PaymentFailed from "./components/payment/PaymentFailed.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 import "./App.css";
+import { jwtDecode } from "jwt-decode";
+
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/home/Home"));
@@ -85,31 +87,48 @@ function App() {
   const dispatch = useDispatch();
 
   const token = useSelector((state) => state.auth.token);
+ const isTokenValid = (token) => {
+  try {
+    const decoded = jwtDecode(token);
+    return decoded.exp * 1000 > Date.now();
+  } catch (err) {
+    return false;
+  }
+}
+
 
   // console.log("Redux token:", token);
   // console.log("Local token:", localStorage.getItem("accessToken"));
 
-  useEffect(() => {
-    const ensureGuest = async () => {
-      const token = localStorage.getItem("accessToken");
-      const name = localStorage.getItem("name");
-      const guest = localStorage.getItem("guest");
+useEffect(() => {
+  const ensureGuest = async () => {
+    const token = localStorage.getItem("accessToken");
+    const name = localStorage.getItem("name");
+    const guest = localStorage.getItem("guest");
 
-      if (!token || !name || !guest) {
-        const action = await dispatch(getGuestToken());
+    const valid = token && isTokenValid(token);
 
-        if (getGuestToken.fulfilled.match(action)) {
-          console.log("✅ Guest data fetched and stored");
-        } else {
-          console.error("❌ Failed to fetch guest token");
-        }
+    if (!valid || !name || !guest) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("name");
+      localStorage.removeItem("guest");
+      localStorage.removeItem("userInfo");
+
+      const action = await dispatch(getGuestToken());
+
+      if (getGuestToken.fulfilled.match(action)) {
+        console.log("✅ Guest data fetched and stored");
       } else {
-        console.log("✔️ Guest data already exists");
+        console.error("❌ Failed to fetch guest token");
       }
-    };
+    } else {
+      console.log("✔️ Valid token & guest data already exists");
+    }
+  };
 
-    ensureGuest();
-  }, [dispatch]);
+  ensureGuest();
+}, [dispatch]);
+
 
   useEffect(() => {
     setupAxiosInterceptors(navigate);

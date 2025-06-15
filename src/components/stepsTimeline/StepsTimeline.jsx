@@ -84,14 +84,17 @@ const StepsTimeline = () => {
                 dir="rtl"
               >
                 {benefit.map((item, index) => (
-                  <SwiperSlide key={index} className="flex justify-center items-center p-2 pb-4">
+                  <SwiperSlide
+                    key={index}
+                    className="flex justify-center items-center p-2 pb-4"
+                  >
                     <ProjectBenefitCard {...item} />
                   </SwiperSlide>
                 ))}
               </Swiper>
 
               {/* دکمه‌های ناوبری */}
-              <div className="flex justify-center gap-4 mt-2">
+              <div className="flex justify-center gap-4 mt-2 md:hidden">
                 <button
                   ref={prevRef}
                   className="swiper-button-prev-custom w-10 h-10 bg-white border border-secondary rounded-full text-secondary shadow hover:bg-secondary hover:text-white transition"

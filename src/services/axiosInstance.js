@@ -1,4 +1,3 @@
-// src/api/axiosInstance.js
 import axios from 'axios';
 import store from '../redux/store';
 import { logout } from '../redux/auth/authSlice';
@@ -24,7 +23,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// هندل خطای 401 و گرفتن توکن مهمان بعد از logout
+// هندل خطای 401
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -34,15 +33,21 @@ api.interceptors.response.use(
       const state = store.getState();
       const role = state.auth?.user?.name || "guest";
 
-      // dispatch logout
-      store.dispatch(logout());
-
-      // گرفتن guest token
       try {
-        await store.dispatch(getGuestToken()).unwrap();
-        // toast.info("با موفقیت به عنوان مهمان وارد شدید.");
+        // اول پاک کردن کامل توکن‌های فعلی
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("name");
+        localStorage.removeItem("guest");
 
-        // تعیین مسیر ریدایرکت مناسب
+        store.dispatch(logout());
+
+        // گرفتن توکن مهمان
+        await store.dispatch(getGuestToken()).unwrap();
+
+        // پیغام دلخواه
+        toast.info("با موفقیت به عنوان مهمان وارد شدید.");
+
+        // مسیر مناسب برای نقش قبلی
         let redirectPath = "/login";
         switch (role) {
           case "customer":
@@ -55,16 +60,20 @@ api.interceptors.response.use(
             redirectPath = "/login";
             break;
           default:
-            redirectPath = "/login";
+            redirectPath = "/";
         }
 
-        // ریدایرکت
-        window.location.href = redirectPath;
-      } catch {
-        window.location.href = "/error"; 
+        // تأخیر کوچک برای اطمینان از ذخیره مهمان، سپس ریدایرکت
+        setTimeout(() => {
+          window.location.href = redirectPath;
+        }, 100);
+
+      } catch (err) {
+        toast.error("ورود به عنوان مهمان ناموفق بود.");
+        window.location.href = "/error";
       }
 
-      return Promise.reject("توکن منقضی شده یا نامعتبر است.");
+      return Promise.reject("توکن منقضی یا نامعتبر است.");
     }
 
     return Promise.reject(error);
