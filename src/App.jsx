@@ -17,12 +17,12 @@ import PublicRouteLoginU from "./components/protectedRoute/PublicRouteLoginU.jsx
 import PublicRouteLoginD from "./components/protectedRoute/PublicRouteLoginD.jsx";
 import NetworkStatus from "./services/NetworkStatus.jsx";
 import PaymentVerify from "./components/payment/PaymentVerify.jsx";
+import PaymentVerifyBankMelli from "./components/payment/PaymentVerifyBankMelli.jsx";
 import PaymentFailed from "./components/payment/PaymentFailed.jsx";
 import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 import "./App.css";
 import { jwtDecode } from "jwt-decode";
-
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/home/Home"));
@@ -87,48 +87,46 @@ function App() {
   const dispatch = useDispatch();
 
   const token = useSelector((state) => state.auth.token);
- const isTokenValid = (token) => {
-  try {
-    const decoded = jwtDecode(token);
-    return decoded.exp * 1000 > Date.now();
-  } catch (err) {
-    return false;
-  }
-}
-
+  const isTokenValid = (token) => {
+    try {
+      const decoded = jwtDecode(token);
+      return decoded.exp * 1000 > Date.now();
+    } catch (err) {
+      return false;
+    }
+  };
 
   // console.log("Redux token:", token);
   // console.log("Local token:", localStorage.getItem("accessToken"));
 
-useEffect(() => {
-  const ensureGuest = async () => {
-    const token = localStorage.getItem("accessToken");
-    const name = localStorage.getItem("name");
-    const guest = localStorage.getItem("guest");
+  useEffect(() => {
+    const ensureGuest = async () => {
+      const token = localStorage.getItem("accessToken");
+      const name = localStorage.getItem("name");
+      const guest = localStorage.getItem("guest");
 
-    const valid = token && isTokenValid(token);
+      const valid = token && isTokenValid(token);
 
-    if (!valid || !name || !guest) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("name");
-      localStorage.removeItem("guest");
-      localStorage.removeItem("userInfo");
+      if (!valid || !name || !guest) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("name");
+        localStorage.removeItem("guest");
+        localStorage.removeItem("userInfo");
 
-      const action = await dispatch(getGuestToken());
+        const action = await dispatch(getGuestToken());
 
-      if (getGuestToken.fulfilled.match(action)) {
-        console.log("✅ Guest data fetched and stored");
+        if (getGuestToken.fulfilled.match(action)) {
+          console.log("✅ Guest data fetched and stored");
+        } else {
+          console.error("❌ Failed to fetch guest token");
+        }
       } else {
-        console.error("❌ Failed to fetch guest token");
+        console.log("✔️ Valid token & guest data already exists");
       }
-    } else {
-      console.log("✔️ Valid token & guest data already exists");
-    }
-  };
+    };
 
-  ensureGuest();
-}, [dispatch]);
-
+    ensureGuest();
+  }, [dispatch]);
 
   useEffect(() => {
     setupAxiosInterceptors(navigate);
@@ -153,8 +151,9 @@ useEffect(() => {
             <Route path="/faq" element={<FAQSection />} />
             <Route path="/news" element={<News />} />
             <Route path="/technology" element={<TechnologyIntro />} />
+            <Route path="/payment/verify/zarinpal" element={<PaymentVerify />} />
+            <Route path="/payment/verify/bankmelli" element={<PaymentVerifyBankMelli />} />
             <Route path="/payment-success" element={<PaymentSuccess />} />
-            <Route path="/payment/verify" element={<PaymentVerify />} />
             <Route path="/payment-failed" element={<PaymentFailed />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/paymentguide" element={<PaymentGuide />} />

@@ -101,6 +101,51 @@ export const verifyPayment = createAsyncThunk(
   }
 );
 
+export const verifyPaymentBankMelli = createAsyncThunk(
+  "request/verifyBankMelli",
+  async ({ token, requestId }, { rejectWithValue }) => {
+    try {
+      const accessToken = localStorage.getItem("accessToken");
+
+      const payload = {
+        TransactionId: token,  
+        RequestId: requestId,
+      };
+
+      console.log("🚀 Sending Bank Melli payload:", payload);
+
+      const response = await Api.post(
+        `${API_BASE_URL}/Customer/verify-payment`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const { Success, Message, PaymentStatus, Status } = response.data;
+      console.log("💳 Bank Melli response:", response.data);
+
+      if (!Success) {
+        return rejectWithValue(Message || "تأیید پرداخت بانک ملی با خطا مواجه شد.");
+      }
+
+      return {
+        success: true,
+        status: Status,
+        paymentStatus: PaymentStatus,
+        message: Message,
+      };
+    } catch (err) {
+      console.error("🔥 ERROR in verifyPaymentBankMelli:", err.response?.data || err);
+      return rejectWithValue("ارتباط با سرور بانک ملی ناموفق بود.");
+    }
+  }
+);
+
+
 
 
 
@@ -160,7 +205,19 @@ const requestSlice = createSlice({
       .addCase(verifyPayment.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      .addCase(verifyPaymentBankMelli.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(verifyPaymentBankMelli.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(verifyPaymentBankMelli.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
+
       
   },
 });

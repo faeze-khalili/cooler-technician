@@ -17,8 +17,7 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
   const [codeError, setCodeError] = useState("");
 
   const validateCode = (code) => {
-    if (!code) return "کد تحویل الزامی است.";
-    if (!/^\d{5}$/.test(code)) return "کد باید دقیقاً ۵ رقم عددی باشد.";
+    if (code && !/^\d{5}$/.test(code)) return "کد باید دقیقاً ۵ رقم عددی باشد.";
     return "";
   };
 
@@ -44,16 +43,15 @@ const TechnicianConfirmModal = ({ requestId, onClose, onSuccess }) => {
       onSuccess?.();
       onClose();
     } catch (err) {
-  const errorMsg =
-    typeof err === "string"
-      ? err
-      : err?.response?.data ||
-        err?.Message ||
-        err?.message ||
-        "❌ خطا در ثبت نصب";
+      const errorMsg =
+        typeof err === "string"
+          ? err
+          : err?.response?.data ||
+            err?.Message ||
+            err?.message ||
+            "❌ خطا در ثبت نصب";
 
-  showToastOnce(errorMsg, "error", TOAST_IDS.ERROR);
-
+      showToastOnce(errorMsg, "error", TOAST_IDS.ERROR);
     } finally {
       setLoading(false);
     }

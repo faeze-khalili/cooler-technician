@@ -129,7 +129,11 @@ const PastOrders = () => {
               <Column dataField="Id" caption="شناسه" width={90} />
               <Column dataField="Customer.FullName" caption="نام مشتری" />
               <Column dataField="Customer.PhoneNumber" caption="شماره موبایل" />
-              <Column dataField="ItemsCount" caption="تعداد آیتم‌ها" width={90} />
+              <Column
+                dataField="ItemsCount"
+                caption="تعداد آیتم‌ها"
+                width={90}
+              />
               <Column
                 dataField="Status.Title"
                 caption="وضعیت"
@@ -150,7 +154,9 @@ const PastOrders = () => {
                 dataField="Address"
                 caption="آدرس"
                 cellRender={(c) => (
-                  <span className="whitespace-normal break-words">{c.value}</span>
+                  <span className="whitespace-normal break-words">
+                    {c.value}
+                  </span>
                 )}
                 cssClass="wrap-cell"
               />
@@ -212,7 +218,8 @@ const PastOrders = () => {
           requestId={selectedOrderId}
           onClose={handleCloseModals}
           onSuccess={() => {
-            handleCloseModals();
+            setShowConfirmModal(false); 
+            setShowUploadModal(true); 
             dispatch(fetchTodayRequests());
           }}
         />
@@ -233,4 +240,3 @@ const PastOrders = () => {
 };
 
 export default PastOrders;
-

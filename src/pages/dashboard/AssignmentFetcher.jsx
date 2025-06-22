@@ -64,15 +64,13 @@ const AssignmentFetcher = () => {
   };
 
   const handleGetAssignment = async () => {
-    // اول چک میکنیم که آیا درخواست در حال پردازش هست یا نه
     if (isProcessing) {
       console.log("درخواست در حال پردازش است...");
       return;
     }
 
-    // بلافاصله state رو true میکنیم
     setIsProcessing(true);
-    
+
     try {
       const position = await getUserLocation();
       setCoords(position);
@@ -87,15 +85,24 @@ const AssignmentFetcher = () => {
       const { payload } = result;
 
       if (!fetchPendingAssignments.fulfilled.match(result)) {
-              showToastOnce(payload?.Message || "❌ دریافت سفارش ناموفق بود.", "error", TOAST_IDS.ERROR);
+        showToastOnce(
+          payload?.Message || "❌ دریافت سفارش ناموفق بود.",
+          "error",
+          TOAST_IDS.ERROR
+        );
+        return;
+      }
 
+      const assignment = payload.Assignment;
+
+      if (!assignment || !assignment.Request) {
+        showToastOnce("📭 سفارشی برای دریافت وجود ندارد.", "info", TOAST_IDS.INFO);
         return;
       }
 
       if (payload?.Message) toast.info(payload.Message);
 
-      const assignment = payload.Assignment;
-      const request = assignment?.Request;
+      const request = assignment.Request;
       const activeRequest = payload.ActiveRequest;
       const location = {
         lat: request?.Location?.Latitude,
@@ -103,7 +110,7 @@ const AssignmentFetcher = () => {
       };
 
       if (!location.lat || !location.lng) {
-        toast.error("مختصات سفارش ناقص است.");
+        toast.error("📌 مختصات سفارش ناقص است.");
         return;
       }
 
@@ -126,31 +133,33 @@ const AssignmentFetcher = () => {
       setActiveRequest(activeRequest);
       setModalOpen(true);
       showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
-      
+
     } catch (e) {
       console.error("خطا در handleGetAssignment:", e);
       toast.error("❌ خطا در دریافت موقعیت یا ارتباط با سرور.");
     } finally {
-      // حتماً در finally بلاک state رو false میکنیم
       setIsProcessing(false);
     }
   };
 
   const handleAcceptAndShowMap = async () => {
-    if (!assignmentData) return;
+  if (!assignmentData) return;
+
+  try {
+    await dispatch(acceptAssignment(assignmentData.Id));
+    showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
     
-    try {
-      await dispatch(acceptAssignment(assignmentData.Id));
-            showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
+    setModalOpen(false);         // بستن مودال سفارش
+    setTimeout(() => {
+      setShowMapModal(true);     // باز کردن مودال انتخاب مسیر
+    }, 300); // کمی تأخیر برای smooth transition
 
-      setModalOpen(false);
-      setShowMapModal(true);
-    } catch (error) {
-      console.error("خطا در قبول سفارش:", error);
-      showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);
+  } catch (error) {
+    console.error("خطا در قبول سفارش:", error);
+    showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);
+  }
+};
 
-    }
-  };
 
   const navLinks = () => {
     const loc = assignmentData?.Request?.Location;
@@ -164,7 +173,7 @@ const AssignmentFetcher = () => {
     <div className="flex flex-col items-center mt-2 px-4">
       <button
         onClick={handleGetAssignment}
-        disabled={loading || isProcessing} // هم loading و هم isProcessing رو چک میکنیم
+        disabled={loading || isProcessing}
         className={`relative w-28 h-28 flex items-center justify-center rounded-full text-white text-4xl font-bold transition-transform duration-150 ${
           loading || isProcessing
             ? "bg-gray-400 cursor-not-allowed"
