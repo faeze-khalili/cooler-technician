@@ -4,9 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { sendOtpTech } from "../../services/Api";
 import { useDispatch } from "react-redux";
 import { loginTechnician } from "../../redux/auth/authThunks";
-import { notifyError } from "../../utils/toastHelper";
-import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+import { BsCheckCircle } from "react-icons/bs";
+import { FiEdit } from "react-icons/fi";
 
 const OTP_LENGTH = 5;
 const MAX_ATTEMPTS = 3;
@@ -28,84 +28,74 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
 
   const inputsRef = useRef([]);
 
-  // ⏱ تایمر
+  const formatPhone = (p) =>
+    p?.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3");
+
   useEffect(() => {
     if (timer <= 0) {
       setExpired(true);
       return;
     }
-    const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
+    const interval = setInterval(() => setTimer((t) => t - 1), 1000);
     return () => clearInterval(interval);
   }, [timer]);
 
-  // ❌ ارور بیرونی
   useEffect(() => {
     if (externalError) {
       setOtpError(externalError);
       if (attempts >= MAX_ATTEMPTS) setInputsDisabled(true);
     }
-  }, [externalError]);
+  }, [externalError, attempts]);
 
-  // ✅ وضعیت ارسال مجدد
   useEffect(() => {
-    if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
-      setResendDisabled(false);
-    } else {
-      setResendDisabled(true);
-    }
+    setResendDisabled(!(timer <= 0 || attempts >= MAX_ATTEMPTS || externalError));
   }, [timer, attempts, externalError]);
 
   useEffect(() => {
     inputsRef.current[0]?.focus();
   }, []);
 
-  const handleOtpChange = (e, index) => {
-    const val = e.target.value;
-    if (!/^\d?$/.test(val)) return;
+  const handleOtpChange = (e, i) => {
+    const v = e.target.value.replace(/\D/g, "");
+    const arr = [...otp];
+    arr[i] = v;
+    setOtp(arr);
 
-    const updated = [...otp];
-    updated[index] = val;
-    setOtp(updated);
-
-    if (val && index < OTP_LENGTH - 1) {
-      inputsRef.current[index + 1]?.focus();
+    if (v && i < OTP_LENGTH - 1) {
+      inputsRef.current[i + 1]?.focus();
     }
 
-    if (updated.every((d) => d !== "")) {
-      setTimeout(() => handleVerify(updated.join("")), 200);
+    if (arr.every(Boolean)) {
+      setTimeout(() => handleVerify(arr.join("")), 200);
     }
   };
 
-  const handleKeyDown = (e, index) => {
+  const handleKeyDown = (e, i) => {
     if (e.key === "Backspace") {
-      const updated = [...otp];
-      if (updated[index]) {
-        updated[index] = "";
-      } else if (index > 0) {
-        updated[index - 1] = "";
-        inputsRef.current[index - 1]?.focus();
+      const arr = [...otp];
+      if (arr[i]) arr[i] = "";
+      else if (i > 0) {
+        inputsRef.current[i - 1]?.focus();
+        arr[i - 1] = "";
       }
-      setOtp(updated);
-    }
-
-    if (e.key === "Enter" && otp.every((d) => d !== "")) {
+      setOtp(arr);
+      e.preventDefault();
+    } else if (e.key === "Enter" && otp.every(Boolean)) {
       handleVerify(otp.join(""));
     }
   };
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData("text").trim();
-    if (/^\d{5}$/.test(pasted)) {
-      const digits = pasted.split("");
+    const paste = e.clipboardData.getData("text").trim();
+    if (/^\d{5}$/.test(paste)) {
+      const digits = paste.split("");
       setOtp(digits);
-      setTimeout(() => handleVerify(pasted), 200);
-      inputsRef.current[OTP_LENGTH - 1]?.focus();
+      setTimeout(() => handleVerify(paste), 200);
     }
   };
 
-  const handleResendOtp = async () => {
-    setLoading(true);
+  const resetState = () => {
     setInputsDisabled(false);
     setOtp(Array(OTP_LENGTH).fill(""));
     setOtpError("");
@@ -113,10 +103,15 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     setTimer(INITIAL_TIMER);
     setExpired(false);
     setResendDisabled(true);
+    inputsRef.current[0]?.focus();
+  };
 
+  const handleResendOtp = async () => {
+    setLoading(true);
+    resetState();
     try {
       const res = await sendOtpTech(phone);
-      toast.success(res.data?.Message || "کد تأیید مجدد ارسال شد.");
+      showToastOnce(res.data?.Message || "کد تأیید مجدد ارسال شد.", "success", TOAST_IDS.SUCCESS);
     } catch {
       showToastOnce("خطا در ارسال مجدد کد", "error", TOAST_IDS.ERROR);
       setResendDisabled(false);
@@ -125,7 +120,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     }
   };
 
-  const handleVerify = async (enteredOtp) => {
+  const handleVerify = async (code) => {
     if (attempts >= MAX_ATTEMPTS) {
       showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
@@ -133,87 +128,98 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       return;
     }
 
-    if (expired || timer <= 0) {
+    if (expired) {
       showToastOnce("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       return;
     }
 
-    if (enteredOtp.length !== OTP_LENGTH) {
-      showToastOnce("کد باید دقیقاً ۵ رقمی باشد.", "error", TOAST_IDS.ERROR);
-      return;
-    }
+    if (code.length !== OTP_LENGTH) return;
 
     setLoading(true);
     try {
-      await dispatch(loginTechnician({ phone, otp: enteredOtp })).unwrap();
+      await dispatch(loginTechnician({ phone, otp: code })).unwrap();
       onSuccess?.();
     } catch (err) {
       setShake(true);
-      setTimeout(() => setShake(false), 500);
+      setTimeout(() => setShake(false), 600);
       const msg = err?.response?.data?.Message || "کد وارد شده صحیح نیست.";
       setOtp(Array(OTP_LENGTH).fill(""));
+      setOtpError(msg);
       setAttempts((prev) => {
         const next = prev + 1;
         if (next >= MAX_ATTEMPTS) setInputsDisabled(true);
         return next;
       });
-      setOtpError(msg);
-      showToastOnce(msg , "error", TOAST_IDS.ERROR);
-
+      showToastOnce(msg, "error", TOAST_IDS.ERROR);
       inputsRef.current[0]?.focus();
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="flex flex-col items-center">
-      <h2 className="text-xl text-blue-800 font-bold mb-4">
-        کد تأیید را وارد کنید
-      </h2>
+  const min = String(Math.floor(timer / 60)).padStart(2, "0");
+  const sec = String(timer % 60).padStart(2, "0");
 
-      {timer > 0 && (
-        <p className="text-sm text-blue-900 text-center mb-4">
-          زمان باقی‌مانده: {String(Math.floor(timer / 60)).padStart(2, "0")}:
-          {String(timer % 60).padStart(2, "0")}
-        </p>
+  return (
+    <div className="max-w-md w-full p-6 bg-white rounded-xl shadow-md text-center space-y-5">
+      <h2 className="text-2xl font-semibold text-blue-800">کد تأیید را وارد کنید</h2>
+
+      <div className="flex items-center justify-center gap-2">
+        <BsCheckCircle className="text-green-500 text-2xl" />
+        <span className="text-blue-700">
+          کد به شماره{" "}
+          <span className="font-mono font-bold text-blue-900 dir-ltr inline-block">
+            {formatPhone(phone)}
+          </span>{" "}
+          ارسال شد.
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => navigate("/login")}
+        className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium underline"
+      >
+        <FiEdit className="ml-1" />
+        اصلاح شماره
+      </button>
+
+      {!expired && (
+        <div className="text-sm text-blue-900">
+          زمان باقی‌مانده: {min}:{sec}
+        </div>
       )}
 
-      <div className="flex otp-container gap-3 mb-6">
+     <div className={`flex otp-container gap-2 justify-center ${shake ? "animate-shake" : ""}`}>
         {otp.map((digit, i) => (
           <input
             key={i}
             type="text"
             inputMode="numeric"
+            pattern="\d*"
             maxLength={1}
             value={digit}
             onChange={(e) => handleOtpChange(e, i)}
             onKeyDown={(e) => handleKeyDown(e, i)}
             onPaste={handlePaste}
-            dir="ltr"
             disabled={inputsDisabled || expired}
             ref={(el) => (inputsRef.current[i] = el)}
+            aria-label={`Digit ${i + 1}`}
             autoComplete="one-time-code"
-            className={`w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-150 shadow-sm ${
-              shake ? "animate-shake border-red-500" : ""
-            }`}
+            className="w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:border-blue-500 focus:ring focus:ring-blue-200 transition-shadow"
           />
         ))}
       </div>
 
-      <div
-        className={`min-h-[48px] w-full mb-4 transition-all duration-300 text-center ${
-          (otpError || (inputsDisabled && attempts >= MAX_ATTEMPTS))
-            ? "text-red-600 bg-red-100 px-4 py-2 rounded shadow fade-in-up"
-            : ""
-        }`}
-      >
-        <p className="text-sm">
-          {otpError ||
-            (inputsDisabled && attempts >= MAX_ATTEMPTS
-              ? "تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید."
-              : "\u00A0")}
+      {/* ✅ فضا رزرو شده برای ارور، بدون پرش ارتفاع */}
+      <div className="min-h-[48px] text-center transition-all duration-300">
+        <p
+          className={`text-sm transition-opacity duration-300 ${
+            otpError ? "opacity-100 text-red-600 bg-red-100 px-4 py-2 rounded shadow inline-block" : "opacity-0"
+          }`}
+        >
+          {otpError || "\u00A0"}
         </p>
       </div>
 
@@ -222,9 +228,9 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
           resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp
         }
         disabled={
-          loading || inputsDisabled || (resendDisabled && otp.includes(""))
+          loading || inputsDisabled || (resendDisabled && otp.some((d) => !d))
         }
-        className="px-6 py-2 text-lg font-semibold"
+        className="w-full py-3 text-lg font-semibold"
       >
         {loading
           ? resendDisabled

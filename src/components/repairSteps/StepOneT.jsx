@@ -14,7 +14,6 @@ import { FaArrowLeft } from "react-icons/fa";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { TiTickOutline } from "react-icons/ti";
 
-
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
   const reduxName = useSelector((state) => state.auth.name);
@@ -119,6 +118,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const handleSendOtp = async () => {
     const phone = getValues("phone");
     const fullName = getValues("fullName");
+    const currentPhone = getValues("phone") || formData.phone || "";
 
     if (!phone || !fullName) {
       toast.error("❌ پر کردن تمام فیلدها الزامی است");
@@ -206,6 +206,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setLoading(false);
     }
   };
+    const currentPhone = getValues("phone") || formData.phone || "";
 
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
@@ -311,11 +312,13 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               value={getValues("phone")}
               touched={touchedFields.phone}
             />
-            <p className="text-primary-blue text-sm mx-4">
-              <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
-              دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد
-              بود.
-            </p>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-blue-800 text-sm flex items-start">
+                <TiTickOutline className="text-blue-600 text-lg mt-0.5 ml-2 flex-shrink-0" />
+                دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد
+                بود.
+              </p>
+            </div>
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
               <Button
                 type="submit"
@@ -336,6 +339,15 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
           </form>
         ) : (
           <div className="space-y-4">
+            <div className="flex items-center justify-center gap-2 text-blue-700 text-sm sm:text-base p-4">
+              <p>
+                کد تأیید به شماره{" "}
+                <span className="font-bold text-blue-900 dir-ltr inline-block">
+                  {currentPhone}
+                </span>{" "}
+                ارسال شد.
+              </p>
+            </div>
             <div className="flex gap-2 justify-center otp-container">
               {otp.map((digit, index) => (
                 <input
@@ -354,7 +366,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               ))}
             </div>
 
-            {otpError && <ErrorBox message={otpError} />}
+            <div className="min-h-[48px]">
+              {otpError && <ErrorBox message={otpError} />}
+            </div>
 
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-md p-4 bg-white flex flex-col gap-3">
               {timer > 0 ? (

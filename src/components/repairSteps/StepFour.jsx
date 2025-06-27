@@ -9,7 +9,6 @@ import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
 
-// اعتبارسنجی با Yup: حداقل یک کولر باید انتخاب شود.
 const schema = yup.object().shape({
   coolerCounts: yup
     .object()
@@ -96,11 +95,11 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
           Title: service.Title,
           Price: service.Price,
           IsAutoAdd: service.IsAutoAdd,
-          Selected: service.IsAutoAdd ? 1 : 0, // 👈 این قسمت مهمه
+          Selected: service.IsAutoAdd ? 1 : 0, 
         })),
       }));
 
-      updateFormDataSafe("coolerSelection", selectedCoolers);  // ذخیره کولرهای انتخاب‌شده در کانتکست
+      updateFormDataSafe("coolerSelection", selectedCoolers);  
       onNext();
   };
 
@@ -123,7 +122,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                     <div className="flex items-center gap-2">
                       <FaCheckCircle className="text-primary-blue" />
                       <span className="text-sm sm:text-base lg:text-lg text-primary-blue">
-                        {cooler.Title} - {cooler.Brand} - {cooler.ManufactureYear}
+                        {cooler.Title} 
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">

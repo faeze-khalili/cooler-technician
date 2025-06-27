@@ -7,7 +7,6 @@ import { loginCustomer } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
-
 const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   const MAX_ATTEMPTS = 3;
   const OTP_LENGTH = 5;
@@ -25,7 +24,7 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   const [inputsDisabled, setInputsDisabled] = useState(false);
   const [expired, setExpired] = useState(false);
   const [shake, setShake] = useState(false);
-  
+
   const inputsRef = useRef([]);
 
   // ⏱ تایمر شمارش معکوس
@@ -48,14 +47,13 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   }, [externalError]);
 
   // ✅ فعال‌سازی ارسال مجدد
-useEffect(() => {
-  if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
-    setResendDisabled(false);
-  } else {
-    setResendDisabled(true);
-  }
-}, [timer, attempts, externalError]);
-
+  useEffect(() => {
+    if (timer <= 0 || attempts >= MAX_ATTEMPTS || externalError) {
+      setResendDisabled(false);
+    } else {
+      setResendDisabled(true);
+    }
+  }, [timer, attempts, externalError]);
 
   useEffect(() => {
     inputsRef.current[0]?.focus();
@@ -129,14 +127,18 @@ useEffect(() => {
 
   const handleVerify = async (enteredOtp) => {
     if (attempts >= MAX_ATTEMPTS) {
-   showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
+      showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
       setResendDisabled(false);
       return;
     }
 
     if (expired || timer <= 0) {
-      showToastOnce("کد منقضی شده است. لطفاً ارسال مجدد را بزنید.", "error", TOAST_IDS.ERROR);
+      showToastOnce(
+        "کد منقضی شده است. لطفاً ارسال مجدد را بزنید.",
+        "error",
+        TOAST_IDS.ERROR
+      );
       setInputsDisabled(true);
       return;
     }
@@ -158,8 +160,7 @@ useEffect(() => {
       setOtp(Array(OTP_LENGTH).fill(""));
       setAttempts((prev) => {
         const next = prev + 1;
-        if (next >= MAX_ATTEMPTS) 
-          setInputsDisabled(true);
+        if (next >= MAX_ATTEMPTS) setInputsDisabled(true);
         return next;
       });
       setOtpError(msg);
@@ -188,39 +189,55 @@ useEffect(() => {
           {String(timer % 60).padStart(2, "0")}
         </p>
       )}
-      <div className="flex otp-container gap-3 mb-6">
+      {/* ✅ نمایش شماره تلفن با فرمت و راست به چپ */}
+      <div className="flex items-center justify-center gap-2 text-blue-700 text-sm sm:text-base p-4">
+        <p>
+          کد تأیید به شماره{" "}
+          <span className="font-bold text-blue-900 dir-ltr inline-block font-mono">
+            {phone}
+          </span>{" "}
+          ارسال شد.
+        </p>
+      </div>
+
+      {/* ✅ ورودی‌ها به صورت افقی در یک خط */}
+      <div
+        className={`flex otp-container gap-2 justify-center p-4 my-6 ${
+          shake ? "animate-shake" : ""
+        }`}
+      >
         {otp.map((digit, i) => (
           <input
             key={i}
             type="text"
             inputMode="numeric"
+            pattern="\d*"
             maxLength={1}
             value={digit}
             onChange={(e) => handleOtpChange(e, i)}
             onKeyDown={(e) => handleKeyDown(e, i)}
             onPaste={handlePaste}
-            dir="ltr"
             disabled={inputsDisabled || expired}
             ref={(el) => (inputsRef.current[i] = el)}
-            autoComplete="one-time-code"
-            className={`w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-150 shadow-sm ${
-              shake ? "animate-shake border-red-500" : ""
-            }`}
+            dir="ltr"
+            className="w-12 sm:w-14 h-12 sm:h-14 text-center text-xl sm:text-2xl border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow"
           />
         ))}
       </div>
-      {otpError && (
-        <p className="text-sm text-red-600 bg-red-100 px-4 py-2 rounded shadow mb-4 text-center">
-          {otpError}
-        </p>
-      )}
 
-      {inputsDisabled && attempts >= MAX_ATTEMPTS && (
-        <p className="text-sm text-orange-700 bg-orange-100 px-4 py-2 rounded shadow mb-4 text-center">
-          تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید.
-        </p>
-      )}
+      <div className="min-h-[48px] text-center transition-all duration-300">
+        {otpError && (
+          <p className="text-sm text-red-600 bg-red-100 px-4 py-2 rounded shadow mb-4 text-center">
+            {otpError}
+          </p>
+        )}
 
+        {inputsDisabled && attempts >= MAX_ATTEMPTS && (
+          <p className="text-sm text-orange-700 bg-orange-100 px-4 py-2 rounded shadow mb-4 text-center">
+            تعداد تلاش شما بیشتر از حد مجاز بود. لطفاً ارسال مجدد را بزنید.
+          </p>
+        )}
+      </div>
       <Button
         onClick={
           resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp
