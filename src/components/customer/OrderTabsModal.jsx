@@ -37,14 +37,14 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
   const [activeTab, setActiveTab] = useState("summary");
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    setActiveTab("summary");
-  }, [orderInfo?.Id]);
+ useEffect(() => {
+  if (isOpen) setActiveTab("tracking"); 
+}, [isOpen, orderInfo?.Id]);
+
 
   if (!isOpen || !orderInfo) return null;
 
   const tabs = [
-    { key: "summary", label: "خلاصه سفارش", icon: <FaListAlt /> },
     { key: "tracking", label: "کدهای پیگیری", icon: <FaBarcode /> },
     { key: "payment", label: "جزئیات پرداخت", icon: <FaCreditCard /> },
     ...(orderInfo?.TechnicianInfo
@@ -84,73 +84,27 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
         </div>
 
         <div className="min-h-[350px] space-y-4">
-          {activeTab === "summary" &&
-            orderInfo?.RequestItems?.map((item, idx) => (
-              <div
-                key={item.Id}
-                className="border rounded-xl p-4 shadow-sm bg-white space-y-3"
-              >
-                <h3 className="font-bold text-blue-900">
-                  {item.CoolerUnit?.Title || `کولر شماره ${idx + 1}`}
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <InfoRow label="تعداد" value={item.Quantity} />
-                  <InfoRow
-                    label="قیمت واحد"
-                    value={`${item.UnitPrice?.toLocaleString("fa-IR")} ریال`}
-                  />
-                  <InfoRow
-                    label="هزینه خدمات"
-                    value={`${item.ServicesPrice?.toLocaleString(
-                      "fa-IR"
-                    )} ریال`}
-                  />
-                  <InfoRow
-                    label="مبلغ کل"
-                    value={`${item.TotalPrice?.toLocaleString("fa-IR")} ریال`}
-                  />
-                </div>
-
-                {item.Services?.length > 0 && (
-                  <div>
-                    <p className="font-semibold text-sm text-gray-600 mb-1">
-                      خدمات:
-                    </p>
-                    <ul className="list-disc pr-4 text-sm text-gray-700 space-y-1">
-                      {item.Services.map((s) => (
-                        <li key={s.Id}>
-                          {s.Title} – {s.UnitPrice.toLocaleString("fa-IR")}×
-                          {s.Quantity} = {s.TotalPrice.toLocaleString("fa-IR")}{" "}
-                          ریال
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            ))}
-
           {activeTab === "tracking" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <InfoBox
-                icon={<FaBarcode />}
-                title="کد تحویل"
-                value={orderInfo?.DeliveryConfirmationCode}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
               <InfoBox
                 icon={<MdDeliveryDining />}
                 title="زمان تحویل"
                 value={orderInfo?.DeliveryTimeDisplay}
               />
               <InfoBox
-                icon={<FaCheckDouble />}
-                title="کد تأیید نصب"
-                value={orderInfo?.InstallationCode}
+                icon={<FaBarcode />}
+                title="کد تحویل"
+                value={orderInfo?.DeliveryConfirmationCode}
               />
               <InfoBox
                 icon={<BiTimeFive />}
                 title="زمان مراجعه نصاب"
                 value={orderInfo?.VisitTime}
+              />
+              <InfoBox
+                icon={<FaCheckDouble />}
+                title="کد تأیید نصب"
+                value={orderInfo?.InstallationCode}
               />
             </div>
           )}

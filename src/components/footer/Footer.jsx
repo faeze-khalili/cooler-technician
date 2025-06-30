@@ -66,17 +66,16 @@ const Footer = () => {
     //       تماس سریع
     //     </button>
     //   </a>
-<div className="relative bg-blue-950 text-white pt-10 pb-10">
-
-  {/* دکمه تماس سریع داخل برش */}
-  <div className="mx-auto z-10">
-    <a href="tel:02144565496">
-      <button className="bg-gradient-to-r from-[#00a491] to-[#007a69] text-white font-bold flex items-center gap-2 px-5 py-2 rounded-full shadow-md hover:scale-105 transition">
-     <IoCall />
-        تماس سریع
-      </button>
-    </a>
-  </div>
+    <div className="relative bg-blue-950 text-white pt-10 pb-10">
+      {/* دکمه تماس سریع داخل برش */}
+      <div className="flex justify-center z-10">
+        <a href="tel:02144565496">
+          <button className="bg-gradient-to-r from-[#00a491] to-[#007a69] text-white font-bold flex items-center gap-2 px-5 py-2 rounded-full shadow-md hover:scale-105 transition">
+            <IoCall />
+            تماس سریع
+          </button>
+        </a>
+      </div>
       {/* فوتر اصلی */}
       <footer className="bg-blue-950 text-white py-10 px-6 relative z-0">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center md:text-right">
@@ -87,7 +86,15 @@ const Footer = () => {
           >
             <div className="flex items-center gap-4 bg-white/10 rounded-2xl shadow-inner p-4 border border-white/20">
               <div className="rounded-full p-2 shadow-md">
-                <img src={logoarj} alt="logo arj" className="w-14 h-auto" />
+                <a
+                  href="https://arjgroup.ir"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="سایت خارجی"
+                  className="hidden md:block"
+                >
+                  <img src={logoarj} alt="logo arj" className="w-14 h-auto" />
+                </a>
               </div>
               <h2 className="text-2xl font-extrabold text-white">شرکت ارج</h2>
             </div>
@@ -207,6 +214,7 @@ const Footer = () => {
         {/* کپی‌رایت و شبکه‌های اجتماعی */}
         <div className="mt-10 border-t border-white/20 pt-6 text-center text-gray-400 text-xs">
           <div className="flex flex-col md:flex-row items-center justify-between max-w-7xl mx-auto px-6">
+            <span></span>
             <p>
               © {currentYear} | تمامی حقوق برای{" "}
               <span className="text-white font-semibold">شرکت نوآور تدبیر</span>{" "}

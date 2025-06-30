@@ -12,7 +12,6 @@ const GlobalFloatingActions = () => {
       color: "bg-blue-900 hover:bg-secondary",
       onClick: () => navigate("/repair"),
     },
-    // می‌تونی دکمه‌های دیگه هم به این لیست اضافه کنی
   ];
 
   return (

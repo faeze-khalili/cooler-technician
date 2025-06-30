@@ -14,10 +14,6 @@ import Api, { API_BASE_URL } from "../../services/Api";
 import { toast } from "react-toastify";
 import RulesModal from "../../pages/rules/CustomerPolicyModal";
 
-
-
-
-
 const schema = yup.object().shape({
   phone: yup
     .string()
@@ -36,8 +32,7 @@ const Login = () => {
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
   const [showRules, setShowRules] = useState(false);
 
-
-const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const {
     register,
@@ -135,14 +130,15 @@ const navigate = useNavigate();
               {...register("phone")}
               className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
             />
-            {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.phone.message}
-              </p>
-            )}
-
-          {/* تیک پذیرش قوانین و مقررات */}
-          <div className="flex items-center gap-2 mt-4">
+            <div className="min-h-[48px] text-center transition-all duration-300">
+              {errors.phone && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
+            {/* تیک پذیرش قوانین و مقررات */}
+            <div className="flex items-center gap-2 mt-4">
               <input
                 type="checkbox"
                 {...register("acceptTerms")}
@@ -166,12 +162,13 @@ const navigate = useNavigate();
                 />
               </div>
             </div>
-            {errors.acceptTerms && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.acceptTerms.message}
-              </p>
-            )}
-
+            <div className="min-h-[48px] text-center transition-all duration-300">
+              {errors.acceptTerms && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.acceptTerms.message}
+                </p>
+              )}
+            </div>
 
             {/* دکمه ارسال OTP */}
             <Button

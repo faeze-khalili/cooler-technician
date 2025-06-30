@@ -10,6 +10,7 @@ import PageBanner from "../../components/banner/PageBanner.jsx";
 import defaultImg from "../../assets/img/payment2.webp";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
 import BackToTopButton from "../../components/button/BackToTopButton.jsx";
+import { FiChevronRight } from "react-icons/fi";
 
 const aboutData = [
   {
@@ -61,8 +62,16 @@ const AboutUs = () => {
   const [expandedIndex, setExpandedIndex] = useState(null);
 
   const handleToggle = (index) => {
-    setExpandedIndex(expandedIndex === index ? null : index);
+    setExpandedIndex(index === expandedIndex ? null : index);
   };
+
+  useEffect(() => {
+    AOS.init({
+      duration: 800,
+      once: true,
+      disable: () => window.innerWidth < 768,
+    });
+  }, []);
 
   return (
     <>
@@ -74,25 +83,24 @@ const AboutUs = () => {
         />
 
         <Container>
-          <section className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto my-5">
-            {" "}
+          <section className="relative bg-blue-50 rounded-xl max-w-7xl py-12 px-4 sm:px-8 lg:px-20 mx-auto my-5 overflow-hidden">
+            
             <div className="text-center">
               <div className="relative flex items-center my-5">
-                <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+                <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
                   درباره ارج و روایت آن از کولر آبی
                 </h3>
                 <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
               </div>
-              <p className="text-gray-600 text-base sm:text-sm mb-2 text-right">
+              <p className="text-gray-600 text-base sm:text-sm mb-10 text-right">
                 نگاهی به تاریخچه یکی از نمادهای صنعت ایران، از آغاز تا بازآفرینی
               </p>
             </div>
+
             <div className="space-y-20">
               {aboutData.map((item, index) => {
                 const isEven = index % 2 === 0;
                 const isOpen = expandedIndex === index;
-                const words = item.content.split(" ");
-                const preview = words.slice(0, 70).join(" ") + " ...";
 
                 return (
                   <div
@@ -102,7 +110,7 @@ const AboutUs = () => {
                     } items-start gap-8`}
                     data-aos={isEven ? "fade-right" : "fade-left"}
                   >
-                    {/* Image */}
+                    {/* تصویر */}
                     <div className="w-full md:w-1/3">
                       <img
                         src={item.image}
@@ -111,11 +119,11 @@ const AboutUs = () => {
                       />
                     </div>
 
-                    {/* Text */}
+                    {/* متن */}
                     <div className="w-full md:w-2/3 text-right space-y-4">
                       {/* عنوان و آیکون */}
                       <div className="flex items-center gap-3">
-                        <div className="text-[#00a491] text-2xl">
+                        <div className="text-[#00a491] text-4xl">
                           {item.icon}
                         </div>
                         <h3 className="text-lg sm:text-xl md:text-2xl font-extrabold text-blue-900 relative inline-block leading-snug">
@@ -126,7 +134,7 @@ const AboutUs = () => {
 
                       {/* متن محتوا */}
                       <p
-                        className={`transition-all duration-500 ease-in-out overflow-hidden text-[15px] sm:text-base md:text-[17px] text-gray-800 leading-relaxed ${
+                        className={`transition-all duration-500 ease-in-out overflow-hidden text-justify text-[15px] sm:text-base md:text-[17px] text-gray-800 leading-relaxed ${
                           isOpen ? "max-h-[1000px]" : "max-h-[140px]"
                         }`}
                       >
@@ -139,9 +147,11 @@ const AboutUs = () => {
                         className="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-[#00a491] hover:text-blue-700 transition-all group"
                       >
                         {isOpen ? "بستن" : "مطالعه بیشتر"}
-                        <span className="transform group-hover:translate-x-1 transition-transform duration-200 text-lg">
-                          →
-                        </span>
+                        <FiChevronRight
+                          className={`transition-transform duration-300 transform text-lg ${
+                            isOpen ? "-rotate-90" : "rotate-0"
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>

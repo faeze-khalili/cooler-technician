@@ -60,8 +60,10 @@ const CircleProgressSection = () => {
   }, []);
 
   return (
-    <div className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
-        data-aos="fade-up">
+  <div
+      className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
+      data-aos="fade-up"
+    >
     <section id="progress-section" className="py-16">
       <Container>
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-8 justify-items-center">

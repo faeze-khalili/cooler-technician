@@ -10,16 +10,16 @@
 
 
 
-/* @font-face {
+@font-face {
     font-family: 'Tanha';
     src: url('./assets/fonts/Tanha.eot'); 
     src: url('./assets/fonts/Tanha.eot?#iefix') format('embedded-opentype'),
          url('./assets/fonts/Tanha.woff2') format('woff2'), 
-         url('./assets/fonts/Tanha.woff') format('woff'), /
+         url('./assets/fonts/Tanha.woff') format('woff'), 
          url('./assets/fonts/Tanha.ttf') format('truetype'); 
     font-weight: normal;
     font-style: normal;
-  } */
+  }
 
   /* @font-face {
     font-family: 'iranYekan';
@@ -31,11 +31,11 @@
   
   @font-face {
     font-family: 'Vazir';
-    src: url('./assets/fonts/Vazir.eot'); 
+    src: url('./assets/fonts/Vazir-Regular-FD.eot'); 
     src: url('./assets/fonts/Vazir.eot?#iefix') format('embedded-opentype'),
-         url('./assets/fonts/Vazir.woff2') format('woff2'), 
-         url('./assets/fonts/Vazir.woff') format('woff'), 
-         url('./assets/fonts/Vazir.ttf') format('truetype'); 
+         url('./assets/fonts/Vazir-Regular-FD.woff2') format('woff2'), 
+         url('./assets/fonts/Vazir-Regular-FD.woff') format('woff'), 
+         url('./assets/fonts/Vazir-Regular-FD.ttf') format('truetype'); 
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -43,7 +43,7 @@
 
   body{
     direction: rtl;
-    font-family: 'Vazir' !important;
+    font-family: 'Vazir' , sans-serif !important;
     margin: 0px;
     padding: 0px;
     box-sizing: border-box
@@ -61,7 +61,7 @@
 .dx-texteditor, 
 .dx-datagrid, 
 .dx-treeview {
-  font-family: "Vazir", sans-serif !important;
+  font-family: "Vazir" !important;
 }
   
   .otp-container input {
@@ -279,4 +279,28 @@ h3::before{
   background-color: #1662a3;
 }
 
- 
+.a4-container {
+  width: 794px;
+  min-height: 1123px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+@media screen and (max-width: 824px) {
+  .a4-container {
+    width: 100%;
+    margin: auto;
+  }
+}
+
+@media print {
+  .a4-container {
+    width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+  }
+  .print\\:hidden {
+    display: none !important;
+  }
+}
+

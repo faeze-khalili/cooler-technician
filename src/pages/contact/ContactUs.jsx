@@ -65,7 +65,7 @@ const ContactUs = () => {
                 {/* تیتر اصلی */}
                 <div className="text-center">
                   <div className="relative flex items-center my-5 mt-[-50px]">
-                    <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+                    <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
                       تماس با واحد های پشتیبانی
                     </h3>
                     <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
@@ -273,7 +273,7 @@ const ContactUs = () => {
                         </div>
 
                         {/* دکمه ارسال */}
-                        <div className="text-center">
+                        <div className="text-left">
                           <button
                             type="submit"
                             className="inline-flex items-center justify-center gap-2 bg-[#00a491] text-white font-bold px-6 py-3 rounded-lg hover:bg-[#01957f] transition duration-300"

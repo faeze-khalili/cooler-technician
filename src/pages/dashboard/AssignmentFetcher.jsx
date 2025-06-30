@@ -83,7 +83,7 @@ const AssignmentFetcher = () => {
       );
 
       const { payload } = result;
-
+      console.log("payload", payload);
       if (!fetchPendingAssignments.fulfilled.match(result)) {
         showToastOnce(
           payload?.Message || "❌ دریافت سفارش ناموفق بود.",
@@ -93,17 +93,18 @@ const AssignmentFetcher = () => {
         return;
       }
 
-      const assignment = payload.Assignment;
+      const assignment = payload.Assignments;
+      const activeRequest = payload.ActiveRequest;
+      const message = payload.Message;
 
-      if (!assignment || !assignment.Request) {
-        showToastOnce("📭 سفارشی برای دریافت وجود ندارد.", "info", TOAST_IDS.INFO);
+      if (!assignment || !assignment.Request || !activeRequest) {
+        showToastOnce(message, "info", TOAST_IDS.INFO);
         return;
       }
 
       if (payload?.Message) toast.info(payload.Message);
 
       const request = assignment.Request;
-      const activeRequest = payload.ActiveRequest;
       const location = {
         lat: request?.Location?.Latitude,
         lng: request?.Location?.Longitude,
@@ -133,7 +134,6 @@ const AssignmentFetcher = () => {
       setActiveRequest(activeRequest);
       setModalOpen(true);
       showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
-
     } catch (e) {
       console.error("خطا در handleGetAssignment:", e);
       toast.error("❌ خطا در دریافت موقعیت یا ارتباط با سرور.");
@@ -143,23 +143,21 @@ const AssignmentFetcher = () => {
   };
 
   const handleAcceptAndShowMap = async () => {
-  if (!assignmentData) return;
+    if (!assignmentData) return;
 
-  try {
-    await dispatch(acceptAssignment(assignmentData.Id));
-    showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
-    
-    setModalOpen(false);         // بستن مودال سفارش
-    setTimeout(() => {
-      setShowMapModal(true);     // باز کردن مودال انتخاب مسیر
-    }, 300); // کمی تأخیر برای smooth transition
+    try {
+      await dispatch(acceptAssignment(assignmentData.Id));
+      showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
 
-  } catch (error) {
-    console.error("خطا در قبول سفارش:", error);
-    showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);
-  }
-};
-
+      setModalOpen(false); // بستن مودال سفارش
+      setTimeout(() => {
+        setShowMapModal(true); // باز کردن مودال انتخاب مسیر
+      }, 300); // کمی تأخیر برای smooth transition
+    } catch (error) {
+      console.error("خطا در قبول سفارش:", error);
+      showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);
+    }
+  };
 
   const navLinks = () => {
     const loc = assignmentData?.Request?.Location;

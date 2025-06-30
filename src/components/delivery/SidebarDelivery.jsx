@@ -1,16 +1,13 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  BiQrScan, BiPackage, BiTimeFive, BiUser, BiLogOut, BiHistory,
-  BiHome
+  BiQrScan, BiPackage, BiTimeFive, BiUser, BiLogOut, BiHistory, BiHome
 } from "react-icons/bi";
 import { FaTimes } from "react-icons/fa";
 import clsx from "clsx";
-import logo from "../../assets/img/farsi.png";
 import { useDispatch } from "react-redux";
 import { logout } from "../../redux/auth/authSlice";
 import { getGuestToken } from "../../redux/auth/authThunks";
-
 
 const menuItems = [
   { id: 0, text: "خانه", icon: BiHome, path: "/delivery-dashboard/" },
@@ -26,8 +23,8 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
   const location = useLocation();
   const dispatch = useDispatch();
 
- const handleItemClick = async (path) => {
-  if (path === "/logout") {
+  const handleItemClick = async (path) => {
+    if (path === "/logout") {
       try {
         navigate("/loginD");
         await dispatch(logout());
@@ -35,15 +32,12 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
       } catch (error) {
         console.error("❌ خطا در خروج:", error);
       }
-    
-    
-  } else {
-    navigate(path);
-  }
+    } else {
+      navigate(path);
+    }
 
-  if (window.innerWidth < 768) closeSidebar();
-};
-
+    if (window.innerWidth < 768) closeSidebar();
+  };
 
   return (
     <aside
@@ -67,9 +61,7 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
         </button>
       )}
 
-      {/* Logo */}
-
-      {/* Navigation */}
+      {/* Menu Items */}
       <nav className="flex flex-col pt-8 gap-4">
         {menuItems.map(({ id, text, icon: Icon, path }) => {
           const isActive = location.pathname === path;
@@ -79,11 +71,12 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
               title={text}
               onClick={() => handleItemClick(path)}
               className={clsx(
-                "w-12 h-12 flex items-center justify-center rounded-lg transition-all duration-200",
+                "w-16 h-16 flex flex-col items-center justify-center rounded-lg transition-all duration-200 text-xs",
                 isActive ? "bg-white text-blue-900 shadow-inner font-bold" : "hover:bg-white/20"
               )}
             >
               <Icon size={22} />
+              <span className="mt-1">{text}</span>
             </button>
           );
         })}

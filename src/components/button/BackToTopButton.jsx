@@ -25,9 +25,9 @@ const BackToTopButton = () => {
     visible && (
       <button
         onClick={scrollToTop}
-        className="fixed bottom-4 left-4 animate-float bg-secondary text-white p-6 rounded-full shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-primary-blue hover:shadow-2xl opacity-80 hover:opacity-100 flex items-center justify-center"
+        className="fixed bottom-4 left-4  animate-float bg-secondary text-white p-4 rounded-full shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-primary-blue hover:shadow-2xl opacity-80 hover:opacity-100 flex items-center justify-center"
       >
-        <FaArrowUp className="w-5 h-5" />
+        <FaArrowUp className="w-4 h-4" />
       </button>
     )
   );

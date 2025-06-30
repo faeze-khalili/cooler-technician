@@ -23,7 +23,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "./index.css";
 import "./App.css";
 import { jwtDecode } from "jwt-decode";
-
+import InvoiceWrapper from "./components/customer/InvoiceWrapper.jsx";
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/home/Home"));
 const ContactUs = lazy(() => import("./pages/contact/ContactUs.jsx"));
@@ -151,14 +151,22 @@ function App() {
             <Route path="/faq" element={<FAQSection />} />
             <Route path="/news" element={<News />} />
             <Route path="/technology" element={<TechnologyIntro />} />
-            <Route path="/payment/verify/zarinpal" element={<PaymentVerify />} />
-            <Route path="/payment/verify/bankmelli" element={<PaymentVerifyBankMelli />} />
+            <Route
+              path="/payment/verify/zarinpal"
+              element={<PaymentVerify />}
+            />
+            <Route
+              path="/payment/verify/bankmelli"
+              element={<PaymentVerifyBankMelli />}
+            />
             <Route path="/payment-success" element={<PaymentSuccess />} />
             <Route path="/payment-failed" element={<PaymentFailed />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/paymentguide" element={<PaymentGuide />} />
             <Route path="/technician" element={<TechLandingPage />} />
             <Route path="/delivery" element={<DeliveryLandingPage />} />
+            <Route path="/invoice/:id" element={<InvoiceWrapper />} />
+
             <Route
               path="/terms-and-conditions"
               element={<TermsAndConditions />}

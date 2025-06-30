@@ -162,28 +162,28 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const sec = String(timer % 60).padStart(2, "0");
 
   return (
-    <div className="max-w-md w-full p-6 bg-white rounded-xl shadow-md text-center space-y-5">
-      <h2 className="text-2xl font-semibold text-blue-800">کد تأیید را وارد کنید</h2>
+    <div className="max-w-md w-full bg-white rounded-xl text-center space-y-5">
+      {/* <h2 className="text-xl font-semibold text-blue-800">کد تأیید را وارد کنید</h2> */}
 
-      <div className="flex items-center justify-center gap-2">
-        <BsCheckCircle className="text-green-500 text-2xl" />
-        <span className="text-blue-700">
+      <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <BsCheckCircle className="text-blue-800 text-2xl" />
+        <span className="text-blue-800">
           کد به شماره{" "}
-          <span className="font-mono font-bold text-blue-900 dir-ltr inline-block">
-            {formatPhone(phone)}
+          <span className="font-bold text-blue-900 dir-ltr inline-block">
+            {phone}
           </span>{" "}
           ارسال شد.
         </span>
       </div>
 
-      <button
+      {/* <button
         type="button"
         onClick={() => navigate("/login")}
         className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium underline"
       >
         <FiEdit className="ml-1" />
         اصلاح شماره
-      </button>
+      </button> */}
 
       {!expired && (
         <div className="text-sm text-blue-900">
@@ -212,7 +212,6 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         ))}
       </div>
 
-      {/* ✅ فضا رزرو شده برای ارور، بدون پرش ارتفاع */}
       <div className="min-h-[48px] text-center transition-all duration-300">
         <p
           className={`text-sm transition-opacity duration-300 ${

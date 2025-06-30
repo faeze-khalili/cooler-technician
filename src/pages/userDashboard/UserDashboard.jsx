@@ -118,7 +118,7 @@ const UserDashboard = () => {
     <div className="bg-gradient-to-r from-blue-50 to-blue-100 min-h-screen py-4">
       <HeaderUser />
 
-      <div className="p-2 lg:p-6 max-w-5xl mx-auto space-y-6">
+      <div className="p-2 lg:p-6 max-w-5xl mx-auto space-y-10 lg:mt-10">
         <section className="bg-white shadow-md rounded-lg p-4 lg:p-6" id="orders-section">
           <h2 className="text-xl font-bold text-center text-blue-900 mb-4">پیگیری سفارشات</h2>
 

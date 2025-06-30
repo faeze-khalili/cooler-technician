@@ -11,7 +11,8 @@ const FAQSection = ({ faqs }) => {
   };
 
   return (
-    <div className="w-full mt-16 py-8 px-4 md:px-8">
+    <div className="bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5">
+  
       <Container>
         <div
           className="grid grid-cols-1 lg:grid-cols-2 items-end justify-between gap-10"

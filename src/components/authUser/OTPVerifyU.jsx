@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { loginCustomer } from "../../redux/auth/authThunks";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
+import { BsCheckCircle } from "react-icons/bs";
 
 const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
   const MAX_ATTEMPTS = 3;
@@ -180,27 +181,27 @@ const OTPVerifyU = ({ phone, onSuccess, externalError }) => {
 
   return (
     <div className="flex flex-col items-center">
-      <h2 className="text-xl font-semibold mb-4 text-blue-800">
+      {/* <h2 className="text-xl font-semibold mb-4 text-blue-800">
         کد تأیید را وارد کنید
-      </h2>
+      </h2> */}
       {timer > 0 && (
         <p className="text-sm text-blue-900 text-center mb-4">
           زمان باقی‌مانده: {String(Math.floor(timer / 60)).padStart(2, "0")}:
           {String(timer % 60).padStart(2, "0")}
         </p>
       )}
-      {/* ✅ نمایش شماره تلفن با فرمت و راست به چپ */}
-      <div className="flex items-center justify-center gap-2 text-blue-700 text-sm sm:text-base p-4">
-        <p>
-          کد تأیید به شماره{" "}
-          <span className="font-bold text-blue-900 dir-ltr inline-block font-mono">
+
+      <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <BsCheckCircle className="text-blue-800 text-2xl" />
+        <span className="text-blue-800">
+          کد به شماره{" "}
+          <span className="font-bold text-blue-900 dir-ltr inline-block">
             {phone}
           </span>{" "}
           ارسال شد.
-        </p>
+        </span>
       </div>
 
-      {/* ✅ ورودی‌ها به صورت افقی در یک خط */}
       <div
         className={`flex otp-container gap-2 justify-center p-4 my-6 ${
           shake ? "animate-shake" : ""

@@ -38,6 +38,7 @@ api.interceptors.response.use(
         localStorage.removeItem("accessToken");
         localStorage.removeItem("name");
         localStorage.removeItem("guest");
+        localStorage.removeItem("role");
 
         store.dispatch(logout());
 

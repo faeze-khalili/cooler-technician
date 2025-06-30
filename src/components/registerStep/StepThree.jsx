@@ -82,6 +82,12 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
 
     mapInstance.on("click", async (event) => {
       const [lng, lat] = toLonLat(event.coordinate);
+
+      if (!isLocationInTehran(lat, lng)) {
+        toast.warn("فقط لوکیشن‌های داخل تهران قابل انتخاب هستند.");
+        return;
+      }
+
       updateFormData("location", { lat, lng });
       await fetchAddress(lat, lng);
       updateMarker(vectorSource, lng, lat);
@@ -309,12 +315,11 @@ const StepThree = ({ onNext, onPrevious, formData, updateFormData }) => {
                 )}
               />
             </div>
-            
           </div>
           <p className="text-primary-blue text-sm mx-4 mt-2">
-              <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
-              لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
-            </p>
+            <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+            لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
+          </p>
 
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">

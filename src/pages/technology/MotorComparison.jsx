@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { GiFactory, GiCooler } from "react-icons/gi";
-import motorImage from "../../assets/img/timeline.webp"; // جایگزین برای تصاویر فعلی
+import motorImage from "../../assets/img/timeline.webp"; 
+import { FiChevronRight } from "react-icons/fi";
+
 
 const aboutData = [
   {
@@ -63,6 +65,7 @@ const MotorComparison = () => {
                     <span className="absolute bottom-[-10px] right-0 w-14 h-1 bg-[#00a491] rounded-full"></span>
                   </h3>
                 </div>
+
                 <p
                   className={`transition-all duration-500 ease-in-out overflow-hidden text-sm sm:text-base text-gray-800 text-justify ${
                     isOpen ? "max-h-[1000px]" : "max-h-[140px]"
@@ -76,9 +79,11 @@ const MotorComparison = () => {
                   className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#00a491] hover:text-blue-800 transition group"
                 >
                   {isOpen ? "بستن" : "مطالعه بیشتر"}
-                  <span className="transform group-hover:translate-x-1 transition-all duration-200">
-                    →
-                  </span>
+                  <FiChevronRight
+                    className={`transition-transform duration-300 transform ${
+                      isOpen ? "rotate-0" : "rotate-90"
+                    }`}
+                  />
                 </button>
               </div>
             </div>

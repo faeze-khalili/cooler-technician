@@ -10,7 +10,6 @@ import arrow from "../../assets/img/arrow.png";
 import { FaCalculator, FaTools, FaClipboardCheck } from "react-icons/fa";
 import { SiGoogleforms } from "react-icons/si";
 
-
 const Banner = () => {
   const [bgImage, setBgImage] = useState(mobileBanner);
 
@@ -55,7 +54,6 @@ const Banner = () => {
               با پرداخت کمترین هزینه موتور قدیمی و پرمصرف کولر آبی را با یک
               موتور پیشرفته و کم‌مصرف (BLDC) عوض کنید.
             </p>
-           
           </div>
           {/* دکمه‌ها + فلش */}
 
@@ -68,41 +66,40 @@ const Banner = () => {
               loading="lazy"
             />
             <div className="grid grid-cols-2 md:grid-cols-1 gap-4 w-full">
-             <NavLink to="/repair" className="w-full">
-              <ButtonCom className="glowing-button !font-light text-white !text-sm py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
-                <span className="flex items-center justify-center gap-2">
-                  <SiGoogleforms className="text-base" />
-                  ثبت سفارش
-                </span>
-              </ButtonCom>
-            </NavLink>
-            <NavLink to="/loginU" className="w-full">
-              <ButtonCom className="glowing-button !font-light text-white !text-sm  py-2.5 px-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
-                <span className="flex items-center justify-center gap-2">
-                  <FaClipboardCheck className="text-base" />
-                  پیگیری سفارش{" "}
-                </span>
-              </ButtonCom>
-            </NavLink>
+              <NavLink to="/repair" className="w-full">
+                <ButtonCom className="glowing-button !font-light text-white text-xs md:text-xs lg:!text-xs py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                  <span className="flex items-center justify-center gap-2">
+                    <SiGoogleforms className="text-base" />
+                    ثبت سفارش
+                  </span>
+                </ButtonCom>
+              </NavLink>
+              <NavLink to="/loginU" className="w-full">
+                <ButtonCom className="glowing-button !font-light text-white text-xs md:text-xs lg:!text-xs py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                  <span className="flex items-center justify-center gap-2">
+                    <FaClipboardCheck className="text-base" />
+                    پیگیری سفارش{" "}
+                  </span>
+                </ButtonCom>
+              </NavLink>
 
-            <NavLink to="/paymentguide" className="w-full">
-              <ButtonCom className="glowing-button text-white !font-light !text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
-                <span className="flex items-center justify-center gap-2">
-                  <FaCalculator className="text-base" />
-                  محاسبه‌گر آنلاین
-                </span>
-              </ButtonCom>
-            </NavLink>
+              <NavLink to="/paymentguide" className="w-full">
+                <ButtonCom className="glowing-button !font-light text-white text-xs md:text-xs lg:!text-xs py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                  <span className="flex items-center justify-center gap-2">
+                    <FaCalculator className="text-base" />
+                    محاسبه‌گر آنلاین
+                  </span>
+                </ButtonCom>
+              </NavLink>
 
-            <NavLink to="/technician" className="w-full">
-              <ButtonCom className="glowing-button text-white !font-light !text-sm  py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
-                <span className="flex items-center justify-center gap-2">
-                  <FaTools className="text-base" />
-                  پنل نصاب
-                </span>
-              </ButtonCom>
-            </NavLink>
-
+              <NavLink to="/technician" className="w-full">
+                <ButtonCom className="glowing-button !font-light text-white text-xs md:text-xs lg:!text-xs py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
+                  <span className="flex items-center justify-center gap-2">
+                    <FaTools className="text-base" />
+                    پنل نصاب
+                  </span>
+                </ButtonCom>
+              </NavLink>
             </div>
           </div>
         </div>

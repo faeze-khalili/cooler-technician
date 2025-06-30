@@ -6,6 +6,7 @@ import Icon3 from "../../assets/img/3sec.webp";
 import Icon4 from "../../assets/img/4sec.webp";
 import Icon5 from "../../assets/img/5sec.webp";
 import Icon6 from "../../assets/img/6sec.webp";
+import Container from "../container/Container";
 
 const features = [
   {
@@ -61,10 +62,10 @@ const features = [
 const FeaturesSection1 = () => {
   return (
     <div
-      className="relative py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5 text-right bg-no-repeat bg-cover bg-center"
+      className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
       data-aos="fade-up"
     >
-      {/* عنوان بخش */}
+      <Container>
       <div className="relative flex items-center mb-6">
         <h3 className="relative text-base md:text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 bg-white bg-opacity-80 rounded-lg">
           مراحل تعویض موتور کولر شما
@@ -78,6 +79,7 @@ const FeaturesSection1 = () => {
           <FeatureCard key={index} {...feature} />
         ))}
       </div>
+      </Container>
     </div>
   );
 };

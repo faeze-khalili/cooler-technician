@@ -21,7 +21,6 @@ import { toast } from "react-toastify";
 import { FaMapLocationDot } from "react-icons/fa6";
 import { TiTickOutline } from "react-icons/ti";
 
-
 const schema = yup.object().shape({
   formatted_address: yup.string().required("آدرس الزامی است"),
   plateNumber: yup.string(),
@@ -81,8 +80,15 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
 
     updateMarker(vectorSource, defaultLocation.lng, defaultLocation.lat);
 
+  
     mapInstance.on("click", async (event) => {
       const [lng, lat] = toLonLat(event.coordinate);
+
+      if (!isLocationInTehran(lat, lng)) {
+        toast.warn("فقط لوکیشن‌های داخل تهران قابل انتخاب هستند.");
+        return;
+      }
+
       updateFormData("location", { lat, lng });
       await fetchAddress(lat, lng);
       updateMarker(vectorSource, lng, lat);
@@ -191,7 +197,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
 
       if (!data?.formatted_address) throw new Error("آدرس معتبر نیست");
 
-     const formattedAddress = `${data.city}, ${data.state}, ${data.formatted_address}`;
+      const formattedAddress = `${data.city}, ${data.state}, ${data.formatted_address}`;
       updateFormData("address", formattedAddress);
       updateFormData("zone", data.municipality_zone);
       updateFormData("CityId", data.city);
@@ -312,12 +318,11 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                 )}
               />
             </div>
-            
           </div>
-           <p className="text-primary-blue text-sm mx-4">
-                      <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
-لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
-                    </p>
+          <p className="text-primary-blue text-sm mx-4">
+            <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
+            لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
+          </p>
 
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">

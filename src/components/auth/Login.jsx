@@ -130,11 +130,13 @@ const Login = () => {
               {...register("phone")}
               className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
             />
-            {errors.phone && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.phone.message}
-              </p>
-            )}
+            <div className="min-h-[48px] text-center transition-all duration-300">
+              {errors.phone && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
 
             {/* تیک پذیرش قوانین و مقررات */}
             <div className="flex items-center gap-2 mt-4">
@@ -161,11 +163,13 @@ const Login = () => {
                 />
               </div>
             </div>
-            {errors.acceptTerms && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.acceptTerms.message}
-              </p>
-            )}
+            <div className="min-h-[48px] text-center transition-all duration-300">
+              {errors.acceptTerms && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.acceptTerms.message}
+                </p>
+              )}
+            </div>
 
             {/* دکمه ارسال OTP */}
             <Button

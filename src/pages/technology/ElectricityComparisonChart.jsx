@@ -77,13 +77,13 @@ const ElectricityComparisonChart = () => {
     <section className="py-16 px-4 sm:px-6 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-12">
         <div className="relative flex items-center my-5">
-          <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+          <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
 دلایل کاهش مصرف برق در الکتروموتور های BLDC
           </h3>
           <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
         </div>
         {/* توضیحات متنی */}
-        <div className="bg-blue-50 border-r-4  p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
+        <div className="bg-white border-r-4  p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
           <p className="mb-4">
             موتورهای جدید BLDC به میزان قابل توجهی مصرف انرژی الکتریکی را کاهش
             می‌دهند. بررسی‌های فنی این امر را ناشی از سه علت می‌داند:
@@ -100,7 +100,7 @@ const ElectricityComparisonChart = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-6">
           {/* نمودار مصرف برق */}
-          <div className=" p-6 rounded-xl shadow">
+          <div className="bg-white rounded-lg">
             <BLDCEnergyChart />
           </div>
 
@@ -113,7 +113,7 @@ const ElectricityComparisonChart = () => {
           </div>
 
           {/* نمودار دور موتور */}
-          <div className=" p-6 rounded-xl shadow">
+          <div className="bg-white rounded-lg">
             <Chart />
           </div>
         </div>
@@ -122,7 +122,7 @@ const ElectricityComparisonChart = () => {
         </div>
 
         {/* تحلیل نهایی */}
-        <div className="bg-blue-50 border-r-4 p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
+        <div className="bg-white border-r-4 p-6 rounded-xl shadow text-gray-700 text-justify leading-loose">
           <p className="mb-4">
             برچسب انرژی کولر آبی پس از تعویض موتور قدیمی با موتور جدید از G و F
             به ++A ارتقا خواهد یافت. در جدول بالا میزان مصرف برق یک کولر آبی با

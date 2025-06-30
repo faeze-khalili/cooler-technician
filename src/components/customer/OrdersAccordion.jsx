@@ -1,27 +1,56 @@
-import React, { useState, useCallback, memo } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import ClipLoader from "react-spinners/ClipLoader";
+import AOS from "aos";
+import "aos/dist/aos.css";
 import {
-  FaMapMarkerAlt,
   FaCalendarAlt,
-  FaMoneyBill,
-  FaClipboardList,
-  FaUser,
-  FaTools,
+  FaMoneyBillWave,
+  FaListAlt,
+  FaUserCheck,
+  FaToolbox,
+  FaChevronDown,
+  FaChevronUp,
+  FaInfoCircle,
+  FaCreditCard,
+  FaFileInvoice,
 } from "react-icons/fa";
 
 import { fetchServiceRequestById } from "../../redux/customer/serviceRequestSlice";
 import { initiatePayment } from "../../redux/customer/requestSlice";
 import OrderProgress from "./OrderProgress";
 import OrderTabsModal from "./OrderTabsModal";
+import { useNavigate } from "react-router-dom";
+import InvoiceWrapper from "./InvoiceWrapper";
 
+// ✅ InfoRow Component
+const InfoRow = ({ icon, label, value }) => (
+  <div className="flex items-start gap-2 bg-blue-50 border rounded-xl p-3">
+    <div className="text-blue-600 mt-1">{icon}</div>
+    <div className="flex flex-col">
+      <span className="text-xs text-gray-500">{label}</span>
+      <span className="font-semibold text-sm text-blue-900">
+        {value || "—"}
+      </span>
+    </div>
+  </div>
+);
+
+// ✅ Main Component
 const OrdersAccordion = ({ orders = [] }) => {
   const dispatch = useDispatch();
-  const { loading } = useSelector((s) => s.request);
-
-  const [loadingDetailsId, setLoadingDetailsId] = useState(null);
+  const { loading } = useSelector((state) => state.request);
+  const navigate = useNavigate();
   const [selectedOrderData, setSelectedOrderData] = useState(null);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [loadingDetailsId, setLoadingDetailsId] = useState(null);
+  const [loadingInvoiceOrder, setLoadingInvoiceOrder] = useState(null);
+  const [openOrderId, setOpenOrderId] = useState(orders[0]?.Id || null);
+
+  useEffect(() => {
+    AOS.init({ duration: 600 });
+  }, []);
 
   const handleShowDetails = async (orderId) => {
     if (!orderId || loadingDetailsId === orderId) return;
@@ -36,6 +65,24 @@ const OrdersAccordion = ({ orders = [] }) => {
     }
   };
 
+  // const handleInvoice = async (orderId) => {
+  //   if (!orderId || loadingInvoiceOrder === orderId) return;
+  //   setLoadingInvoiceOrder(orderId);
+  //   try {
+  //     const data = await dispatch(fetchServiceRequestById(orderId)).unwrap();
+  //     setInvoiceOrder(data);
+  //   } catch {
+  //     toast.error("خطا در دریافت اطلاعات فاکتور");
+  //   } finally {
+  //     setLoadingInvoiceOrder(null);
+  //   }
+  // };
+
+  const handleInvoice = (orderId) => {
+    if (!orderId) return;
+    navigate(`/invoice/${orderId}`); // ✅ رفتن به صفحه فاکتور رسمی
+  };
+
   const handlePayment = async (orderId) => {
     if (!orderId) return;
     try {
@@ -47,143 +94,156 @@ const OrdersAccordion = ({ orders = [] }) => {
     }
   };
 
-  const closeModal = () => setSelectedOrderData(null);
-
-  const renderRow = useCallback(
-    (order) => (
-      <OrderRow
-        key={order.Id}
-        order={order}
-        loadingDetailsId={loadingDetailsId}
-        onShowDetails={handleShowDetails}
-        onPayment={handlePayment}
-        globalLoading={loading}
-      />
-    ),
-    [loadingDetailsId, loading]
-  );
+  const toggleAccordion = (orderId) => {
+    const willOpen = openOrderId !== orderId;
+    setOpenOrderId(willOpen ? orderId : null);
+  };
 
   return (
-    <div className="space-y-8">
-      {orders.map(renderRow)}
+    <div className="space-y-4">
+      {orders.map((order) => {
+        const isOpen = openOrderId === order.Id;
+        const isUnpaid =
+          order.PaymentStatus?.Id === 1 ||
+          order.PaymentStatus?.Title === "پرداخت نشده";
+
+        return (
+          <div
+            key={order.Id}
+            data-aos="fade-up"
+            className="rounded-2xl border border-gray-200 bg-white shadow transition overflow-hidden"
+          >
+            <button
+              onClick={() => toggleAccordion(order.Id)}
+              className="w-full flex items-center justify-between p-5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-right rounded-t-2xl"
+            >
+              <div className="flex flex-col text-right">
+                <span className="text-md">سفارش شماره {order.Id}</span>
+                <span className="text-sm text-blue-600 flex items-center gap-1">
+                  <FaCalendarAlt />
+                  {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
+                </span>
+              </div>
+              {isOpen ? <FaChevronUp size={18} /> : <FaChevronDown size={18} />}
+            </button>
+
+            {isOpen && (
+              <div className="p-5 space-y-4 bg-white">
+                <OrderProgress
+                  currentStep={order.Status?.Id || 0}
+                  statusTitle={order.Status?.Title}
+                />
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                  <InfoRow
+                    icon={<FaListAlt />}
+                    label="وضعیت"
+                    value={order.Status?.Title}
+                  />
+                  <InfoRow
+                    icon={<FaMoneyBillWave />}
+                    label="مبلغ کل"
+                    value={`${order.TotalPrice?.toLocaleString("fa-IR")} ریال`}
+                  />
+                  <InfoRow
+                    icon={<FaUserCheck />}
+                    label="وضعیت پرداخت"
+                    value={order.PaymentStatus?.Title}
+                  />
+                  <InfoRow
+                    icon={<FaToolbox />}
+                    label="تعداد اقلام"
+                    value={order.ItemsCount}
+                  />
+                </div>
+
+                <div className="bg-blue-50 border rounded-xl p-4">
+                  <div className="text-sm font-semibold text-blue-800 mb-2 flex items-center gap-1">
+                    <FaToolbox /> اقلام سفارش:
+                  </div>
+                  {order.RequestSummery?.length > 0 ? (
+                    <ul className="space-y-2">
+                      {order.RequestSummery.map((item, index) => (
+                        <li
+                          key={index}
+                          className="border p-3 rounded-md bg-white shadow-sm"
+                        >
+                          <div className="font-bold text-sm text-blue-700">
+                            {item.CoolerUnitTitle} × {item.CoolerUnitCount}
+                          </div>
+                          {item.Service?.length > 0 && (
+                            <ul className="pl-4 mt-2 text-xs text-gray-600">
+                              {item.Service.map((srv, i) => (
+                                <li key={i}>
+                                  {srv.ServiceTitle} × {srv.ServiceCount}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-gray-400 text-xs">
+                      اطلاعات اقلام ثبت نشده است
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap justify-end gap-3 pt-2">
+                  <button
+                    onClick={() => handleShowDetails(order.Id)}
+                    disabled={loadingDetailsId === order.Id}
+                    className="px-4 py-2 rounded-lg border border-blue-800 text-blue-800 hover:bg-blue-50 transition flex items-center gap-2"
+                  >
+                    {loadingDetailsId === order.Id ? (
+                      <ClipLoader size={16} color="#2563EB" />
+                    ) : (
+                      <>
+                        <FaInfoCircle /> مشاهده جزئیات
+                      </>
+                    )}
+                  </button>
+
+                  {order.PaymentStatus?.Id === 1 ? (
+                    // پرداخت نشده ➤ نمایش دکمه پرداخت
+                    <button
+                      onClick={() => handlePayment(order.Id)}
+                      disabled={loading}
+                      className="px-4 py-2 rounded-lg border border-secondary text-secondary hover:bg-green-200 transition flex items-center gap-2"
+                    >
+                      <FaCreditCard /> پرداخت سفارش
+                    </button>
+                  ) : order.PaymentStatus?.Id === 3 ? (
+                    // پرداخت شده ➤ نمایش دکمه صدور فاکتور
+                    <button
+                      onClick={() => handleInvoice(order.Id)}
+                      disabled={loadingInvoiceOrder === order.Id}
+                      className="px-4 py-2 rounded-lg border border-blue-800 text-blue-800 hover:bg-blue-50 transition flex items-center gap-2"
+                    >
+                      {loadingInvoiceOrder === order.Id ? (
+                        <ClipLoader size={16} color="#2563EB" />
+                      ) : (
+                        <>
+                          <FaFileInvoice /> صدور فاکتور
+                        </>
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+
       <OrderTabsModal
         isOpen={!!selectedOrderData}
-        onClose={closeModal}
+        onClose={() => setSelectedOrderData(null)}
         orderInfo={selectedOrderData}
       />
     </div>
   );
 };
-
-const OrderRow = memo(
-  ({ order, loadingDetailsId, onShowDetails, onPayment, globalLoading }) => {
-    const isUnpaid =
-      order.PaymentStatus?.Id === 1 ||
-      order.PaymentStatus?.Title === "پرداخت نشده";
-
-    return (
-      <div className="rounded-2xl border border-blue-100 bg-white p-6 shadow-md hover:shadow-lg transition">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-xl font-bold text-blue-700 mb-1">
-              سفارش شماره {order.Id}
-            </h2>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <FaCalendarAlt />
-              {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
-            </div>
-          </div>
-          <div className="flex items-start gap-2 text-sm text-blue-900 max-w-md">
-            <FaMapMarkerAlt />
-            {order.Address || "آدرس نامشخص"}
-          </div>
-        </div>
-
-        {/* Progress */}
-        <div className="mb-5">
-          <OrderProgress
-            currentStep={order.Status?.Id || 0}
-            statusTitle={order.Status?.Title}
-          />
-        </div>
-
-        {/* Info Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-700 mb-4">
-          <InfoRow icon={<FaClipboardList />} label="وضعیت" value={order.Status?.Title} />
-          <InfoRow icon={<FaMoneyBill />} label="مبلغ کل" value={`${order.TotalPrice?.toLocaleString("fa-IR")} ریال`} />
-          <InfoRow icon={<FaUser />} label="وضعیت پرداخت" value={order.PaymentStatus?.Title} />
-          <InfoRow icon={<FaTools />} label="تعداد اقلام" value={order.ItemsCount} />
-        </div>
-
-        {/* Items Display */}
-        <div className="bg-gray-50 border rounded-xl p-4 mb-4">
-          <div className="text-sm font-semibold text-blue-800 mb-2 flex items-center gap-1">
-            <FaTools /> اقلام سفارش:
-          </div>
-          {order.RequestSummery?.length > 0 ? (
-            <ul className="space-y-2">
-              {order.RequestSummery.map((item, index) => (
-                <li key={index} className="border p-3 rounded-md bg-white shadow-sm">
-                  <div className="font-bold text-sm text-blue-700">
-                    {item.CoolerUnitTitle} × {item.CoolerUnitCount}
-                  </div>
-                  {item.Service?.length > 0 && (
-                    <ul className="pl-4 list-disc mt-2 text-xs text-gray-600">
-                      {item.Service.map((srv, i) => (
-                        <li key={i}>
-                          {srv.ServiceTitle} × {srv.ServiceCount}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-gray-400 text-xs">اطلاعات اقلام ثبت نشده است</p>
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-wrap justify-center gap-3 mt-4">
-          <button
-            onClick={() => onShowDetails(order.Id)}
-            disabled={loadingDetailsId === order.Id}
-            className={`px-4 py-2 rounded-lg border text-blue-600 hover:bg-blue-50 transition ${
-              loadingDetailsId === order.Id ? "opacity-60" : ""
-            }`}
-          >
-            {loadingDetailsId === order.Id ? (
-              <ClipLoader size={16} color="#2563EB" />
-            ) : (
-              "مشاهده جزئیات سفارش"
-            )}
-          </button>
-
-          {isUnpaid && (
-            <button
-              onClick={() => onPayment(order.Id)}
-              disabled={globalLoading}
-              className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition disabled:opacity-50"
-            >
-              {globalLoading ? "در حال انتقال..." : "پرداخت سفارش"}
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
-);
-
-const InfoRow = ({ icon, label, value }) => (
-  <div className="flex items-start gap-3 bg-blue-50/30 rounded-xl p-3">
-    <div className="text-blue-600">{icon}</div>
-    <div className="flex flex-col">
-      <span className="text-xs text-gray-500">{label}</span>
-      <span className="font-semibold text-sm">{value || "—"}</span>
-    </div>
-  </div>
-);
 
 export default OrdersAccordion;

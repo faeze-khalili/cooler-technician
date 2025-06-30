@@ -45,11 +45,14 @@ const StepsTimeline = () => {
 
   return (
     <div className="w-full p-0">
-      <div className="relative bg-blue-50 py-5 rounded-xl max-w-6xl mx-auto mt-5">
-        <Container>
+      <div
+      className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-6xl mx-auto mt-5"
+      data-aos="fade-up"
+    >
+      <Container>
           {/* تیتر */}
           <div className="relative flex items-center my-5 lg:mt-[-50px]">
-            <h3 className="relative text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
+            <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">
               مزایای تعویض موتور کولر
             </h3>
             <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>

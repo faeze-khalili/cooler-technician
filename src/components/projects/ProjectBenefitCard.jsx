@@ -4,7 +4,7 @@ import "aos/dist/aos.css";
 const ProjectBenefitCard = ({ icon, title, description }) => {
   return (
     <div
-      className="relative bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl p-4 w-full max-w-sm text-center border border-gray-300 transition-all transform hover:scale-105 hover:shadow-2xl"
+      className="relative bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-md p-4 w-full max-w-sm text-center border border-gray-300 transition-all transform hover:scale-105 hover:shadow-lg"
       data-aos="fade-up"
       data-aos-delay="200"
     >

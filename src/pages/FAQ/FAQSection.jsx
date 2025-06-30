@@ -134,8 +134,8 @@ const highlight = (text, query) => {
 const AccordionItem = ({ question, answer, index, isOpen, toggle, search }) => (
   <div
     className={`rounded-xl transition-all duration-300 ease-in-out ${
-      isOpen ? "bg-blue-50 border-blue-400 shadow-xl" : "bg-white"
-    } border border-blue-100 shadow-md hover:shadow-lg`}
+      isOpen ? "bg-blue-50 border-blue-400 shadow-md" : "bg-white"
+    } border border-blue-100 shadow-md hover:shadow-md`}
     data-aos-delay={index * 80}
   >
     <button
@@ -145,15 +145,15 @@ const AccordionItem = ({ question, answer, index, isOpen, toggle, search }) => (
       <div className="flex-1 text-blue-900 font-semibold text-base md:text-lg group-hover:text-blue-700 transition">
         {highlight(question, search)}
         <div
-          className={`h-1 mt-2 w-0 bg-gradient-to-r from-blue-500 to-blue-300 rounded-full transition-all duration-300 ${
-            isOpen ? "shadow-inner w-16" : "w-0"
+          className={`h-1 mt-2 w-0 bg-gradient-to-r from-blue-500 to-blue-300 transition-all duration-300 ${
+            isOpen ? "w-16" : "w-0"
           }`}
         ></div>
       </div>
       <div
         className={`text-xl transform transition-transform duration-300 ${
           isOpen
-            ? "shadow-inner rotate-180 text-blue-500 scale-125"
+            ? "rotate-180 text-blue-500 scale-125"
             : "rotate-0 text-blue-900"
         }`}
       >
@@ -188,27 +188,32 @@ const FaqSection = () => {
   return (
     <>
       <Header />
-      <div className="bg-blue-50 min-h-screen">
+      <main className="bg-blue-50 min-h-screen">
         <PageBanner
           title="سوالات متداول"
           description="پاسخ به برخی از سوالات در خصوص طرح تعویض"
         />
 
-        <Container>
-          <section className="py-16 px-4 md:px-8 max-w-6xl mx-auto rounded-2xl shadow-sm">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-              {/* ستون چپ: محتوا */}
-              <div className="lg:col-span-2">
-                {/* عنوان */}
-                <div className="relative flex items-center mb-8">
-                  <h2 className="text-xl md:text-3xl font-bold text-blue-800 relative z-10 pr-6">
-                    پاسخ به سوالات متداول
-                  </h2>
-                  <span className="absolute right-0 w-1 h-full bg-secondary rounded-r-lg" />
+        <div
+          className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-7xl mx-auto mt-5"
+          data-aos="fade-up"
+        >
+          <Container>
+            <section className="grid grid-cols-1 lg:grid-cols-3 gap-10 text-blue-900 py-12 px-4 sm:px-8 lg:px-20">
+              {/* ستون اصلی سوالات */}
+              <div className="lg:col-span-2 space-y-12">
+                {/* تیتر */}
+                <div className="">
+                  <div className="relative flex items-center my-5 mt-[-50px]">
+                    <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-md font-bold text-blue-900 text-right rounded-lg">
+                      پاسخ به سوالات متداول
+                    </h3>
+                    <div className="absolute h-16 right-0 w-2 bg-gradient-to-b from-secondary to-secondary rounded-r-2xl"></div>
+                  </div>
                 </div>
 
                 {/* فیلد جستجو */}
-                <div className="relative mb-6">
+                <div className="relative mb-4">
                   <input
                     type="text"
                     placeholder="عبارتی برای جستجو وارد کنید..."
@@ -221,13 +226,13 @@ const FaqSection = () => {
 
                 {/* نتیجه جستجو */}
                 {searchTerm && (
-                  <p className="text-sm text-blue-600 mb-4 text-center">
+                  <p className="text-sm text-blue-600 text-center">
                     {filteredFaqs.length} سوال یافت شد
                   </p>
                 )}
 
                 {/* لیست سوالات */}
-                <div className="rounded-xl shadow-xl divide-y divide-gray-100 border border-blue-100 overflow-hidden">
+                <div className="rounded-lg border-blue-100 overflow-hidden">
                   {filteredFaqs.length > 0 ? (
                     filteredFaqs.map((faq, i) => (
                       <AccordionItem
@@ -247,11 +252,10 @@ const FaqSection = () => {
                 </div>
               </div>
 
-              {/* ستون راست: تصویر */}
-              {/* ستون راست: تصویر همراه با اسکرول */}
-              <div className="lg:col-span-1 hidden lg:block h-full">
+              {/* ستون تصویر */}
+              <div className="hidden lg:block">
                 <div className="sticky top-20">
-                  <div className="shadow-lg rounded-xl p-6 w-full max-w-xs mx-auto">
+                  <div className="shadow-md rounded-xl p-6 w-full max-w-xs mx-auto bg-white">
                     <img
                       src={faqsec}
                       alt="سوالات متداول"
@@ -263,10 +267,11 @@ const FaqSection = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
-        </Container>
-      </div>
+            </section>
+          </Container>
+        </div>
+      </main>
+
       <Footer />
       <BackToTopButton />
       <GlobalFloatingActions />
