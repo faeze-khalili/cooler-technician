@@ -116,7 +116,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.status = "failed"; 
         state.error = action.payload;
-        toast.error(action.payload);
       })
       
 

@@ -111,7 +111,7 @@ const TodayRequests = () => {
     sortedRequests.length > 0;
 
   return (
-    <div className="p-4 min-h-screen bg-gray-50">
+    <div className="p-4 min-h-screen">
       <div className="max-w-screen-2xl mx-auto bg-white shadow-lg rounded-lg p-4 sm:p-6 space-y-6 overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
           <h1 className="text-lg sm:text-2xl font-semibold text-gray-800 flex items-center gap-2">
@@ -157,18 +157,26 @@ const TodayRequests = () => {
               <DataGrid
                 dataSource={sortedRequests}
                 keyExpr="Id"
-                rtlEnabled
+                // rtlEnabled
+                // showBorders
+                // columnHidingEnabled
+                // rowAlternationEnabled
+                // columnResizingMode="widget"
+                // className="text-xs sm:text-sm text-right"
+                // height="auto"
+                // columnAutoWidth
+                // allowColumnResizing
+                // hoverStateEnabledAdd
+                // commentMore
+                // actions
                 showBorders
-                columnHidingEnabled
+                rtlEnabled
+                columnAutoWidth
+                allowColumnResizing
                 rowAlternationEnabled
-                columnResizingMode="widget"
-                className="text-xs sm:text-sm text-right"
-                height="auto"
-                columnAutoWidth={true}
-                allowColumnResizing={true}
-                hoverStateEnabledAdd
-                commentMore
-                actions
+                hoverStateEnabled
+                noDataText="سفارشی یافت نشد"
+                columnHidingEnabled
                 onRowPrepared={(e) => {
                   if (
                     e.rowType === "data" &&
@@ -222,8 +230,7 @@ const TodayRequests = () => {
                 <Column
                   dataField="DeliveryTimeDisplay"
                   caption="زمان"
-                   wrap={true}
-
+                  wrap={true}
                 />
                 {/* <Column
                   dataField="ItemsCount"

@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import RulesModal from "../../pages/rules/RulesModal";
-import { showToastOnce, TOAST_IDS } from "../../services/toastService"; 
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
 const CourierLogin = () => {
   const dispatch = useDispatch();
@@ -19,17 +19,18 @@ const CourierLogin = () => {
   const [showRules, setShowRules] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    if (status === "succeeded" && user?.token) {
-      showToastOnce(user.message || "ورود موفق بود", "success", TOAST_IDS.SUCCESS);
-      
-      formikRef.current?.resetForm();
-      navigate("/delivery-dashboard");
-    } else if (status === "failed") {
-     showToastOnce(error || "خطا در ورود", "error", TOAST_IDS.SUCCESS);
+ useEffect(() => {
+  if (status === "succeeded" && user?.token) {
+    showToastOnce(user.message || "ورود موفق بود", "success", TOAST_IDS.SUCCESS);
+    formikRef.current?.resetForm();
+    navigate("/delivery-dashboard");
+  }
 
-    }
-  }, [status, user, error, navigate]);
+  if (status === "failed" && error) {
+    showToastOnce(error, "error", TOAST_IDS.ERROR); // Toast برای ارور
+  }
+}, [status, user, error, navigate]);
+
 
   const initialValues = {
     username: "",
@@ -50,7 +51,7 @@ const CourierLogin = () => {
     const errors = await validateForm();
 
     if (errors.acceptTerms) {
-     showToastOnce(errors.acceptTerms, "error", TOAST_IDS.SUCCESS);
+      showToastOnce(errors.acceptTerms, "error", TOAST_IDS.SUCCESS);
 
       setSubmitting(false);
       return;
@@ -91,7 +92,7 @@ const CourierLogin = () => {
                 <ErrorMessage
                   name="username"
                   component="div"
-                  className="text-red-600 text-sm"
+                  className="text-red-600 text-sm min-h-[20px]"
                 />
               </div>
 
@@ -117,20 +118,16 @@ const CourierLogin = () => {
                 <ErrorMessage
                   name="password"
                   component="div"
-                  className="text-red-600 text-sm"
+                  className="text-red-600 text-sm min-h-[20px]"
                 />
               </div>
 
-           
+              <ErrorMessage name="acceptTerms" />
 
-              <ErrorMessage
-                name="acceptTerms"
-                component="div"
-                className="text-sm text-red-600"
-              />
-
-              {status === "failed" && (
-                <div className="text-sm text-red-600">{error}</div>
+              {status === "failed" && error && (
+                <div className="text-sm text-red-600 min-h-[20px] text-center">
+                  {error}
+                </div>
               )}
 
               <button

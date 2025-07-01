@@ -130,7 +130,7 @@ const Login = () => {
               {...register("phone")}
               className="w-full border border-gray-300 rounded py-2 px-3 focus:border-blue-500"
             />
-            <div className="min-h-[48px] text-center transition-all duration-300">
+            <div className="min-h-[28px] text-center transition-all duration-300">
               {errors.phone && (
                 <p className="text-red-500 text-sm mt-1">
                   {errors.phone.message}
@@ -162,7 +162,7 @@ const Login = () => {
                 />
               </div>
             </div>
-            <div className="min-h-[48px] text-center transition-all duration-300">
+            <div className="min-h-[28px] text-center transition-all duration-300">
               {errors.acceptTerms && (
                 <p className="text-red-500 text-sm mt-1">
                   {errors.acceptTerms.message}

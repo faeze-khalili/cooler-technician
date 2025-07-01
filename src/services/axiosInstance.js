@@ -71,7 +71,7 @@ api.interceptors.response.use(
 
       } catch (err) {
         toast.error("ورود به عنوان مهمان ناموفق بود.");
-        window.location.href = "/error";
+        window.location.href = "/";
       }
 
       return Promise.reject("توکن منقضی یا نامعتبر است.");

@@ -252,15 +252,30 @@ export const registerCusLog = async ({ phone, otp, name }) => {
   return response.data;
 };
 
+
 Api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 404) {
-      window.location.href = "/NotFound";
+    const status = error.response?.status;
+    const data = error.response?.data;
+
+    if (status === 404) {
+      const message =
+        typeof data === "string"
+          ? data
+          : data?.message || null;
+
+      if (message) {
+       // toast.error(message);
+      } else {
+        window.location.href = "/forbidden";
+      }
     }
+
     return Promise.reject(error);
   }
 );
+
 
 
 

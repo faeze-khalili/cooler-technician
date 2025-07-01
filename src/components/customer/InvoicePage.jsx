@@ -6,12 +6,27 @@ import logo from "../../assets/img/farsi.png";
 // import stamp from "../../assets/img/stamp.png";
 // import signature from "../../assets/img/signature.png";
 import { FaPrint, FaFilePdf } from "react-icons/fa";
+import logoUrl from "./company-logo.svg";
 
 const InvoicePage = ({ order }) => {
   const componentRef = useRef();
 
+  if (!order || order.PaymentStatus?.Id !== 3) {
+    return (
+      <div className="p-6 text-center text-red-600">
+        فقط فاکتور پرداخت‌شده قابل مشاهده است.
+      </div>
+    );
+  }
+
   const handlePrint = useReactToPrint({
-    content: () => componentRef.current,
+    content: () => {
+      if (!componentRef.current) {
+        console.warn("⚠️ Ref is not ready");
+        return null;
+      }
+      return componentRef.current;
+    },
     documentTitle: `Invoice-${order?.Id}`,
     removeAfterPrint: true,
   });
@@ -41,14 +56,17 @@ const InvoicePage = ({ order }) => {
 
   return (
     <div className="bg-gray-100 py-10 px-4 sm:px-10 font-vazir text-[13px] leading-relaxed">
-        <div className="flex justify-center gap-4 mb-8 print:hidden">
-        <button
-          onClick={handlePrint}
+      <div className="flex justify-center gap-4 mb-8 print:hidden">
+        {/* <button
+          onClick={() => {
+            if (componentRef.current) handlePrint();
+            else toast.error("فاکتور آماده چاپ نیست.");
+          }}
           className="flex items-center gap-2 border border-green-700 text-green-700 hover:bg-green-50 px-5 py-2 rounded-lg shadow-sm transition"
         >
           <FaPrint className="text-lg" />
           <span className="font-semibold text-sm">چاپ فاکتور</span>
-        </button>
+        </button> */}
 
         <button
           onClick={handleDownloadPDF}
@@ -63,12 +81,14 @@ const InvoicePage = ({ order }) => {
         className="a4-container mx-auto bg-white shadow-md rounded-xl"
       >
         <div className="p-6">
-          {/* سربرگ */}
-          <div className="flex justify-between items-center border-b pb-4 mb-4">
-            <div>
-              <h1 className="text-xl font-bold text-blue-800">
+          <h1 className="text-xl font-bold text-blue-800 mb-4 text-center">
                 فاکتور رسمی فروش
               </h1>
+          {/* سربرگ */}
+          <div className="flex justify-between items-center border-b pb-4 mb-4">
+             
+            <div>
+             
               <p className="text-xs text-gray-600 mt-1">
                 شماره سفارش: <strong>{order.Id}</strong>
               </p>
@@ -76,7 +96,8 @@ const InvoicePage = ({ order }) => {
                 تاریخ: {new Date(order.RequestDate).toLocaleDateString("fa-IR")}
               </p>
             </div>
-            <img src={logo} alt="لوگو" className="w-20 h-auto object-contain" />
+
+            <img src={logoUrl} alt="لوگو" className="w-24 h-auto" />
           </div>
 
           {/* فروشنده و خریدار */}
@@ -99,11 +120,11 @@ const InvoicePage = ({ order }) => {
             <div className="border-r pr-4 text-right">
               <h2 className="font-bold text-blue-700 mb-1">خریدار</h2>
               <ul className="space-y-0.5 text-gray-700 text-xs">
-                <li>{order.CustomerName || "مشتری گرامی"}</li>
                 <li>
-                  کد ملی/اقتصادی: {order.CustomerNationalId || "—"}
+                  نام و نام خانوادگی:{order.Customer?.FullName || "مشتری گرامی"}
                 </li>
-                <li>تلفن: {order.CustomerPhone || "—"}</li>
+                {/* <li>کد ملی/اقتصادی: {"—"}</li> */}
+                <li>تلفن: {order.Customer?.PhoneNumber || "—"}</li>
                 <li>آدرس: {order.Address || "ثبت نشده"}</li>
               </ul>
             </div>
@@ -142,9 +163,7 @@ const InvoicePage = ({ order }) => {
                     )}
                   </td>
                   <td className="border py-2">{item.Quantity}</td>
-                  <td className="border py-2">
-                    {formatPrice(item.UnitPrice)}
-                  </td>
+                  <td className="border py-2">{formatPrice(item.UnitPrice)}</td>
                   <td className="border py-2">
                     {formatPrice(item.TotalPrice)}
                   </td>
@@ -173,11 +192,7 @@ const InvoicePage = ({ order }) => {
           <div className="flex justify-end items-center gap-6 mt-12">
             <div className="text-center text-xs text-gray-600">
               <p>مدیرعامل شرکت</p>
-              <img
-                src={logo}
-                alt="امضا"
-                className="h-12 mx-auto mt-2"
-              />
+              <img src={logoUrl} alt="لوگو" className="w-24 h-auto my-10" />
               <p className="mt-1">
                 تاریخ: {new Date().toLocaleDateString("fa-IR")}
               </p>
@@ -192,7 +207,6 @@ const InvoicePage = ({ order }) => {
       </div>
 
       {/* دکمه‌های شیک انتهای صفحه */}
-      
     </div>
   );
 };

@@ -64,10 +64,7 @@ const AssignmentFetcher = () => {
   };
 
   const handleGetAssignment = async () => {
-    if (isProcessing) {
-      console.log("درخواست در حال پردازش است...");
-      return;
-    }
+    if (isProcessing) return;
 
     setIsProcessing(true);
 
@@ -82,8 +79,11 @@ const AssignmentFetcher = () => {
         })
       );
 
-      const { payload } = result;
-      console.log("payload", payload);
+const payload = result.payload;
+
+      console.log("result pending", result.payload
+);
+
       if (!fetchPendingAssignments.fulfilled.match(result)) {
         showToastOnce(
           payload?.Message || "❌ دریافت سفارش ناموفق بود.",
@@ -93,49 +93,54 @@ const AssignmentFetcher = () => {
         return;
       }
 
-      const assignment = payload.Assignments;
-      const activeRequest = payload.ActiveRequest;
-      const message = payload.Message;
+      if (payload?.Message) {
+        showToastOnce(payload.Message, "info", TOAST_IDS.INFO);
+      }
 
-      if (!assignment || !assignment.Request || !activeRequest) {
-        showToastOnce(message, "info", TOAST_IDS.INFO);
+      // حالت 1: سفارش فعال وجود دارد
+      if (payload.HasActiveRequest && payload.ActiveRequest) {
+        setActiveRequest(payload.ActiveRequest);
+        setAssignmentData(null);
+        setModalOpen(true);
         return;
       }
 
-      if (payload?.Message) toast.info(payload.Message);
+      // حالت 2: سفارش جدید وجود دارد
+      if (payload.Assignment && payload.Assignment.Request) {
+        const assignment = payload.Assignment;
+        const location = assignment.Request?.Location;
 
-      const request = assignment.Request;
-      const location = {
-        lat: request?.Location?.Latitude,
-        lng: request?.Location?.Longitude,
-      };
+        if (!location?.Latitude || !location?.Longitude) {
+          toast.error("📌 مختصات سفارش ناقص است.");
+          return;
+        }
 
-      if (!location.lat || !location.lng) {
-        toast.error("📌 مختصات سفارش ناقص است.");
+        const isOutOfTehran =
+          location.Latitude < 35.4 ||
+          location.Latitude > 35.9 ||
+          location.Longitude < 51.1 ||
+          location.Longitude > 51.6;
+
+        if (isOutOfTehran) {
+          showToastOnce(
+            "⚠️ سفارش خارج از محدوده تهران است. لطفاً فیلترشکن را خاموش کنید.",
+            "warning",
+            TOAST_IDS.Warning
+          );
+          return;
+        }
+
+        setAssignmentData(assignment);
+        setActiveRequest(null);
+        setModalOpen(true);
+        showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
         return;
       }
 
-      const isOutOfTehran =
-        location.lat < 35.4 ||
-        location.lat > 35.9 ||
-        location.lng < 51.1 ||
-        location.lng > 51.6;
-
-      if (isOutOfTehran) {
-        showToastOnce(
-          "⚠️ سفارش خارج از محدوده تهران است. لطفاً فیلترشکن را خاموش کنید.",
-          "warning",
-          TOAST_IDS.Warning
-        );
-        return;
-      }
-
-      setAssignmentData(assignment);
-      setActiveRequest(activeRequest);
-      setModalOpen(true);
-      showToastOnce("✅ سفارش جدید دریافت شد!", "success", TOAST_IDS.SUCCESS);
+      // هیچ سفارشی موجود نیست
+      showToastOnce("هیچ سفارشی برای شما یافت نشد.", "info", TOAST_IDS.INFO);
     } catch (e) {
-      console.error("خطا در handleGetAssignment:", e);
+      console.error("❌ خطا در دریافت موقعیت یا ارتباط با سرور:", e);
       toast.error("❌ خطا در دریافت موقعیت یا ارتباط با سرور.");
     } finally {
       setIsProcessing(false);
@@ -149,10 +154,10 @@ const AssignmentFetcher = () => {
       await dispatch(acceptAssignment(assignmentData.Id));
       showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
 
-      setModalOpen(false); // بستن مودال سفارش
+      setModalOpen(false);
       setTimeout(() => {
-        setShowMapModal(true); // باز کردن مودال انتخاب مسیر
-      }, 300); // کمی تأخیر برای smooth transition
+        setShowMapModal(true);
+      }, 300);
     } catch (error) {
       console.error("خطا در قبول سفارش:", error);
       showToastOnce("❌ خطا در قبول سفارش", "error", TOAST_IDS.ERROR);

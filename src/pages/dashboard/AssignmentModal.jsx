@@ -61,7 +61,7 @@ const AssignmentModal = ({
               label="شماره تماس"
               value={request.CustomerPhone}
             />
-            <InfoRow
+            {/* <InfoRow
               icon={FiClock}
               label="بازه زمانی"
               value={request.TimeSlot}
@@ -70,7 +70,7 @@ const AssignmentModal = ({
               icon={FiCalendar}
               label="تاریخ سفارش"
               value={new Date(request.ProposedDate).toLocaleDateString("fa-IR")}
-            />
+            /> */}
           </div>
         )}
 

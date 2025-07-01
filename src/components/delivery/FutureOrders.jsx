@@ -1,156 +1,14 @@
-// import React, { useEffect, useState, useCallback } from "react";
-// import DataGrid, {
-//   Column,
-//   SearchPanel,
-//   Paging,
-//   Pager,
-//   ColumnChooser,
-//   Selection,
-//   HeaderFilter,
-//   LoadPanel,
-// } from "devextreme-react/data-grid";
-// import Button from "devextreme-react/button";
-// import { useDispatch, useSelector } from "react-redux";
-// import { fetchFutureOrders } from "../../redux/courier/courierThunks";
-// import "devextreme/dist/css/dx.light.css";
-// import OrderDetailsModal from "./OrderDetailsModal";
-// import { BiHistory } from "react-icons/bi";
 
-// const FutureOrders = () => {
-//   const dispatch = useDispatch();
-//   const { future, totalCount, loadingStates } = useSelector(
-//     (state) => state.courier
-//   );
-
-//   const [pageIndex, setPageIndex] = useState(0);
-//   const [pageSize, setPageSize] = useState(10);
-//   const [selectedOrderId, setSelectedOrderId] = useState(null);
-//   const [isModalVisible, setIsModalVisible] = useState(false);
-
-//   const loadData = useCallback(() => {
-//     dispatch(fetchFutureOrders({ page: pageIndex + 1, pageSize }));
-//   }, [dispatch, pageIndex, pageSize]);
-
-//   useEffect(() => {
-//     loadData();
-//   }, [loadData]);
-
-//   const handleViewDetails = (orderId) => {
-//     setSelectedOrderId(orderId);
-//     setIsModalVisible(true);
-//   };
-
-//   return (
-//     <div className="max-w-7xl min-w-fit mx-auto bg-white shadow-md rounded-lg p-6 space-y-6">
-//       <h1 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
-//         <BiHistory className="text-secondary" />
-//         لیست سفارشات آینده
-//       </h1>
-
-//       <DataGrid
-//         dataSource={future}
-//         keyExpr="Id"
-//         showBorders
-//         rowAlternationEnabled
-//         rtlEnabled
-//         columnAutoWidth
-//         remoteOperations={{ paging: true }}
-//         wordWrapEnabled
-//         hoverStateEnabled
-//         allowColumnResizing
-//         focusedRowEnabled
-//         className="min-w-full text-sm sm:text-base"
-//         columnHidingEnabled
-//         paging={{ enabled: true, pageIndex, pageSize }}
-//         customPaging={true}
-//         onOptionChanged={(e) => {
-//           if (e.fullName === "paging.pageIndex") setPageIndex(e.value);
-//           if (e.fullName === "paging.pageSize") {
-//             setPageSize(e.value);
-//             setPageIndex(0);
-//           }
-//         }}
-//         height="auto"
-//         noDataText="❗ سفارشی پیدا نشد"
-//       >
-//         <LoadPanel enabled={loadingStates.pastOrders === "pending"} />
-//         <SearchPanel visible highlightCaseSensitive />
-//         <HeaderFilter visible />
-//         <ColumnChooser enabled mode="select" />
-//         <Selection mode="single" />
-//         <Paging enabled />
-//         <Pager
-//           showPageSizeSelector
-//           allowedPageSizes={[5, 10, 20, 50]}
-//           showInfo
-//           showNavigationButtons
-//         />
-
-//         <Column
-//           dataField="Id"
-//           caption="کد سفارش"
-//           width={100}
-//           alignment="center"
-//         />
-//         <Column dataField="CustomerName" caption="نام مشتری" />
-//         <Column dataField="Address" caption="آدرس" />
-//         <Column dataField="CustomerPhone" caption="شماره تماس مشتری" />
-//         <Column
-//           dataField="DeliveryTimeDisplay"
-//           caption="زمان تحویل"
-//           alignment="center"
-//         />
-//         <Column
-//           dataField="Status.Title"
-//           caption="وضعیت"
-//           cellRender={({ data }) => (
-//             <span
-//               className={`text-xs px-2 py-1 rounded-full font-medium ${
-//                 data.Status?.Title === "تحویل پیک"
-//                   ? "bg-green-100 text-green-700"
-//                   : "bg-yellow-100 text-yellow-700"
-//               }`}
-//             >
-//               {data.Status?.Title}
-//             </span>
-//           )}
-//           alignment="center"
-//         />
-//         <Column
-//           caption="عملیات"
-//           width={120}
-//           cellRender={({ data }) => (
-//             <Button
-//               text="مشاهده جزئیات"
-//               type="default"
-//               stylingMode="contained"
-//               onClick={() => handleViewDetails(data.Id)}
-//             />
-//           )}
-//         />
-//       </DataGrid>
-
-//       {/* Modal for order details */}
-//       {isModalVisible && (
-//         <OrderDetailsModal
-//           orderId={selectedOrderId}
-//           onClose={() => setIsModalVisible(false)}
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default FutureOrders;
 import React, { useEffect, useState, useMemo } from "react";
 import DataTable from "react-data-table-component";
 import { useDispatch } from "react-redux";
 import { fetchFutureOrders } from "../../redux/courier/courierThunks";
 import OrderDetailsModal from "./OrderDetailsModal";
-import { FaSearch, FaClock } from "react-icons/fa";
+import { FaSearch, FaListAlt, FaEye } from "react-icons/fa";
 
 const FutureOrdersTable = () => {
   const dispatch = useDispatch();
+
   const [data, setData] = useState([]);
   const [totalRows, setTotalRows] = useState(0);
   const [perPage, setPerPage] = useState(10);
@@ -159,6 +17,19 @@ const FutureOrdersTable = () => {
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [isMobile, setIsMobile] = useState(false);
+
+  // تشخیص اندازه صفحه
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 1028);
+    };
+    
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
 
   const fetchData = async (page, pageSize = perPage) => {
     setLoading(true);
@@ -168,7 +39,7 @@ const FutureOrdersTable = () => {
       setData(payload.items);
       setTotalRows(payload.totalCount);
     } catch (err) {
-      console.error("خطا در دریافت سفارشات آینده", err);
+      console.error("خطا در بارگیری سفارشات:", err);
     }
     setLoading(false);
   };
@@ -192,45 +63,102 @@ const FutureOrdersTable = () => {
     );
   }, [searchText, data]);
 
-  const columns = [
-    { name: "کد سفارش", selector: (row) => row.Id, sortable: true, grow: 0.5 },
+  // ستون‌های موبایل (ساده شده)
+  const mobileColumns = [
+    {
+      name: "اطلاعات سفارش",
+      grow: 1,
+      cell: (row) => (
+        <div className="py-2 sm:max-w-sm md:max-w-md min-w-full overflow-x-auto">
+          <div className="flex justify-between items-start mb-2">
+            <div>
+              <div className="font-bold text-[10px] text-blue-800">#{row.Id}</div>
+              <div className="text-[10px] text-gray-600">{row.CustomerName}</div>
+            </div>
+            <span
+              className={`px-2 py-1 rounded-full font-semibold text-[10px] ${
+                row.Status?.Title === "تحویل شده"
+                  ? "bg-green-200 text-green-800"
+                  : "bg-yellow-200 text-yellow-800"
+              }`}
+            >
+              {row.Status?.Title || "نامشخص"}
+            </span>
+          </div>
+          
+          <div className="text-[10px] text-gray-600 mb-2">
+            <div className="truncate">{row.Address}</div>
+            <div>{row.CustomerPhone}</div>
+            <div>{row.DeliveryTimeDisplay}</div>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <div className="text-[10px] text-gray-500">
+              {(row.RequestSummery || []).length} خدمت
+            </div>
+            <button
+              onClick={() => {
+                setSelectedOrderId(row.Id);
+                setModalOpen(true);
+              }}
+              className="text-[10px] px-3 py-1 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition flex items-center gap-1"
+            >
+              <FaEye className="text-[10px]" />
+              مشاهده
+            </button>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  // ستون‌های دسکتاپ (کامل)
+  const desktopColumns = [
+    { 
+      name: "کد سفارش", 
+      selector: (row) => row.Id, 
+      sortable: true, 
+      width: "80px",
+      center: true 
+    },
     {
       name: "نام مشتری",
       selector: (row) => row.CustomerName,
       sortable: true,
       wrap: true,
-      grow: 1,
+      minWidth: "120px",
     },
     {
       name: "آدرس",
       selector: (row) => row.Address,
       wrap: true,
       sortable: true,
-      grow: 2,
+      minWidth: "200px",
     },
     {
       name: "شماره تماس",
       selector: (row) => row.CustomerPhone,
       sortable: true,
       wrap: true,
-      grow: 1,
+      width: "120px",
     },
     {
       name: "زمان تحویل",
       selector: (row) => row.DeliveryTimeDisplay,
-      sortable: true,
       wrap: true,
-      grow: 1,
+      sortable: true,
+      width: "140px",
     },
     {
       name: "وضعیت",
       selector: (row) => row.Status?.Title,
       sortable: true,
-      grow: 1,
+      width: "120px",
+      center: true,
       cell: (row) => (
         <span
-          className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide ${
-            row.Status?.Title === "تحویل پیک"
+          className={`px-2 py-1 rounded-full font-semibold text-xs tracking-wide whitespace-nowrap ${
+            row.Status?.Title === "تحویل شده"
               ? "bg-green-200 text-green-800"
               : "bg-yellow-200 text-yellow-800"
           }`}
@@ -241,9 +169,9 @@ const FutureOrdersTable = () => {
     },
     {
       name: "خلاصه خدمات",
-      grow: 2.5,
+      minWidth: "250px",
       cell: (row) => (
-        <div className="text-[11px] text-gray-700 space-y-1 leading-5">
+        <div className="text-xs text-gray-700 space-y-1 leading-4 py-2">
           {(row.RequestSummery || []).map((item) => (
             <div key={item.CoolerUnitId}>
               <div className="font-semibold text-blue-800">
@@ -264,15 +192,17 @@ const FutureOrdersTable = () => {
     {
       name: "جزئیات",
       button: true,
-      grow: 0.5,
+      width: "150px",
+      center: true,
       cell: (row) => (
         <button
           onClick={() => {
             setSelectedOrderId(row.Id);
             setModalOpen(true);
           }}
-          className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+          className="text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center gap-1"
         >
+          <FaEye />
           مشاهده
         </button>
       ),
@@ -289,52 +219,65 @@ const FutureOrdersTable = () => {
     },
     rows: {
       style: {
-        fontSize: "14px",
-        minHeight: "48px",
+        fontSize: isMobile ? "13px" : "12px",
+        minHeight: isMobile ? "auto" : "48px",
         borderBottom: "1px solid #e2e8f0",
+        '&:hover': {
+          backgroundColor: '#f8fafc',
+        },
       },
     },
     headCells: {
       style: {
         backgroundColor: "#f8fafc",
         fontWeight: "600",
-        fontSize: "13px",
+        fontSize: isMobile ? "12px" : "11px",
         color: "#1e293b",
-        borderBottom: "1px solid #e2e8f0",
+        borderBottom: "2px solid #e2e8f0",
         borderRight: "1px solid #e2e8f0",
+        padding: isMobile ? "8px" : "12px",
       },
     },
     cells: {
       style: {
         borderRight: "1px solid #e2e8f0",
-        paddingTop: "0.75rem",
-        paddingBottom: "0.75rem",
+        padding: isMobile ? "8px" : "12px",
+      },
+    },
+    pagination: {
+      style: {
+        borderTop: "1px solid #e2e8f0",
+        fontSize: "12px",
       },
     },
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xl font-bold text-blue-800">
-          <FaClock className="text-blue-500" />
-          لیست سفارشات آینده
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-lg sm:text-xl font-bold text-blue-800">
+          <FaListAlt className="text-blue-500" />
+          <span className="hidden sm:inline">لیست سفارشات آینده</span>
+          <span className="sm:hidden">سفارشات آینده</span>
         </div>
+
         <div className="w-full sm:w-80 relative">
-          <FaSearch className="absolute top-3 right-3 text-gray-400" />
+          <FaSearch className="absolute top-2.5 sm:top-3 right-3 text-gray-400 text-sm" />
           <input
             type="text"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="جستجو در سفارشات..."
-            className="w-full pr-10 py-2 pl-4 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            className="w-full pr-8 sm:pr-10 py-2 pl-4 text-sm border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      {/* Table Container */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <DataTable
-          columns={columns}
+          columns={isMobile ? mobileColumns : desktopColumns}
           data={filteredData}
           progressPending={loading}
           pagination
@@ -345,14 +288,25 @@ const FutureOrdersTable = () => {
           onChangeRowsPerPage={handlePerRowsChange}
           responsive
           highlightOnHover
-          striped
+          striped={!isMobile}
           customStyles={customStyles}
+          paginationPerPage={isMobile ? 5 : 10}
+          paginationRowsPerPageOptions={isMobile ? [5, 10, 15] : [10, 20, 30, 50]}
           noDataComponent={
-            <div className="text-sm text-gray-500 py-4">سفارشی پیدا نشد ❗</div>
+            <div className="text-sm text-gray-500 py-8 text-center">
+              <div className="text-4xl mb-2">📋</div>
+              <div>سفارشی پیدا نشد</div>
+            </div>
+          }
+          progressComponent={
+            <div className="flex justify-center items-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            </div>
           }
         />
       </div>
 
+      {/* Modal */}
       {modalOpen && (
         <OrderDetailsModal
           orderId={selectedOrderId}
