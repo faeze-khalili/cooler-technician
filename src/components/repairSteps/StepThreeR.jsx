@@ -288,7 +288,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
             />
           </div>
 
-          <div className="flex gap-2 mt-[-40px] mb-4">
+          <div className="flex gap-2 mb-4">
             <div className="w-full">
               <Controller
                 control={control}

@@ -15,6 +15,7 @@ import arjProducts from "../../assets/img/arjProducts.webp";
 import oldCooler from "../../assets/img/oldCooler.webp";
 import arj1 from "../../assets/img/arj1.webp";
 import arjInside from "../../assets/img/arjInside.webp";
+import AboutArj from "../../assets/img/About-Arj.jpg"
 
 const aboutData = [
   {
@@ -84,11 +85,11 @@ const AboutUs = () => {
         <PageBanner
           title="درباره ارج و روایت آن از کولر آبی"
           description="اولین سازنده کولر آبی ایران، ماندگارترین نام در صنعت لوازم خانگی"
+        //  backgroundImage={AboutArj}
         />
 
         <Container>
           <section className="relative bg-blue-50 rounded-xl max-w-7xl py-12 px-4 sm:px-8 lg:px-20 mx-auto my-5 overflow-hidden">
-            
             <div className="text-center">
               <div className="relative flex items-center my-5">
                 <h3 className="relative bg-white text-lg lg:text-2xl px-8 py-4 shadow-lg font-bold text-blue-900 text-right rounded-lg">

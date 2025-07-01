@@ -53,10 +53,10 @@ export const completeRequest = createAsyncThunk('requests/complete', async ({ Re
 
 export const uploadInstallationPhotos = createAsyncThunk(
   'requests/uploadPhotos',
-  async ({ InstallationId, MotorPhotoBase64, InstallationPhotoBase64 }, thunkAPI) => {
+  async ({ ItemDetailId, MotorPhotoBase64, InstallationPhotoBase64 }, thunkAPI) => {
     try {
       const res = await Api.post(`${API_BASE_URL}/technician/Request/upload-installation-photos`, {
-        InstallationId,
+        ItemDetailId,
         MotorPhotoBase64,
         InstallationPhotoBase64,
       });

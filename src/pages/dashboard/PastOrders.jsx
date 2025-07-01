@@ -162,40 +162,42 @@ const PastOrders = () => {
               />
               <Column
                 caption="عملیات"
-                minWidth={180}
+                minWidth={200}
                 alignment="center"
                 cellRender={(c) => (
-                  <div className="flex flex-wrap justify-center gap-1">
+                  <div className="flex flex-wrap justify-center gap-2">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         openModal(c.data);
                       }}
-                      className="flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-blue-500 to-blue-700 text-white text-xs font-medium hover:from-blue-600 hover:to-blue-800 transition shadow"
+                      className="inline-flex items-center gap-1 px-4 py-1.5 rounded-md text-[10px] font-medium border border-blue-600 text-blue-600 hover:bg-blue-50 transition-colors"
                     >
-                      <FaEye />
+                      <FaEye className="text-base" />
                       مشاهده
                     </button>
+
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleCompleteClick(c.data.Id);
                       }}
-                      className="flex items-center gap-1 bg-green-100 text-green-800 hover:bg-green-200 px-3 py-1 rounded text-xs font-medium"
+                      className="inline-flex items-center gap-1 px-4 py-1.5 rounded-md text-[10px] font-medium border border-green-600 text-green-600 hover:bg-green-50 transition-colors"
                     >
-                      <FaCheckCircle className="text-sm" />
+                      <FaCheckCircle className="text-base" />
                       تکمیل
                     </button>
-                    <button
+
+                    {/* <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleUploadClick(c.data.Id);
                       }}
-                      className="flex items-center gap-1 bg-yellow-100 text-yellow-800 hover:bg-yellow-200 px-3 py-1 rounded text-xs font-medium"
+                      className="inline-flex items-center gap-1 px-4 py-1.5 rounded-md text-sm font-medium border border-yellow-500 text-yellow-600 hover:bg-yellow-50 transition-colors"
                     >
-                      <FaUpload className="text-sm" />
+                      <FaUpload className="text-base" />
                       آپلود
-                    </button>
+                    </button> */}
                   </div>
                 )}
               />
@@ -218,8 +220,8 @@ const PastOrders = () => {
           requestId={selectedOrderId}
           onClose={handleCloseModals}
           onSuccess={() => {
-            setShowConfirmModal(false); 
-            setShowUploadModal(true); 
+            setShowConfirmModal(false);
+            setShowUploadModal(true);
             dispatch(fetchTodayRequests());
           }}
         />

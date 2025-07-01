@@ -157,18 +157,6 @@ const TodayRequests = () => {
               <DataGrid
                 dataSource={sortedRequests}
                 keyExpr="Id"
-                // rtlEnabled
-                // showBorders
-                // columnHidingEnabled
-                // rowAlternationEnabled
-                // columnResizingMode="widget"
-                // className="text-xs sm:text-sm text-right"
-                // height="auto"
-                // columnAutoWidth
-                // allowColumnResizing
-                // hoverStateEnabledAdd
-                // commentMore
-                // actions
                 showBorders
                 rtlEnabled
                 columnAutoWidth
