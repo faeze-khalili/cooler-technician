@@ -10,37 +10,45 @@ import {
   FaBarcode,
   FaClock,
   FaUpload,
+  FaCamera,
+  FaImage,
 } from "react-icons/fa";
 import UploadImagesModal from "./UploadImagesModal";
 
 const InfoBadge = ({ icon: Icon, text }) => (
-  <div className="flex items-center gap-1 px-3 py-1 border border-blue-900 bg-blue-50 text-blue-900 rounded-full text-sm font-medium">
-    <Icon className="text-blue-800 text-sm" />
-    {text || "—"}
+  <div className="flex items-center gap-2 px-4 py-2 border border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 rounded-full text-sm font-medium shadow-sm hover:shadow-md transition-shadow">
+    <Icon className="text-blue-700 text-sm" />
+    <span className="font-semibold">{text || "—"}</span>
   </div>
 );
 
 const ItemCard = ({ item, onUploadClick }) => (
-  <div className="border border-gray-200 dark:border-gray-700 rounded-xl p-4 sm:p-5 bg-white dark:bg-gray-800 shadow-sm space-y-4">
+  <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-6 bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 shadow-lg hover:shadow-xl transition-all duration-300 space-y-5">
+    {/* Header Info */}
     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-      <div>
-        <strong>کولر:</strong> {item.CoolerUnit?.Title}
+      <div className="flex items-center gap-2">
+        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+        <strong className="text-gray-700 dark:text-gray-300">کولر:</strong> 
+        <span className="text-gray-900 dark:text-gray-100 font-medium">{item.CoolerUnit?.Title}</span>
       </div>
-      <div>
-        <strong>تعداد:</strong> {item.Quantity}
+      <div className="flex items-center gap-2">
+        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+        <strong className="text-gray-700 dark:text-gray-300">تعداد:</strong> 
+        <span className="text-gray-900 dark:text-gray-100 font-medium">{item.Quantity}</span>
       </div>
     </div>
 
+    {/* Services Section */}
     {item.Services?.length > 0 && (
-      <div>
-        <h4 className="text-green-600 dark:text-green-400 font-semibold text-sm flex items-center gap-1 mt-3">
-          <FaTools /> خدمات
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-700">
+        <h4 className="text-green-700 dark:text-green-400 font-bold text-sm flex items-center gap-2 mb-3">
+          <FaTools className="text-green-600" /> خدمات
         </h4>
-        <div className="flex flex-wrap gap-2 mt-1">
+        <div className="flex flex-wrap gap-2">
           {item.Services.map((service) => (
             <span
               key={service.Id}
-              className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-semibold"
+              className="bg-gradient-to-r from-green-200 to-green-300 text-green-800 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition-shadow"
             >
               {service.Title}
             </span>
@@ -49,26 +57,45 @@ const ItemCard = ({ item, onUploadClick }) => (
       </div>
     )}
 
+    {/* Barcodes Section */}
     {item.AssignedItems?.length > 0 && (
-      <div>
-        <h4 className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm flex items-center gap-1 mt-3">
-          <FaBarcode /> بارکدها
+      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-indigo-200 dark:border-indigo-700">
+        <h4 className="text-indigo-700 dark:text-indigo-400 font-bold text-sm flex items-center gap-2 mb-4">
+          <FaBarcode className="text-indigo-600" /> بارکدها
         </h4>
-        <div className="space-y-2 mt-2">
+        <div className="space-y-3">
           {item.AssignedItems.map((barcode) => (
             <div
               key={barcode.Id}
-              className="flex items-center justify-between border border-indigo-200 bg-indigo-50 dark:bg-indigo-900 px-3 py-2 rounded-md text-xs font-mono"
+              className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-indigo-800 dark:to-purple-800 p-3 sm:p-4 rounded-xl border border-indigo-300 dark:border-indigo-600 shadow-sm hover:shadow-md transition-all duration-300"
             >
-              <span className="truncate">
-                {barcode.Barcode} | {barcode.Status}
-              </span>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-3 h-3 bg-indigo-500 rounded-full animate-pulse flex-shrink-0"></div>
+                <span className="font-mono text-sm font-semibold text-indigo-900 dark:text-indigo-100 truncate">
+                  {barcode.Barcode}
+                </span>
+                <span className="text-xs bg-indigo-200 dark:bg-indigo-700 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded-full font-medium whitespace-nowrap">
+                  {barcode.Status}
+                </span>
+              </div>
+              
+              {/* Enhanced Upload Button - Mobile Responsive */}
               <button
                 onClick={() => onUploadClick(barcode.Id)}
-                className="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-sm"
+                className="relative group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white/20 backdrop-blur-sm w-full sm:w-auto flex-shrink-0"
               >
-                <FaUpload className="text-sm" />
-                آپلود تصویر
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <FaCamera className="text-sm animate-bounce" />
+                  <FaUpload className="text-xs sm:text-sm" />
+                </div>
+                <span className="font-extrabold">آپلود تصویر</span>
+                
+                {/* Glow Effect */}
+                <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-gradient-to-r from-orange-400 to-red-400 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></div>
+                
+                {/* Notification Dot */}
+                <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-400 rounded-full animate-ping"></div>
+                <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-500 rounded-full"></div>
               </button>
             </div>
           ))}
@@ -86,83 +113,97 @@ const OrderDetailsModal = ({ data, onRequestClose, isOpen }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 sm:px-6"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center px-4 sm:px-6"
       onClick={onRequestClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[95vh] bg-white dark:bg-gray-900 dark:text-gray-100 rounded-xl shadow-2xl overflow-y-auto animate-fadeIn"
+        className="relative w-full max-w-5xl max-h-[95vh] bg-white dark:bg-gray-900 dark:text-gray-100 rounded-3xl shadow-2xl overflow-hidden animate-fadeIn border border-gray-200 dark:border-gray-700"
         onClick={stopPropagation}
       >
-        {/* Header */}
-        <div className="flex justify-between items-center px-6 py-4 bg-blue-600 text-white sticky top-0 z-10 rounded-t-xl">
-          <h2 className="text-lg md:text-xl font-bold flex items-center gap-2">
-            📋 سفارش #{data?.Id}
-          </h2>
+        {/* Enhanced Header */}
+        <div className="flex justify-between items-center px-4 sm:px-6 py-3 bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white sticky top-0 z-10 shadow-lg">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+              <span className="text-lg">📋</span>
+            </div>
+            <div>
+              <h2 className="text-lg md:text-xl font-bold">
+                سفارش #{data?.Id}
+              </h2>
+            </div>
+          </div>
           <button
             onClick={onRequestClose}
-            className="text-white hover:text-red-200 text-2xl"
+            className="text-white hover:text-red-200 text-xl p-1.5 hover:bg-white/10 rounded-full transition-all duration-300"
             aria-label="بستن"
           >
             <FaTimes />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-10 text-right text-sm sm:text-base leading-relaxed bg-gray-50 dark:bg-gray-900">
-          {/* اطلاعات سفارش */}
-          <section className="space-y-4">
-            <h3 className="text-blue-700 dark:text-blue-300 font-semibold text-base mb-1 flex items-center gap-2">
-              🧾 اطلاعات سفارش
-            </h3>
+        {/* Enhanced Body */}
+        <div className="overflow-y-auto max-h-[calc(95vh-120px)]">
+          <div className="p-4 sm:p-6 space-y-6 text-right text-sm sm:text-base leading-relaxed bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+            {/* Order Information */}
+            <section className="space-y-5">
 
-            <div className="flex flex-wrap gap-2">
-              <InfoBadge icon={FaUserAlt} text={data.Customer?.FullName} />
-              <InfoBadge icon={FaPhoneAlt} text={data.Customer?.PhoneNumber} />
-              <InfoBadge icon={FaCity} text={data.CityName} />
-              <InfoBadge
-                icon={FaClock}
-                text={data.DeliveryTimeDisplay}
-              />
-              <InfoBadge icon={FaCheckCircle} text={data.Status?.Title} />
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <InfoBadge icon={FaUserAlt} text={data.Customer?.FullName} />
+                <InfoBadge icon={FaPhoneAlt} text={data.Customer?.PhoneNumber} />
+                <InfoBadge icon={FaCity} text={data.CityName} />
+                <InfoBadge icon={FaClock} text={data.DeliveryTimeDisplay} />
+                <InfoBadge icon={FaCheckCircle} text={data.Status?.Title} />
+              </div>
 
-            <div className="mt-2 flex items-start gap-2 text-blue-900 text-sm">
-              <FaMapMarkerAlt className="text-blue-800 mt-0.5" />
-              <span className="whitespace-pre-line font-medium">
-                {data.Address || "—"}
-              </span>
-            </div>
-          </section>
+              {/* Address Section */}
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-5 border border-blue-200 dark:border-blue-700">
+                <div className="flex items-start gap-3 text-blue-900 dark:text-blue-100">
+                  <FaMapMarkerAlt className="text-blue-700 mt-1 text-lg" />
+                  <div>
+                    <h4 className="font-bold text-sm text-blue-700 dark:text-blue-300 mb-1">آدرس تحویل:</h4>
+                    <span className="whitespace-pre-line font-medium leading-relaxed">
+                      {data.Address || "—"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-          {/* آیتم‌ها */}
-          <section className="space-y-4">
-            <h3 className="text-green-700 dark:text-green-300 font-semibold text-base mb-2">
-              📦 آیتم‌های سفارش
-            </h3>
-            {data.RequestItems?.length ? (
-              data.RequestItems.map((item, idx) => (
-                <ItemCard
-                  key={idx}
-                  item={item}
-                  onUploadClick={(assignedItemId) =>
-                    setSelectedAssignedItemId(assignedItemId)
-                  }
-                />
-              ))
-            ) : (
-              <p className="text-gray-400">آیتمی برای نمایش وجود ندارد.</p>
-            )}
-          </section>
+            {/* Items Section */}
+            <section className="space-y-5">
+              
+              {data.RequestItems?.length ? (
+                <div className="space-y-6">
+                  {data.RequestItems.map((item, idx) => (
+                    <ItemCard
+                      key={idx}
+                      item={item}
+                      onUploadClick={(assignedItemId) =>
+                        setSelectedAssignedItemId(assignedItemId)
+                      }
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-xl border border-gray-300 dark:border-gray-600">
+                  <FaImage className="mx-auto text-4xl text-gray-400 mb-3" />
+                  <p className="text-gray-500 dark:text-gray-400 font-medium">آیتمی برای نمایش وجود ندارد.</p>
+                </div>
+              )}
+            </section>
+          </div>
         </div>
 
-        {/* Footer */}
-        <div className="sticky bottom-0 w-full bg-white dark:bg-gray-800 border-t px-6 py-4 flex justify-end rounded-b-xl">
-          <button
-            onClick={onRequestClose}
-            className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition"
-          >
-            بستن
-          </button>
+        {/* Enhanced Footer */}
+        <div className="sticky bottom-0 w-full bg-gradient-to-r from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-3 shadow-lg">
+          <div className="flex justify-end">
+            <button
+              onClick={onRequestClose}
+              className="px-6 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border border-white/20"
+            >
+              بستن
+            </button>
+          </div>
         </div>
 
         {/* Upload Modal */}

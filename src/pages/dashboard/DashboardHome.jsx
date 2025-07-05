@@ -26,8 +26,8 @@ const DashboardHome = () => {
     return <p className="text-center text-red-500">شما لاگین نیستید!</p>;
 
   return (
-    <div className="p-6 grid ">
-      <div className="flex flex-col items-center justify-start mb-4">
+    <div className="grid ">
+      <div className="flex px-4 items-center justify-end mb-4">
         <button
           onClick={() => setShowHelpModal(true)}
           className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"

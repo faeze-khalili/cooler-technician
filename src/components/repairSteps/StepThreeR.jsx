@@ -25,6 +25,27 @@ const schema = yup.object().shape({
   formatted_address: yup.string().required("آدرس الزامی است"),
   plateNumber: yup.string(),
   unitNumber: yup.string(),
+  postalCode: yup
+    .string()
+    .transform((value) => {
+      const clean = value?.replace(/\D/g, "") || "";
+      return clean === "" ? undefined : clean;
+    })
+    .notRequired()
+    .nullable()
+    .test("valid-postal-code", "کد پستی معتبر نیست", function (value) {
+      if (!value) return true;
+
+      const invalidPatterns = [
+        /^(.)\1{9}$/, // همه ارقام یکسان
+        /^0{10}$/, // همه صفر
+        /^1{10}$/, // همه یک
+      ];
+
+      return (
+        /^\d{10}$/.test(value) && !invalidPatterns.some((p) => p.test(value))
+      );
+    }),
 });
 
 const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -50,6 +71,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
       formatted_address: formData.formatted_address || "",
       plateNumber: formData.plateNumber || "",
       unitNumber: formData.unitNumber || "",
+      postalCode: formData.postalCode || "",
     },
   });
 
@@ -80,7 +102,6 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
 
     updateMarker(vectorSource, defaultLocation.lng, defaultLocation.lat);
 
-  
     mapInstance.on("click", async (event) => {
       const [lng, lat] = toLonLat(event.coordinate);
 
@@ -137,7 +158,24 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
         }
 
         if (map && markerLayer) {
-          map.getView().setCenter(fromLonLat([userLng, userLat]));
+          // انیمیشن حرکت به موقعیت جدید
+          const view = map.getView();
+          const currentCenter = view.getCenter();
+          const newCenter = fromLonLat([userLng, userLat]);
+
+          // انیمیشن pan به موقعیت جدید
+          view.animate({
+            center: newCenter,
+            duration: 1000,
+            easing: (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t), // easeInOutQuad
+          });
+
+          // انیمیشن zoom
+          view.animate({
+            zoom: 16,
+            duration: 1000,
+          });
+
           updateMarker(markerLayer.getSource(), userLng, userLat);
           updateFormData("location", { lat: userLat, lng: userLng });
           fetchAddress(userLat, userLng);
@@ -215,23 +253,84 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   const onSubmit = (values) => {
-    const fullAddress = `${values.formatted_address} پلاک ${values.plateNumber} واحد ${values.unitNumber}`;
+    const addressParts = [values.formatted_address];
+    if (values.plateNumber) addressParts.push(`پلاک ${values.plateNumber}`);
+    if (values.unitNumber) addressParts.push(`واحد ${values.unitNumber}`);
+    if (values.postalCode) addressParts.push(`کد پستی ${values.postalCode}`);
+
+    const fullAddress = addressParts.join(" ");
+
     updateFormData("plateNumber", values.plateNumber);
     updateFormData("unitNumber", values.unitNumber);
+    updateFormData("postalCode", values.postalCode);
     updateFormData("address", values.formatted_address);
     updateFormData("fullAddress", fullAddress);
     onNext();
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl lg:mt-[-20px] mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
-        <div className="flex justify-center">
+        {/* کانتینر نقشه */}
+        <div className="relative">
           <div
             ref={mapRef}
             className="rounded-lg overflow-hidden shadow-md shadow-blue-100 lg:h-28"
             style={{ height: "200px", width: "100%" }}
           ></div>
+
+          {/* دکمه موقعیت مکانی داخل نقشه */}
+          <div className="absolute bottom-3 left-3 z-[1000]">
+            <div className="flex flex-col items-center gap-2">
+              {/* تولتیپ همیشه قابل دیدن */}
+              <div className="bg-blue-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap relative animate-fade-in">
+                دریافت موقعیت مکانی
+                <div
+                  className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 
+               border-l-4 border-r-4 border-t-4 border-transparent border-t-blue-900"
+                ></div>
+              </div>
+
+              {/* دکمه */}
+              <button
+                type="button"
+                className={`
+                  w-10 h-10 rounded-full shadow-lg transition-all duration-300 
+                  flex items-center justify-center
+                  ${
+                    loading
+                      ? "bg-gray-300 cursor-not-allowed"
+                      : "bg-white hover:bg-blue-50 hover:shadow-xl active:scale-95 cursor-pointer"
+                  }
+                `}
+                disabled={loading}
+                onClick={getUserLocation}
+              >
+                <FaMapLocationDot
+                  className={`
+                    text-lg transition-all duration-300
+                    ${
+                      loading
+                        ? "text-gray-400 animate-pulse"
+                        : "text-blue-600 hover:text-blue-800"
+                    }
+                  `}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* نمایش وضعیت لودینگ */}
+          {loading && (
+            <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg flex items-center justify-center z-[999]">
+              <div className="bg-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent"></div>
+                <span className="text-sm text-gray-700">
+                  در حال دریافت موقعیت...
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
         {loading && (
@@ -240,26 +339,13 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
           </div>
         )}
 
-        <div className="flex justify-center my-4 lg:mt-[-40px]">
-          <Button
-            type="button"
-            className="group bg-blue-50 text-base !px-2 !py-1 relative flex items-center justify-start rounded-full border-2 text-blue-900 border-blue-900 hover:bg-blue-900 hover:text-white transition-all duration-300 overflow-hidden min-w-[2rem] max-w-[12rem]"
-            disabled={loading}
-            onClick={getUserLocation}
-          >
-            <FaMapLocationDot className="text-base text-secondary transition-all duration-300" />
-            <span
-              className={`
-    ml-2 whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out
-    opacity-100 max-w-xs
-    md:opacity-0 md:max-w-0 md:group-hover:max-w-xs md:group-hover:opacity-100
-    text-base font-thin
-  `}
-            >
-              دریافت موقعیت مکانی
-            </span>
-          </Button>
-        </div>
+        {/* <div className="flex justify-center">
+          <div
+            ref={mapRef}
+            className="rounded-lg overflow-hidden shadow-md shadow-blue-100 lg:h-28"
+            style={{ height: "200px", width: "100%" }}
+          ></div>
+        </div> */}
 
         {error && <div className="text-center text-red-500 mt-2">{error}</div>}
 
@@ -278,7 +364,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                   <InputComponent
                     isTextarea
                     {...field}
-                    label="آدرس:"
+                    label="آدرس * :"
                     value={displayValue}
                     error={errors.formatted_address?.message}
                     // touched={touchedFields.address}
@@ -288,15 +374,17 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
             />
           </div>
 
-          <div className="flex gap-2 mb-4">
-            <div className="w-full">
+          {/* سه فیلد پلاک، واحد و کد پستی در یک ردیف */}
+          <div className="grid grid-cols-3 gap-2 mb-4">
+            <div className="col-span-1">
               <Controller
                 control={control}
                 name="plateNumber"
                 render={({ field }) => (
                   <InputComponent
                     {...field}
-                    label="شماره پلاک:"
+                    label="پلاک:"
+                    placeholder="123"
                     error={errors.plateNumber?.message}
                     touched={touchedFields.plateNumber}
                   />
@@ -304,25 +392,53 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
               />
             </div>
 
-            <div className="w-full">
+            <div className="col-span-1">
               <Controller
                 control={control}
                 name="unitNumber"
                 render={({ field }) => (
                   <InputComponent
                     {...field}
-                    label="شماره واحد:"
+                    label="واحد:"
+                    placeholder="1"
                     error={errors.unitNumber?.message}
                     touched={touchedFields.unitNumber}
                   />
                 )}
               />
             </div>
+
+            <div className="col-span-1">
+              <Controller
+                control={control}
+                name="postalCode"
+                render={({ field }) => (
+                  <InputComponent
+                    {...field}
+                    label="کد پستی:"
+                    placeholder="1234567890"
+                    maxLength="10"
+                    inputMode="numeric"
+                    error={errors.postalCode?.message}
+                    touched={touchedFields.postalCode}
+                  />
+                )}
+              />
+            </div>
           </div>
-          <p className="text-primary-blue text-sm mx-4">
-            <TiTickOutline className="inline-block mx-2 text-secondary text-lg" />
-            لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
-          </p>
+
+          <div className="bg-blue-50 rounded-lg p-3 mb-4">
+            <p className="text-primary-blue text-sm flex items-start">
+              <TiTickOutline className="inline-block ml-2 text-secondary text-lg flex-shrink-0 mt-0.5" />
+              <span>
+                لطفا آدرس با دقت وارد شود، شامل خیابان-کوچه-پلاک-واحد
+                <br />
+                <span className="text-gray-600 text-xs">
+                  کد پستی اختیاری است و باید 10 رقم باشد
+                </span>
+              </span>
+            </p>
+          </div>
 
           <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">

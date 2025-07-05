@@ -1,83 +1,166 @@
-import React, { useState,useEffect } from "react";
-import Button from "../button/ButtonCom";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import Button from "../button/ButtonCom";
+import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
+// آیکن ها
+import RoofIcon from "../../assets/icons/Flat-Access.svg";
+import LadderIcon from "../../assets/icons/Hard-Access.svg";
+import HighIcon from "../../assets/icons/On-Roof.svg";
+import AccessIcon from "../../assets/icons/Roof-Key.svg";
 
-// ساختن schema اعتبارسنجی با yup
-const schema = yup.object({
+// سوالات
+const surveyOptions = [
+  { name: "isHigh", label: "کولر در ارتفاع است؟", icon: HighIcon },
+  { name: "needsLadder", label: "نیاز به نردبان دارد؟", icon: LadderIcon },
+  { name: "onRoof", label: "کولر روی پشت‌بام است؟", icon: RoofIcon },
+  { name: "roofAccess", label: "دسترسی به پشت‌بام دارید؟", icon: AccessIcon },
+];
+
+// اعتبارسنجی فرم
+const schema = yup.object().shape({
+  isHigh: yup.boolean(),
+  needsLadder: yup.boolean(),
+  onRoof: yup.boolean(),
+  roofAccess: yup.boolean(),
   notes: yup
     .string()
     .max(500, "توضیحات نباید بیشتر از 500 کاراکتر باشد.")
-    // .required("توضیحات الزامی است."),
-}).required();
+});
 
 const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
-  // استفاده از useForm با yupResolver
-  const { handleSubmit, register, formState: { errors } } = useForm({
-
+  const {
+    handleSubmit,
+    register,
+    watch,
+    formState: { errors }
+  } = useForm({
     resolver: yupResolver(schema),
+    defaultValues: {
+      isHigh: formData.isHigh || false,
+      needsLadder: formData.needsLadder || false,
+      onRoof: formData.onRoof || false,
+      roofAccess: formData.roofAccess || false,
+    },
   });
+
+  const [notes, setNotes] = useState(formData?.Notes || "");
+  const values = watch();
+
+  useEffect(() => {
+    const selectedOptions = [];
+    
+    if (values.isHigh) selectedOptions.push("کولر در ارتفاع قرار دارد");
+    if (values.needsLadder) selectedOptions.push("نیاز به نردبان دارد");
+    if (values.onRoof) selectedOptions.push("کولر روی پشت‌بام است");
+    if (values.roofAccess) selectedOptions.push("دسترسی به پشت‌بام وجود دارد");
+    
+    // فقط گزینه‌های انتخاب شده رو نمایش بده
+    const newNote = selectedOptions.join("، ");
+    setNotes(newNote);
+  }, [values.isHigh, values.needsLadder, values.onRoof, values.roofAccess]);
+
 
   useEffect(() => {
     if (errors.notes?.message) {
-      // toast.error(errors.notes.message);
       showToastOnce(errors.notes.message, "error", TOAST_IDS.ERROR);
     }
   }, [errors.notes]);
 
-  const [notes, setNotes] = useState(formData?.Notes || "");
-
-  const onSubmit = () => {
-    console.log("🚀 sending notes to next step:", notes);
+  const onSubmit = (data) => {
+    console.log("🚀 sending data to next step:", { ...data, notes });
+    
+    // فقط یادداشت نهایی رو ذخیره کن
     updateFormData({
       ...formData,
-      Notes: notes, // ذخیره توضیحات در کانتکست
+      Notes: notes,
     });
     onNext();
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md h-screen flex flex-col">
       <div className="flex-grow overflow-y-auto">
-        <h2 className="text-blue-900 text-lg mb-4">
-          آیا نیاز به توضیحات بیشتر دارید؟
-        </h2>
-        <p className="text-sm text-gray-600 mb-4">
-          اگر نیاز به توضیحات بیشتر دارید، لطفاً آن را در کادر زیر وارد کنید.
-        </p>
-        
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <h3 className="text-base font-semibold text-right mb-6 text-blue-900">
+          لطفاً اطلاعات زیر را برای نصب تکمیل کنید:
+        </h3>
+
+        {/* گزینه‌ها */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {surveyOptions.map(({ name, label, icon }, idx) => {
+            const isChecked = values[name];
+            return (
+              <label
+                key={idx}
+                className={`flex items-center gap-3 p-2 border rounded-xl cursor-pointer transition-all ${
+                  isChecked
+                    ? "border-primary-blue bg-blue-50 text-primary-blue"
+                    : "border-gray-300 text-gray-700 hover:bg-blue-50"
+                }`}
+              >
+                {/* آیکن */}
+                <div className="w-8 h-8 flex-shrink-0">
+                  <img
+                    src={icon}
+                    alt={label}
+                    className={`w-full h-full object-contain transition-all ${
+                      isChecked
+                        ? "filter invert-19 sepia-92 saturate-748 hue-rotate-175 brightness-93 contrast-90"
+                        : "opacity-60"
+                    }`}
+                  />
+                </div>
+
+                {/* متن سوال */}
+                <span className="flex-grow text-sm font-medium">{label}</span>
+
+                {/* چک‌باکس */}
+                <input
+                  type="checkbox"
+                  {...register(name)}
+                  className="form-checkbox h-5 w-5 text-primary-blue rounded focus:ring-primary-blue"
+                />
+              </label>
+            );
+          })}
+        </div>
+
+        {/* بخش یادداشت */}
+        <div className="mb-6">
+          <h4 className="text-blue-900 text-base font-medium mb-3">
+            یادداشت اضافی:
+          </h4>
+          <p className="text-sm text-gray-600 mb-3">
+            می‌توانید یادداشت خود را ویرایش کنید یا اطلاعات بیشتری اضافه کنید.
+          </p>
+          
           <textarea
             {...register("notes")}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows="4"
-            className={`w-full p-2 border ${errors.notes ? "border-red-500" : "border-primary-blue"} rounded-md`}
-            placeholder="توضیحات خود را اینجا وارد کنید..."
+            className={`w-full p-3 border ${errors.notes ? "border-red-500" : "border-primary-blue"} rounded-md resize-none`}
+            placeholder="یادداشت شما به صورت خودکار براساس انتخاب‌های شما اضافه می‌شود..."
           />
-          {/* {errors.notes && (
-            <p className="text-red-500 text-sm mt-2">{errors.notes.message}</p>
-          )} */}
-        </form>
+          <div className="text-xs text-gray-500 mt-1">
+            {notes.length}/500 کاراکتر
+          </div>
+        </div>
       </div>
 
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-        <Button
-          type="submit"
-          onClick={handleSubmit(onSubmit)}
-          className="rounded w-full"
-        >
+      {/* دکمه های مرحله قبل و بعد */}
+      <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-xl p-4 bg-white flex flex-col gap-3 border-t">
+        <Button onClick={handleSubmit(onSubmit)} className="w-full rounded-lg py-3 text-base">
           مرحله بعدی <FaArrowLeft />
         </Button>
         <a
           onClick={onPrevious}
           role="button"
-          className="rounded w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+          className="rounded-lg w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm mt-1"
         >
           <FaArrowRight />
           مرحله قبل

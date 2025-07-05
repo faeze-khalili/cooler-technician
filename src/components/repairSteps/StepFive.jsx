@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaRedo } from "react-icons/fa";
 import Button from "../button/ButtonCom";
 import RulesModal from "../../pages/rules/CustomerPolicyModal";
 import {
@@ -18,6 +18,8 @@ const StepFive = ({ onPrevious, formData }) => {
 
   const [confirmTerms, setConfirmTerms] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const [requestSuccess, setRequestSuccess] = useState(false);
+  const [requestFailed, setRequestFailed] = useState(false);
 
   const { loading, error, totalPrice, RequestIds } = useSelector(
     (state) => state.request
@@ -33,14 +35,15 @@ const StepFive = ({ onPrevious, formData }) => {
     DeliveryTimeSlotId = "",
   } = formData || {};
 
-  useEffect(() => {
-    if (requestSentRef.current) return;
+  const submitRequest = () => {
+    setRequestFailed(false);
     requestSentRef.current = true;
 
     dispatch(sendRequest(formData))
       .unwrap()
       .then((res) => {
         toast.success("✅ سفارش با موفقیت ثبت شد");
+        setRequestSuccess(true);
 
         const latestRequestId = res?.RequestId || res?.RequestIds?.[0];
         if (latestRequestId) {
@@ -53,9 +56,20 @@ const StepFive = ({ onPrevious, formData }) => {
       })
       .catch((errMsg) => {
         toast.error(errMsg || "❌ خطا در ثبت سفارش");
+        setRequestFailed(true);
         requestSentRef.current = false;
       });
+  };
+
+  useEffect(() => {
+    if (requestSentRef.current) return;
+    submitRequest();
   }, [dispatch, formData]);
+
+  const handleRetry = () => {
+    dispatch(resetRequest());
+    submitRequest();
+  };
 
   const handlePayment = () => {
     if (!confirmTerms) {
@@ -83,9 +97,38 @@ const StepFive = ({ onPrevious, formData }) => {
     <div className="p-6 bg-white max-w-xl mx-auto shadow-2xl flex flex-col h-screen pb-32">
       <div className="flex-grow overflow-y-auto">
         {loading ? (
-          <p className="text-center text-blue-500">⏳ در حال پردازش...</p>
-        ) : error ? (
-          <p className="text-center text-red-500">{error}</p>
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p className="text-blue-500 text-lg">⏳ در حال پردازش سفارش...</p>
+            <p className="text-gray-500 text-sm mt-2">لطفاً صبر کنید...</p>
+          </div>
+        ) : requestFailed ? (
+          <div className="text-center py-8">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-4">
+              <div className="text-red-500 text-5xl mb-4">❌</div>
+              <h3 className="text-xl font-bold text-red-700 mb-2">
+                خطا در ثبت سفارش
+              </h3>
+              <p className="text-red-600 mb-4">
+                {error || "متأسفانه سفارش شما ثبت نشد. لطفاً دوباره تلاش کنید."}
+              </p>
+              <div className="flex flex-col gap-3">
+                <Button
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                  onClick={handleRetry}
+                >
+                  <FaRedo className="mr-2" />
+                  تلاش مجدد
+                </Button>
+                <button
+                  onClick={onPrevious}
+                  className="text-gray-600 hover:text-gray-800 underline"
+                >
+                  بازگشت به مرحله قبل
+                </button>
+              </div>
+            </div>
+          </div>
         ) : (
           <>
             {/* جزئیات سفارش */}
@@ -140,6 +183,16 @@ const StepFive = ({ onPrevious, formData }) => {
               </p>
             </div>
 
+            {/* نمایش پیام موفقیت */}
+            {requestSuccess && (
+              <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center gap-2 text-green-700">
+                  <span className="text-xl">✅</span>
+                  <span className="font-medium">سفارش با موفقیت ثبت شد</span>
+                </div>
+              </div>
+            )}
+
             {/* فقط تایید قوانین */}
             <div className="flex flex-col gap-3 mb-6 bg-gray-50 p-4 rounded-md shadow-sm border">
               <div className="flex items-center gap-2">
@@ -174,7 +227,7 @@ const StepFive = ({ onPrevious, formData }) => {
               <Button
                 className="mt-4 w-full"
                 onClick={handlePayment}
-                disabled={!confirmTerms || loading}
+                disabled={!confirmTerms || loading || !requestSuccess}
               >
                 ادامه به درگاه پرداخت
               </Button>

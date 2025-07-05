@@ -25,7 +25,11 @@ const Timeline = ({ title, currentStep, steps }) => {
         <NavLink to="/" className="hover:opacity-80 transition-opacity">
           <img src={logo} alt="لوگو" className="w-24" />
         </NavLink>
-        <h3 className="text-xl font-bold text-primary-blue">{title}</h3>
+        <h3 className="text-xl font-bold text-primary-blue">
+          {title} - 
+          {/* <span className="diamond"></span> */}
+            {steps[currentStep]?.title}
+        </h3>
       </div>
 
       {/* خط پیشرفت RTL */}
@@ -92,12 +96,12 @@ const Timeline = ({ title, currentStep, steps }) => {
       </div>
 
       {/* عنوان مرحله فعلی */}
-      <div className="p-2 text-center border-b-2 text-secondary mt-4">
+      {/* <div className="p-2 text-center border-b-2 text-secondary mt-4">
         <h3 className="text-xl font-bold text-primary-blue inline-flex items-center">
           <span className="diamond"></span>
           {steps[currentStep]?.title}
         </h3>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -14,12 +14,41 @@ import { FaArrowLeft } from "react-icons/fa";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { TiTickOutline } from "react-icons/ti";
 
+// تابع ولیدیشن کد ملی ایران
+const validateNationalCode = (nationalCode) => {
+  if (!nationalCode || nationalCode.length !== 10) {
+    return false;
+  }
+
+  // بررسی تکراری بودن ارقام
+  const invalidCodes = [
+    "0000000000", "1111111111", "2222222222", "3333333333", "4444444444",
+    "5555555555", "6666666666", "7777777777", "8888888888", "9999999999"
+  ];
+  
+  if (invalidCodes.includes(nationalCode)) {
+    return false;
+  }
+
+  // محاسبه رقم کنترل
+  const digits = nationalCode.split('').map(Number);
+  let sum = 0;
+  
+  for (let i = 0; i < 9; i++) {
+    sum += digits[i] * (10 - i);
+  }
+  
+  const remainder = sum % 11;
+  const checkDigit = remainder < 2 ? remainder : 11 - remainder;
+  
+  return checkDigit === digits[9];
+};
+
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
   const reduxName = useSelector((state) => state.auth.name);
   const reduxToken = useSelector((state) => state.auth.token);
   const token = localStorage.getItem("accessToken");
-  // const { token, name: localName } = getTokenAuthInfo();
   const localName = localStorage.getItem("name");
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const [otpSent, setOtpSent] = useState(false);
@@ -38,17 +67,33 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const OTP_LENGTH = 5;
   const INITIAL_TIMER = 180;
 
-  const schema = yup.object().shape({
-    fullName: yup
-      .string()
-      .required("نام و نام خانوادگی الزامی است")
-      .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
-    phone: yup
-      .string()
-      .transform((value) => value.replace(/\s/g, ""))
-      .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
-      .required("شماره همراه الزامی است"),
-  });
+ const schema = yup.object().shape({
+  fullName: yup
+    .string()
+    .required("نام و نام خانوادگی الزامی است")
+    .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
+  
+  phone: yup
+    .string()
+    .transform((value) => value.replace(/\s/g, ""))
+    .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
+    .required("شماره همراه الزامی است"),
+  
+nationalCode: yup
+  .string()
+  .transform((value) => {
+    const trimmed = value?.replace(/\D/g, "") || "";
+    return trimmed === "" ? undefined : trimmed;
+  })
+  .test("national-code", "کد ملی نامعتبر است", function (value) {
+    if (!value) return true; // اگر خالی بود، نیازی به بررسی نیست
+    if (value.length !== 10) return false;
+    return validateNationalCode(value);
+  })
+  .nullable()
+  .notRequired()
+});
+
 
   const {
     register,
@@ -61,6 +106,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     defaultValues: {
       fullName: formData.fullName || "",
       phone: formData.phone || "",
+      nationalCode: formData.nationalCode || "",
     },
     resolver: yupResolver(schema),
   });
@@ -68,6 +114,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   useEffect(() => {
     if (formData.phone) setValue("phone", formData.phone);
     if (formData.fullName) setValue("fullName", formData.fullName);
+    if (formData.nationalCode) setValue("nationalCode", formData.nationalCode);
   }, [formData]);
 
   useEffect(() => {
@@ -79,7 +126,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       onNext();
     }
     if (!isAuthenticated && !warnedRef.current) {
-      // toast.info("👤 ابتدا وارد شوید");
       warnedRef.current = true;
     }
   }, [token, reduxName, localName]);
@@ -104,7 +150,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     return () => clearInterval(interval);
   }, [isTimerActive, timer]);
 
-  // فعال‌سازی دکمه "ارسال مجدد"
   useEffect(() => {
     if (timer <= 0 || errors || attempts >= MAX_ATTEMPTS) {
       setResendDisabled(false);
@@ -118,10 +163,10 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const handleSendOtp = async () => {
     const phone = getValues("phone");
     const fullName = getValues("fullName");
-    const currentPhone = getValues("phone") || formData.phone || "";
+    const nationalCode = getValues("nationalCode");
 
     if (!phone || !fullName) {
-      toast.error("❌ پر کردن تمام فیلدها الزامی است");
+      toast.error("❌ پر کردن نام و شماره همراه الزامی است");
       return;
     }
 
@@ -133,6 +178,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
       updateFormData("phone", phone);
       updateFormData("fullName", fullName);
+      updateFormData("nationalCode", nationalCode);
 
       setOtp(["", "", "", "", ""]);
       setTimer(180);
@@ -162,7 +208,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setOtpError("کد تأیید باید 5 رقمی باشد");
       toast.error("❌ کد تأیید ناقص است");
       setInputsDisabled(true);
-
       return;
     }
 
@@ -184,14 +229,21 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
     try {
       const phone = getValues("phone");
       const fullName = getValues("fullName");
+      const nationalCode = getValues("nationalCode");
 
       await dispatch(
-        registerCustomer({ phone, otp: enteredOtp, name: fullName })
+        registerCustomer({ 
+          phone, 
+          otp: enteredOtp, 
+          name: fullName,
+          nationalCode: nationalCode || null 
+        })
       ).unwrap();
 
       toast.success("✅ ورود با موفقیت انجام شد");
       updateFormData("phone", phone);
       updateFormData("fullName", fullName);
+      updateFormData("nationalCode", nationalCode);
       onNext();
     } catch (err) {
       setAttempts((prev) => prev + 1);
@@ -206,7 +258,8 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       setLoading(false);
     }
   };
-    const currentPhone = getValues("phone") || formData.phone || "";
+
+  const currentPhone = getValues("phone") || formData.phone || "";
 
   const handleOtpChange = (e, index) => {
     const value = e.target.value;
@@ -279,7 +332,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   );
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-[70vh]">
+    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen ">
       <div className="my-4 flex-grow">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-4">
@@ -293,7 +346,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             <InputComponent
               type="text"
               placeholder="نام و نام خانوادگی"
-              label="نام و نام خانوادگی"
+              label="نام و نام خانوادگی: *"
               {...register("fullName", {
                 onChange: (e) => updateFormData("fullName", e.target.value),
               })}
@@ -303,14 +356,27 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             />
             <InputComponent
               type="tel"
-              placeholder="شماره همراه"
-              label="شماره همراه"
+              placeholder="شماره همراه: *"
+              label="شماره همراه: *"
               {...register("phone", {
                 onChange: (e) => updateFormData("phone", e.target.value),
               })}
               error={errors.phone?.message}
               value={getValues("phone")}
               touched={touchedFields.phone}
+            />
+            <InputComponent
+              type="text"
+              placeholder="کد ملی (اختیاری)"
+              label="کد ملی (اختیاری)"
+              {...register("nationalCode", {
+                onChange: (e) => updateFormData("nationalCode", e.target.value),
+              })}
+              error={errors.nationalCode?.message}
+              value={getValues("nationalCode")}
+              touched={touchedFields.nationalCode}
+              maxLength={10}
+              inputMode="numeric"
             />
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-blue-800 text-sm flex items-start">

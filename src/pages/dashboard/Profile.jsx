@@ -45,7 +45,6 @@ const Profile = () => {
             <FaRegStar key={index} className="w-4 h-4 sm:w-5 sm:h-5" />
           )
         )}
-        <span className="ml-2 text-gray-600 text-sm">{ratingStr}</span>
       </div>
     );
   };
@@ -89,7 +88,7 @@ const Profile = () => {
           </h1>
 
           {/* امتیاز */}
-          {technician.Rating && renderRatingStars(technician.Rating)}
+          {renderRatingStars(technician.Rating) || technician.Rating }
         </div>
 
         {/* اطلاعات */}

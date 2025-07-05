@@ -101,7 +101,7 @@ const Header = ({ toggleSidebar }) => {
         {/* دراپ‌داون منو */}
         {dropdownOpen && (
           <div
-            className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 z-50"
+            className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 z-5000000"
             data-aos="fade-down"
           >
             <Link

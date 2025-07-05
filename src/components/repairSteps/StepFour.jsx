@@ -7,7 +7,7 @@ import { FaArrowRight, FaArrowLeft, FaCheckCircle } from "react-icons/fa";
 import useCoolerData from "../../hooks/useCoolerData";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
-
+import { TiTickOutline } from "react-icons/ti";
 
 const schema = yup.object().shape({
   coolerCounts: yup
@@ -69,7 +69,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
       showToastOnce(errors.coolerCounts.message, "error", TOAST_IDS.ERROR);
     }
   }, [errors.coolerCounts]);
-   
+
   const handleDecrement = (id) => {
     if ((coolerCounts[id] || 0) > 0) {
       setValue(`coolerCounts.${id}`, coolerCounts[id] - 1);
@@ -95,19 +95,21 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
           Title: service.Title,
           Price: service.Price,
           IsAutoAdd: service.IsAutoAdd,
-          Selected: service.IsAutoAdd ? 1 : 0, 
+          Selected: service.IsAutoAdd ? 1 : 0,
         })),
       }));
 
-      updateFormDataSafe("coolerSelection", selectedCoolers);  
-      onNext();
+    updateFormDataSafe("coolerSelection", selectedCoolers);
+    onNext();
   };
 
   return (
     <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         {fetchLoading ? (
-          <p className="text-center text-blue-500">⏳ در حال دریافت اطلاعات...</p>
+          <p className="text-center text-blue-500">
+            ⏳ در حال دریافت اطلاعات...
+          </p>
         ) : fetchError ? (
           <p className="text-center text-red-500">{fetchError}</p>
         ) : (
@@ -122,7 +124,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                     <div className="flex items-center gap-2">
                       <FaCheckCircle className="text-primary-blue" />
                       <span className="text-sm sm:text-base lg:text-lg text-primary-blue">
-                        {cooler.Title} 
+                        {cooler.Title}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">
@@ -153,8 +155,14 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
             ))}
           </>
         )}
-
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-blue-800 text-sm flex items-start">
+          <TiTickOutline className="text-blue-600 text-lg mt-0.5 ml-2 flex-shrink-0" />
+          این طرح برای تمامی کولرهای آبی 5500 و 7500 قابل اجراست.
+        </p>
       </div>
+      </div>
+      
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
         <Button
           type="submit"

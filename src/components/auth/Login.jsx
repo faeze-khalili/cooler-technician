@@ -18,9 +18,6 @@ const schema = yup.object().shape({
     .string()
     .matches(/^09\d{9}$/, "❌ شماره موبایل معتبر نیست.")
     .required("شماره موبایل الزامی است."),
-  acceptTerms: yup
-    .boolean()
-    .oneOf([true], "⚠️ شما باید قوانین و مقررات را بپذیرید."),
 });
 
 const Login = () => {
@@ -138,38 +135,7 @@ const Login = () => {
               )}
             </div>
 
-            {/* تیک پذیرش قوانین و مقررات */}
-            <div className="flex items-center gap-2 mt-4">
-              <input
-                type="checkbox"
-                {...register("acceptTerms")}
-                className="w-4 h-4 accent-blue-600"
-              />
-              <div className="text-center text-sm text-gray-600">
-                <p>
-                  با ثبت‌نام، شما با{" "}
-                  <button
-                    className="text-blue-600 underline hover:text-blue-800"
-                    onClick={() => setShowRules(true)}
-                  >
-                    قوانین و مقررات
-                  </button>{" "}
-                  موافقت می‌کنید.
-                </p>
-
-                <RulesModal
-                  isOpen={showRules}
-                  onClose={() => setShowRules(false)}
-                />
-              </div>
-            </div>
-            <div className="min-h-[28px] text-center transition-all duration-300">
-              {errors.acceptTerms && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.acceptTerms.message}
-                </p>
-              )}
-            </div>
+       
 
             {/* دکمه ارسال OTP */}
             <Button

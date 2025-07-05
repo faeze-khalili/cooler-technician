@@ -7,28 +7,28 @@ const RepairContext = createContext();
 export const RepairProvider = ({ children }) => {
   // مقدار پیش‌فرض کانتکست
   const [repairData, setRepairData] = useState({
-    phone: "",          
-    fullName: "",            
-    location: { lat: null, lng: null }, 
-    fullAddress: "",       
+    phone: "",
+    fullName: "",
+    location: { lat: null, lng: null },
+    fullAddress: "",
     zone: "",
-    totalCost: 0,       
+    totalCost: 0,
     CityId: null,
-    coolerSelection: [], 
+    coolerSelection: [],
     Notes: "",
-    selectedTimeSlots: [], 
+    selectedTimeSlots: [],
     deliveryTime: {
-      "dayId": 2,
-      "dayName": "شنبه",
-      "timeSlotId": 5,
-      "timeRange": "10:00-12:00"
-    }, 
-    paymentMethod: "", 
-    paymentStatus: null, 
-    DeliveryTimeSlotId:"",
+      dayId: 2,
+      dayName: "شنبه",
+      timeSlotId: 5,
+      timeRange: "10:00-12:00",
+    },
+    paymentMethod: "",
+    paymentStatus: null,
+    DeliveryTimeSlotId: "",
+    nationalCode: "",
+    postalCode: "",
   });
-  
-
 
   // تابع برای به‌روزرسانی داده‌ها
   const updateRepairData = (key, value) => {
@@ -48,9 +48,7 @@ export const RepairProvider = ({ children }) => {
   const value = { repairData, updateRepairData };
 
   return (
-    <RepairContext.Provider value={value}>
-      {children}
-    </RepairContext.Provider>
+    <RepairContext.Provider value={value}>{children}</RepairContext.Provider>
   );
 };
 

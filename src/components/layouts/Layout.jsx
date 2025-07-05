@@ -28,6 +28,9 @@ const Layout = () => {
     window.location.href = "/login";
   };
 
+
+
+
   return (
     <div className="flex h-screen bg-blue-50">
       {/* Sidebar */}
@@ -50,7 +53,7 @@ const Layout = () => {
       {/* Main content */}
       <div className="flex-1 flex flex-col transition-all duration-300 md:pr-64">
         <HeaderDashboard toggleSidebar={toggleSidebar} onLogout={handleLogout} />
-        <main className="flex-1 p-6 mt-4 overflow-y-auto">
+        <main className="flex-1 p-4 mt-4 overflow-y-auto">
           <Outlet />
         </main>
       </div>
