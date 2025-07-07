@@ -71,7 +71,7 @@ const Header = ({ toggleSidebar }) => {
   
 
   return (
-    <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4 relative transition-all">
+    <header className="backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 border-2 shadow-lg border-white/20 text-white flex justify-between items-center px-6 py-4 rounded-xl mx-4 mt-4 relative transition-all z-50">
       {/* دکمه سایدبار برای موبایل */}
       <button
         className="lg:hidden bg-blue-800 hover:bg-blue-700 transition px-3 py-2 rounded-md shadow-md"
@@ -101,7 +101,7 @@ const Header = ({ toggleSidebar }) => {
         {/* دراپ‌داون منو */}
         {dropdownOpen && (
           <div
-            className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48 z-5000000"
+            className="absolute left-0 mt-2 bg-white text-blue-900 rounded-lg shadow-lg w-48"
             data-aos="fade-down"
           >
             <Link

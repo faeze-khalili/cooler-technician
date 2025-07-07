@@ -494,8 +494,8 @@ const AssignmentFetcher = () => {
       
       {/* نقشه */}
       <div className="w-full mb-6">
-        <div className="bg-white rounded-xl shadow-xl overflow-hidden border border-gray-100">
-          <div className="p-4 backdrop-blur-lg bg-gradient-to-r from-blue-950 to-blue-900 text-white relative overflow-hidden">
+        <div className="bg-white rounded-xl shadow-xl overflow-hidden border border-gray-200">
+          {/* <div className="p-4 backdrop-blur-lg bg-gradient-to-r from-blue- to-blue-900 text-white relative overflow-hidden">
             <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
             <div className="relative z-10">
               <h3 className="text-sm font-bold flex items-center gap-2">
@@ -506,7 +506,7 @@ const AssignmentFetcher = () => {
                 روی نقشه کلیک کنید یا از GPS استفاده کنید
               </p>
             </div>
-          </div>
+          </div> */}
           
           <div className="h-72 relative">
             <MapContainer
@@ -517,7 +517,7 @@ const AssignmentFetcher = () => {
             >
               <TileLayer
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                // attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               />
               <LocationMarker 
                 position={coords ? [coords.lat, coords.lng] : mapPosition}

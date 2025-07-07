@@ -1,5 +1,6 @@
 import React from "react";
 import { TbClipboardText } from "react-icons/tb";
+import OrderIcon from "./OrderIcon";
 import { useNavigate } from "react-router-dom";
 
 const GlobalFloatingActions = () => {
@@ -7,7 +8,7 @@ const GlobalFloatingActions = () => {
 
   const actions = [
     {
-      icon: <TbClipboardText className="text-2xl w-10 h-10 text-blue-900" />,
+      icon: <OrderIcon className="text-2xl w-10 h-10 text-blue-900" />,
       label: "ثبت سفارش",
       color: "bg-blue-900 hover:bg-secondary",
       onClick: () => navigate("/repair"),

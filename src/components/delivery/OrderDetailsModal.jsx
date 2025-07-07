@@ -84,7 +84,7 @@ const OrderDetailsModal = ({ orderId, onClose }) => {
                 </SectionCard>
 
                 {/* وضعیت و یادداشت */}
-                <SectionCard title="وضعیت سفارش" icon={<FaTruckMoving />} bg="green">
+                {/* <SectionCard title="وضعیت سفارش" icon={<FaTruckMoving />} bg="green">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">
                       {order.Status?.Title}
@@ -95,7 +95,7 @@ const OrderDetailsModal = ({ orderId, onClose }) => {
                       📝 {order.Notes}
                     </p>
                   )}
-                </SectionCard>
+                </SectionCard> */}
 
                 {/* آیتم‌ها */}
                 <SectionCard title="آیتم‌های سفارش" icon={<FaBoxes />} bg="blue">
@@ -148,12 +148,12 @@ const OrderDetailsModal = ({ orderId, onClose }) => {
                   </ul>
                 </SectionCard>
 
-                {/* مبلغ کل */}
+                {/* مبلغ کل
                 <SectionCard title="مبلغ کل" icon={<FaMoneyBill />} bg="gray">
                   <div className="text-lg font-bold text-blue-800">
                     {order.TotalPrice?.toLocaleString("fa-IR")} ریال
                   </div>
-                </SectionCard>
+                </SectionCard> */}
               </>
             ) : (
               <div className="text-center text-red-600 font-semibold">

@@ -110,39 +110,56 @@ export const deliverRequest = createAsyncThunk(
 
 
 // 🧭 بهینه‌سازی مسیر
+// 🧭 بهینه‌سازی مسیر
 export const optimizeRoute = createAsyncThunk(
   'courier/optimizeRoute',
-  async (_, { rejectWithValue, getState }) => {
+  async (manualLocation, { rejectWithValue, getState }) => {
     try {
       const state = getState();
       const token = state.auth.token;
       const orders = state.courier.today;
       const RequestIds = orders.map((o) => o.Id);
 
-      // 📍 گرفتن موقعیت با fallback
       let coords;
-      try {
-        const pos = await new Promise((resolve, reject) =>
-          navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })
-        );
+
+      // اگر موقعیت دستی ارسال شده، از همان استفاده کن
+      if (manualLocation && manualLocation.lat && manualLocation.lng) {
         coords = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          source: "geolocation",
+          lat: manualLocation.lat,
+          lng: manualLocation.lng,
+          source: "manual",
         };
-      } catch {
-        // 🌐 تلاش با IP در صورت شکست geolocation
+        console.log('Using manual location:', coords);
+      } else {
+        // اگر موقعیت دستی نداریم، سعی کن از GPS استفاده کنی
         try {
-          const res = await fetch("https://ipapi.co/json/");
-          const data = await res.json();
-          if (!data.latitude || !data.longitude) throw new Error("Invalid IP location");
+          const pos = await new Promise((resolve, reject) =>
+            navigator.geolocation.getCurrentPosition(resolve, reject, { 
+              timeout: 5000,
+              enableHighAccuracy: true 
+            })
+          );
           coords = {
-            lat: data.latitude,
-            lng: data.longitude,
-            source: "ip",
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            source: "geolocation",
           };
-        } catch {
-          return rejectWithValue("❌ خطا در دریافت موقعیت مکانی از مرورگر و IP");
+        } catch (gpsError) {
+          console.log('GPS failed in thunk:', gpsError);
+          // اگر GPS هم کار نکرد، از IP استفاده کن
+          try {
+            const res = await fetch("https://ipapi.co/json/");
+            const data = await res.json();
+            if (!data.latitude || !data.longitude) throw new Error("Invalid IP location");
+            coords = {
+              lat: data.latitude,
+              lng: data.longitude,
+              source: "ip",
+            };
+          } catch (ipError) {
+            console.log('IP location also failed:', ipError);
+            return rejectWithValue("❌ خطا در دریافت موقعیت مکانی. لطفاً موقعیت خود را دستی انتخاب کنید.");
+          }
         }
       }
 
@@ -151,6 +168,8 @@ export const optimizeRoute = createAsyncThunk(
         CurrentLongitude: coords.lng,
         RequestIds,
       };
+
+      console.log('Sending payload to backend:', payload);
 
       const res = await Api.post(`${API_BASE_URL}/Courier/optimize-route`, payload, {
         headers: { Authorization: `Bearer ${token}` },

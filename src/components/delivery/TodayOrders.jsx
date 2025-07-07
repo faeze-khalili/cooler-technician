@@ -17,6 +17,7 @@ import {
 import OrderDetailsModal from "./OrderDetailsModal";
 import DeliveryConfirmModal from "./DeliveryConfirmModal";
 import NavigationButton from "../navigation/NavigationButton";
+import MapLocationPicker from "./MapLocationPicker";
 
 import { FiAlertCircle, FiLoader, FiEye } from "react-icons/fi";
 import { FaRoute, FaClipboardList, FaMapMarkedAlt } from "react-icons/fa";
@@ -62,7 +63,9 @@ const TodayRequests = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
+  const [showMapModal, setShowMapModal] = useState(false);
   const [deliveredIds, setDeliveredIds] = useState([]);
+  const [userLocation, setUserLocation] = useState(null);
   const fetchedOnceRef = useRef(false);
 
   useEffect(() => {
@@ -98,10 +101,72 @@ const TodayRequests = () => {
         );
         setShowDeliveryModal(false);
         if (updated.length % 3 === 0) {
-          dispatch(optimizeRoute());
+          handleOptimizeRoute();
         }
         return updated;
       });
+    },
+    [dispatch]
+  );
+
+  const handleOptimizeRoute = useCallback(() => {
+    // همیشه اول سعی کن از GPS استفاده کنی (موقعیت جدید)
+    if (navigator.geolocation) {
+      showToastOnce(
+        "📍 در حال دریافت موقعیت فعلی شما...",
+        "info",
+        TOAST_IDS.INFO
+      );
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          const location = { lat: latitude, lng: longitude };
+          // موقعیت رو ذخیره نمیکنیم، مستقیماً میفرستیم
+          dispatch(optimizeRoute(location));
+          showToastOnce(
+            "✅ موقعیت فعلی دریافت شد و بهینه‌سازی آغاز شد",
+            "success",
+            TOAST_IDS.SUCCESS
+          );
+        },
+        (error) => {
+          console.log("GPS Error:", error);
+          showToastOnce(
+            "⚠️ خطا در دریافت موقعیت GPS - لطفاً موقعیت فعلی خود را دستی انتخاب کنید",
+            "warning",
+            TOAST_IDS.WARNING
+          );
+          // GPS جواب نداد، برو سراغ انتخاب دستی
+          setShowMapModal(true);
+        },
+        {
+          timeout: 10000,
+          enableHighAccuracy: true,
+          maximumAge: 0, // همیشه موقعیت تازه بگیر
+        }
+      );
+    } else {
+      // مرورگر GPS نداره، برو سراغ انتخاب دستی
+      showToastOnce(
+        "⚠️ GPS در دسترس نیست - لطفاً موقعیت فعلی خود را دستی انتخاب کنید",
+        "warning",
+        TOAST_IDS.WARNING
+      );
+      setShowMapModal(true);
+    }
+  }, [dispatch]);
+
+  const handleLocationSelect = useCallback(
+    (location) => {
+      // موقعیت دستی رو هم ذخیره نمیکنیم، مستقیماً میفرستیم
+      dispatch(optimizeRoute(location));
+      showToastOnce(
+        "✅ موقعیت شما ثبت شد و بهینه‌سازی آغاز شد",
+        "success",
+        TOAST_IDS.SUCCESS
+      );
+      setShowMapModal(false);
     },
     [dispatch]
   );
@@ -119,16 +184,36 @@ const TodayRequests = () => {
             لیست سفارشات امروز ({filteredRequests.length})
           </h1>
 
-          <button
-            onClick={() => dispatch(optimizeRoute())}
-            disabled={optimizeStatus === "pending"}
-            className="flex items-center justify-center gap-2 px-4 py-2 text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <FaRoute />
-            {optimizeStatus === "pending"
-              ? "در حال بهینه‌سازی..."
-              : "بهینه‌سازی مسیر"}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2">
+            {userLocation && (
+              <div className="text-xs text-gray-600 flex items-center gap-1">
+                📍 موقعیت شما:
+                <span className="font-mono bg-gray-100 px-2 py-1 rounded">
+                  {userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}
+                </span>
+                <button
+                  onClick={() => setShowMapModal(true)}
+                  className="text-blue-600 hover:text-blue-800 underline ml-2"
+                  title="تغییر موقعیت"
+                >
+                  تغییر
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                onClick={handleOptimizeRoute}
+                disabled={optimizeStatus === "pending"}
+                className="flex items-center justify-center gap-2 px-4 py-2 text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <FaRoute />
+                {optimizeStatus === "pending"
+                  ? "در حال بهینه‌سازی..."
+                  : "بهینه‌سازی مسیر"}
+              </button>
+            </div>
+          </div>
         </div>
 
         {status === "loading" && (
@@ -184,22 +269,12 @@ const TodayRequests = () => {
                 />
                 <Export enabled />
 
-                <Column
-                  dataField="Index"
-                  caption="ترتیب"
-                  width={60}
-                  // hidingPriority={1}
-                />
-                <Column
-                  dataField="CustomerName"
-                  caption="نام مشتری"
-                  // hidingPriority={8}
-                />
+                <Column dataField="Index" caption="ترتیب" width={60} />
+                <Column dataField="CustomerName" caption="نام مشتری" />
                 <Column
                   dataField="CustomerPhone"
                   caption="تلفن"
                   minWidth={110}
-                  //hidingPriority={7}
                   cellRender={({ data }) => (
                     <a
                       href={`tel:${data.CustomerPhone}`}
@@ -212,7 +287,6 @@ const TodayRequests = () => {
                 <Column
                   caption="وضعیت"
                   minWidth={90}
-                  // hidingPriority={3}
                   cellRender={({ data }) => getStatusBadge(data.Status)}
                 />
                 <Column
@@ -220,12 +294,6 @@ const TodayRequests = () => {
                   caption="زمان"
                   wrap={true}
                 />
-                {/* <Column
-                  dataField="ItemsCount"
-                  caption="تعداد"
-                  width={60}
-                  // hidingPriority={6}
-                /> */}
                 <Column
                   caption="خلاصه خدمات"
                   minWidth={120}
@@ -257,7 +325,6 @@ const TodayRequests = () => {
                   caption="آدرس"
                   minWidth={100}
                   maxWidth={120}
-                  // hidingPriority={8}
                   wrap={true}
                   cellRender={({ data }) => (
                     <div className="whitespace-pre-line break-words text-xs text-gray-700">
@@ -268,7 +335,6 @@ const TodayRequests = () => {
                 <Column
                   caption="مسیریابی"
                   width={100}
-                  // hidingPriority={8}
                   cellRender={({ data }) =>
                     data.Location ? (
                       <NavigationButton
@@ -290,7 +356,6 @@ const TodayRequests = () => {
                 <Column
                   caption="جزئیات"
                   width={100}
-                  // hidingPriority={9}
                   cellRender={({ data }) => (
                     <button
                       onClick={() => handleViewDetails(data.Id)}
@@ -304,7 +369,6 @@ const TodayRequests = () => {
                 <Column
                   caption="تحویل"
                   width={100}
-                  // hidingPriority={10}
                   cellRender={({ data }) => (
                     <button
                       onClick={() => {
@@ -346,11 +410,20 @@ const TodayRequests = () => {
           onClose={() => setShowModal(false)}
         />
       )}
+
       {showDeliveryModal && (
         <DeliveryConfirmModal
           requestId={selectedOrderId}
           onClose={() => setShowDeliveryModal(false)}
           onSuccess={() => handleDeliverSuccess(selectedOrderId)}
+        />
+      )}
+
+      {showMapModal && (
+        <MapLocationPicker
+          isOpen={showMapModal}
+          onClose={() => setShowMapModal(false)}
+          onLocationSelect={handleLocationSelect}
         />
       )}
     </div>

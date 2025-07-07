@@ -9,6 +9,7 @@ import mobileBanner from "../../assets/img/mobileBanner.jpg";
 import arrow from "../../assets/img/arrow.png";
 import { FaCalculator, FaTools, FaClipboardCheck } from "react-icons/fa";
 import { SiGoogleforms } from "react-icons/si";
+import OrderIcon from "../button/OrderIcon";
 
 const Banner = () => {
   const [bgImage, setBgImage] = useState(mobileBanner);
@@ -69,7 +70,7 @@ const Banner = () => {
               <NavLink to="/repair" className="w-full">
                 <ButtonCom className="glowing-button !font-light text-white text-xs md:text-xs lg:!text-xs py-2.5 px-5 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 w-full">
                   <span className="flex items-center justify-center gap-2">
-                    <SiGoogleforms className="text-base" />
+                    <OrderIcon className="w-4 h-4" />
                     ثبت سفارش
                   </span>
                 </ButtonCom>

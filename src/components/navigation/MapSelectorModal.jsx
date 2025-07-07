@@ -1,372 +1,219 @@
-// import React, { useState, useEffect } from "react";
-// import {
-//   MapContainer,
-//   TileLayer,
-//   Marker,
-//   Polyline,
-//   useMap,
-//   Popup,
-// } from "react-leaflet";
-// import { FiX, FiMap, FiAlertCircle } from "react-icons/fi";
-// import { FaMapMarkerAlt } from "react-icons/fa";
-// import L from "leaflet";
-// import "leaflet/dist/leaflet.css";
-
-// // Custom Icons
-// const originIcon = new L.Icon({
-//   iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
-//   iconSize: [36, 36],
-//   iconAnchor: [18, 36],
-//   popupAnchor: [0, -30],
-// });
-
-// const destinationIcon = new L.Icon({
-//   iconUrl: "https://cdn-icons-png.flaticon.com/512/854/854878.png",
-//   iconSize: [36, 36],
-//   iconAnchor: [18, 36],
-//   popupAnchor: [0, -30],
-// });
-
-// const MapAutoZoom = ({ currentPos, destination }) => {
-//   const map = useMap();
-//   useEffect(() => {
-//     if (currentPos && destination) {
-//       setTimeout(() => {
-//         map.invalidateSize();
-//         const bounds = L.latLngBounds([currentPos, destination]);
-//         map.fitBounds(bounds, { padding: [50, 50] });
-//       }, 300);
-//     }
-//   }, [map, currentPos, destination]);
-//   return null;
-// };
-
-// const MapSelectorModal = ({ destination, onClose }) => {
-//   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-//   const [currentPos, setCurrentPos] = useState(null);
-//   const [error, setError] = useState(null);
-
-//   useEffect(() => {
-//     navigator.geolocation.getCurrentPosition(
-//       (pos) => {
-//         setCurrentPos({
-//           lat: pos.coords.latitude,
-//           lng: pos.coords.longitude,
-//         });
-//       },
-//       () => setError("⛔ دسترسی به مکان فعلی ممکن نیست.")
-//     );
-//   }, []);
-
-//   const buildGoogleMapLink = () => {
-//     if (!currentPos) return "#";
-//     const { lat, lng } = currentPos;
-//     const dLat = destination.lat;
-//     const dLng = destination.lng;
-
-//     return isMobile
-//       ? `intent://maps.google.com/maps?daddr=${dLat},${dLng}#Intent;scheme=https;package=com.google.android.apps.maps;end;`
-//       : `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${dLat},${dLng}`;
-//   };
-
-//   const buildNeshanLink = () => {
-//     if (!currentPos) return "#";
-//     const { lat, lng } = currentPos;
-//     const dLat = destination.lat;
-//     const dLng = destination.lng;
-
-//     return isMobile
-//       ? `nshn://route?origin=${lat},${lng}&destination=${dLat},${dLng}&type=drive`
-//       : `https://nshn.ir/maps?origin=${lat},${lng}&destination=${dLat},${dLng}&type=drive`;
-//   };
-
-//   return (
-//     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-//       <div className="relative bg-white p-6 rounded-2xl w-full max-w-md shadow-xl space-y-5">
-//         <button
-//           onClick={onClose}
-//           className="absolute top-4 right-4 text-gray-500 hover:text-red-500 transition"
-//         >
-//           <FiX size={22} />
-//         </button>
-
-//         <h2 className="text-xl font-bold flex items-center gap-2 text-gray-800">
-//           <FaMapMarkerAlt className="text-green-600" /> نمایش موقعیت مکانی
-//         </h2>
-
-//         {error ? (
-//           <div className="text-red-600 text-sm flex items-center gap-2 bg-red-50 border border-red-200 p-3 rounded-md">
-//             <FiAlertCircle /> {error}
-//           </div>
-//         ) : currentPos ? (
-//           <div className="h-64 w-full rounded-xl overflow-hidden border shadow">
-//             <MapContainer
-//               center={currentPos}
-//               zoom={13}
-//               scrollWheelZoom
-//               style={{ height: "100%", width: "100%" }}
-//             >
-//               <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-//               <Marker position={currentPos} icon={originIcon}>
-//                 <Popup>📍 موقعیت من</Popup>
-//               </Marker>
-//               <Marker position={destination} icon={destinationIcon}>
-//                 <Popup>🏁 مقصد</Popup>
-//               </Marker>
-//               <Polyline
-//                 positions={[currentPos, destination]}
-//                 color="#2563EB"
-//                 weight={4}
-//               />
-//               <MapAutoZoom currentPos={currentPos} destination={destination} />
-//             </MapContainer>
-//           </div>
-//         ) : (
-//           <p className="text-center text-gray-500">
-//             در حال دریافت مکان فعلی...
-//           </p>
-//         )}
-
-//         <div className="flex flex-col gap-3 mt-4">
-//           <a
-//             href={buildGoogleMapLink()}
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow transition-all duration-200"
-//           >
-//             <FiMap size={18} /> باز کردن در گوگل‌مپ
-//           </a>
-
-//           <a
-//             href={buildNeshanLink()}
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow transition-all duration-200"
-//           >
-//             <FiMap size={18} /> باز کردن در نشان
-//           </a>
-//         </div>
-
-//         <p className="text-xs text-center text-gray-400 mt-2">
-//           فقط برای نمایش مسیر است – اطلاعات مکانی ذخیره نمی‌شود.
-//         </p>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MapSelectorModal;
 import React, { useState, useEffect } from "react";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Polyline,
-  useMap,
-  Popup,
-} from "react-leaflet";
-import { FiX, FiMap, FiAlertCircle } from "react-icons/fi";
-import { FaMapMarkerAlt, FaRoute } from "react-icons/fa";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-
-// Custom Icons
-const originIcon = new L.Icon({
-  iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
-  iconSize: [36, 36],
-  iconAnchor: [18, 36],
-  popupAnchor: [0, -30],
-});
-
-const destinationIcon = new L.Icon({
-  iconUrl: "https://cdn-icons-png.flaticon.com/512/854/854878.png",
-  iconSize: [36, 36],
-  iconAnchor: [18, 36],
-  popupAnchor: [0, -30],
-});
-
-const MapAutoZoom = ({ currentPos, destination }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (currentPos && destination) {
-      setTimeout(() => {
-        map.invalidateSize();
-        const bounds = L.latLngBounds([currentPos, destination]);
-        map.fitBounds(bounds, { padding: [50, 50] });
-      }, 300);
-    }
-  }, [map, currentPos, destination]);
-  return null;
-};
+import { FiX, FiMap, FiAlertCircle, FiSmartphone } from "react-icons/fi";
+import { FaMapMarkerAlt, FaRoute, FaGooglePlay, FaApple } from "react-icons/fa";
 
 const MapSelectorModal = ({ destination, onClose }) => {
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const isAndroid = /Android/i.test(navigator.userAgent);
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // تشخیص پلتفرم دقیق‌تر
+  const userAgent = navigator.userAgent;
+  const isAndroid = /Android/i.test(userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(userAgent);
+  const isMobile = isAndroid || isIOS;
+  const isDesktop = !isMobile;
 
   const [currentPos, setCurrentPos] = useState(null);
   const [error, setError] = useState(null);
-  const [testResults, setTestResults] = useState("");
+  const [debugInfo, setDebugInfo] = useState("");
+  const [manualLocationMode, setManualLocationMode] = useState(false);
+  const [gpsAttempted, setGpsAttempted] = useState(false);
+  const [isGpsLoading, setIsGpsLoading] = useState(false);
 
-  useEffect(() => {
+  // تابع برای تلاش GPS
+  const attemptGPS = () => {
+    setIsGpsLoading(true);
+    setError(null);
+    setDebugInfo("در حال دریافت موقعیت GPS...");
+    
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCurrentPos({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
         });
+        setError(null);
+        setManualLocationMode(false); // اینجا مهمه - manual mode رو خاموش کن
+        setDebugInfo("موقعیت GPS با موفقیت دریافت شد ✅");
+        setIsGpsLoading(false);
       },
-      () => setError("⛔ دسترسی به مکان فعلی ممکن نیست.")
+      (err) => {
+        setError("⛔ دسترسی به مکان فعلی ممکن نیست.");
+        setDebugInfo("GPS کار نکرد - می‌تونید موقعیت دستی انتخاب کنید");
+        setIsGpsLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000
+      }
     );
-  }, []);
+  };
 
-  const buildGoogleMapLink = () => {
-    if (!currentPos) return "#";
-    const { lat, lng } = currentPos;
-    const dLat = destination.lat;
-    const dLng = destination.lng;
+  // اولین تلاش GPS
+  useEffect(() => {
+    if (!gpsAttempted && !manualLocationMode) {
+      setGpsAttempted(true);
+      attemptGPS();
+    }
+  }, [gpsAttempted, manualLocationMode]);
 
-    if (isAndroid) {
-      return `intent://maps.google.com/maps?daddr=${dLat},${dLng}#Intent;scheme=https;package=com.google.android.apps.maps;end;`;
-    } else if (isIOS) {
-      return `maps://maps.google.com/maps?daddr=${dLat},${dLng}`;
-    } else {
-      return `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${dLat},${dLng}`;
+  // تابع برای فعال کردن حالت انتخاب دستی
+  const enableManualLocation = () => {
+    setManualLocationMode(true);
+    setError(null);
+    setCurrentPos(null); // موقعیت قبلی رو پاک کن
+    setDebugInfo("روی نقشه کلیک کنید تا موقعیت انتخاب شود");
+  };
+
+  // تابع برای تلاش مجدد GPS
+  const retryGPS = () => {
+    setManualLocationMode(false);
+    setCurrentPos(null);
+    setGpsAttempted(false); // این خط مهمه
+    setError(null);
+    setDebugInfo("");
+  };
+
+  // تابع برای انتخاب موقعیت دستی
+  const handleManualLocationSelect = (lat, lng) => {
+    if (manualLocationMode) {
+      setCurrentPos({ lat, lng });
+      setError(null);
+      setDebugInfo("موقعیت دستی انتخاب شد ✅");
     }
   };
 
-  // Handler برای کلیک روی نشان
-  const handleNeshanClick = async (e) => {
-    e.preventDefault();
-    
-    if (!currentPos) {
-      alert("لطفاً منتظر بمانید تا موقعیت شما دریافت شود");
-      return;
-    }
+  // Helper function برای تست اینکه آیا اپ نصب هست یا نه
+  const tryOpenApp = (url, fallbackUrl, appName) => {
+    return new Promise((resolve) => {
+      const startTime = Date.now();
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = url;
+      document.body.appendChild(iframe);
 
-    const { lat, lng } = currentPos;
-    const dLat = destination.lat;
-    const dLng = destination.lng;
-
-    if (isMobile) {
-      // تست URL schemes مختلف برای نشان
-      const neshanSchemes = [
-        `neshan://route?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-        `neshan://routing?from=${lat},${lng}&to=${dLat},${dLng}`,
-        `neshan://maps?slat=${lat}&slng=${lng}&dlat=${dLat}&dlng=${dLng}`,
-        `neshan://navigate?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-      ];
-
-      let appOpened = false;
-      
-      for (let i = 0; i < neshanSchemes.length; i++) {
-        try {
-          window.location.href = neshanSchemes[i];
-          setTestResults(`تست نشان ${i + 1}: ${neshanSchemes[i]}`);
-          appOpened = true;
-          break;
-        } catch (error) {
-          console.log(`Failed Neshan scheme ${i + 1}: ${neshanSchemes[i]}`);
-        }
-      }
-
-      // اگر اپ باز نشد، به وب ورژن برو
       setTimeout(() => {
-        if (!appOpened || document.hasFocus()) {
-          const webUrl = `https://neshan.org/maps/@${dLat},${dLng},15z`;
-          window.open(webUrl, '_blank');
-          setTestResults(prev => prev + " | وب ورژن باز شد");
-        }
-      }, 2000);
-    } else {
-      const webUrl = `https://neshan.org/maps/@${dLat},${dLng},15z`;
-      window.open(webUrl, '_blank');
-    }
-  };
-
-  // Handler برای کلیک روی بلد
-  const handleBaladClick = async (e) => {
-    e.preventDefault();
-    
-    if (!currentPos) {
-      alert("لطفاً منتظر بمانید تا موقعیت شما دریافت شود");
-      return;
-    }
-
-    const { lat, lng } = currentPos;
-    const dLat = destination.lat;
-    const dLng = destination.lng;
-
-    if (isMobile) {
-      // تست URL schemes مختلف برای بلد
-      const baladSchemes = [
-        `balad://route?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-        `balad://routing?from=${lat},${lng}&to=${dLat},${dLng}`,
-        `balad://navigate?slat=${lat}&slng=${lng}&dlat=${dLat}&dlng=${dLng}`,
-        `balad://maps?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-        `com.baladmaps://route?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-        `baladmaps://routing?from=${lat},${lng}&to=${dLat},${dLng}`,
-      ];
-
-      let appOpened = false;
-      
-      for (let i = 0; i < baladSchemes.length; i++) {
-        try {
-          window.location.href = baladSchemes[i];
-          setTestResults(`تست بلد ${i + 1}: ${baladSchemes[i]}`);
-          appOpened = true;
-          break;
-        } catch (error) {
-          console.log(`Failed Balad scheme ${i + 1}: ${baladSchemes[i]}`);
-        }
-      }
-
-      // اگر اپ باز نشد، سعی کن از طریق intent (Android)
-      setTimeout(() => {
-        if (!appOpened || document.hasFocus()) {
-          if (isAndroid) {
-            const intentUrl = `intent://route?origin=${lat},${lng}&destination=${dLat},${dLng}#Intent;scheme=balad;package=com.baladmaps;end;`;
-            try {
-              window.location.href = intentUrl;
-              setTestResults(prev => prev + " | Android Intent تست شد");
-            } catch (error) {
-              // اگر همه چیز فیل شد، حداقل لوکیشن رو بفرست
-              const playStoreUrl = `https://play.google.com/store/apps/details?id=com.baladmaps`;
-              window.open(playStoreUrl, '_blank');
-              setTestResults(prev => prev + " | Play Store باز شد");
-            }
-          } else {
-            // برای iOS
-            const appStoreUrl = `https://apps.apple.com/app/balad/id1039484597`;
-            window.open(appStoreUrl, '_blank');
-            setTestResults(prev => prev + " | App Store باز شد");
+        document.body.removeChild(iframe);
+        const endTime = Date.now();
+        
+        if (endTime - startTime < 2000) {
+          setDebugInfo(`${appName} باز نشد، در حال باز کردن ${fallbackUrl ? 'نسخه وب' : 'استور'}`);
+          if (fallbackUrl) {
+            window.open(fallbackUrl, '_blank');
           }
+          resolve(false);
+        } else {
+          setDebugInfo(`${appName} با موفقیت باز شد`);
+          resolve(true);
         }
-      }, 2000);
-    } else {
-      // برای دسکتاپ، فعلاً به Play Store هدایت کن
-      alert("بلد فقط برای موبایل در دسترس است. لطفاً از موبایل امتحان کنید.");
-    }
+      }, 2500);
+    });
   };
 
-  // تست کردن وب ورژن نشان
-  const handleNeshanWebClick = (version) => {
+  // گوگل مپ
+  const handleGoogleMapsClick = () => {
     if (!currentPos) return;
     
     const { lat, lng } = currentPos;
     const dLat = destination.lat;
     const dLng = destination.lng;
 
-    const urls = {
-      v1: `https://neshan.org/maps/@${lat},${lng},15z/route/destination/${dLat},${dLng}`,
-      v2: `https://neshan.org/maps/@${dLat},${dLng},15z`,
-      v3: `https://neshan.org/maps?origin=${lat},${lng}&destination=${dLat},${dLng}`,
-    };
-
-    window.open(urls[version], '_blank');
-    setTestResults(`نشان ${version.toUpperCase()}: ${urls[version]}`);
+    if (isAndroid) {
+      const intentUrl = `intent://maps.google.com/maps?daddr=${dLat},${dLng}&saddr=${lat},${lng}#Intent;scheme=https;package=com.google.android.apps.maps;end;`;
+      const fallbackUrl = `https://www.google.com/maps/dir/${lat},${lng}/${dLat},${dLng}`;
+      
+      tryOpenApp(intentUrl, fallbackUrl, "گوگل مپ");
+    } else if (isIOS) {
+      const appUrl = `comgooglemaps://?daddr=${dLat},${dLng}&saddr=${lat},${lng}&directionsmode=driving`;
+      const fallbackUrl = `https://www.google.com/maps/dir/${lat},${lng}/${dLat},${dLng}`;
+      
+      tryOpenApp(appUrl, fallbackUrl, "گوگل مپ");
+    } else {
+      const webUrl = `https://www.google.com/maps/dir/${lat},${lng}/${dLat},${dLng}`;
+      window.open(webUrl, '_blank');
+      setDebugInfo("گوگل مپ وب باز شد");
+    }
   };
+
+  // نشان
+  const handleNeshanClick = () => {
+    if (!currentPos) return;
+    
+    const { lat, lng } = currentPos;
+    const dLat = destination.lat;
+    const dLng = destination.lng;
+
+    if (isAndroid) {
+      const neshanUrls = [
+        `neshan://route?origin=${lat},${lng}&destination=${dLat},${dLng}`,
+        `neshan://routing?slat=${lat}&slng=${lng}&dlat=${dLat}&dlng=${dLng}`,
+        `intent://route?origin=${lat},${lng}&destination=${dLat},${dLng}#Intent;scheme=neshan;package=org.rajman.neshan;end;`
+      ];
+      
+      const fallbackUrl = `https://web.neshan.org/maps/@${dLat},${dLng},15z`;
+      
+      tryOpenApp(neshanUrls[0], fallbackUrl, "نشان");
+    } else if (isIOS) {
+      const appUrl = `neshan://route?origin=${lat},${lng}&destination=${dLat},${dLng}`;
+      const fallbackUrl = `https://web.neshan.org/maps/@${dLat},${dLng},15z`;
+      
+      tryOpenApp(appUrl, fallbackUrl, "نشان");
+    } else {
+      const webUrl = `https://web.neshan.org/maps/@${dLat},${dLng},15z`;
+      window.open(webUrl, '_blank');
+      setDebugInfo("نشان وب باز شد");
+    }
+  };
+
+  // بلد
+  const handleBaladClick = () => {
+    if (!currentPos) return;
+    
+    const { lat, lng } = currentPos;
+    const dLat = destination.lat;
+    const dLng = destination.lng;
+
+    if (isAndroid) {
+      const intentUrl = `intent://route?origin=${lat},${lng}&destination=${dLat},${dLng}#Intent;scheme=balad;package=ir.map.balad;end;`;
+      const playStoreUrl = `https://play.google.com/store/apps/details?id=ir.map.balad`;
+      
+      tryOpenApp(intentUrl, playStoreUrl, "بلد");
+    } else if (isIOS) {
+      const appUrl = `balad://route?origin=${lat},${lng}&destination=${dLat},${dLng}`;
+      const appStoreUrl = `https://apps.apple.com/ir/app/balad/id1039484597`;
+      
+      tryOpenApp(appUrl, appStoreUrl, "بلد");
+    } else {
+      setDebugInfo("بلد فقط برای موبایل در دسترس است");
+      alert("بلد فقط برای موبایل در دسترس است");
+    }
+  };
+
+  // ویز
+  const handleWazeClick = () => {
+    if (!currentPos) return;
+    
+    const { lat, lng } = currentPos;
+    const dLat = destination.lat;
+    const dLng = destination.lng;
+
+    if (isAndroid) {
+      const intentUrl = `intent://maps.google.com/maps?daddr=${dLat},${dLng}&saddr=${lat},${lng}#Intent;scheme=https;package=com.waze;end;`;
+      const fallbackUrl = `https://www.waze.com/ul?ll=${dLat}%2C${dLng}&navigate=yes`;
+      
+      tryOpenApp(intentUrl, fallbackUrl, "ویز");
+    } else if (isIOS) {
+      const appUrl = `waze://?ll=${dLat},${dLng}&navigate=yes`;
+      const fallbackUrl = `https://www.waze.com/ul?ll=${dLat}%2C${dLng}&navigate=yes`;
+      
+      tryOpenApp(appUrl, fallbackUrl, "ویز");
+    } else {
+      const webUrl = `https://www.waze.com/ul?ll=${dLat}%2C${dLng}&navigate=yes`;
+      window.open(webUrl, '_blank');
+      setDebugInfo("ویز وب باز شد");
+    }
+  };
+
+  // تست کامپوننت - مقصد فرضی
+  const testDestination = destination || { lat: 35.6892, lng: 51.3890 }; // تهران
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -378,68 +225,148 @@ const MapSelectorModal = ({ destination, onClose }) => {
           <FiX size={22} />
         </button>
 
-        <h2 className="text-xl font-bold flex items-center gap-2 text-gray-800">
-          <FaMapMarkerAlt className="text-green-600" /> نمایش موقعیت مکانی
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold flex items-center gap-2 text-gray-800">
+            <FaMapMarkerAlt className="text-green-600" /> مسیریابی
+          </h2>
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <FiSmartphone />
+            {isAndroid && "Android"}
+            {isIOS && "iOS"}
+            {isDesktop && "Desktop"}
+          </div>
+        </div>
+
+        {/* نمایش وضعیت */}
+        {isGpsLoading && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p className="text-sm text-blue-800 flex items-center gap-2">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+              در حال دریافت موقعیت GPS...
+            </p>
+          </div>
+        )}
 
         {error ? (
-          <div className="text-red-600 text-sm flex items-center gap-2 bg-red-50 border border-red-200 p-3 rounded-md">
-            <FiAlertCircle /> {error}
+          <div className="space-y-3">
+            <div className="text-red-600 text-sm flex items-center gap-2 bg-red-50 border border-red-200 p-3 rounded-md">
+              <FiAlertCircle /> {error}
+            </div>
+            
+            <div className="flex gap-2">
+              <button
+                onClick={enableManualLocation}
+                className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-all duration-200"
+              >
+                <FiMap size={16} />
+                انتخاب دستی موقعیت
+              </button>
+              <button
+                onClick={retryGPS}
+                className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition-all duration-200"
+              >
+                <FiAlertCircle size={16} />
+                تلاش مجدد GPS
+              </button>
+            </div>
           </div>
         ) : currentPos ? (
-          <div className="h-64 w-full rounded-xl overflow-hidden border shadow">
-            <MapContainer
-              center={currentPos}
-              zoom={13}
-              scrollWheelZoom
-              style={{ height: "100%", width: "100%" }}
-            >
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <Marker position={currentPos} icon={originIcon}>
-                <Popup>📍 موقعیت من</Popup>
-              </Marker>
-              <Marker position={destination} icon={destinationIcon}>
-                <Popup>🏁 مقصد</Popup>
-              </Marker>
-              <Polyline
-                positions={[currentPos, destination]}
-                color="#2563EB"
-                weight={4}
-              />
-              <MapAutoZoom currentPos={currentPos} destination={destination} />
-            </MapContainer>
+          <div className="space-y-3">
+            {manualLocationMode && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-sm text-blue-800 flex items-center gap-2">
+                  <FiMap size={16} />
+                  <strong>حالت انتخاب دستی:</strong> روی نقشه کلیک کنید
+                </p>
+              </div>
+            )}
+            
+            {/* نقشه ساده برای نمایش */}
+            <div className="h-64 w-full rounded-xl overflow-hidden border shadow bg-gray-100 flex flex-col items-center justify-center">
+              <div className="text-center space-y-2">
+                <FaMapMarkerAlt size={32} className="text-green-600 mx-auto" />
+                <p className="text-sm text-gray-600">
+                  📍 موقعیت شما: {currentPos.lat.toFixed(4)}, {currentPos.lng.toFixed(4)}
+                </p>
+                <p className="text-sm text-gray-600">
+                  🏁 مقصد: {testDestination.lat.toFixed(4)}, {testDestination.lng.toFixed(4)}
+                </p>
+                {manualLocationMode && (
+                  <div className="mt-4 space-y-2">
+                    <p className="text-xs text-blue-600">برای تست انتخاب دستی:</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleManualLocationSelect(35.7219, 51.3347)}
+                        className="text-xs bg-blue-500 text-white px-2 py-1 rounded"
+                      >
+                        میدان آزادی
+                      </button>
+                      <button
+                        onClick={() => handleManualLocationSelect(35.6892, 51.3890)}
+                        className="text-xs bg-blue-500 text-white px-2 py-1 rounded"
+                      >
+                        میدان انقلاب
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* دکمه تغییر به GPS اگر در حالت دستی هستیم */}
+            {manualLocationMode && (
+              <button
+                onClick={retryGPS}
+                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition-all duration-200"
+              >
+                <FiAlertCircle size={16} />
+                بازگشت به GPS
+              </button>
+            )}
           </div>
-        ) : (
-          <p className="text-center text-gray-500">
-            در حال دریافت مکان فعلی...
-          </p>
+        ) : !isGpsLoading && (
+          <div className="space-y-3">
+            <p className="text-center text-gray-500">
+              برای شروع، موقعیت خود را انتخاب کنید
+            </p>
+            
+            <div className="flex gap-2">
+              <button
+                onClick={retryGPS}
+                className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition-all duration-200"
+              >
+                <FiAlertCircle size={16} />
+                GPS
+              </button>
+              <button
+                onClick={enableManualLocation}
+                className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-all duration-200"
+              >
+                <FiMap size={16} />
+                انتخاب دستی
+              </button>
+            </div>
+          </div>
         )}
 
         <div className="flex flex-col gap-3 mt-4">
           {/* گوگل مپ */}
-          <a
-            href={buildGoogleMapLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow transition-all duration-200"
-          >
-            <FiMap size={18} /> باز کردن در گوگل‌مپ
-          </a>
-
-          {/* بلد (اصلی) */}
           <button
-            onClick={handleBaladClick}
+            onClick={handleGoogleMapsClick}
             disabled={!currentPos}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold shadow transition-all duration-200 ${
               currentPos 
-                ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer' 
+                ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer' 
                 : 'bg-gray-400 text-gray-200 cursor-not-allowed'
             }`}
           >
-            <FaRoute size={18} /> باز کردن در بلد
+            <FiMap size={18} />
+            گوگل مپ
+            {isAndroid && <FaGooglePlay size={14} className="text-green-400" />}
+            {isIOS && <FaApple size={14} className="text-gray-300" />}
           </button>
 
-          {/* نشان (اصلی) */}
+          {/* نشان */}
           <button
             onClick={handleNeshanClick}
             disabled={!currentPos}
@@ -449,58 +376,65 @@ const MapSelectorModal = ({ destination, onClose }) => {
                 : 'bg-gray-400 text-gray-200 cursor-not-allowed'
             }`}
           >
-            <FiMap size={18} /> باز کردن در نشان
+            <FiMap size={18} />
+            نشان
+            {isMobile && <FiSmartphone size={14} className="text-green-400" />}
           </button>
 
-          {/* دکمه‌های تست نشان */}
-          <div className="grid grid-cols-3 gap-2 mt-2">
-            <button
-              onClick={() => handleNeshanWebClick('v1')}
-              disabled={!currentPos}
-              className="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium shadow transition-all duration-200 disabled:bg-gray-300"
-            >
-              نشان V1
-            </button>
-            <button
-              onClick={() => handleNeshanWebClick('v2')}
-              disabled={!currentPos}
-              className="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium shadow transition-all duration-200 disabled:bg-gray-300"
-            >
-              نشان V2
-            </button>
-            <button
-              onClick={() => handleNeshanWebClick('v3')}
-              disabled={!currentPos}
-              className="flex items-center justify-center gap-1 py-2 px-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium shadow transition-all duration-200 disabled:bg-gray-300"
-            >
-              نشان V3
-            </button>
-          </div>
+          {/* بلد */}
+          <button
+            onClick={handleBaladClick}
+            disabled={!currentPos}
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold shadow transition-all duration-200 ${
+              currentPos 
+                ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer' 
+                : 'bg-gray-400 text-gray-200 cursor-not-allowed'
+            }`}
+          >
+            <FaRoute size={18} />
+            بلد
+            {isMobile && <FiSmartphone size={14} className="text-green-400" />}
+          </button>
+
+          {/* ویز */}
+          <button
+            onClick={handleWazeClick}
+            disabled={!currentPos}
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold shadow transition-all duration-200 ${
+              currentPos 
+                ? 'bg-orange-600 hover:bg-orange-700 text-white cursor-pointer' 
+                : 'bg-gray-400 text-gray-200 cursor-not-allowed'
+            }`}
+          >
+            <FaRoute size={18} />
+            ویز
+            {isAndroid && <FaGooglePlay size={14} className="text-green-400" />}
+            {isIOS && <FaApple size={14} className="text-gray-300" />}
+          </button>
         </div>
 
-        {/* نمایش نتایج تست */}
-        {testResults && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mt-4">
-            <p className="text-sm text-yellow-800">
-              <strong>نتیجه تست:</strong> {testResults}
+        {/* نمایش اطلاعات debug */}
+        {debugInfo && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
+            <p className="text-sm text-blue-800">
+              <strong>وضعیت:</strong> {debugInfo}
             </p>
           </div>
         )}
 
-        <p className="text-xs text-center text-gray-400 mt-2">
-          فقط برای نمایش مسیر است – اطلاعات مکانی ذخیره نمی‌شود.
-        </p>
-
-        {/* راهنمای استفاده */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
-          <p className="text-xs text-blue-800">
-            <strong>راهنما:</strong> اگر اپ‌ها باز نشدند، ممکنه نصب نباشند یا URL scheme متفاوت باشه. 
-            
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mt-4">
+          <p className="text-xs text-gray-600">
+            <strong>راهنما:</strong><br />
+            • GPS: موقعیت دقیق خودکار<br />
+            • انتخاب دستی: کلیک روی نقشه یا دکمه‌های تست<br />
+            • اگر اپ نصب نباشد، به نسخه وب هدایت می‌شوید<br />
+            • اطلاعات مکانی ذخیره نمی‌شود
           </p>
         </div>
       </div>
     </div>
   );
 };
+
 
 export default MapSelectorModal;

@@ -9,13 +9,12 @@ import {
 } from "./authThunks";
 import { initUserFromToken } from "../../utils/jwtHelpers";
 import { toast } from "react-toastify";
+import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { Navigate } from "react-router-dom";
-
-
 
 const initialState = {
   user: initUserFromToken(),
-  token: localStorage.getItem("accessToken") || null, 
+  token: localStorage.getItem("accessToken") || null,
   name: localStorage.getItem("name") || null,
   loading: false,
   error: null,
@@ -40,7 +39,11 @@ const authSlice = createSlice({
       localStorage.setItem("guest", "true");
       localStorage.setItem("name", "guest");
       state.name = "guest";
-      toast.info("شما از حساب کاربری خود با موفقیت خارج شدید.");
+      showToastOnce(
+        "شما از حساب کاربری خود با موفقیت خارج شدید.",
+        "info",
+        TOAST_IDS.INFO
+      );
     },
   },
   extraReducers: (builder) => {
@@ -66,7 +69,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
         toast.error(action.payload);
-
       })
 
       // Login Customer
@@ -97,7 +99,7 @@ const authSlice = createSlice({
       //login Courier
       .addCase(loginCourier.pending, (state) => {
         state.loading = true;
-        state.status = "loading"; 
+        state.status = "loading";
       })
       .addCase(loginCourier.fulfilled, (state, action) => {
         state.user = action.payload;
@@ -105,8 +107,8 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.guest = false;
         state.loading = false;
-        state.status = "succeeded"; 
-        state.name = action.payload.fullName || "courier"; 
+        state.status = "succeeded";
+        state.name = action.payload.fullName || "courier";
         localStorage.setItem("name", action.payload.name || "courier");
         localStorage.setItem("accessToken", action.payload.token);
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
@@ -114,10 +116,9 @@ const authSlice = createSlice({
       })
       .addCase(loginCourier.rejected, (state, action) => {
         state.loading = false;
-        state.status = "failed"; 
+        state.status = "failed";
         state.error = action.payload;
       })
-      
 
       // Register Technician
       .addCase(registerTechnician.fulfilled, (state, action) => {
@@ -143,12 +144,11 @@ const authSlice = createSlice({
         state.name = action.payload.fullName || "customer";
         state.FullName = action.payload.FullName;
         localStorage.setItem("FullName", action.payload.FullName);
-        localStorage.setItem("name", action.payload.name  || "customer");
+        localStorage.setItem("name", action.payload.name || "customer");
         state.status = "succeeded";
         localStorage.setItem("guest", "false");
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
         localStorage.setItem("accessToken", action.payload.token);
-
       })
 
       // Guest Token
@@ -163,16 +163,13 @@ const authSlice = createSlice({
         state.name = "guest";
         state.loading = false;
         localStorage.setItem("name", "guest");
-        state.isAuthenticated = true;  
+        state.isAuthenticated = true;
       })
 
       .addCase(getGuestToken.rejected, (state) => {
         state.loading = false;
         state.isAuthenticated = false;
       });
-
-
-
   },
 });
 
