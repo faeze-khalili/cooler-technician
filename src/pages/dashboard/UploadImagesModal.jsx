@@ -21,12 +21,47 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
   const MAX_SIZE = 512 * 1024;
   const VALID_TYPES = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
 
+  // تابع تبدیل Base64 - حذف prefix data URL
+  const convertToBase64 = (dataUrl) => {
+    if (!dataUrl) return null;
+    const base64Index = dataUrl.indexOf(',');
+    return base64Index !== -1 ? dataUrl.substring(base64Index + 1) : dataUrl;
+  };
+
+  // تابع فشرده‌سازی تصویر (اختیاری)
+  const compressImage = (file, maxWidth = 800, quality = 0.8) => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
+        canvas.width = img.width * ratio;
+        canvas.height = img.height * ratio;
+        
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
   const handleFiles = (files, field) => {
     const file = files[0];
     if (!file) return;
 
-    if (!VALID_TYPES.includes(file.type)) {
-      showToastOnce("❌ فرمت فایل مجاز نیست", "error", TOAST_IDS.ERROR);
+    // بررسی دقیق‌تر فرمت
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    
+    if (!VALID_TYPES.includes(file.type) || !allowedExtensions.includes(fileExtension)) {
+      showToastOnce(
+        "❌ فرمت مجاز: JPG, JPEG, PNG, WEBP",
+        "error",
+        TOAST_IDS.ERROR
+      );
       return;
     }
 
@@ -42,13 +77,19 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
     const reader = new FileReader();
     reader.onloadend = () => {
       const img = reader.result;
-      if (field === "motor") {
-        setMotorPhoto(img);
-      } else if (field === "method") {
-        setMethodPhoto(img);
-      } else if (field === "service") {
-        setServicePhoto(img);
-      }
+      
+      // اختیاری: فشرده‌سازی تصویر در صورت نیاز
+      const image = new Image();
+      image.onload = () => {
+        if (field === "motor") {
+          setMotorPhoto(img);
+        } else if (field === "method") {
+          setMethodPhoto(img);
+        } else if (field === "service") {
+          setServicePhoto(img);
+        }
+      };
+      image.src = img;
     };
     reader.readAsDataURL(file);
   };
@@ -79,7 +120,23 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
   const capturePhoto = () => {
     const ctx = canvasRef.current.getContext("2d");
     ctx.drawImage(videoRef.current, 0, 0, 300, 225);
-    const dataUrl = canvasRef.current.toDataURL("image/jpeg");
+    
+    // تنظیم کیفیت تصویر (0.8 = 80% کیفیت)
+    const dataUrl = canvasRef.current.toDataURL("image/jpeg", 0.8);
+    
+    // بررسی حجم تصویر
+    const base64String = convertToBase64(dataUrl);
+    const sizeInBytes = (base64String.length * 3) / 4;
+    
+    if (sizeInBytes > MAX_SIZE) {
+      showToastOnce(
+        "⚠️ حجم تصویر دوربین بیشتر از حد مجاز است",
+        "warning",
+        TOAST_IDS.ERROR
+      );
+      return;
+    }
+    
     if (currentField === "motor") {
       setMotorPhoto(dataUrl);
     } else if (currentField === "method") {
@@ -112,12 +169,18 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
 
     const payload = {
       ItemDetailId: installationId,
-      MotorPhotoBase64: motorPhoto,
-      InstallationPhotoBase64: methodPhoto,
-      ServicePhotoBase64: servicePhoto,
+      // تبدیل به Base64 خالص (بدون prefix)
+      MotorPhotoBase64: convertToBase64(motorPhoto),
+      InstallationPhotoBase64: convertToBase64(methodPhoto),
+      ServicePhotoBase64: convertToBase64(servicePhoto),
     };
 
-    console.log("📤 ارسال به سرور:", payload);
+    console.log("📤 ارسال به سرور:", {
+      ...payload,
+      MotorPhotoBase64: `[Base64 String - ${payload.MotorPhotoBase64?.length || 0} chars]`,
+      InstallationPhotoBase64: `[Base64 String - ${payload.InstallationPhotoBase64?.length || 0} chars]`,
+      ServicePhotoBase64: `[Base64 String - ${payload.ServicePhotoBase64?.length || 0} chars]`,
+    });
 
     setLoading(true);
     try {
@@ -144,7 +207,7 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
   };
 
   const renderImageCard = (image, field, title, color, icon) => (
-            <div className={`bg-white border-2 rounded-xl p-4 transition-all duration-300 hover:shadow-md ${
+    <div className={`bg-white border-2 rounded-xl p-4 transition-all duration-300 hover:shadow-md ${
       image 
         ? `border-${color}-400 shadow-sm` 
         : `border-dashed border-${color}-300 hover:border-${color}-400`
@@ -177,7 +240,7 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
           </div>
         </div>
       ) : (
-                  <div className={`border-2 border-dashed border-${color}-300 rounded-lg p-6 text-center`}>
+        <div className={`border-2 border-dashed border-${color}-300 rounded-lg p-6 text-center`}>
           <FiImage className={`mx-auto text-2xl text-${color}-400 mb-2`} />
           <p className={`text-${color}-600 mb-3 text-sm`}>تصویر {title}</p>
           <div className="flex flex-col gap-2">

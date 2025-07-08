@@ -1,5 +1,5 @@
 import React from "react";
-import { FiX, FiMapPin, FiPhone, FiClock, FiCalendar } from "react-icons/fi";
+import { FiX, FiMapPin, FiPhone, FiClock, FiCalendar, FiUser } from "react-icons/fi";
 
 const InfoRow = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 bg-gray-50 p-3 rounded-md border border-gray-200 shadow-sm">
@@ -21,7 +21,7 @@ const AssignmentModal = ({
 }) => {
   if (!isOpen) return null;
 
-  const request = assignmentData?.Request;
+  const request = assignmentData?.Request || activeRequest;
 
   return (
     <div
@@ -41,8 +41,11 @@ const AssignmentModal = ({
         </button>
 
         <h2 className="text-xl font-bold text-center text-gray-800">
-          {activeRequest ? "سفارش فعال شما 💼" : "سفارش جدید 🚀"}
+          {activeRequest ? "سفارش فعال شما" : "سفارش جدید "}
+          || شماره سفارش:
+          {request.RequestId}
         </h2>
+
 
         {request && (
           <div className="space-y-3">
@@ -52,7 +55,7 @@ const AssignmentModal = ({
               value={request.Address}
             />
             <InfoRow
-              icon={FiPhone}
+              icon={FiUser}
               label="نام مشتری"
               value={request.CustomerName}
             />
@@ -61,16 +64,16 @@ const AssignmentModal = ({
               label="شماره تماس"
               value={request.CustomerPhone}
             />
-            {/* <InfoRow
+             <InfoRow
               icon={FiClock}
               label="بازه زمانی"
               value={request.TimeSlot}
             />
-            <InfoRow
+            {/* <InfoRow
               icon={FiCalendar}
               label="تاریخ سفارش"
               value={new Date(request.ProposedDate).toLocaleDateString("fa-IR")}
-            /> */}
+            />  */}
           </div>
         )}
 

@@ -237,8 +237,8 @@ export const registerTechLog = async (formData) => {
   return response.data; // باید شامل: TechnicianId, Token, FullName
 };
 
-export const registerCusLog = async ({ phone, otp, name }) => {
-  console.log("📤 ارسال داده به API:3", { phone, otp, name });
+export const registerCusLog = async ({ phone, otp, name, nationalCode }) => {
+  console.log("📤 ارسال داده به API:3", { phone, otp, name, nationalCode  });
 
   const response = await Api.post(
     `${API_BASE_URL}/Customer/login-or-register`,
@@ -246,6 +246,7 @@ export const registerCusLog = async ({ phone, otp, name }) => {
       PhoneNumber: phone,
       Code: otp,
       FullName: name,
+      NationalCode: nationalCode,
     }
   );
   console.log("📥 پاسخ از API:222", response.data);

@@ -37,10 +37,9 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
   const [activeTab, setActiveTab] = useState("summary");
   const [showModal, setShowModal] = useState(false);
 
- useEffect(() => {
-  if (isOpen) setActiveTab("tracking"); 
-}, [isOpen, orderInfo?.Id]);
-
+  useEffect(() => {
+    if (isOpen) setActiveTab("tracking");
+  }, [isOpen, orderInfo?.Id]);
 
   if (!isOpen || !orderInfo) return null;
 
@@ -104,7 +103,7 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
               <InfoBox
                 icon={<FaCheckDouble />}
                 title="کد تأیید نصب"
-                value={orderInfo?.InstallationCode}
+                value={orderInfo?.TechnicianConfirmationCode}
               />
             </div>
           )}

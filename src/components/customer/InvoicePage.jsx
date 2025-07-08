@@ -82,13 +82,11 @@ const InvoicePage = ({ order }) => {
       >
         <div className="p-6">
           <h1 className="text-xl font-bold text-blue-800 mb-4 text-center">
-                فاکتور رسمی فروش
-              </h1>
+            فاکتور رسمی فروش
+          </h1>
           {/* سربرگ */}
           <div className="flex justify-between items-center border-b pb-4 mb-4">
-             
             <div>
-             
               <p className="text-xs text-gray-600 mt-1">
                 شماره سفارش: <strong>{order.Id}</strong>
               </p>
@@ -125,6 +123,7 @@ const InvoicePage = ({ order }) => {
                 </li>
                 {/* <li>کد ملی/اقتصادی: {"—"}</li> */}
                 <li>تلفن: {order.Customer?.PhoneNumber || "—"}</li>
+                <li>کد ملی: {order.Customer?.NationalCode || "—"} </li>
                 <li>آدرس: {order.Address || "ثبت نشده"}</li>
               </ul>
             </div>

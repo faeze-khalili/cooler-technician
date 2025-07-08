@@ -245,6 +245,8 @@ const formatDataBeforeSending = (data) => ({
     : [],
   
     DeliveryTimeSlotId: data.DeliveryTimeSlotId || 0,
+    PostCode: data.postCode || 0,
+
     
   
 });

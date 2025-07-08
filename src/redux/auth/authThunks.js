@@ -109,10 +109,10 @@ export const registerCustomer = createAsyncThunk(
   async (formData, thunkAPI) => {
     try {
     
-     const { phone, otp, name } = formData; 
-     console.log("📤 ارسال داده به API:2", { phone, otp, name });
+     const { phone, otp, name, nationalCode } = formData; 
+     console.log("📤 ارسال داده به API:2", { phone, otp, name, nationalCode  });
 
-      const response = await registerCusLog({phone, otp, name});
+      const response = await registerCusLog({phone, otp, name, nationalCode});
       return {
         id: response.UserId,
         token: response.Token,

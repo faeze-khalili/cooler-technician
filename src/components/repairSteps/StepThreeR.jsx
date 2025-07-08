@@ -25,7 +25,7 @@ const schema = yup.object().shape({
   formatted_address: yup.string().required("آدرس الزامی است"),
   plateNumber: yup.string(),
   unitNumber: yup.string(),
-  postalCode: yup
+  postCode: yup
     .string()
     .transform((value) => {
       const clean = value?.replace(/\D/g, "") || "";
@@ -71,7 +71,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
       formatted_address: formData.formatted_address || "",
       plateNumber: formData.plateNumber || "",
       unitNumber: formData.unitNumber || "",
-      postalCode: formData.postalCode || "",
+      postCode: formData.postCode || "",
     },
   });
 
@@ -256,13 +256,13 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
     const addressParts = [values.formatted_address];
     if (values.plateNumber) addressParts.push(`پلاک ${values.plateNumber}`);
     if (values.unitNumber) addressParts.push(`واحد ${values.unitNumber}`);
-    if (values.postalCode) addressParts.push(`کد پستی ${values.postalCode}`);
+    if (values.postCode) addressParts.push(`کد پستی ${values.postCode}`);
 
     const fullAddress = addressParts.join(" ");
 
     updateFormData("plateNumber", values.plateNumber);
     updateFormData("unitNumber", values.unitNumber);
-    updateFormData("postalCode", values.postalCode);
+    updateFormData("postCode", values.postCode);
     updateFormData("address", values.formatted_address);
     updateFormData("fullAddress", fullAddress);
     onNext();
@@ -411,7 +411,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
             <div className="col-span-1">
               <Controller
                 control={control}
-                name="postalCode"
+                name="postCode"
                 render={({ field }) => (
                   <InputComponent
                     {...field}
@@ -419,8 +419,8 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                     placeholder="1234567890"
                     maxLength="10"
                     inputMode="numeric"
-                    error={errors.postalCode?.message}
-                    touched={touchedFields.postalCode}
+                    error={errors.postCode?.message}
+                    touched={touchedFields.postCode}
                   />
                 )}
               />

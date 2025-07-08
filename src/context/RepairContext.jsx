@@ -27,7 +27,7 @@ export const RepairProvider = ({ children }) => {
     paymentStatus: null,
     DeliveryTimeSlotId: "",
     nationalCode: "",
-    postalCode: "",
+    postCode: "",
   });
 
   // تابع برای به‌روزرسانی داده‌ها
