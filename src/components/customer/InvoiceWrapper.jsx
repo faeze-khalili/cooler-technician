@@ -58,7 +58,7 @@ const NationalCodeModal = ({ isOpen, onClose, onSubmit, loading }) => {
     <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform transition-all duration-300 ease-out">
         {/* Header با گرادیانت */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-8 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-500 to-blue-900 px-6 py-8 text-white relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-full bg-white opacity-10 transform -skew-y-6 scale-150"></div>
           <div className="relative z-10">
             <div className="flex items-center justify-center w-16 h-16 bg-white bg-opacity-20 rounded-full mx-auto mb-4">
@@ -89,7 +89,7 @@ const NationalCodeModal = ({ isOpen, onClose, onSubmit, loading }) => {
                   onChange={(e) => setNationalCode(e.target.value)}
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
-                  className={`w-full px-4 py-3 text-lg border-2 rounded-xl transition-all duration-300 focus:outline-none ${
+                  className={`w-full px-8 py-3 text-lg border-2 rounded-xl transition-all duration-300 focus:outline-none ${
                     error 
                       ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-4 focus:ring-red-100" 
                       : isFocused 
@@ -130,7 +130,7 @@ const NationalCodeModal = ({ isOpen, onClose, onSubmit, loading }) => {
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-900 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                 disabled={loading || !nationalCode}
               >
                 {loading ? (

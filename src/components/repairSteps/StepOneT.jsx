@@ -332,7 +332,7 @@ nationalCode: yup
   );
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen ">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen ">
       <div className="my-4 flex-grow">
         {isTimerActive && timer > 0 && (
           <p className="text-gray-600 text-sm text-center mb-4">

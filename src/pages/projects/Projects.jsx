@@ -20,6 +20,7 @@ import {
 } from "react-icons/fa";
 import elec from "../../assets/img/Why.png";
 import MainImage from "../../assets/img/reprep.webp";
+import ProjectPhoto from "../../assets/img/Replace.jpg";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import FAQSection from "../../components/FAQSection/FAQSection";
 import { Link } from "react-router-dom";
@@ -51,6 +52,7 @@ const Projects = () => {
         <PageBanner
           title="معرفی طرح تعویض ایکول"
           description="«کولرت رو نو کن، بدون خرید کولر!»"
+          backgroundImage={ProjectPhoto}
         />
 
         <Container>

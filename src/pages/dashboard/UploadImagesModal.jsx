@@ -184,9 +184,14 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
 
     setLoading(true);
     try {
-      await dispatch(uploadInstallationPhotos(payload)).unwrap();
+    const response = await dispatch(uploadInstallationPhotos(payload)).unwrap();
+
+      console.log("response", response);
+       const {message , success} = response;
+
+
       showToastOnce(
-        "✅ تصاویر با موفقیت آپلود شدند",
+       message || "✅ تصاویر با موفقیت آپلود شدند",
         "success",
         TOAST_IDS.SUCCESS
       );

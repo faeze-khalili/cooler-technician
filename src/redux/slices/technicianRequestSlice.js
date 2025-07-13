@@ -42,14 +42,25 @@ export const fetchRequestById = createAsyncThunk('requests/fetchById', async (id
   }
 });
 
-export const completeRequest = createAsyncThunk('requests/complete', async ({ RequestId, Notes }, thunkAPI) => {
-  try {
-    const res = await Api.post(`${API_BASE_URL}/technician/Request/complete`, { RequestId, Notes });
-    return res.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data || error.message);
+export const completeRequest = createAsyncThunk(
+  'requests/complete', 
+  async (requestData, thunkAPI) => {
+    try {
+      const res = await Api.post(`${API_BASE_URL}/technician/Request/complete`, {
+        ItemDetailId: requestData.ItemDetailId,
+        Notes: requestData.Notes || "",
+        TechnicianConfirmationCode: requestData.TechnicianConfirmationCode,
+        ElectricMeterNumber: requestData.ElectricMeterNumber,
+        BillNumber: requestData.BillNumber || "",
+        QRCode: requestData.QRCode || ""
+      });
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
   }
-});
+);
+
 
 export const uploadInstallationPhotos = createAsyncThunk(
   'requests/uploadPhotos',
@@ -148,18 +159,22 @@ const technicianRequestSlice = createSlice({
         state.current.error = action.payload;
       })
 
-      // ✅ COMPLETE
+      // ✅ COMPLETE - با پشتیبانی از فیلدهای جدید
       .addCase(completeRequest.pending, (state) => {
         state.complete.loading = true;
         state.complete.success = false;
         state.complete.error = null;
       })
-      .addCase(completeRequest.fulfilled, (state) => {
+      .addCase(completeRequest.fulfilled, (state, action) => {
         state.complete.loading = false;
         state.complete.success = true;
+        state.complete.error = null;
+        // می‌توانید پاسخ API را هم ذخیره کنید
+        // state.complete.data = action.payload;
       })
       .addCase(completeRequest.rejected, (state, action) => {
         state.complete.loading = false;
+        state.complete.success = false;
         state.complete.error = action.payload;
       })
 

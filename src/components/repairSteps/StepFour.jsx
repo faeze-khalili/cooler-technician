@@ -14,7 +14,11 @@ const schema = yup.object().shape({
     .object()
     .test("at-least-one", "حداقل یک کولر را انتخاب کنید.", (value) =>
       Object.values(value).some((count) => count > 0)
-    ),
+    )
+    .test("max-total-count", "در هر سفارش بیش از 5 محصول امکان انجام نداریم. در صورتی که بیش از 5 سفارش دارید در سفارشات دیگر ثبت نمایید.", (value) => {
+      const totalCount = Object.values(value).reduce((sum, count) => sum + (count || 0), 0);
+      return totalCount <= 5;
+    }),
 });
 
 const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
@@ -30,6 +34,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
     watch,
     setValue,
     formState: { errors },
+    trigger,
   } = useForm({
     defaultValues: {
       coolerCounts: formData.coolerCounts || {},
@@ -39,6 +44,12 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   // حالت مربوط به تعداد کولرهای انتخاب‌شده
   const coolerCounts = watch("coolerCounts");
+
+  // محاسبه تعداد کل محصولات انتخاب شده
+  const totalSelectedCount = Object.values(coolerCounts).reduce(
+    (sum, count) => sum + (count || 0), 
+    0
+  );
 
   // بهینه‌سازی updateFormData با useCallback
   const updateFormDataSafe = useCallback(
@@ -59,20 +70,34 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
 
   // توابع افزایش و کاهش تعداد کولر
   const handleIncrement = (id) => {
-    setValue(`coolerCounts.${id}`, (coolerCounts[id] || 0) + 1);
+    const currentCount = coolerCounts[id] || 0;
+    const newTotalCount = totalSelectedCount + 1;
+    
+    if (newTotalCount > 5) {
+      showToastOnce(
+        TOAST_IDS.MAX_PRODUCTS_ERROR, 
+        "در هر سفارش امکان نصب و بهسازی بیش از 5 محصول را نداریم. در صورتی که بیش از 5 سفارش دارید در سفارشات دیگر ثبت نمایید.",
+        "error"
+      );
+      return;
+    }
+    
+    setValue(`coolerCounts.${id}`, currentCount + 1);
+    // اعتبارسنجی مجدد برای بروزرسانی خطاها
+    trigger("coolerCounts");
   };
 
   useEffect(() => {
     if (errors.coolerCounts?.message) {
-      // toast.error(errors.coolerCounts.message);
-      showToastOnce(TOAST_IDS.STEP_FOUR_ERROR, errors.coolerCounts.message);
-      showToastOnce(errors.coolerCounts.message, "error", TOAST_IDS.ERROR);
+      showToastOnce(TOAST_IDS.STEP_FOUR_ERROR, errors.coolerCounts.message, "error");
     }
   }, [errors.coolerCounts]);
 
   const handleDecrement = (id) => {
     if ((coolerCounts[id] || 0) > 0) {
       setValue(`coolerCounts.${id}`, coolerCounts[id] - 1);
+      // اعتبارسنجی مجدد برای بروزرسانی خطاها
+      trigger("coolerCounts");
     }
   };
 
@@ -104,7 +129,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         {fetchLoading ? (
           <p className="text-center text-blue-500">
@@ -114,16 +139,27 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
           <p className="text-center text-red-500">{fetchError}</p>
         ) : (
           <>
+            {/* نمایش تعداد کل محصولات انتخاب شده */}
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
+              <p className="text-sm text-gray-700 text-center">
+                تعداد کل محصولات انتخاب شده: {totalSelectedCount} از 5
+              </p>
+              {totalSelectedCount >= 5 && (
+                <p className="text-xs text-orange-600 text-center mt-1">
+در هر سفارش امکان نصب و بهسازی بیش از 5 محصول را نداریم. در صورتی که بیش از 5 سفارش دارید در سفارشات دیگر ثبت نمایید.                </p>
+              )}
+            </div>
+
             {availableCoolers.map((cooler) => (
               <div
                 key={cooler.Id}
                 className="border rounded-lg p-4 mb-3 shadow-sm bg-blue-50"
               >
                 <div className="flex justify-between items-center">
-                  <div className="flex flex-col">
+                  <div className="flex flex-col px-4">
                     <div className="flex items-center gap-2">
                       <FaCheckCircle className="text-primary-blue" />
-                      <span className="text-sm sm:text-base lg:text-lg text-primary-blue">
+                      <span className="text-sm sm:text-sm lg:text-base text-primary-blue">
                         {cooler.Title}
                       </span>
                     </div>
@@ -136,6 +172,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                       type="button"
                       onClick={() => handleDecrement(cooler.Id)}
                       className="bg-gray-300 text-gray-700 px-3 py-1 rounded-full"
+                      disabled={(coolerCounts[cooler.Id] || 0) === 0}
                     >
                       -
                     </button>
@@ -145,7 +182,12 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                     <button
                       type="button"
                       onClick={() => handleIncrement(cooler.Id)}
-                      className="bg-primary-blue text-white px-3 py-1 rounded-full"
+                      className={`px-3 py-1 rounded-full ${
+                        totalSelectedCount >= 5 
+                          ? "bg-gray-300 text-gray-500 cursor-not-allowed" 
+                          : "bg-primary-blue text-white"
+                      }`}
+                      disabled={totalSelectedCount >= 5}
                     >
                       +
                     </button>
@@ -156,11 +198,11 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
           </>
         )}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-blue-800 text-sm flex items-start">
-          <TiTickOutline className="text-blue-600 text-lg mt-0.5 ml-2 flex-shrink-0" />
-          این طرح برای تمامی کولرهای آبی 5500 و 7500 قابل اجراست.
-        </p>
-      </div>
+          <p className="text-blue-800 text-sm flex items-start">
+            <TiTickOutline className="text-blue-600 text-lg mt-0.5 ml-2 flex-shrink-0" />
+            این طرح برای تمامی کولرهای آبی 5500 و 7500 قابل اجراست.
+          </p>
+        </div>
       </div>
       
       <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">

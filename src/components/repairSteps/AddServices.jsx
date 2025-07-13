@@ -66,7 +66,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen"
+      className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen"
     >
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-sm sm:text-base lg:text-lg text-blue-900 mb-4">

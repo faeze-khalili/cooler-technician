@@ -275,21 +275,15 @@ const Sidebar = ({ closeSidebar }) => {
       items: [
         {
           id: "all-orders",
-          text: "سفارشات فعلی",
+          text: "سفارشات در حال نصب",
           icon: "orderedlist",
           path: "/dashboard/orders",
         },
         {
           id: "past-orders",
-          text: "سفارشات گذشته",
+          text: "سفارشات نصب شده",
           icon: "gift",
           path: "/dashboard/past-orders",
-        },
-        {
-          id: "future-orders",
-          text: "سفارشات آینده",
-          icon: "gift",
-          path: "/dashboard/future-orders",
         },
         {
           id: "logout",

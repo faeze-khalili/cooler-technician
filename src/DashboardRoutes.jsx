@@ -18,6 +18,7 @@ const Settings = lazy(() => import("./pages/dashboard/Settings"));
 const ServiceAreas = lazy(() =>
   import("./pages/dashboard/ServiceAreaSelector")
 );
+const OrderDetailsPage = lazy(()=> import("./pages/dashboard/OrderDetailsPage"));
 
 const TechnicianStats = lazy(() => import("./pages/dashboard/TechnicianStats"));
 
@@ -32,6 +33,7 @@ const DashboardRoutes = () => {
           <Route path="dashboardSummary" element={<DashboardSummary />} />
           <Route path="profile" element={<Profile />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="orders/:orderId" element={<OrderDetailsPage />} />
           <Route path="assignmentFetcher" element={<AssignmentFetcher />} />
           <Route path="past-orders" element={<PastOrders />} />
           <Route path="future-orders" element={<FutureOrders />} />

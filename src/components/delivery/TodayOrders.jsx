@@ -297,6 +297,7 @@ const TodayRequests = () => {
                 <Column
                   caption="خلاصه خدمات"
                   minWidth={120}
+                  wrap={true}
                   cellRender={({ data }) => {
                     const summary = data.RequestSummery || [];
                     return (

@@ -13,7 +13,7 @@ const Timeline = ({ title, currentStep, steps }) => {
   return (
     <div
       dir="rtl"
-      className="flex flex-col p-6 max-w-xl mx-auto bg-white backdrop-blur-md"
+      className="flex flex-col p-6 max-w-2xl mx-auto bg-white backdrop-blur-md"
       style={{
         backgroundImage: `url(${back})`,
         backgroundSize: "cover",
@@ -26,9 +26,7 @@ const Timeline = ({ title, currentStep, steps }) => {
           <img src={logo} alt="لوگو" className="w-24" />
         </NavLink>
         <h3 className="text-xl font-bold text-primary-blue">
-          {title} - 
-          {/* <span className="diamond"></span> */}
-            {steps[currentStep]?.title}
+          {title} &nbsp;|&nbsp; {steps[currentStep]?.title}
         </h3>
       </div>
 

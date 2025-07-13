@@ -66,7 +66,7 @@ const TechLandingPage = () => {
             {/* دکمه‌ها */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 w-full">
               <Link
-                to="/register"
+                to="/"
                 className="flex w-full sm:w-full items-center justify-center gap-2 bg-gradient-to-r from-[#00a491] to-[#00bfa6] text-white py-3 px-8 rounded-xl text-lg shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <FaUserPlus />

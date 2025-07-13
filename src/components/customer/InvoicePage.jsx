@@ -7,6 +7,8 @@ import logo from "../../assets/img/farsi.png";
 // import signature from "../../assets/img/signature.png";
 import { FaPrint, FaFilePdf } from "react-icons/fa";
 import logoUrl from "./company-logo.svg";
+import ecoolFarsi from "../../assets/img/ecool-Farsi.png"
+
 
 const InvoicePage = ({ order }) => {
   const componentRef = useRef();
@@ -31,23 +33,54 @@ const InvoicePage = ({ order }) => {
     removeAfterPrint: true,
   });
 
-  const handleDownloadPDF = async () => {
-    const el = componentRef.current;
-    if (!el) return;
-    const canvas = await html2canvas(el, {
-      scale: 2,
-      useCORS: true,
-      width: 794,
-      height: 1123,
-      backgroundColor: "#fff",
+ // تبدیل SVG به Base64
+const getBase64Logo = async () => {
+  try {
+    const response = await fetch(logoUrl);
+    const blob = await response.blob();
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
     });
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF("p", "pt", "a4");
-    const pdfW = pdf.internal.pageSize.getWidth();
-    const pdfH = (canvas.height * pdfW) / canvas.width;
-    pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
-    pdf.save(`Invoice-${order?.Id}.pdf`);
-  };
+  } catch (error) {
+    console.error("خطا در بارگذاری لوگو:", error);
+    return null;
+  }
+};
+
+// تغییر در handleDownloadPDF
+const handleDownloadPDF = async () => {
+  const el = componentRef.current;
+  if (!el) return;
+  
+  // تبدیل لوگو به Base64 قبل از تولید PDF
+  const base64Logo = await getBase64Logo();
+  
+  // اگر لوگو وجود دارد، آن را جایگزین کن
+  if (base64Logo) {
+    const logoElements = el.querySelectorAll('img[src*="company-logo"]');
+    logoElements.forEach(img => {
+      img.src = base64Logo;
+    });
+  }
+  
+  const canvas = await html2canvas(el, {
+    scale: 2,
+    useCORS: true,
+    allowTaint: true,
+    width: 794,
+    height: 1123,
+    backgroundColor: "#fff",
+  });
+  
+  const imgData = canvas.toDataURL("image/png");
+  const pdf = new jsPDF("p", "pt", "a4");
+  const pdfW = pdf.internal.pageSize.getWidth();
+  const pdfH = (canvas.height * pdfW) / canvas.width;
+  pdf.addImage(imgData, "PNG", 0, 0, pdfW, pdfH);
+  pdf.save(`Invoice-${order?.Id}.pdf`);
+};
 
   const formatPrice = (val) => `${val?.toLocaleString("fa-IR")} ریال`;
 
@@ -95,7 +128,7 @@ const InvoicePage = ({ order }) => {
               </p>
             </div>
 
-            <img src={logoUrl} alt="لوگو" className="w-24 h-auto" />
+            <img src={ecoolFarsi} alt="لوگو" className="w-24 h-auto" />
           </div>
 
           {/* فروشنده و خریدار */}
@@ -191,7 +224,7 @@ const InvoicePage = ({ order }) => {
           <div className="flex justify-end items-center gap-6 mt-12">
             <div className="text-center text-xs text-gray-600">
               <p>مدیرعامل شرکت</p>
-              <img src={logoUrl} alt="لوگو" className="w-24 h-auto my-10" />
+              <img src={ecoolFarsi} alt="لوگو" className="w-24 h-auto my-10" />
               <p className="mt-1">
                 تاریخ: {new Date().toLocaleDateString("fa-IR")}
               </p>
