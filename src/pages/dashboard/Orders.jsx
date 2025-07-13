@@ -418,7 +418,7 @@ import {
   fetchTodayRequests,
 } from "../../redux/slices/technicianRequestSlice";
 
-import TechnicianConfirmModal from "./TechnicianConfirmModal";
+import TechnicianConfirmModal from "./OrderStatusModal";
 import UploadImagesModal from "./UploadImagesModal";
 import OrderDetailsModal from "./OrderDetailsModal";
 
@@ -490,8 +490,7 @@ const PastOrders = () => {
   return (
     <div className="p-2 bg-blue-50 min-h-screen overflow-x-hidden">
       <h1 className="text-2xl font-bold mb-6 text-gray-700">
-        لیست سفارشات فعلی
-      </h1>
+لیست سفارشات در حال نصب      </h1>
 
       {loading && (
         <div className="text-center text-blue-500 py-4">در حال بارگذاری...</div>
@@ -522,7 +521,7 @@ const PastOrders = () => {
             >
               <Toolbar>
                 <ToolbarItem name="searchPanel" />
-                <ToolbarItem name="exportButton" />
+                {/* <ToolbarItem name="exportButton" /> */}
                 <ToolbarItem name="columnChooser" />
               </Toolbar>
 

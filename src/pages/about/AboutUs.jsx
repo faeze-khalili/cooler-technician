@@ -85,7 +85,7 @@ const AboutUs = () => {
         <PageBanner
           title="درباره ارج و روایت آن از کولر آبی"
           description="اولین سازنده کولر آبی ایران، ماندگارترین نام در صنعت لوازم خانگی"
-        //  backgroundImage={AboutArj}
+          backgroundImage={AboutArj}
         />
 
         <Container>

@@ -8,6 +8,7 @@ import Pagination from "./Pagination";
 import fakeNews from "./fakeNews";
 import BackToTopButton from "../../components/button/BackToTopButton";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
+import NewsPhoto from "../../assets/img/News.jpg"
 
 const NewsPage = () => {
   const [search, setSearch] = useState("");
@@ -30,6 +31,7 @@ const NewsPage = () => {
         <PageBanner
           title="اخبار و مقالات"
           description="جدیدترین اخبار و مقالات در زمینه فناوری کولر آبی و موتورهای BLDC"
+          backgroundImage={NewsPhoto}
         />
 
         <div

@@ -1,0 +1,466 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams, useNavigate } from "react-router-dom";
+import { fetchRequestById } from "../../redux/slices/technicianRequestSlice";
+import TechnicianConfirmModal from "./OrderStatusModal";
+import UploadImagesModal from "./UploadImagesModal";
+
+// Import Icons
+import {
+  FaArrowLeft,
+  FaBarcode,
+  FaBox,
+  FaCamera,
+  FaCheck,
+  FaCheckCircle,
+  FaCity,
+  FaClipboardList,
+  FaClock,
+  FaExclamationTriangle,
+  FaFileAlt,
+  FaPhone,
+  FaShoppingCart,
+  FaTools,
+  FaUser,
+  FaUserAlt,
+  FaMapMarkerAlt,
+} from "react-icons/fa";
+
+const statusColors = {
+  Pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
+  Assigned: "bg-blue-100 text-blue-800 border-blue-300",
+  InProgress: "bg-indigo-100 text-indigo-800 border-indigo-300",
+  Completed: "bg-green-100 text-green-800 border-green-300",
+  Cancelled: "bg-red-100 text-red-800 border-red-300",
+};
+
+const OrderDetailsPage = () => {
+  const { orderId } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [selectedAssignedItemId, setSelectedAssignedItemId] = useState(null);
+  const [shouldRefetch, setShouldRefetch] = useState(false);
+
+
+  const { current, loading, error } = useSelector(
+    (state) => state.technicianRequests
+  );
+
+const [refetchToken, setRefetchToken] = useState(Date.now());
+
+
+
+  useEffect(() => {
+    if (orderId) dispatch(fetchRequestById(orderId));
+  }, [dispatch, orderId, refetchToken]);
+
+
+
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
+  const handleCompleteClick = (assignedItemId) => {
+    setSelectedAssignedItemId(assignedItemId);
+    setShowConfirmModal(true);
+  };
+
+  const handleUploadClick = (assignedItemId) => {
+    setSelectedAssignedItemId(assignedItemId);
+    setShowUploadModal(true);
+  };
+
+  const handleCloseModals = () => {
+    setShowConfirmModal(false);
+    setShowUploadModal(false);
+    setSelectedAssignedItemId(null);
+    setRefetchToken(Date.now());
+  };
+
+  // Loading State
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center p-8 bg-white rounded-2xl shadow-lg border border-blue-200">
+          <FaSpinner className="mx-auto text-4xl text-blue-500 animate-spin mb-4" />
+          <p className="text-blue-700 font-medium text-lg">
+            در حال بارگذاری...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error State
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-100 flex items-center justify-center p-4">
+        <div className="text-center p-8 bg-white rounded-2xl shadow-lg border border-red-200 max-w-md">
+          <FaExclamationTriangle className="mx-auto text-4xl text-red-500 mb-4" />
+          <h2 className="text-red-700 font-bold text-xl mb-2">
+            خطا در بارگذاری
+          </h2>
+          <p className="text-red-600 mb-6">{error}</p>
+          <button
+            onClick={handleBack}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+          >
+            <FaArrowLeft />
+            بازگشت
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const orderData = current.data;
+
+  // No Data State
+  if (!orderData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <div className="text-center p-8 bg-white rounded-2xl shadow-lg border border-gray-200 max-w-md">
+          <FaFileAlt className="mx-auto text-4xl text-gray-400 mb-4" />
+          <h2 className="text-gray-700 font-bold text-xl mb-2">
+            اطلاعات یافت نشد
+          </h2>
+          <p className="text-gray-600 mb-6">اطلاعات سفارش مورد نظر یافت نشد</p>
+          <button
+            onClick={handleBack}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-medium"
+          >
+            <FaArrowLeft />
+            بازگشت
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen ">
+      {/* Header */}
+      <header className=" border-b border-gray-200 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-4">
+            <div className="flex items-center gap-4">
+              <div className="h-6 w-px bg-gray-300"></div>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <FaClipboardList className="text-blue-600 text-xl" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-gray-800">
+                    جزئیات سفارش شماره {orderData.Id}
+                  </h1>
+                  <p className="text-sm text-gray-600">
+                    {new Date().toLocaleDateString("fa-IR")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <p>وضعیت سفارش:</p> <StatusBadge status={orderData.Status} />
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <button
+              onClick={handleBack}
+              className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 rounded-lg transition-colors font-medium"
+            >
+              <FaArrowLeft className="text-sm" />
+              بازگشت
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Customer Info Sidebar */}
+          <div className="lg:col-span-1">
+            <CustomerInfoCard
+              customer={orderData.Customer}
+              orderData={orderData}
+            />
+          </div>
+
+          {/* Order Items */}
+          <div className="lg:col-span-2">
+            <OrderItemsSection
+              items={orderData.RequestItems}
+              onUploadClick={handleUploadClick}
+              onCompleteClick={handleCompleteClick}
+            />
+          </div>
+        </div>
+      </main>
+
+      {/* Modals */}
+      
+        <TechnicianConfirmModal
+          open={showConfirmModal}
+          onClose={handleCloseModals}
+          assignedItemId={selectedAssignedItemId}
+        />
+    
+
+      {showUploadModal && (
+        <UploadImagesModal
+          installationId={selectedAssignedItemId}
+          onClose={handleCloseModals}
+          onSuccess={handleCloseModals}
+        />
+      )}
+    </div>
+  );
+};
+
+// Status Badge Component
+const StatusBadge = ({ status }) => {
+  const colorClass = statusColors[status?.Title] || statusColors.Pending;
+
+  return (
+    <div
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${colorClass}`}
+    >
+      <div className="w-2 h-2 bg-current rounded-full"></div>
+      {status?.Title || "نامشخص"}
+    </div>
+  );
+};
+
+// Customer Info Card Component
+const CustomerInfoCard = ({ customer, orderData }) => {
+  return (
+    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-blue-100 rounded-xl">
+          <FaUser className="text-blue-600 text-xl" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-gray-800">اطلاعات مشتری</h2>
+          <p className="text-sm text-gray-600">جزئیات مشتری و سفارش</p>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <InfoRow
+          icon={FaUserAlt}
+          label="نام مشتری"
+          value={customer?.FullName || "—"}
+        />
+        <InfoRow
+          icon={FaPhone}
+          label="شماره تلفن"
+          value={customer?.PhoneNumber || "—"}
+        />
+        <InfoRow icon={FaCity} label="شهر" value={orderData.CityName || "—"} />
+      </div>
+
+      {/* Address Section */}
+      <div className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-200">
+        <div className="flex items-start gap-3">
+          <FaMapMarkerAlt className="text-blue-600 mt-1 flex-shrink-0" />
+          <div>
+            <h4 className="font-semibold text-blue-800 mb-1">آدرس نصب:</h4>
+            <p className="text-blue-700 text-sm leading-relaxed">
+              {orderData.Address || "آدرس مشخص نشده"}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Info Row Component
+const InfoRow = ({ icon: Icon, label, value }) => {
+  return (
+    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+      <Icon className="text-gray-500 text-sm flex-shrink-0" />
+      <div className="flex-1">
+        <span className="text-xs text-gray-500 font-medium">{label}</span>
+        <p className="text-sm font-semibold text-gray-800">{value}</p>
+      </div>
+    </div>
+  );
+};
+
+// Order Items Section Component
+const OrderItemsSection = ({ items, onUploadClick, onCompleteClick }) => {
+  return (
+    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 bg-green-100 rounded-xl">
+          <FaShoppingCart className="text-green-600 text-xl" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-gray-800">آیتم‌های سفارش</h2>
+          <p className="text-sm text-gray-600">لیست محصولات و خدمات</p>
+        </div>
+      </div>
+
+      {items?.length ? (
+        <div className="space-y-6">
+          {items.map((item, index) => (
+            <ItemCard
+              key={index}
+              item={item}
+              onUploadClick={onUploadClick}
+              onCompleteClick={onCompleteClick}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-12 bg-gray-50 rounded-xl">
+          <FaBox className="mx-auto text-4xl text-gray-400 mb-3" />
+          <p className="text-gray-600 font-medium">
+            آیتمی برای نمایش وجود ندارد
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Item Card Component
+const ItemCard = ({ item, onUploadClick, onCompleteClick }) => {
+  return (
+    <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-r from-white to-gray-50 hover:shadow-md transition-shadow">
+      {/* Item Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-indigo-100 rounded-lg">
+            <FaTools className="text-indigo-600" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-gray-800">
+              {item.CoolerUnit?.Title || "کولر"}
+            </h3>
+            <p className="text-sm text-gray-600">تعداد: {item.Quantity}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Services */}
+      {item.Services?.length > 0 && (
+        <div className="mb-4">
+          {/* <h4 className="text-sm font-medium text-gray-700 mb-2">خدمات:</h4> */}
+          <div className="flex flex-wrap gap-2">
+            {item.Services.map((service) => (
+              <span
+                key={service.Id}
+                className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium"
+              >
+                <FaTools className="text-xs" />
+                {service.Title}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Barcodes */}
+      {item.AssignedItems?.length > 0 && (
+        <div className="bg-indigo-50 rounded-lg p-4 border border-indigo-200">
+          <h4 className="text-sm font-semibold text-indigo-800 mb-3 flex items-center gap-2">
+            <FaBarcode className="text-indigo-600" />
+            بارکدها ({item.AssignedItems.length})
+          </h4>
+          <p></p>
+          <div className="space-y-3">
+            {item.AssignedItems.map((barcode) => (
+              <BarcodeItem
+                key={barcode.Id}
+                barcode={barcode}
+                onUploadClick={onUploadClick}
+                onCompleteClick={onCompleteClick}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Barcode Item Component
+const BarcodeItem = ({ barcode, onUploadClick, onCompleteClick }) => {
+  const detail = barcode.Detail;
+  const isInstalled = barcode.Status === "مصرف شده (نصب شده)";
+  const motorDone = detail?.HasMotorPhoto;
+  const installDone = detail?.HasInstallationPhoto;
+  const isFullyCompleted = isInstalled && motorDone && installDone;
+
+  return (
+    <div className="bg-white rounded-lg p-4 border border-gray-200 hover:border-indigo-300 transition-colors">
+      <div className="flex items-center justify-between gap-4">
+        {/* Barcode Info */}
+        <div className="flex items-center gap-3 flex-1">
+          <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
+          <div>
+            <p className="font-mono text-sm font-semibold text-gray-800">
+              {barcode.Barcode}
+            </p>
+            <p className="text-xs text-gray-600">{barcode.Status}</p>
+          </div>
+        </div>
+
+        {/* Status & Actions */}
+        <div className="flex items-center gap-3">
+          {/* Status Indicator */}
+          <div>
+            {isFullyCompleted ? (
+              <div className="flex items-center gap-1 text-green-600 text-xs">
+                <FaCheckCircle />
+                <span>تکمیل شده</span>
+              </div>
+            ) : isInstalled ? (
+              <div className="flex items-center gap-1 text-orange-600 text-xs">
+                <FaExclamationTriangle />
+                <span>نیاز به عکس</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-red-600 text-xs">
+                <FaClock />
+                <span>در انتظار</span>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-2">
+            {isInstalled && !isFullyCompleted && (
+              <button
+                onClick={() => onUploadClick(detail?.Id)}
+                className="flex items-center gap-1 px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white rounded-md text-xs font-medium transition-colors"
+              >
+                <FaCamera className="text-xs" />
+                آپلود
+              </button>
+            )}
+
+            {!isInstalled && (
+              <button
+                onClick={() => onCompleteClick(detail?.Id)}
+                className="flex items-center gap-1 px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-md text-xs font-medium transition-colors"
+              >
+                <FaCheck className="text-xs" />
+                تکمیل
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrderDetailsPage;

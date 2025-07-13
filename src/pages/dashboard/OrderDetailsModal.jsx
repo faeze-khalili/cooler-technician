@@ -12,6 +12,8 @@ import {
   FaUpload,
   FaCamera,
   FaImage,
+  FaCheck,
+  FaExclamationTriangle,
 } from "react-icons/fa";
 
 import UploadImagesModal from "./UploadImagesModal";
@@ -23,10 +25,17 @@ const InfoBadge = ({ icon: Icon, text }) => (
   </div>
 );
 
-const ItemCard = ({ item, onUploadClick }) => (
+const ServiceBadge = ({ service }) => (
+  <span className="inline-flex items-center gap-1 bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium border border-emerald-200 shadow-sm">
+    <FaTools className="text-xs" />
+    {service.Title}
+  </span>
+);
+
+const ItemCard = ({ item, onUploadClick, onCompleteClick }) => (
   <div className="border border-gray-200 dark:border-gray-700 rounded-2xl p-6 bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 shadow-lg hover:shadow-xl transition-all duration-300 space-y-5">
     {/* Header Info */}
-    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+    <div className="flex flex-wrap items-center gap-4 text-sm">
       <div className="flex items-center gap-2">
         <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
         <strong className="text-gray-700 dark:text-gray-300">کولر:</strong>
@@ -43,22 +52,12 @@ const ItemCard = ({ item, onUploadClick }) => (
       </div>
     </div>
 
-    {/* Services */}
+    {/* Services as Badges */}
     {item.Services?.length > 0 && (
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200 dark:border-green-700">
-        <h4 className="text-green-700 dark:text-green-400 font-bold text-sm flex items-center gap-2 mb-3">
-          <FaTools className="text-green-600" /> خدمات
-        </h4>
-        <div className="flex flex-wrap gap-2">
-          {item.Services.map((service) => (
-            <span
-              key={service.Id}
-              className="bg-gradient-to-r from-green-200 to-green-300 text-green-800 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition-shadow"
-            >
-              {service.Title}
-            </span>
-          ))}
-        </div>
+      <div className="flex flex-wrap gap-2">
+        {item.Services.map((service) => (
+          <ServiceBadge key={service.Id} service={service} />
+        ))}
       </div>
     )}
 
@@ -71,9 +70,10 @@ const ItemCard = ({ item, onUploadClick }) => (
         <div className="space-y-3">
           {item.AssignedItems.map((barcode) => {
             const detail = barcode.Detail;
+            const isInstalled = barcode.Status === "مصرف شده (نصب شده)";
             const motorDone = detail?.HasMotorPhoto;
             const installDone = detail?.HasInstallationPhoto;
-            const isInstalled = motorDone && installDone;
+            const isFullyCompleted = isInstalled && motorDone && installDone;
 
             return (
               <div
@@ -89,11 +89,11 @@ const ItemCard = ({ item, onUploadClick }) => (
                     {barcode.Status}
                   </span>
 
-                  {isInstalled && (
-                    <span className="flex items-center gap-1 text-green-700 dark:text-green-300 text-xs font-bold ml-2 mt-1">
+                  {/* Status Indicator */}
+                  {isFullyCompleted && (
+                    <span className="flex items-center gap-1 text-green-700 dark:text-green-300 text-xs font-bold">
                       <FaCheckCircle className="text-green-600" />
-                       نصب کامل شده و تصاویر آپلود شده-{" "}
-                      {new Date(detail.InstallationDate).toLocaleDateString("fa-IR", {
+                      نصب کامل - {new Date(detail.InstallationDate).toLocaleDateString("fa-IR", {
                         year: "numeric",
                         month: "2-digit",
                         day: "2-digit",
@@ -102,25 +102,55 @@ const ItemCard = ({ item, onUploadClick }) => (
                       })}
                     </span>
                   )}
+
+                  {isInstalled && !isFullyCompleted && (
+                    <span className="flex items-center gap-1 text-orange-700 dark:text-orange-300 text-xs font-bold">
+                      <FaExclamationTriangle className="text-orange-600" />
+                      نصب شده - نیاز به آپلود تصاویر
+                    </span>
+                  )}
+
+                  {!isInstalled && (
+                    <span className="flex items-center gap-1 text-red-700 dark:text-red-300 text-xs font-bold">
+                      <FaExclamationTriangle className="text-red-600" />
+                      در انتظار نصب
+                    </span>
+                  )}
                 </div>
 
-                {/* Upload Button */}
-                {!isInstalled && (
-                  <button
-                    onClick={() => onUploadClick(barcode.Detail?.Id)}
-                    className="relative group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white/20 backdrop-blur-sm w-full sm:w-auto flex-shrink-0"
-                  >
-                    <div className="flex items-center gap-1 sm:gap-2">
-                      <FaCamera className="text-sm animate-bounce" />
-                      <FaUpload className="text-xs sm:text-sm" />
-                    </div>
-                    <span className="font-extrabold">آپلود تصویر</span>
+                {/* Action Buttons */}
+                <div className="flex gap-2 w-full sm:w-auto flex-shrink-0">
+                  {/* Upload Button - only show if installed but photos not complete */}
+                  {isInstalled && !isFullyCompleted && (
+                    <button
+                      onClick={() => onUploadClick(barcode.Detail?.Id)}
+                      className="relative group flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white/20 backdrop-blur-sm flex-1 sm:flex-none"
+                    >
+                      <div className="flex items-center gap-1 sm:gap-2">
+                        <FaCamera className="text-sm animate-bounce" />
+                        <FaUpload className="text-xs sm:text-sm" />
+                      </div>
+                      <span className="font-extrabold">آپلود تصویر</span>
+                      <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-gradient-to-r from-orange-400 to-red-400 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></div>
+                      <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-400 rounded-full animate-ping"></div>
+                      <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-500 rounded-full"></div>
+                    </button>
+                  )}
 
-                    <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-gradient-to-r from-orange-400 to-red-400 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></div>
-                    <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-400 rounded-full animate-ping"></div>
-                    <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-yellow-500 rounded-full"></div>
-                  </button>
-                )}
+                  {/* Complete Installation Button - only show if not installed yet */}
+                  {!isInstalled && (
+                    <button
+                      onClick={() => onCompleteClick(barcode.Detail?.Id)}
+                      className="relative group flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-2 border-white/20 backdrop-blur-sm flex-1 sm:flex-none"
+                    >
+                      <FaCheck className="text-sm animate-pulse" />
+                      <span className="font-extrabold">تکمیل نصب</span>
+                      <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-gradient-to-r from-green-400 to-emerald-400 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></div>
+                      <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-emerald-400 rounded-full animate-ping"></div>
+                      <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-3 sm:h-3 bg-emerald-500 rounded-full"></div>
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -130,11 +160,20 @@ const ItemCard = ({ item, onUploadClick }) => (
   </div>
 );
 
-const OrderDetailsModal = ({ data, onRequestClose, isOpen }) => {
+const OrderDetailsModal = ({ data, onRequestClose, isOpen, onCompleteOrder }) => {
   const [selectedAssignedItemId, setSelectedAssignedItemId] = useState(null);
+  
   if (!isOpen || !data) return null;
 
   const stopPropagation = (e) => e.stopPropagation();
+
+  const handleCompleteClick = (assignedItemId) => {
+    // Handle completion logic here
+    if (onCompleteOrder) {
+      onCompleteOrder(assignedItemId);
+    }
+    console.log('Complete order for assigned item:', assignedItemId);
+  };
 
   return (
     <div
@@ -169,31 +208,9 @@ const OrderDetailsModal = ({ data, onRequestClose, isOpen }) => {
         {/* Enhanced Body */}
         <div className="overflow-y-auto max-h-[calc(95vh-120px)]">
           <div className="p-4 sm:p-6 space-y-6 text-right text-sm sm:text-base leading-relaxed bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">           
-
-            {/* Items Section */}
+            
+            {/* Customer Info Section */}
             <section className="space-y-5">
-              {data.RequestItems?.length ? (
-                <div className="space-y-6">
-                  {data.RequestItems.map((item, idx) => (
-                    <ItemCard
-                      key={idx}
-                      item={item}
-                      onUploadClick={(assignedItemId) =>
-                        setSelectedAssignedItemId(assignedItemId)
-                      }
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-xl border border-gray-300 dark:border-gray-600">
-                  <FaImage className="mx-auto text-4xl text-gray-400 mb-3" />
-                  <p className="text-gray-500 dark:text-gray-400 font-medium">
-                    آیتمی برای نمایش وجود ندارد.
-                  </p>
-                </div>
-              )}
-            </section>
-             <section className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <InfoBadge icon={FaUserAlt} text={data.Customer?.FullName} />
                 <InfoBadge
@@ -219,6 +236,31 @@ const OrderDetailsModal = ({ data, onRequestClose, isOpen }) => {
                   </div>
                 </div>
               </div>
+            </section>
+
+            {/* Items Section */}
+            <section className="space-y-5">
+              {data.RequestItems?.length ? (
+                <div className="space-y-6">
+                  {data.RequestItems.map((item, idx) => (
+                    <ItemCard
+                      key={idx}
+                      item={item}
+                      onUploadClick={(assignedItemId) =>
+                        setSelectedAssignedItemId(assignedItemId)
+                      }
+                      onCompleteClick={handleCompleteClick}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 rounded-xl border border-gray-300 dark:border-gray-600">
+                  <FaImage className="mx-auto text-4xl text-gray-400 mb-3" />
+                  <p className="text-gray-500 dark:text-gray-400 font-medium">
+                    آیتمی برای نمایش وجود ندارد.
+                  </p>
+                </div>
+              )}
             </section>
           </div>
         </div>
@@ -249,3 +291,5 @@ const OrderDetailsModal = ({ data, onRequestClose, isOpen }) => {
 };
 
 export default OrderDetailsModal;
+
+

@@ -181,14 +181,14 @@ function App() {
                 </PublicRouteLogin>
               }
             />
-            <Route
+            {/* <Route
               path="/register"
               element={
                 <PublicRouteLogin>
                   <Register />
                 </PublicRouteLogin>
               }
-            />
+            /> */}
             <Route
               path="/loginU"
               element={

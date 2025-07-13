@@ -83,7 +83,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md h-screen flex flex-col">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md h-screen flex flex-col">
       <div className="flex-grow overflow-y-auto">
         <h3 className="text-base font-semibold text-right mb-6 text-blue-900">
           لطفاً اطلاعات زیر را برای نصب تکمیل کنید:

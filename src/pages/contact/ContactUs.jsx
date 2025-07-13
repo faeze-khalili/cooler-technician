@@ -23,6 +23,7 @@ import Container from "../../components/container/Container.jsx";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import BackToTopButton from "../../components/button/BackToTopButton.jsx";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+import CallPhoto from "../../assets/img/Contact.jpg"
 
 const validationSchema = Yup.object({
   name: Yup.string().required("نام و نام خانوادگی الزامی است"),
@@ -54,6 +55,7 @@ const ContactUs = () => {
         <PageBanner
           title="تماس با ما"
           //   description="پروژه‌ای برای کاهش هزینه‌ها و افزایش راندمان"
+          backgroundImage={CallPhoto}
         />
         <div
           className="relative bg-blue-50 py-5 px-6 rounded-xl max-w-7xl mx-auto mt-5"

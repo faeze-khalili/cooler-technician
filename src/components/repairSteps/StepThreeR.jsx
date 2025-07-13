@@ -269,7 +269,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen">
       <div className="flex-grow overflow-y-auto">
         {/* کانتینر نقشه */}
         <div className="relative">

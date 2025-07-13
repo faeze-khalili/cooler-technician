@@ -10,6 +10,7 @@ import PageBanner from "../../components/banner/PageBanner.jsx";
 import faqsec from "../../assets/img/FAQ.webp";
 import BackToTopButton from "../../components/button/BackToTopButton.jsx";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+import FAQPage from "../../assets/img/FAQs.jpg"
 
 const faqs = [
   {
@@ -192,6 +193,7 @@ const FaqSection = () => {
         <PageBanner
           title="سوالات متداول"
           description="پاسخ به برخی از سوالات در خصوص طرح تعویض"
+          backgroundImage={FAQPage}
         />
 
         <div

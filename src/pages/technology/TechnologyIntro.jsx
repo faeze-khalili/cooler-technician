@@ -12,6 +12,7 @@ import Footer from "../../components/footer/Footer";
 import Container from "../../components/container/Container";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
 import BackToTopButton from "../../components/button/BackToTopButton";
+import ElectroPhoto from "../../assets/img/Electromotor.jpg";
 
 const TechnologyIntro = () => {
   const chartData = {
@@ -37,6 +38,7 @@ const TechnologyIntro = () => {
         <PageBanner
           title="آشنایی با فناوری‌ جدید الکتروموتور کولر آبی"
           description="موتورهای بدون جاروبک، نسل جدید موتور های الکتریکی"
+          backgroundImage={ElectroPhoto}
         />
 
         <Container>

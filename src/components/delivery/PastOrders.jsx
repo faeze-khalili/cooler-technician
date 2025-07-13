@@ -137,7 +137,7 @@ const PastOrdersTable = () => {
       selector: (row) => row.Address,
       wrap: true,
       sortable: true,
-      minWidth: "200px",
+      minWidth: "220px",
     },
     {
       name: "شماره تماس",
