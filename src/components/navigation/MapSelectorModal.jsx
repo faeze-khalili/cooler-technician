@@ -1,94 +1,5 @@
-
-//   import React from "react";
-// import { MapContainer, TileLayer, Marker, Polyline } from "react-leaflet";
-// import L from "leaflet";
-// import { FiX } from "react-icons/fi";
-
-// // آیکون ساده‌شده با ایموجی
-// const createIcon = (emoji) =>
-//   L.divIcon({
-//     className: "",
-//     html: `<div style="font-size: 20px">${emoji}</div>`,
-//     iconSize: [24, 24],
-//     iconAnchor: [12, 24],
-//   });
-
-// const MapSelectorModal = ({ origin, destination, onClose }) => {
-//   console.log("🗺️ origin:", origin);
-// console.log("🗺️ destination:", destination);
-
-//   if (!origin || !destination) return null;
-
-//   const openGoogleMaps = () => {
-//     const s = `${origin.lat},${origin.lng}`;
-//     const d = `${destination.lat},${destination.lng}`;
-//     window.open(`https://www.google.com/maps/dir/?api=1&origin=${s}&destination=${d}`, "_blank");
-//   };
-
-//   const openWaze = () => {
-//     const { lat, lng } = destination;
-//     window.open(`https://waze.com/ul?ll=${lat},${lng}&navigate=yes`, "_blank");
-//   };
-
-//   return (
-//     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-//       <div className="bg-white p-5 rounded-2xl w-full max-w-lg shadow-xl space-y-4">
-//         {/* Header */}
-//         <div className="flex justify-between items-center">
-//           <h2 className="text-lg font-bold text-gray-800">مشاهده مسیر</h2>
-//           <button onClick={onClose}>
-//             <FiX size={20} />
-//           </button>
-//         </div>
-
-//         {/* نقشه */}
-//         <div className="h-64 rounded-xl overflow-hidden">
-//           <MapContainer
-//             center={[origin.lat, origin.lng]}
-//             zoom={13}
-//             scrollWheelZoom={false}
-//             style={{ height: "100%", width: "100%" }}
-//           >
-//             <TileLayer
-//               attribution='&copy; <a href="https://osm.org/copyright">OpenStreetMap</a>'
-//               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-//             />
-
-//             <Marker position={[origin.lat, origin.lng]} icon={createIcon("📍")} />
-//             <Marker position={[destination.lat, destination.lng]} icon={createIcon("🏁")} />
-//             <Polyline
-//               positions={[
-//                 [origin.lat, origin.lng],
-//                 [destination.lat, destination.lng],
-//               ]}
-//               pathOptions={{ color: "#3b82f6", weight: 4 }}
-//             />
-//           </MapContainer>
-//         </div>
-
-//         {/* دکمه‌ها */}
-//         <div className="grid grid-cols-2 gap-3 pt-2">
-//           <button
-//             onClick={openGoogleMaps}
-//             className="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
-//           >
-//             Google Maps
-//           </button>
-//           <button
-//             onClick={openWaze}
-//             className="bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition"
-//           >
-//             Waze
-//           </button>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MapSelectorModal;
 import React, { useState } from 'react';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
@@ -124,32 +35,67 @@ const destinationIcon = new L.Icon({
   iconAnchor: [16, 16],
 });
 
-const MapSelectorModal = ({ destination, onClose }) => {
+// آیکون مبدا
+const originIcon = new L.Icon({
+  iconUrl:
+    'data:image/svg+xml;base64,' +
+    btoa(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="12" fill="#10b981" stroke="#fff" stroke-width="3"/>
+      <circle cx="16" cy="16" r="6" fill="#fff"/>
+    </svg>
+  `),
+  iconSize: [32, 32],
+  iconAnchor: [16, 16],
+});
+
+const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
+  console.log("destination", destination);
+  console.log("origin", origin);
   const [statusMessage, setStatusMessage] = useState('');
 
   const isAndroid = /Android/i.test(navigator.userAgent);
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const isMobile = isAndroid || isIOS;
 
+  // چک کردن اینکه destination معتبر باشه
+  if (!destination || !destination.lat || !destination.lng) {
+    return null;
+  }
+
+  // محاسبه مرکز نقشه
+  const mapCenter = origin && origin.lat && origin.lng 
+    ? [(origin.lat + destination.lat) / 2, (origin.lng + destination.lng) / 2]
+    : [destination.lat, destination.lng];
+
   const openGoogleMaps = () => {
     const { lat, lng } = destination;
+    let url;
+    
+    if (origin && origin.lat && origin.lng) {
+      // اگر مبدا موجود باشد، مسیر از مبدا به مقصد
+      url = `https://www.google.com/maps/dir/${origin.lat},${origin.lng}/${lat},${lng}`;
+    } else {
+      // اگر مبدا موجود نباشد، فقط مقصد
+      url = `https://www.google.com/maps/dir//${lat},${lng}`;
+    }
+
     if (isMobile) {
       const appUrl = isAndroid
-        ? `google.navigation:q=${lat},${lng}&mode=d`
-        : `comgooglemaps://?daddr=${lat},${lng}&directionsmode=driving`;
+        ? origin && origin.lat && origin.lng
+          ? `google.navigation:q=${lat},${lng}&mode=d`
+          : `google.navigation:q=${lat},${lng}`
+        : origin && origin.lat && origin.lng
+          ? `comgooglemaps://?saddr=${origin.lat},${origin.lng}&daddr=${lat},${lng}&directionsmode=driving`
+          : `comgooglemaps://?daddr=${lat},${lng}&directionsmode=driving`;
+      
       window.location.href = appUrl;
       setStatusMessage('در حال باز کردن گوگل مپ...');
       setTimeout(() => {
-        window.open(
-          `https://www.google.com/maps/dir//${lat},${lng}`,
-          '_blank'
-        );
+        window.open(url, '_blank');
       }, 1500);
     } else {
-      window.open(
-        `https://www.google.com/maps/dir//${lat},${lng}`,
-        '_blank'
-      );
+      window.open(url, '_blank');
       setStatusMessage('گوگل مپ در مرورگر باز شد');
     }
   };
@@ -166,11 +112,15 @@ const MapSelectorModal = ({ destination, onClose }) => {
         );
       }, 1500);
     } else {
-      window.open(
-        `https://neshan.org/maps/@${lat},${lng},15z`,
-        '_blank'
-      );
-      setStatusMessage('نشان در مرورگر باز شد');
+      if (onNeshanClick) {
+        onNeshanClick();
+      } else {
+        window.open(
+          `https://neshan.org/maps/@${lat},${lng},15z`,
+          '_blank'
+        );
+        setStatusMessage('نشان در مرورگر باز شد');
+      }
     }
   };
 
@@ -213,7 +163,15 @@ const MapSelectorModal = ({ destination, onClose }) => {
   const openAppleMaps = () => {
     if (isIOS) {
       const { lat, lng } = destination;
-      window.location.href = `maps://?daddr=${lat},${lng}`;
+      let url;
+      
+      if (origin && origin.lat && origin.lng) {
+        url = `maps://?saddr=${origin.lat},${origin.lng}&daddr=${lat},${lng}`;
+      } else {
+        url = `maps://?daddr=${lat},${lng}`;
+      }
+      
+      window.location.href = url;
       setStatusMessage('در حال باز کردن اپل مپ...');
     }
   };
@@ -250,17 +208,35 @@ const MapSelectorModal = ({ destination, onClose }) => {
 
         {/* Content */}
         <div className="p-6 space-y-6">
-          {/* Destination Info */}
-          <div className="p-4 bg-red-50 rounded-xl">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                <FaMapMarkerAlt className="text-white" size={16} />
+          {/* Location Info */}
+          <div className="space-y-3">
+            {origin && origin.lat && origin.lng && (
+              <div className="p-4 bg-green-50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                    <FaMapMarkerAlt className="text-white" size={16} />
+                  </div>
+                  <div>
+                    <p className="font-medium text-green-800">مبدا</p>
+                    <p className="text-sm text-green-600">
+                      {origin.lat.toFixed(6)}, {origin.lng.toFixed(6)}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="font-medium text-red-800">مقصد</p>
-                <p className="text-sm text-red-600">
-                  {destination.lat.toFixed(6)}, {destination.lng.toFixed(6)}
-                </p>
+            )}
+            
+            <div className="p-4 bg-red-50 rounded-xl">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                  <FaMapMarkerAlt className="text-white" size={16} />
+                </div>
+                <div>
+                  <p className="font-medium text-red-800">مقصد</p>
+                  <p className="text-sm text-red-600">
+                    {destination.lat.toFixed(6)}, {destination.lng.toFixed(6)}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -268,25 +244,51 @@ const MapSelectorModal = ({ destination, onClose }) => {
           {/* Map */}
           <div className="relative">
             <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow-lg">
-              <div className="flex items-center gap-2 text-sm">
-                <div className="w-3 h-3 bg-red-500 rounded-full" />
-                <span className="text-gray-700">مقصد</span>
+              <div className="space-y-2">
+                {origin && origin.lat && origin.lng && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-3 h-3 bg-green-500 rounded-full" />
+                    <span className="text-gray-700">مبدا</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2 text-sm">
+                  <div className="w-3 h-3 bg-red-500 rounded-full" />
+                  <span className="text-gray-700">مقصد</span>
+                </div>
               </div>
             </div>
 
             <MapContainer
-              center={[destination.lat, destination.lng]}
-              zoom={15}
+              center={mapCenter}
+              zoom={origin && origin.lat && origin.lng ? 13 : 15}
               style={{ height: '300px', borderRadius: '12px' }}
             >
               <TileLayer
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
               />
+              
+              {origin && origin.lat && origin.lng && (
+                <Marker
+                  position={[origin.lat, origin.lng]}
+                  icon={originIcon}
+                />
+              )}
+              
               <Marker
                 position={[destination.lat, destination.lng]}
                 icon={destinationIcon}
               />
+              
+              {origin && origin.lat && origin.lng && (
+                <Polyline
+                  positions={[
+                    [origin.lat, origin.lng],
+                    [destination.lat, destination.lng],
+                  ]}
+                  pathOptions={{ color: "#3b82f6", weight: 4 }}
+                />
+              )}
             </MapContainer>
           </div>
 
@@ -363,7 +365,7 @@ const MapSelectorModal = ({ destination, onClose }) => {
           <div className="p-4 bg-gray-50 rounded-xl">
             <h4 className="font-medium text-gray-800 mb-2">نکات مهم:</h4>
             <ul className="text-sm text-gray-600 space-y-1">
-              <li>• موقعیت فعلی شما توسط اپلیکیشن مسیریابی تشخیص داده می‌شود</li>
+              <li>• {origin && origin.lat && origin.lng ? 'مسیر از موقعیت فعلی شما به مقصد نمایش داده می‌شود' : 'موقعیت فعلی شما توسط اپلیکیشن مسیریابی تشخیص داده می‌شود'}</li>
               <li>• در صورت عدم نصب اپ، به نسخه وب هدایت می‌شوید</li>
               <li>• برای بهترین تجربه، اپلیکیشن‌ها را از فروشگاه رسمی نصب کنید</li>
             </ul>
@@ -374,11 +376,4 @@ const MapSelectorModal = ({ destination, onClose }) => {
   );
 };
 
-
-
- export default MapSelectorModal;
-      
-                  
-                 
-
-                 
+export default MapSelectorModal;

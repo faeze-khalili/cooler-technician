@@ -251,7 +251,6 @@
 
 // export default StepFive;
 
-
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -274,7 +273,7 @@ const StepFive = ({ onPrevious, formData }) => {
   const [showRules, setShowRules] = useState(false);
   const [requestSuccess, setRequestSuccess] = useState(false);
   const [requestFailed, setRequestFailed] = useState(false);
-  
+
   // State های مربوط به کد تخفیف
   const [discountCode, setDiscountCode] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
@@ -311,10 +310,10 @@ const StepFive = ({ onPrevious, formData }) => {
         if (latestRequestId) {
           const expiresAt = Date.now() + 30 * 60 * 1000;
           // حذف localStorage برای Claude.ai
-          // localStorage.setItem(
-          //   "latestRequestData",
-          //   JSON.stringify({ requestId: latestRequestId, expiresAt })
-          // );
+          localStorage.setItem(
+            "latestRequestData",
+            JSON.stringify({ requestId: latestRequestId, expiresAt })
+          );
         }
       })
       .catch((errMsg) => {
@@ -349,10 +348,14 @@ const StepFive = ({ onPrevious, formData }) => {
         requestIds: RequestIds,
         customerId: formData.customerId, // اگر در فرم داده شده
       });
-      
+
       setDiscountAmount(response.discountAmount || 0);
       setDiscountApplied(true);
-      toast.success(`✅ کد تخفیف با موفقیت اعمال شد! تخفیف: ${response.discountAmount?.toLocaleString("fa-IR")} ریال`);
+      toast.success(
+        `✅ کد تخفیف با موفقیت اعمال شد! تخفیف: ${response.discountAmount?.toLocaleString(
+          "fa-IR"
+        )} ریال`
+      );
     } catch (error) {
       toast.error(error?.message || "کد تخفیف معتبر نیست");
     } finally {
@@ -362,18 +365,18 @@ const StepFive = ({ onPrevious, formData }) => {
 
   // تابع API برای اعمال کد تخفیف
   const applyDiscount = async (data) => {
-    const response = await fetch('/api/discount/apply', {
-      method: 'POST',
+    const response = await fetch("/api/discount/apply", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('token')}`, // اگر نیاز به auth دارید
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // اگر نیاز به auth دارید
       },
       body: JSON.stringify(data),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || 'خطا در اعمال کد تخفیف');
+      throw new Error(errorData.message || "خطا در اعمال کد تخفیف");
     }
 
     return response.json();
@@ -399,14 +402,14 @@ const StepFive = ({ onPrevious, formData }) => {
       return;
     }
 
-    const paymentData = {
-      RequestIds,
-      discountCode: discountApplied ? discountCode : null,
-      discountAmount: discountApplied ? discountAmount : 0,
-      finalPrice: finalPrice
-    };
+    // const paymentData = {
+    //   RequestIds,
+    //   discountCode: discountApplied ? discountCode : null,
+    //   discountAmount: discountApplied ? discountAmount : 0,
+    //   finalPrice: finalPrice
+    // };
 
-    dispatch(initiatePayment(paymentData))
+    dispatch(initiatePayment(RequestIds))
       .unwrap()
       .then(({ paymentUrl }) => {
         toast.success("در حال انتقال به درگاه پرداخت...");
@@ -418,13 +421,14 @@ const StepFive = ({ onPrevious, formData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col min-h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col min-h-screen mb-10">
       <div className="w-full mx-auto pb-32 flex-grow overflow-y-auto">
-
         {loading ? (
           <div className="text-center py-16">
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-6"></div>
-            <p className="text-blue-600 text-xl font-medium">⏳ در حال پردازش سفارش...</p>
+            <p className="text-blue-600 text-xl font-medium">
+              ⏳ در حال پردازش سفارش...
+            </p>
             <p className="text-gray-500 text-sm mt-2">لطفاً صبر کنید...</p>
           </div>
         ) : requestFailed ? (
@@ -468,7 +472,6 @@ const StepFive = ({ onPrevious, formData }) => {
 
             {/* جزئیات سفارش */}
             <div className="bg-white rounded-2xl">
-              
               {coolerSelection.length > 0 ? (
                 <div className="space-y-4">
                   {coolerSelection.map((cooler, index) => (
@@ -488,13 +491,15 @@ const StepFive = ({ onPrevious, formData }) => {
                         {/* <p className="text-sm text-gray-600 mb-2">
                           برند: <span className="font-medium">{cooler.Brand || "نامشخص"}</span>
                         </p> */}
-                        {cooler.selectedServices?.filter(s => s.Selected).length > 0 && (
+                        {cooler.selectedServices?.filter((s) => s.Selected)
+                          .length > 0 && (
                           <div className="flex items-center gap-2 text-sm">
                             <span className="text-green-600">✓</span>
                             <span className="text-green-700 font-medium">
-                              خدمات: {cooler.selectedServices
+                              خدمات:{" "}
+                              {cooler.selectedServices
                                 .filter((s) => s.Selected)
-                                .map((s) => s.Title)
+                                .map((s) => `${s.Title} (${s.Quantity || 1}×)`)
                                 .join(", ")}
                             </span>
                           </div>
@@ -505,16 +510,15 @@ const StepFive = ({ onPrevious, formData }) => {
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-gray-500 text-lg">اطلاعاتی برای نمایش وجود ندارد.</p>
+                  <p className="text-gray-500 text-lg">
+                    اطلاعاتی برای نمایش وجود ندارد.
+                  </p>
                 </div>
               )}
             </div>
 
-           
-
             {/* مبلغ کل */}
             <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-              
               <div className="space-y-3">
                 <div className="flex justify-between items-center text-lg">
                   <span className="text-gray-600">مبلغ کل:</span>
@@ -524,7 +528,7 @@ const StepFive = ({ onPrevious, formData }) => {
                       : "۰ ریال"}
                   </span>
                 </div>
-                
+
                 {discountApplied && discountAmount > 0 && (
                   <div className="flex justify-between items-center text-lg text-green-600">
                     <span>تخفیف:</span>
@@ -533,7 +537,7 @@ const StepFive = ({ onPrevious, formData }) => {
                     </span>
                   </div>
                 )}
-                
+
                 <div className="border-t pt-3">
                   <div className="flex justify-between items-center text-xl font-bold">
                     <span className="text-blue-700">مبلغ نهایی:</span>
@@ -546,14 +550,16 @@ const StepFive = ({ onPrevious, formData }) => {
                 </div>
               </div>
             </div>
-   <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100">
+            <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100">
               {!discountApplied ? (
                 <div className="flex items-center gap-2">
                   <FaTag className="text-orange-500 text-sm flex-shrink-0" />
                   <input
                     type="text"
                     value={discountCode}
-                    onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                    onChange={(e) =>
+                      setDiscountCode(e.target.value.toUpperCase())
+                    }
                     placeholder="کد تخفیف"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-blue-500 focus:border-transparent text-sm font-mono"
                     disabled={discountLoading}
@@ -570,7 +576,9 @@ const StepFive = ({ onPrevious, formData }) => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-green-600 text-sm">✓</span>
-                    <span className="text-green-800 font-medium text-sm">کد {discountCode} اعمال شد</span>
+                    <span className="text-green-800 font-medium text-sm">
+                      کد {discountCode} اعمال شد
+                    </span>
                   </div>
                   <button
                     onClick={handleRemoveDiscount}
@@ -582,29 +590,27 @@ const StepFive = ({ onPrevious, formData }) => {
               )}
             </div>
 
-
             {/* قوانین و مقررات */}
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={confirmTerms}
-                  onChange={() => setConfirmTerms(!confirmTerms)}
-                  className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400 mt-1 rounded"
-                />
-                <div className="text-gray-700">
-                  <p className="leading-relaxed">
-                    با ثبت سفارش، شما با{" "}
-                    <button
-                      className="text-blue-600 underline hover:text-blue-800 font-medium"
-                      onClick={() => setShowRules(true)}
-                    >
-                      قوانین و مقررات
-                    </button>{" "}
-                    موافقت می‌کنید.
-                  </p>
-                </div>
-              
-              
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={confirmTerms}
+                onChange={() => setConfirmTerms(!confirmTerms)}
+                className="w-5 h-5 text-blue-600 focus:ring-2 focus:ring-blue-400 mt-1 rounded"
+              />
+              <div className="text-gray-700">
+                <p className="leading-relaxed">
+                  با ثبت سفارش، شما با{" "}
+                  <button
+                    className="text-blue-600 underline hover:text-blue-800 font-medium"
+                    onClick={() => setShowRules(true)}
+                  >
+                    قوانین و مقررات
+                  </button>{" "}
+                  موافقت می‌کنید.
+                </p>
+              </div>
+
               <RulesModal
                 isOpen={showRules}
                 onClose={() => setShowRules(false)}
@@ -616,23 +622,23 @@ const StepFive = ({ onPrevious, formData }) => {
 
       {/* دکمه‌های ثابت در پایین */}
       {/* دکمه‌ها */}
-            <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-              <Button
-                className="mt-4 w-full"
-                onClick={handlePayment}
-                disabled={!confirmTerms || loading || !requestSuccess}
-              >
-                ادامه به درگاه پرداخت
-              </Button>
-              <a
-                onClick={onPrevious}
-                role="button"
-                className="rounded w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm mt-4"
-              >
-                <FaArrowRight />
-                مرحله قبل
-              </a>
-            </div>
+      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-2xl p-4 bg-white flex flex-col gap-3">
+        <Button
+          className="mt-4 w-full"
+          onClick={handlePayment}
+          disabled={!confirmTerms || loading || !requestSuccess}
+        >
+          ادامه به درگاه پرداخت
+        </Button>
+        <a
+          onClick={onPrevious}
+          role="button"
+          className="rounded w-full text-gray-500 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm mt-4"
+        >
+          <FaArrowRight />
+          مرحله قبل
+        </a>
+      </div>
     </div>
   );
 };

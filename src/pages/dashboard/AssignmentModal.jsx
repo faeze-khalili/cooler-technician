@@ -1,8 +1,16 @@
 import React from "react";
-import { FiX, FiMapPin, FiPhone, FiClock, FiCalendar, FiUser } from "react-icons/fi";
+import {
+  FiX,
+  FiMapPin,
+  FiPhone,
+  FiClock,
+  FiCalendar,
+  FiUser,
+  FiTrendingUp,
+} from "react-icons/fi";
 
 const InfoRow = ({ icon: Icon, label, value }) => (
-  <div className="flex items-start gap-3 bg-gray-50 p-3 rounded-md border border-gray-200 shadow-sm">
+  <div className="flex items-start gap-3 bg-gray-50 p-2.5 rounded-md border border-gray-200 shadow-sm">
     <Icon className="mt-1 text-blue-600" size={18} />
     <div>
       <div className="text-sm font-semibold text-gray-700">{label}</div>
@@ -22,6 +30,9 @@ const AssignmentModal = ({
   if (!isOpen) return null;
 
   const request = assignmentData?.Request || activeRequest;
+  const distance = assignmentData?.Distance;
+  const timeSlot = assignmentData?.TimeSlot || request?.TimeSlot;
+  const requestId = request?.Id || request?.RequestId;
 
   return (
     <div
@@ -42,38 +53,40 @@ const AssignmentModal = ({
 
         <h2 className="text-xl font-bold text-center text-gray-800">
           {activeRequest ? "سفارش فعال شما" : "سفارش جدید "}
-          || شماره سفارش:
-          {request.RequestId}
         </h2>
-
+        <div className="text-center text-sm text-gray-600 font-medium">
+          شماره سفارش:{" "}
+          <span className="text-blue-600 font-bold">{requestId}</span>
+        </div>
 
         {request && (
           <div className="space-y-3">
+            {/* Address in full width */}
             <InfoRow
               icon={FiMapPin}
               label="آدرس سفارش"
               value={request.Address}
             />
-            <InfoRow
-              icon={FiUser}
-              label="نام مشتری"
-              value={request.CustomerName}
-            />
-            <InfoRow
-              icon={FiPhone}
-              label="شماره تماس"
-              value={request.CustomerPhone}
-            />
-             <InfoRow
-              icon={FiClock}
-              label="بازه زمانی"
-              value={request.TimeSlot}
-            />
-            {/* <InfoRow
-              icon={FiCalendar}
-              label="تاریخ سفارش"
-              value={new Date(request.ProposedDate).toLocaleDateString("fa-IR")}
-            />  */}
+
+            {/* Responsive 2-column grid for compact info */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <InfoRow
+                icon={FiUser}
+                label="نام مشتری"
+                value={request.CustomerName}
+              />
+              <InfoRow
+                icon={FiPhone}
+                label="شماره تماس"
+                value={request.CustomerPhone}
+              />
+              <InfoRow icon={FiClock} label="بازه زمانی" value={timeSlot} />
+              <InfoRow
+                icon={FiTrendingUp}
+                label="فاصله تا مشتری"
+                value={`${distance?.toFixed(1)} کیلومتر`}
+              />
+            </div>
           </div>
         )}
 

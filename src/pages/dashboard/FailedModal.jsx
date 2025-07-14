@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  FaExclamationCircle, FaTools, FaClipboardList
+  FaExclamationCircle, FaTimes,FaTools, FaClipboardList
 } from 'react-icons/fa';
 import {
   MdBuild, MdLocationOff, MdPersonOff, MdAccessTime, MdError, MdCancel
@@ -55,33 +55,24 @@ const FailedForm = ({ requestId, onClose, onSubmit }) => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <FaExclamationCircle className="text-red-600" />
-          ثبت دلیل عدم تکمیل
-        </h2>
-        <button
-          onClick={onClose}
-          className="text-gray-500 hover:text-gray-700 text-2xl"
-        >
-          <AiOutlineClose />
-        </button>
-      </div>
-
-      <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-        {/* شماره سفارش */}
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <div className="flex items-center gap-2 mb-2">
-            <AiOutlineNumber className="text-lg text-blue-600" />
-            <label className="font-bold text-gray-800">شماره سفارش</label>
-          </div>
-          <input
-            value={requestId}
-            disabled
-            className="w-full border border-gray-300 px-3 py-2 rounded bg-gray-100 text-gray-600 text-center font-mono"
-          />
-        </div>
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-6">
+           <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-y-auto flex flex-col">
+             {/* Header */}
+             <div className="bg-blue-900 text-white p-4 flex justify-between items-center">
+               <div className="flex items-center gap-3">
+                 <FaExclamationCircle className="text-white" />
+                 <div>
+                   {/* <h2 className="font-bold text-lg">عدم نصب سفارش</h2> */}
+                   <p className="text-sm text-blue-200">
+                     شماره سفارش: {requestId}
+                   </p>
+                 </div>
+               </div>
+               <button onClick={onClose}>
+                 <FaTimes className="text-white text-xl" />
+               </button>
+             </div>
+   
 
         {/* دلیل عدم تکمیل */}
         <div className="bg-red-50 p-3 rounded-lg">
@@ -156,9 +147,9 @@ const FailedForm = ({ requestId, onClose, onSubmit }) => {
             placeholder="توضیحات اضافی در مورد دلیل عدم تکمیل..."
           />
         </div>
-      </div>
+      
 
-      <div className="flex gap-3 mt-6">
+      <div className="flex gap-3 mt-6 p-4">
         <button
           onClick={handleSubmit}
           disabled={loading}
@@ -183,6 +174,7 @@ const FailedForm = ({ requestId, onClose, onSubmit }) => {
           انصراف
         </button>
       </div>
+    </div>
     </div>
   );
 };

@@ -223,33 +223,34 @@ const requestSlice = createSlice({
 });
 
 // توابع کمکی
-const formatDataBeforeSending = (data) => ({
-  CityId: 1,
-  Address: data.fullAddress || "آدرس وارد نشده",
-  Latitude: data.location?.lat || 0,
-  Longitude: data.location?.lng || 0,
-  AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
-    ? data.AvailableTimeSlotIds.map(Number)
-    : [],
-  Items: Array.isArray(data.coolerSelection)
-    ? data.coolerSelection.map((cooler) => ({
-        CoolerUnitId: cooler.Id || 0,
-        Quantity: cooler.count || 0,
-        Notes: data.Notes || "یادداشت وارد نشده",
-        ServiceIds: Array.isArray(cooler.selectedServices)
-          ? cooler.selectedServices
-              .filter((s) => s.Selected)
-              .map((s) => s.ServiceId)
-          : [],
-      }))
-    : [],
-  
-    DeliveryTimeSlotId: data.DeliveryTimeSlotId || 0,
+ const formatDataBeforeSending = (data) => ({
+    CityId: 1,
+    Address: data.fullAddress || "آدرس وارد نشده",
+    Latitude: data.location?.lat || 0,
+    Longitude: data.location?.lng || 0,
+    AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
+      ? data.AvailableTimeSlotIds.map(Number)
+      : Array.isArray(data.selectedTimeSlots)
+      ? data.selectedTimeSlots.map(Number)
+      : [],
+    Items: Array.isArray(data.coolerSelection)
+      ? data.coolerSelection.map((cooler) => ({
+          CoolerUnitId: cooler.Id || 0,
+          Quantity: cooler.count || 0,
+          Notes: data.Notes || "یادداشت وارد نشده",
+          Services: Array.isArray(cooler.selectedServices)
+            ? cooler.selectedServices
+                .filter((s) => s.Selected === 1)
+                .map((s) => ({
+                  ServiceId: s.ServiceId,
+                  Quantity: s.Quantity || 1
+                }))
+            : [],
+        }))
+      : [],
+    DeliveryTimeSlotId: data.DeliveryTimeSlotId || data.deliveryTime?.timeSlotId || 0,
     PostCode: data.postCode || 0,
-
-    
-  
-});
+  });
 
 export const { resetRequest } = requestSlice.actions;
 export default requestSlice.reducer;
