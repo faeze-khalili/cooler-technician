@@ -411,7 +411,7 @@ const PastOrders = () => {
                       مشاهده
                     </button>
 
-                    <button
+                    {/* <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleCompleteClick(c.data.Id);
@@ -420,7 +420,7 @@ const PastOrders = () => {
                     >
                       <FaCheckCircle className="text-base" />
                       تکمیل
-                    </button>
+                    </button> */}
                   </div>
                 )}
               />
@@ -430,7 +430,7 @@ const PastOrders = () => {
       )}
 
       {/* مودال‌ها - فقط برای تکمیل و آپلود */}
-      {showConfirmModal && selectedOrderId && (
+      {/* {showConfirmModal && selectedOrderId && (
         <TechnicianConfirmModal
           requestId={selectedOrderId}
           onClose={handleCloseModals}
@@ -440,7 +440,7 @@ const PastOrders = () => {
             dispatch(fetchTodayRequests());
           }}
         />
-      )}
+      )} */}
 
       {showUploadModal && selectedOrderId && (
         <UploadImagesModal

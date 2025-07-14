@@ -129,7 +129,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col min-h-screen pb-10">
       <div className="flex-grow overflow-y-auto">
         {fetchLoading ? (
           <p className="text-center text-blue-500">
@@ -140,7 +140,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
         ) : (
           <>
             {/* نمایش تعداد کل محصولات انتخاب شده */}
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-4 min-h-10">
               <p className="text-sm text-gray-700 text-center">
                 تعداد کل محصولات انتخاب شده: {totalSelectedCount} از 5
               </p>
@@ -205,7 +205,7 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
         </div>
       </div>
       
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
+      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-xl p-4 bg-white flex flex-col gap-3">
         <Button
           type="submit"
           onClick={handleSubmit(onSubmit)}

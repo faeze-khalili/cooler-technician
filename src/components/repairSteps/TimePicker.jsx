@@ -52,7 +52,7 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col min-h-screen pb-10">
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-sm sm:text-base lg:text-lg text-primary-blue mb-2 text-right">
           لطفاً بازه زمانی مورد نظر خود جهت حضور نصاب را انتخاب نمایید.
@@ -121,7 +121,7 @@ const TimePicker = ({ onNext, onPrevious, formData, updateFormData }) => {
         )}
 
         {/* دکمه‌های مرحله قبل/بعد */}
-        <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3 border-t">
+        <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-xl p-4 bg-white flex flex-col gap-3 border-t">
           <Button onClick={handleSubmit(onSubmit)} className="rounded w-full">
             مرحله بعدی <FaArrowLeft />
           </Button>

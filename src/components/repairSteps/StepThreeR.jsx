@@ -269,7 +269,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen pb-10">
       <div className="flex-grow overflow-y-auto">
         {/* کانتینر نقشه */}
         <div className="relative">
@@ -440,7 +440,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
             </p>
           </div>
 
-          <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
+          <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-xl p-4 bg-white flex flex-col gap-3">
             <Button className="rounded w-full" type="submit">
               مرحله بعد <FaArrowLeft />
             </Button>

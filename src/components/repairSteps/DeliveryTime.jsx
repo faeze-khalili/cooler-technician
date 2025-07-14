@@ -99,7 +99,7 @@ const DeliveryTime = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-xl mx-auto shadow-md h-screen flex flex-col">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md min-h-screen pb-10 flex flex-col">
       <div className="flex-grow overflow-y-auto">
         <h3 className="text-sm m-2 text-right text-blue-900">
           انتخاب زمان ارسال کالا (هزینه ارسال رایگان می‌باشد)
@@ -164,7 +164,7 @@ const DeliveryTime = ({ onNext, onPrevious, formData, updateFormData }) => {
         )}
       </div>
 
-      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
+      <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-xl p-4 bg-white flex flex-col gap-3">
         <Button onClick={handleSubmit(onSubmit)} className="w-full rounded">
           مرحله بعدی <FaArrowLeft />
         </Button>

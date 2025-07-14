@@ -15,7 +15,7 @@ import AccessIcon from "../../assets/icons/Roof-Key.svg";
 
 // سوالات
 const surveyOptions = [
-  { name: "isHigh", label: "کولر در ارتفاع است؟", icon: HighIcon },
+  { name: "isHigh", label: "دسترسی مناسبی به موتور کولر وجود ندارد؟ (توضیح دهید)", icon: HighIcon },
   { name: "needsLadder", label: "نیاز به نردبان دارد؟", icon: LadderIcon },
   { name: "onRoof", label: "کولر روی پشت‌بام است؟", icon: RoofIcon },
   { name: "roofAccess", label: "دسترسی به پشت‌بام دارید؟", icon: AccessIcon },
@@ -54,7 +54,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   useEffect(() => {
     const selectedOptions = [];
     
-    if (values.isHigh) selectedOptions.push("کولر در ارتفاع قرار دارد");
+    if (values.isHigh) selectedOptions.push("دسترسی مناسبی به موتور کولر وجود ندارد");
     if (values.needsLadder) selectedOptions.push("نیاز به نردبان دارد");
     if (values.onRoof) selectedOptions.push("کولر روی پشت‌بام است");
     if (values.roofAccess) selectedOptions.push("دسترسی به پشت‌بام وجود دارد");
@@ -83,7 +83,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md h-screen flex flex-col">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md min-h-screen pb-10 flex flex-col">
       <div className="flex-grow overflow-y-auto">
         <h3 className="text-base font-semibold text-right mb-6 text-blue-900">
           لطفاً اطلاعات زیر را برای نصب تکمیل کنید:
@@ -103,7 +103,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
                 }`}
               >
                 {/* آیکن */}
-                <div className="w-8 h-8 flex-shrink-0">
+                <div className="w-6 h-6 flex-shrink-0">
                   <img
                     src={icon}
                     alt={label}
@@ -116,13 +116,13 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
                 </div>
 
                 {/* متن سوال */}
-                <span className="flex-grow text-sm font-medium">{label}</span>
+                <span className="flex-grow text-xs font-medium">{label}</span>
 
                 {/* چک‌باکس */}
                 <input
                   type="checkbox"
                   {...register(name)}
-                  className="form-checkbox h-5 w-5 text-primary-blue rounded focus:ring-primary-blue"
+                  className="form-checkbox h-4 w-4 text-primary-blue rounded focus:ring-primary-blue"
                 />
               </label>
             );
@@ -132,11 +132,10 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
         {/* بخش یادداشت */}
         <div className="mb-6">
           <h4 className="text-blue-900 text-base font-medium mb-3">
-            یادداشت اضافی:
+توضیحات تکمیلی:
           </h4>
           <p className="text-sm text-gray-600 mb-3">
-            می‌توانید یادداشت خود را ویرایش کنید یا اطلاعات بیشتری اضافه کنید.
-          </p>
+هر توضیحی که به نصاب جهت ارائه خدمات بهتر کمک می کند را در این کادر یادداشت کنید.          </p>
           
           <textarea
             {...register("notes")}
@@ -144,7 +143,7 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
             onChange={(e) => setNotes(e.target.value)}
             rows="4"
             className={`w-full p-3 border ${errors.notes ? "border-red-500" : "border-primary-blue"} rounded-md resize-none`}
-            placeholder="یادداشت شما به صورت خودکار براساس انتخاب‌های شما اضافه می‌شود..."
+            placeholder="توضیحات شما مستقیماً به نصاب منتقل می شود."
           />
           <div className="text-xs text-gray-500 mt-1">
             {notes.length}/500 کاراکتر
