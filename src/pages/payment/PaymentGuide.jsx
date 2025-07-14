@@ -43,7 +43,7 @@ const PaymentGuide = () => {
                   alt="پرداخت نقدی"
                   className="w-full h-auto object-contain animate-float"
                   loading="lazy"
-                  width="400"
+                  width="300"
                   height="300"
                 />
               </div>

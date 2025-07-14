@@ -49,21 +49,21 @@ const PaymentSummary = ({ coolers }) => {
               className="flex flex-col md:flex-row items-start md:items-center justify-between bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-md gap-4"
             >
               <div className="space-y-1">
-                <h3 className="text-blue-900 font-semibold text-lg flex items-center gap-2">
+                <h3 className="text-blue-900 font-semibold text-sm flex items-center gap-2">
                   <FaSnowflake className="text-blue-400" />
                   {cooler.Title}
                 </h3>
-                <p className="text-sm text-gray-600">
+                <p className="text-xs text-gray-600">
                   <FaMoneyBillWave className="inline ml-1 text-secondary" />
                   قیمت: {cooler.Price.toLocaleString()} ریال
                 </p>
                 {autoServices.map((s) => (
-                  <p key={s.Id} className="text-sm text-gray-500">
+                  <p key={s.Id} className="text-xs text-gray-500">
                     <MdOutlineMiscellaneousServices className="inline ml-1 text-blue-600" />
                     {s.Title}: {s.Price.toLocaleString()} ریال
                   </p>
                 ))}
-                <p className="text-sm text-green-600">
+                <p className="text-xs text-green-600">
                   <FaWrench className="inline ml-1" /> هزینه نصب: رایگان
                 </p>
               </div>
@@ -71,7 +71,7 @@ const PaymentSummary = ({ coolers }) => {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => updateQuantity(cooler.Id, -1)}
-                  className="w-9 h-9 flex items-center justify-center bg-secondary hover:bg-primary-blue text-white rounded-full shadow-lg transition-transform hover:scale-110"
+                  className="w-6 h-6 flex items-center justify-center bg-secondary hover:bg-primary-blue text-white rounded-full shadow-lg transition-transform hover:scale-110"
                 >
                   <FaMinus />
                 </button>
@@ -80,7 +80,7 @@ const PaymentSummary = ({ coolers }) => {
 
                 <button
                   onClick={() => updateQuantity(cooler.Id, 1)}
-                  className="w-9 h-9 flex items-center justify-center bg-primary-blue hover:bg text-white rounded-full shadow-lg transition-transform hover:scale-110"
+                  className="w-6 h-6 flex items-center justify-center bg-primary-blue hover:bg text-white rounded-full shadow-lg transition-transform hover:scale-110"
                 >
                   <FaPlus />
                 </button>
