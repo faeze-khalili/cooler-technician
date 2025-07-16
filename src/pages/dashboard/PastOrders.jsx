@@ -328,7 +328,7 @@ const PastOrders = () => {
       )}
 
       {!loading && !error && (
-        <div className="bg-white shadow-2xl rounded-2xl overflow-hidden border border-gray-200">
+        <div className="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-200">
           <div className="overflow-x-auto p-2">
             <DataGrid
               dataSource={past.data}

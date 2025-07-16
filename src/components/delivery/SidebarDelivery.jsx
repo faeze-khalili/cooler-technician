@@ -14,7 +14,7 @@ const menuItems = [
   { id: 1, text: "اسکن QR", icon: BiQrScan, path: "/delivery-dashboard/qr-code" },
   { id: 2, text: "سفارشات امروز", icon: BiPackage, path: "/delivery-dashboard/ordersDelivery" },
   { id: 3, text: "سفارشات قبلی", icon: BiHistory, path: "/delivery-dashboard/past" },
-  { id: 4, text: "سفارشات آینده", icon: BiTimeFive, path: "/delivery-dashboard/future" },
+  // { id: 4, text: "سفارشات آینده", icon: BiTimeFive, path: "/delivery-dashboard/future" },
   { id: 6, text: "خروج", icon: BiLogOut, path: "/logout" },
 ];
 

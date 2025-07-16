@@ -922,15 +922,11 @@ const AssignmentFetcher = () => {
             }}
             origin={userCurrentLocation}
             onClose={() => setShowMapModal(false)}
-            onNeshanClick={() => {
-              setShowMapModal(false);
-              setShowNeshanModal(true);
-            }}
           />
         </>
       )}
 
-      {/* ✅ اضافه کردن دیباگ اینفو */}
+      {/* ✅ اضافه کردن دیباگ اینفو
       {process.env.NODE_ENV === 'development' && (
         <div className="fixed bottom-4 right-4 bg-black text-white p-2 rounded text-xs z-50">
           <p>showMapModal: {showMapModal ? '✅' : '❌'}</p>
@@ -938,9 +934,9 @@ const AssignmentFetcher = () => {
           <p>assignmentData: {assignmentData ? '✅' : '❌'}</p>
           <p>coords: {coords ? '✅' : '❌'}</p>
         </div>
-      )}
+      )} */}
 
-      {showNeshanModal && (
+      {/* {showNeshanModal && (
         <NeshanRouteModal
           destination={{
             lat: assignmentData?.Request?.Location?.Latitude,
@@ -949,7 +945,7 @@ const AssignmentFetcher = () => {
           origin={userCurrentLocation} // ارسال موقعیت کاربر
           onClose={() => setShowNeshanModal(false)}
         />
-      )}
+      )} */}
     </div>
   );
 };

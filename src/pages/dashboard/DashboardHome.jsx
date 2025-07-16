@@ -27,14 +27,14 @@ const DashboardHome = () => {
 
   return (
     <div className="grid ">
-      <div className="flex px-4 items-center justify-end mb-4">
+      {/* <div className="flex px-4 items-center justify-end mb-4">
         <button
           onClick={() => setShowHelpModal(true)}
           className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
         >
           <FiHelpCircle /> راهنمای نصب برای نصاب
         </button>
-      </div>
+      </div> */}
       <div className="flex flex-col items-center justify-center mb-6">
         <AssignmentFetcher />
       </div>

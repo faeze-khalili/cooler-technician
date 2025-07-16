@@ -8,6 +8,7 @@ import { FiUpload, FiImage } from "react-icons/fi";
 import { FaPaperPlane } from "react-icons/fa";
 
 const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
+  console.log("inastalationId", installationId)
   const dispatch = useDispatch();
   const [motorPhoto, setMotorPhoto] = useState(null);
   const [methodPhoto, setMethodPhoto] = useState(null);
@@ -294,7 +295,7 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
       showCloseButton
     >
       <div className="p-6 space-y-5 text-sm font-vazir text-gray-700 max-h-[80vh] overflow-y-auto">
-        
+        <h3>{installationId}</h3>
         {/* Progress Section */}
         <div className="bg-gray-50 rounded-lg p-3 border">
           <div className="flex items-center justify-between mb-2">

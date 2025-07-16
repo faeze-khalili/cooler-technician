@@ -171,28 +171,28 @@ const PastOrdersTable = () => {
         </span>
       ),
     },
-    {
-      name: "خلاصه خدمات",
-      minWidth: "250px",
-      cell: (row) => (
-        <div className="text-xs text-gray-700 space-y-1 leading-4 py-2">
-          {(row.RequestSummery || []).map((item) => (
-            <div key={item.CoolerUnitId}>
-              <div className="font-semibold text-blue-800">
-                {item.CoolerUnitTitle} × {item.CoolerUnitCount}
-              </div>
-              <ul className="list-disc pr-4">
-                {item.Service?.map((s) => (
-                  <li key={s.Id}>
-                    {s.ServiceTitle} × {s.ServiceCount}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ),
-    },
+    // {
+    //   name: "خلاصه خدمات",
+    //   minWidth: "250px",
+    //   cell: (row) => (
+    //     <div className="text-xs text-gray-700 space-y-1 leading-4 py-2">
+    //       {(row.RequestSummery || []).map((item) => (
+    //         <div key={item.CoolerUnitId}>
+    //           <div className="font-semibold text-blue-800">
+    //             {item.CoolerUnitTitle} × {item.CoolerUnitCount}
+    //           </div>
+    //           <ul className="list-disc pr-4">
+    //             {item.Service?.map((s) => (
+    //               <li key={s.Id}>
+    //                 {s.ServiceTitle} × {s.ServiceCount}
+    //               </li>
+    //             ))}
+    //           </ul>
+    //         </div>
+    //       ))}
+    //     </div>
+    //   ),
+    // },
     {
       name: "جزئیات",
       button: true,
