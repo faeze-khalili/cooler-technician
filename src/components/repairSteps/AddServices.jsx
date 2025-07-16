@@ -259,13 +259,13 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
     >
       <div className="flex-grow overflow-y-auto">
         <h2 className="text-sm sm:text-base lg:text-lg text-blue-900 mb-4">
-          خدمات جانبی برای کولرهای انتخاب‌شده
+          خدمات جانبی برای موتور کولرهای انتخاب‌شده
         </h2>
 
         {formData.coolerSelection.map((cooler) => (
           <div key={cooler.Id} className="mb-4 border p-3 rounded bg-blue-50">
             <p className="text-sm text-primary-blue mb-2">
-              خدمات مربوط به کولر شماره {cooler.Id} ({cooler.Title}) - تعداد: {cooler.count || 1}
+              خدمات مربوط به موتور کولر شماره {cooler.Id} ({cooler.Title}) - تعداد: {cooler.count || 1}
             </p>
 
             {coolerServices[cooler.Id]?.map((service) =>
@@ -362,7 +362,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(cooler.Id, service.ServiceId, -1)}
-                        className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+                        className="w-8 h-8 rounded-full bg-blue-900 text-white flex items-center justify-center hover:bg-blue-600 transition-colors"
                         disabled={service.Quantity <= 1}
                       >
                         <FaMinus className="text-xs" />
@@ -373,7 +373,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(cooler.Id, service.ServiceId, 1)}
-                        className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center hover:bg-green-600 transition-colors"
+                        className="w-8 h-8 rounded-full bg-blue-900 text-white flex items-center justify-center hover:bg-blue-600 transition-colors"
                       >
                         <FaPlus className="text-xs" />
                       </button>

@@ -16,10 +16,10 @@ import {
   FaShieldAlt,
   FaTrash,
 } from "react-icons/fa";
-import QrScanner from "../../components/qrcodeScanner/QrScannerModal";
+import QrScanner from "./QrScanner";
 
-const SuccessModal = ({ requestId, onClose }) => {
-  console.log("requestID", requestId);
+const SuccessModal = ({ assignedItemId, onClose }) => {
+  console.log("assignedItemId", assignedItemId);
   const dispatch = useDispatch();
   const { loading, error, success } = useSelector(
     (state) => state.technicianRequests.complete
@@ -35,6 +35,13 @@ const SuccessModal = ({ requestId, onClose }) => {
 
   const [errors, setErrors] = useState({});
   const [showQrScanner, setShowQrScanner] = useState(false);
+
+  useEffect(() => {
+  if (!showQrScanner) {
+    setErrors({});
+  }
+}, [showQrScanner]);
+
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -52,27 +59,28 @@ const SuccessModal = ({ requestId, onClose }) => {
     setFormData((prev) => ({ ...prev, qrCode: "" }));
   };
 
-  const validate = () => {
-    const newErrors = {};
-    if (!formData.confirmationCode)
-      newErrors.confirmationCode = "کد تایید الزامی است";
-    else if (!/^\d{5}$/.test(formData.confirmationCode))
-      newErrors.confirmationCode = "کد باید دقیقاً ۵ رقم باشد";
+const validate = () => {
+  const newErrors = {};
 
-    if (!formData.meterNumber) newErrors.meterNumber = "شماره کنتور الزامی است";
-    else if (!/^\d{8,12}$/.test(formData.meterNumber))
-      newErrors.meterNumber = "شماره کنتور باید ۸-۱۲ رقم باشد";
+  if (!formData.confirmationCode)
+    newErrors.confirmationCode = "کد تایید الزامی است";
+  else if (!/^\d{5}$/.test(formData.confirmationCode))
+    newErrors.confirmationCode = "کد باید دقیقاً ۵ رقم باشد";
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  if (formData.meterNumber && !/^\d{8,12}$/.test(formData.meterNumber))
+    newErrors.meterNumber = "شماره کنتور باید ۸-۱۲ رقم باشد";
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+};
+
 
   const handleSubmit = () => {
     if (!validate()) return;
 
     dispatch(
       completeRequest({
-        ItemDetailId: requestId || 1,
+        ItemDetailId: assignedItemId || 1,
         Notes: formData.notes,
         TechnicianConfirmationCode: formData.confirmationCode,
         ElectricMeterNumber: formData.meterNumber,
@@ -82,28 +90,44 @@ const SuccessModal = ({ requestId, onClose }) => {
     );
   };
 
-  useEffect(() => {
-    if (success) {
-      const timer = setTimeout(() => {
-        dispatch(resetCompleteStatus());
-        onClose();
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [success, dispatch, onClose]);
+ useEffect(() => {
+  if (success) {
+    setErrors({});
+    const timer = setTimeout(() => {
+      dispatch(resetCompleteStatus());
+      onClose();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }
+}, [success, dispatch, onClose]);
+
+const handleClose = () => {
+  setFormData({
+    confirmationCode: "",
+    notes: "",
+    meterNumber: "",
+    billNumber: "",
+    qrCode: "",
+  });
+  setErrors({});
+  dispatch(resetCompleteStatus());
+  onClose();
+};
+
+
 
   return (
     <>
-      {showQrScanner && (
-        <QrScanner
-          isOpen={showQrScanner}
-          onClose={() => setShowQrScanner(false)}
-          onScanSuccess={(code) => {
-            console.log("🔍 SCANNED CODE:", code);
-            handleQrScan(code);
-          }}
-        />
-      )}
+      {/* // {showQrScanner && ( */}
+      <QrScanner
+        isOpen={showQrScanner}
+        onClose={() => setShowQrScanner(false)}
+        onScanSuccess={(code) => {
+          console.log("🔍 SCANNED CODE:", code);
+          handleQrScan(code);
+        }}
+      />
+      {/* //  )} */}
 
       <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-4">
         <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-hidden flex flex-col">
@@ -114,11 +138,11 @@ const SuccessModal = ({ requestId, onClose }) => {
               <div>
                 <h2 className="font-bold text-lg">تکمیل نصب سفارش</h2>
                 <p className="text-sm text-blue-200">
-                  شماره سفارش: {requestId}
+                  شماره سفارش: {assignedItemId}
                 </p>
               </div>
             </div>
-            <button onClick={onClose}>
+            <button onClick={handleClose}>
               <FaTimes className="text-white text-xl" />
             </button>
           </div>
@@ -132,7 +156,7 @@ const SuccessModal = ({ requestId, onClose }) => {
                 <div>
                   <label className="flex items-center gap-2 font-bold text-sm text-gray-700 mb-2">
                     <FaBolt className="text-blue-500" />
-                    شماره کنتور برق *
+                    شماره کنتور برق (اختیاری)
                   </label>
                   <input
                     type="text"
@@ -212,26 +236,26 @@ const SuccessModal = ({ requestId, onClose }) => {
                         className="w-full p-2 border border-purple-200 rounded-xl text-sm pr-10"
                         placeholder="QR کد را وارد کنید یا اسکن کنید"
                       />
-                      {formData.qrCode && (
-                        <button
-                          onClick={() => {
-                            console.log("Opening QR Scanner...");
-                            setShowQrScanner(true);
-                          }}
-                          className="bg-purple-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-purple-700 transition-colors"
-                        >
-                          <FaCamera />
-                          اسکن
-                        </button>
-                      )}
                     </div>
-                    <button
-                      onClick={() => setShowQrScanner(true)}
-                      className="bg-purple-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-purple-700 transition-colors"
-                    >
-                      <FaCamera />
-                      اسکن
-                    </button>
+
+                    {formData.qrCode ? (
+                      <button
+                        onClick={clearQrCode}
+                        className="bg-red-500 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-red-600 transition-colors"
+                        title="حذف QR کد"
+                      >
+                        <FaTrash />
+                        حذف
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setShowQrScanner(true)}
+                        className="bg-purple-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-purple-700 transition-colors"
+                      >
+                        <FaCamera />
+                        اسکن
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

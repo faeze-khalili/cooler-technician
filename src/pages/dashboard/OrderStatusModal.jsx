@@ -7,9 +7,9 @@ import {
 import SuccessModal from './SuccessModal';
 import FailedModal from './FailedModal';
 
-const OrderStatusModal = ({ open, onClose, requestId }) => {
+const OrderStatusModal = ({ open, onClose, assignedItemId }) => {
   const [formMode, setFormMode] = useState(null); // 'success' or 'failed'
-
+console.log(assignedItemId);
   const handleSelectSuccess = () => setFormMode('success');
   const handleSelectFailed = () => setFormMode('failed');
 
@@ -23,7 +23,7 @@ const OrderStatusModal = ({ open, onClose, requestId }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8">
-
+<h3>{assignedItemId}</h3>
         {!formMode ? (
           <>
             {/* Header */}
@@ -71,9 +71,9 @@ const OrderStatusModal = ({ open, onClose, requestId }) => {
         ) : 
        
         formMode === 'success' ? (
-          <SuccessModal requestId={requestId} onClose={handleCloseAll} />
+          <SuccessModal assignedItemId={assignedItemId} onClose={handleCloseAll} />
         ) : (
-          <FailedModal requestId={requestId} onClose={handleCloseAll} />
+          <FailedModal assignedItemId={assignedItemId} onClose={handleCloseAll} />
         )}
       </div>
     </div>

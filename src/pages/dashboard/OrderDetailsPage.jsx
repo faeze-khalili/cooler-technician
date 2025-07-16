@@ -44,21 +44,15 @@ const OrderDetailsPage = () => {
   const [selectedAssignedItemId, setSelectedAssignedItemId] = useState(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
 
-
   const { current, loading, error } = useSelector(
     (state) => state.technicianRequests
   );
 
-const [refetchToken, setRefetchToken] = useState(Date.now());
-
-
+  const [refetchToken, setRefetchToken] = useState(Date.now());
 
   useEffect(() => {
     if (orderId) dispatch(fetchRequestById(orderId));
   }, [dispatch, orderId, refetchToken]);
-
-
-
 
   const handleBack = () => {
     navigate(-1);
@@ -203,13 +197,12 @@ const [refetchToken, setRefetchToken] = useState(Date.now());
       </main>
 
       {/* Modals */}
-      
-        <TechnicianConfirmModal
-          open={showConfirmModal}
-          onClose={handleCloseModals}
-          assignedItemId={selectedAssignedItemId}
-        />
-    
+
+      <TechnicianConfirmModal
+        open={showConfirmModal}
+        onClose={handleCloseModals}
+        assignedItemId={selectedAssignedItemId}
+      />
 
       {showUploadModal && (
         <UploadImagesModal
@@ -397,63 +390,66 @@ const BarcodeItem = ({ barcode, onUploadClick, onCompleteClick }) => {
   const isInstalled = barcode.Status === "مصرف شده (نصب شده)";
   const motorDone = detail?.HasMotorPhoto;
   const installDone = detail?.HasInstallationPhoto;
-  const isFullyCompleted = isInstalled && motorDone && installDone;
+  // const isFullyCompleted = isInstalled && motorDone && installDone;
+  const isFullyCompleted = motorDone && installDone;
+
+  const showUploadButton = detail && (!motorDone || !installDone);
 
   return (
-    <div className="bg-white rounded-lg p-4 border border-gray-200 hover:border-indigo-300 transition-colors">
-      <div className="flex items-center justify-between gap-4">
+    <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 hover:border-indigo-400 hover:shadow-lg transition-all duration-300 group">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         {/* Barcode Info */}
-        <div className="flex items-center gap-3 flex-1">
-          <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
-          <div>
-            <p className="font-mono text-sm font-semibold text-gray-800">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="w-4 h-4 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex-shrink-0 group-hover:scale-110 transition-transform duration-300"></div>
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-sm font-semibold text-gray-800 truncate">
               {barcode.Barcode}
             </p>
-            <p className="text-xs text-gray-600">{barcode.Status}</p>
+            <p className="text-xs text-gray-600 mt-1">{barcode.Status}</p>
           </div>
         </div>
 
         {/* Status & Actions */}
-        <div className="flex items-center gap-3">
-          {/* Status Indicator */}
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          {/* Status Badge */}
+          <div className="flex justify-start sm:justify-end">
             {isFullyCompleted ? (
-              <div className="flex items-center gap-1 text-green-600 text-xs">
-                <FaCheckCircle />
+              <div className="flex items-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-medium border border-green-200">
+                <FaCheckCircle className="text-sm" />
                 <span>تکمیل شده</span>
               </div>
             ) : isInstalled ? (
-              <div className="flex items-center gap-1 text-orange-600 text-xs">
-                <FaExclamationTriangle />
+              <div className="flex items-center gap-2 px-3 py-2 bg-orange-50 text-orange-700 rounded-lg text-sm font-medium border border-orange-200">
+                <FaExclamationTriangle className="text-sm" />
                 <span>نیاز به عکس</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1 text-red-600 text-xs">
-                <FaClock />
+              <div className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-700 rounded-lg text-sm font-medium border border-red-200">
+                <FaClock className="text-sm" />
                 <span>در انتظار</span>
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-2">
-            {isInstalled && !isFullyCompleted && (
+          <div className="flex gap-2 flex-wrap sm:flex-nowrap">
+            {showUploadButton && (
               <button
                 onClick={() => onUploadClick(detail?.Id)}
-                className="flex items-center gap-1 px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white rounded-md text-xs font-medium transition-colors"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105 hover:shadow-md active:scale-95"
               >
-                <FaCamera className="text-xs" />
-                آپلود
+                <FaCamera className="text-sm" />
+                <span>آپلود</span>
               </button>
             )}
 
             {!isInstalled && (
               <button
                 onClick={() => onCompleteClick(detail?.Id)}
-                className="flex items-center gap-1 px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-md text-xs font-medium transition-colors"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105 hover:shadow-md active:scale-95"
               >
-                <FaCheck className="text-xs" />
-                تکمیل
+                <FaCheck className="text-sm" />
+                <span>تکمیل</span>
               </button>
             )}
           </div>
