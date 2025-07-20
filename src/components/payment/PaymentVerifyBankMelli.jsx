@@ -1,49 +1,27 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
-import { verifyPaymentBankMelli } from "../../redux/customer/requestSlice";
+import { verifyPayment } from "../../redux/customer/requestSlice";
 
 const PaymentVerifyBankMelli = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const toastId = "paymentStatus";
+  const [statusMessage, setStatusMessage] = useState(
+    "در حال بررسی وضعیت پرداخت بانک ملی..."
+  );
 
-  const raw = localStorage.getItem("latestRequestData");
-  let requestId;
-
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed.expiresAt > Date.now()) {
-        requestId = parsed.requestId;
-      } else {
-        localStorage.removeItem("latestRequestData");
-      }
-    } catch {
-      console.error("⛔ خطا در parsing localStorage");
-    }
-  }
+  const transactionId = searchParams.get("TransactionId");
+  const requestId = searchParams.get("requestId");
 
   useEffect(() => {
     const verify = async () => {
-      const token = searchParams.get("token");
-      const resCode = searchParams.get("ResCode");
-
-      localStorage.setItem("bankMelliToken", token || "");
-      localStorage.setItem("bankMelliResCode", resCode || "");
-
-      // خطا یا لغو توسط کاربر
-      if (!token || resCode !== "0") {
-        toast.error("پرداخت لغو شد یا ناموفق بود. کد: " + resCode, { toastId });
-        navigate("/payment-failed");
-        return;
-      }
-
-      if (!requestId) {
-        toast.error("اطلاعات سفارش یافت نشد یا منقضی شده.", { toastId });
-        navigate("/payment-failed");
+      if (!transactionId || !requestId) {
+        setStatusMessage("❌ اطلاعات پرداخت ناقص است");
+        toast.error("اطلاعات پرداخت ناقص است", { toastId });
+        setTimeout(() => navigate("/payment-failed"), 3000);
         return;
       }
 
@@ -51,48 +29,65 @@ const PaymentVerifyBankMelli = () => {
 
       try {
         const result = await dispatch(
-          verifyPayment({ token, requestId })
+          verifyPayment({ authority: transactionId, requestId: requestId })
         ).unwrap();
 
-        if (result.success) {
-          localStorage.setItem("paymentStatus", result.paymentStatus);
-          localStorage.setItem("status", result.status);
-          localStorage.setItem("paymentMessage", result.message || "پرداخت موفق بود");
+        console.log("📦 پاسخ از بک‌اند:", result);
 
+        if (result.success || result.status === "Success") {
+          localStorage.setItem("paymentStatus", result.paymentStatus || "Paid");
+          localStorage.setItem("status", result.status || "Success");
+          localStorage.setItem(
+            "paymentMessage",
+            result.message || "پرداخت موفق بود"
+          );
+
+          setStatusMessage("✅ پرداخت با موفقیت تأیید شد! در حال انتقال...");
           toast.update(toastId, {
-            render: "✅ پرداخت با موفقیت تأیید شد! (بانک ملی)",
+            render: result.message || "پرداخت موفق بود",
             type: "success",
             isLoading: false,
             autoClose: 3000,
           });
-          navigate("/payment-success");
+
+          setTimeout(() => navigate("/payment-success"), 3000);
         } else {
+          setStatusMessage("❌ پرداخت تأیید نشد.");
           toast.update(toastId, {
             render: result.message || "تأیید پرداخت ناموفق بود.",
             type: "error",
             isLoading: false,
             autoClose: 3000,
           });
-          navigate("/payment-failed");
+
+          setTimeout(() => navigate("/payment-failed"), 3000);
         }
       } catch (err) {
         console.error("خطا در verifyPayment:", err);
+
+        const errorMessage =
+          typeof err === "string"
+            ? err
+            : err?.message || "⛔ خطا در ارتباط با سرور پرداخت";
+
+        setStatusMessage("⛔ خطا در بررسی پرداخت.");
         toast.update(toastId, {
-          render: "❌ خطا در بررسی وضعیت پرداخت بانک ملی.",
+          render: errorMessage,
           type: "error",
           isLoading: false,
           autoClose: 3000,
         });
-        navigate("/payment-failed");
+
+        setTimeout(() => navigate("/payment-failed"), 3000);
       }
     };
 
     verify();
-  }, [searchParams, dispatch, navigate]);
+  }, [transactionId, requestId, dispatch, navigate]);
 
   return (
-    <div className="text-center mt-10">
-      <p className="text-green-600 text-lg">🔄 در حال بررسی وضعیت پرداخت بانک ملی...</p>
+    <div className="text-center mt-16">
+      <p className="text-lg font-medium text-blue-700">{statusMessage}</p>
     </div>
   );
 };

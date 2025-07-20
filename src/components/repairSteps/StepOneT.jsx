@@ -66,6 +66,24 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const MAX_ATTEMPTS = 3;
   const OTP_LENGTH = 5;
   const INITIAL_TIMER = 180;
+  const validateNationalCode = (input) => {
+  if (!/^\d{10}$/.test(input)) return false;
+
+  const invalidList = [
+    "0000000000", "1111111111", "2222222222", "3333333333",
+    "4444444444", "5555555555", "6666666666", "7777777777",
+    "8888888888", "9999999999",
+  ];
+  if (invalidList.includes(input)) return false;
+
+  const check = +input[9];
+  const sum = [...input].slice(0, 9).reduce((total, num, index) => {
+    return total + (+num * (10 - index));
+  }, 0);
+
+  const remainder = sum % 11;
+  return (remainder < 2 && check === remainder) || (remainder >= 2 && check === (11 - remainder));
+};
 
  const schema = yup.object().shape({
   fullName: yup
@@ -85,13 +103,14 @@ nationalCode: yup
     const trimmed = value?.replace(/\D/g, "") || "";
     return trimmed === "" ? undefined : trimmed;
   })
-  .test("national-code", "کد ملی نامعتبر است", function (value) {
-    if (!value) return true; // اگر خالی بود، نیازی به بررسی نیست
-    if (value.length !== 10) return false;
+  .matches(/^\d{10}$/, "کد ملی باید 10 رقم عددی باشد")
+  .test("is-valid", "کد ملی نامعتبر است", value => {
+    if (!value) return true; // اجازه می‌ده فیلد خالی باشه
     return validateNationalCode(value);
   })
   .nullable()
   .notRequired()
+
 });
 
 

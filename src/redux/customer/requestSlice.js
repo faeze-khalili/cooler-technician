@@ -56,8 +56,6 @@ export const initiatePayment = createAsyncThunk(
   }
 );
 
-
-
 export const verifyPayment = createAsyncThunk(
   "request/verify",
   async ({ authority, requestId }, { rejectWithValue }) => {
@@ -65,8 +63,8 @@ export const verifyPayment = createAsyncThunk(
       const token = localStorage.getItem("accessToken");
 
       const payload = {
-        TransactionId: authority, 
-        RequestId: requestId      
+        TransactionId: authority,
+        RequestId: requestId,
       };
 
       console.log("🎯 Sending payload to server:", payload);
@@ -77,61 +75,17 @@ export const verifyPayment = createAsyncThunk(
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json", 
-          },
-        }
-      );
-
-      const { Success, Message, PaymentStatus, Status } = response.data;
-      console.log("response payment" ,response.data )
-
-      if (!Success) {
-        return rejectWithValue(Message || "تأیید پرداخت با خطا مواجه شد.");
-      }
-     return {
-        success: true,
-        status: Status,
-        paymentStatus: PaymentStatus,
-        message: Message,
-      };
-    } catch (err) {
-      console.error("🔥 ERROR in verifyPayment:", err.response?.data || err);
-      return rejectWithValue("ارتباط با سرور جهت تأیید پرداخت ناموفق بود.");
-    }
-  }
-);
-
-export const verifyPaymentBankMelli = createAsyncThunk(
-  "request/verifyBankMelli",
-  async ({ token, requestId }, { rejectWithValue }) => {
-    try {
-      const accessToken = localStorage.getItem("accessToken");
-
-      const payload = {
-        TransactionId: token,  
-        RequestId: requestId,
-      };
-
-      console.log("🚀 Sending Bank Melli payload:", payload);
-
-      const response = await Api.post(
-        `${API_BASE_URL}/Customer/verify-payment`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
           },
         }
       );
 
       const { Success, Message, PaymentStatus, Status } = response.data;
-      console.log("💳 Bank Melli response:", response.data);
+      console.log("response payment", response.data);
 
       if (!Success) {
-        return rejectWithValue(Message || "تأیید پرداخت بانک ملی با خطا مواجه شد.");
+        return rejectWithValue(Message || "تأیید پرداخت با خطا مواجه شد.");
       }
-
       return {
         success: true,
         status: Status,
@@ -139,16 +93,36 @@ export const verifyPaymentBankMelli = createAsyncThunk(
         message: Message,
       };
     } catch (err) {
-      console.error("🔥 ERROR in verifyPaymentBankMelli:", err.response?.data || err);
-      return rejectWithValue("ارتباط با سرور بانک ملی ناموفق بود.");
+      console.error("🔥 ERROR in verifyPayment:", err.response?.data || err);
+      if (err.response?.data) {
+        const errorMessage =
+          typeof err.response.data === "string"
+            ? err.response.data
+            : err.response.data.Message || "خطای ناشناخته‌ای رخ داده است.";
+        return rejectWithValue(errorMessage);
+      }
+
     }
   }
 );
 
+export const verifyPaymentBankMelli = createAsyncThunk(
+  "payment/verifyBankMelli",
+  async ({ Token, OrderId }, { rejectWithValue }) => {
+    try {
+      const response = await Api.post("/Customer/payment/verify/bankmelli", {
+        Token,
+        OrderId,
+      });
 
-
-
-
+      return response.data; // فرض بر اینه که { success, status, message, ... } برمی‌گرده
+    } catch (err) {
+      return rejectWithValue(
+        err?.response?.data || { message: "خطای ناشناخته هنگام تأیید پرداخت" }
+      );
+    }
+  }
+);
 
 // ساخت Slice
 const requestSlice = createSlice({
@@ -217,40 +191,39 @@ const requestSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       });
-
-      
   },
 });
 
 // توابع کمکی
- const formatDataBeforeSending = (data) => ({
-    CityId: 1,
-    Address: data.fullAddress || "آدرس وارد نشده",
-    Latitude: data.location?.lat || 0,
-    Longitude: data.location?.lng || 0,
-    AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
-      ? data.AvailableTimeSlotIds.map(Number)
-      : Array.isArray(data.selectedTimeSlots)
-      ? data.selectedTimeSlots.map(Number)
-      : [],
-    Items: Array.isArray(data.coolerSelection)
-      ? data.coolerSelection.map((cooler) => ({
-          CoolerUnitId: cooler.Id || 0,
-          Quantity: cooler.count || 0,
-          Notes: data.Notes || "یادداشت وارد نشده",
-          Services: Array.isArray(cooler.selectedServices)
-            ? cooler.selectedServices
-                .filter((s) => s.Selected === 1)
-                .map((s) => ({
-                  ServiceId: s.ServiceId,
-                  Quantity: s.Quantity || 1
-                }))
-            : [],
-        }))
-      : [],
-    DeliveryTimeSlotId: data.DeliveryTimeSlotId || data.deliveryTime?.timeSlotId || 0,
-    PostCode: data.postCode || 0,
-  });
+const formatDataBeforeSending = (data) => ({
+  CityId: 1,
+  Address: data.fullAddress || "آدرس وارد نشده",
+  Latitude: data.location?.lat || 0,
+  Longitude: data.location?.lng || 0,
+  AvailableTimeSlotIds: Array.isArray(data.AvailableTimeSlotIds)
+    ? data.AvailableTimeSlotIds.map(Number)
+    : Array.isArray(data.selectedTimeSlots)
+    ? data.selectedTimeSlots.map(Number)
+    : [],
+  Items: Array.isArray(data.coolerSelection)
+    ? data.coolerSelection.map((cooler) => ({
+        CoolerUnitId: cooler.Id || 0,
+        Quantity: cooler.count || 0,
+        Notes: data.Notes || "یادداشت وارد نشده",
+        Services: Array.isArray(cooler.selectedServices)
+          ? cooler.selectedServices
+              .filter((s) => s.Selected === 1)
+              .map((s) => ({
+                ServiceId: s.ServiceId,
+                Quantity: s.Quantity || 1,
+              }))
+          : [],
+      }))
+    : [],
+  DeliveryTimeSlotId:
+    data.DeliveryTimeSlotId || data.deliveryTime?.timeSlotId || 0,
+  PostCode: data.postCode || 0,
+});
 
 export const { resetRequest } = requestSlice.actions;
 export default requestSlice.reducer;
