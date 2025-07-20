@@ -27,24 +27,21 @@ const schema = yup.object().shape({
   unitNumber: yup.string(),
   postCode: yup
     .string()
-    .transform((value) => {
-      const clean = value?.replace(/\D/g, "") || "";
-      return clean === "" ? undefined : clean;
-    })
-    .notRequired()
+    .trim()
     .nullable()
-    .test("valid-postal-code", "کد پستی معتبر نیست", function (value) {
+    .notRequired()
+    .test("is-numeric", "کد پستی فقط باید شامل عدد باشد", (value) => {
       if (!value) return true;
-
-      const invalidPatterns = [
-        /^(.)\1{9}$/, // همه ارقام یکسان
-        /^0{10}$/, // همه صفر
-        /^1{10}$/, // همه یک
-      ];
-
-      return (
-        /^\d{10}$/.test(value) && !invalidPatterns.some((p) => p.test(value))
-      );
+      return /^\d+$/.test(value); // فقط عدد
+    })
+    .test("length-10", "کد پستی باید دقیقا ۱۰ رقم باشد", (value) => {
+      if (!value) return true;
+      return value.length === 10;
+    })
+    .test("valid-pattern", "کد پستی معتبر نیست", (value) => {
+      if (!value) return true;
+      const invalidPatterns = [/^(.)\1{9}$/, /^0{10}$/, /^1{10}$/];
+      return !invalidPatterns.some((p) => p.test(value));
     }),
 });
 
@@ -63,6 +60,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
     control,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors, touchedFields },
   } = useForm({
     resolver: yupResolver(schema),
@@ -121,7 +119,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   }, []);
 
   const isLocationInTehran = (lat, lng) => {
-    return lat >= 35.5 && lat <= 35.9 && lng >= 51.2 && lng <= 51.6;
+    return lat >= 35.5 && lat <= 35.85 && lng >= 51.0 && lng <= 51.8;
   };
 
   const getUserLocation = () => {
@@ -269,7 +267,7 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
   };
 
   return (
-    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col h-screen pb-10">
+    <div className="p-4 bg-white max-w-2xl mx-auto shadow-md flex flex-col min-h-screen pb-10">
       <div className="flex-grow overflow-y-auto">
         {/* کانتینر نقشه */}
         <div className="relative">
@@ -418,7 +416,9 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                     label="کد پستی:"
                     placeholder="1234567890"
                     maxLength="10"
-                    inputMode="numeric"
+                    type="tel" // 👈 برای محدود کردن به عدد
+                    inputMode="numeric" // 👈 نمایش کیبورد عددی در موبایل
+                    pattern="[0-9]*" // 👈 جلوگیری از وارد کردن حروف
                     error={errors.postCode?.message}
                     touched={touchedFields.postCode}
                   />

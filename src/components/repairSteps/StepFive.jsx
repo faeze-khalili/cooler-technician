@@ -294,8 +294,6 @@ const StepFive = ({ onPrevious, formData }) => {
     DeliveryTimeSlotId = "",
   } = formData || {};
 
-  console.log("formData", formData);
-
   const submitRequest = () => {
     setRequestFailed(false);
     requestSentRef.current = true;
