@@ -17,6 +17,8 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import QrScanner from "./QrScanner";
+import { updateInstallCount } from "../../utils/dailyInstallCounter";
+
 
 const SuccessModal = ({ assignedItemId, onClose }) => {
   console.log("assignedItemId", assignedItemId);
@@ -24,6 +26,24 @@ const SuccessModal = ({ assignedItemId, onClose }) => {
   const { loading, error, success } = useSelector(
     (state) => state.technicianRequests.complete
   );
+
+
+useEffect(() => {
+  if (success) {
+    // 👇 فقط اگه technicianId هست، شمارنده رو آپدیت کن
+    const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.id;
+    if (technicianId) {
+      updateInstallCount(technicianId);
+    }
+
+    setErrors({});
+    const timer = setTimeout(() => {
+      dispatch(resetCompleteStatus());
+      onClose();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }
+}, [success, dispatch, onClose]);
 
   const [formData, setFormData] = useState({
     confirmationCode: "",

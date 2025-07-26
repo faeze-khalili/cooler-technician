@@ -174,7 +174,7 @@ function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
             <Route
-              path="/login"
+              path="/login-technician"
               element={
                 <PublicRouteLogin>
                   <Login />
@@ -190,7 +190,7 @@ function App() {
               }
             /> */}
             <Route
-              path="/loginU"
+              path="/login-customer"
               element={
                 <PublicRouteLoginU>
                   <LoginU />
@@ -198,7 +198,7 @@ function App() {
               }
             />
             <Route
-              path="/loginD"
+              path="/login-courier"
               element={
                 <PublicRouteLoginD>
                   <LoginD />

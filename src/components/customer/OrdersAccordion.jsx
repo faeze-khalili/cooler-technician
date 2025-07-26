@@ -205,7 +205,7 @@ const OrdersAccordion = ({ orders = [] }) => {
                     )}
                   </button>
 
-                  {(order.PaymentStatus?.Id === 1 || order.PaymentStatus?.Id === 0 ) ? (
+                  {(order.PaymentStatus?.Id === 1 || order.PaymentStatus?.Id === 0 || order.PaymentStatus?.Id === 2 || order.PaymentStatus?.Id === 5) ? (
                     // پرداخت نشده ➤ نمایش دکمه پرداخت
                     <button
                       onClick={() => handlePayment(order.Id)}

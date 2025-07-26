@@ -610,8 +610,8 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[95vh] overflow-y-auto shadow-2xl border border-gray-200">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[95vh] overflow-y-auto shadow-2xl border border-gray-200" onClick={(e) => e.stopPropagation()}>
         {/* Header با گرادیانت */}
         <div className="relative bg-gradient-to-r from-blue-900 to-blue-800 text-white p-3 rounded-t-lg">
           <div className="flex items-center justify-between">

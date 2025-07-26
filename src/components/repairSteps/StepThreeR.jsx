@@ -363,8 +363,8 @@ const StepThreeR = ({ onNext, onPrevious, formData, updateFormData }) => {
                     isTextarea
                     {...field}
                     label="آدرس * :"
-                    value={displayValue}
-                    error={errors.formatted_address?.message}
+                    //value={displayValue}
+                    //error={errors.formatted_address?.message}
                     // touched={touchedFields.address}
                   />
                 );

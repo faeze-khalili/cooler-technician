@@ -1,9 +1,8 @@
 import axios from "axios";
-
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export const API_BASE_URL = "https://ecoolapi.e-cool.app/api";
-
 
 const Api = axios.create({
   baseURL: API_BASE_URL,
@@ -238,7 +237,7 @@ export const registerTechLog = async (formData) => {
 };
 
 export const registerCusLog = async ({ phone, otp, name, nationalCode }) => {
-  console.log("📤 ارسال داده به API:3", { phone, otp, name, nationalCode  });
+  console.log("📤 ارسال داده به API:3", { phone, otp, name, nationalCode });
 
   const response = await Api.post(
     `${API_BASE_URL}/Customer/login-or-register`,
@@ -253,7 +252,6 @@ export const registerCusLog = async ({ phone, otp, name, nationalCode }) => {
   return response.data;
 };
 
-
 Api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -261,23 +259,22 @@ Api.interceptors.response.use(
     const data = error.response?.data;
 
     if (status === 404) {
-      const message =
-        typeof data === "string"
-          ? data
-          : data?.message || null;
+      const message = typeof data === "string" ? data : data?.message || null;
 
       if (message) {
-       // toast.error(message);
+        toast.error(message);
+        setTimeout(() => {
+          window.location.href = "/forbidden";
+        }, 1500); 
       } else {
-        window.location.href = "/forbidden";
+        setTimeout(() => {
+          window.location.href = "/forbidden";
+        }, 100);
       }
     }
 
     return Promise.reject(error);
   }
 );
-
-
-
 
 export default Api;

@@ -9,13 +9,16 @@ const Header = ({ toggleSidebar }) => {
   let nameFromLocal = null;
 
   try {
-    const local = localStorage.getItem("userInfo");
-    nameFromLocal = local ? JSON.parse(local)?.fullName : null;
+    const local = localStorage.getItem("FullName");
+    nameFromLocal = local;
   } catch (e) {
     nameFromLocal = null;
   }
 
-  const courierName = nameFromRedux || nameFromLocal || "پیک ناشناس";
+  const courierName =  nameFromLocal || nameFromRedux || "پیک ناشناس";
+  console.log("local",nameFromLocal);
+  console.log("redux",nameFromRedux);
+  console.log("name", courierName);
 
   return (
     <header className="w-full">

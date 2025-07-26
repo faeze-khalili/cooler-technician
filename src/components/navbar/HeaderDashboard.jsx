@@ -49,7 +49,7 @@ const Header = ({ toggleSidebar }) => {
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === "accessToken" && e.newValue === null) {
-        navigate("/login");
+        navigate("/login-technician");
       }
     };
     window.addEventListener("storage", handleStorageChange);
@@ -59,7 +59,7 @@ const Header = ({ toggleSidebar }) => {
   
   const handleLogout = async () => {
     try {
-      navigate("/login");
+      navigate("/login-technician");
       await dispatch(logout());
       await dispatch(getGuestToken());
     } catch (error) {

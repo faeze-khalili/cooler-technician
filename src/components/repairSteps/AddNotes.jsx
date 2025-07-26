@@ -16,9 +16,9 @@ import AccessIcon from "../../assets/icons/Roof-Key.svg";
 // سوالات
 const surveyOptions = [
   { name: "isHigh", label: "دسترسی مناسبی به موتور کولر وجود ندارد؟ (توضیح دهید)", icon: HighIcon },
-  { name: "needsLadder", label: "نیاز به نردبان دارد؟", icon: LadderIcon },
-  { name: "onRoof", label: "کولر روی پشت‌بام است؟", icon: RoofIcon },
-  { name: "roofAccess", label: "دسترسی به پشت‌بام دارید؟", icon: AccessIcon },
+ // { name: "needsLadder", label: "نیاز به نردبان دارد؟", icon: LadderIcon },
+ // { name: "onRoof", label: "کولر روی پشت‌بام است؟", icon: RoofIcon },
+ // { name: "roofAccess", label: "دسترسی به پشت‌بام دارید؟", icon: AccessIcon },
 ];
 
 // اعتبارسنجی فرم
@@ -90,13 +90,13 @@ const AddNotes = ({ onNext, onPrevious, formData, updateFormData }) => {
         </h3>
 
         {/* گزینه‌ها */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
           {surveyOptions.map(({ name, label, icon }, idx) => {
             const isChecked = values[name];
             return (
               <label
                 key={idx}
-                className={`flex items-center gap-3 p-2 border rounded-xl cursor-pointer transition-all ${
+                className={`flex items-center gap-3 p-2 border rounded-md cursor-pointer transition-all ${
                   isChecked
                     ? "border-primary-blue bg-blue-50 text-primary-blue"
                     : "border-gray-300 text-gray-700 hover:bg-blue-50"

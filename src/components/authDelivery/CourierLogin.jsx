@@ -27,7 +27,7 @@ const CourierLogin = () => {
   }
 
   if (status === "failed" && error) {
-    showToastOnce(error, "error", TOAST_IDS.ERROR); // Toast برای ارور
+    showToastOnce(error, "error", TOAST_IDS.ERROR);
   }
 }, [status, user, error, navigate]);
 

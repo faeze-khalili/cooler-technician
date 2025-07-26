@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import Button from "../button/ButtonCom";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +7,6 @@ import { useDispatch } from "react-redux";
 import { loginTechnician } from "../../redux/auth/authThunks";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { BsCheckCircle } from "react-icons/bs";
-import { FiEdit } from "react-icons/fi";
 
 const OTP_LENGTH = 5;
 const MAX_ATTEMPTS = 3;
@@ -43,7 +43,9 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   useEffect(() => {
     if (externalError) {
       setOtpError(externalError);
-      if (attempts >= MAX_ATTEMPTS) setInputsDisabled(true);
+      if (attempts >= MAX_ATTEMPTS) {
+        setInputsDisabled(true);
+      }
     }
   }, [externalError, attempts]);
 
@@ -55,46 +57,6 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     inputsRef.current[0]?.focus();
   }, []);
 
-  const handleOtpChange = (e, i) => {
-    const v = e.target.value.replace(/\D/g, "");
-    const arr = [...otp];
-    arr[i] = v;
-    setOtp(arr);
-
-    if (v && i < OTP_LENGTH - 1) {
-      inputsRef.current[i + 1]?.focus();
-    }
-
-    if (arr.every(Boolean)) {
-      setTimeout(() => handleVerify(arr.join("")), 200);
-    }
-  };
-
-  const handleKeyDown = (e, i) => {
-    if (e.key === "Backspace") {
-      const arr = [...otp];
-      if (arr[i]) arr[i] = "";
-      else if (i > 0) {
-        inputsRef.current[i - 1]?.focus();
-        arr[i - 1] = "";
-      }
-      setOtp(arr);
-      e.preventDefault();
-    } else if (e.key === "Enter" && otp.every(Boolean)) {
-      handleVerify(otp.join(""));
-    }
-  };
-
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const paste = e.clipboardData.getData("text").trim();
-    if (/^\d{5}$/.test(paste)) {
-      const digits = paste.split("");
-      setOtp(digits);
-      setTimeout(() => handleVerify(paste), 200);
-    }
-  };
-
   const resetState = () => {
     setInputsDisabled(false);
     setOtp(Array(OTP_LENGTH).fill(""));
@@ -103,12 +65,14 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     setTimer(INITIAL_TIMER);
     setExpired(false);
     setResendDisabled(true);
-    inputsRef.current[0]?.focus();
+    setShake(false);
+    setTimeout(() => inputsRef.current[0]?.focus(), 0);
   };
 
   const handleResendOtp = async () => {
     setLoading(true);
     resetState();
+
     try {
       const res = await sendOtpTech(phone);
       showToastOnce(res.data?.Message || "کد تأیید مجدد ارسال شد.", "success", TOAST_IDS.SUCCESS);
@@ -139,6 +103,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     setLoading(true);
     try {
       await dispatch(loginTechnician({ phone, otp: code })).unwrap();
+      showToastOnce("✅ ورود موفقیت‌آمیز بود", "success", TOAST_IDS.SUCCESS);
       onSuccess?.();
     } catch (err) {
       setShake(true);
@@ -152,9 +117,50 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         return next;
       });
       showToastOnce(msg, "error", TOAST_IDS.ERROR);
-      inputsRef.current[0]?.focus();
+      setTimeout(() => inputsRef.current[0]?.focus(), 0);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOtpChange = (e, i) => {
+    const v = e.target.value.replace(/\D/g, "");
+    const arr = [...otp];
+    arr[i] = v;
+    setOtp(arr);
+
+    if (v && i < OTP_LENGTH - 1) {
+      inputsRef.current[i + 1]?.focus();
+    }
+
+    if (arr.every(Boolean)) {
+      setTimeout(() => handleVerify(arr.join("")), 200);
+    }
+  };
+
+  const handleKeyDown = (e, i) => {
+    if (e.key === "Backspace") {
+      const arr = [...otp];
+      if (arr[i]) {
+        arr[i] = "";
+      } else if (i > 0) {
+        inputsRef.current[i - 1]?.focus();
+        arr[i - 1] = "";
+      }
+      setOtp(arr);
+      e.preventDefault();
+    } else if (e.key === "Enter" && otp.every(Boolean)) {
+      handleVerify(otp.join(""));
+    }
+  };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const paste = e.clipboardData.getData("text").trim();
+    if (/^\d{5}$/.test(paste)) {
+      const digits = paste.split("");
+      setOtp(digits);
+      setTimeout(() => handleVerify(paste), 200);
     }
   };
 
@@ -162,9 +168,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const sec = String(timer % 60).padStart(2, "0");
 
   return (
-    <div className="max-w-md w-full bg-white rounded-xl text-center space-y-5">
-      {/* <h2 className="text-xl font-semibold text-blue-800">کد تأیید را وارد کنید</h2> */}
-
+    <div className="max-w-md w-full bg-white rounded-xl text-center space-y-5 p-6">
       <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <BsCheckCircle className="text-blue-800 text-2xl" />
         <span className="text-blue-800">
@@ -176,22 +180,13 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
         </span>
       </div>
 
-      {/* <button
-        type="button"
-        onClick={() => navigate("/login")}
-        className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium underline"
-      >
-        <FiEdit className="ml-1" />
-        اصلاح شماره
-      </button> */}
-
       {!expired && (
         <div className="text-sm text-blue-900">
           زمان باقی‌مانده: {min}:{sec}
         </div>
       )}
 
-     <div className={`flex otp-container gap-2 justify-center ${shake ? "animate-shake" : ""}`}>
+      <div className={`flex otp-container gap-2 justify-center ${shake ? "animate-shake" : ""}`}>
         {otp.map((digit, i) => (
           <input
             key={i}
@@ -223,12 +218,8 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       </div>
 
       <Button
-        onClick={
-          resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp
-        }
-        disabled={
-          loading || inputsDisabled || (resendDisabled && otp.some((d) => !d))
-        }
+        onClick={resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp}
+        disabled={loading || inputsDisabled || (resendDisabled && otp.some((d) => !d))}
         className="w-full py-3 text-lg font-semibold"
       >
         {loading

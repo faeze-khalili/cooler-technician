@@ -25,6 +25,7 @@ import BackToTopButton from "../../components/button/BackToTopButton";
 import FAQSection from "../../components/FAQSection/FAQSection";
 import { Link } from "react-router-dom";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
+import VideoSection from "../../components/video/VideoSection.jsx";
 
 const faqsData = [
   {
@@ -56,7 +57,7 @@ const Projects = () => {
         />
 
         <Container>
-          <div className="flex flex-col md:flex-row justify-between items-center my-4 md:my-12 gap-28 p-8">
+          {/* <div className="flex flex-col md:flex-row justify-between items-center my-4 md:my-12 gap-28 p-8">
             <div
               className="w-full md:w-1/2"
               data-aos="fade-up" // انیمیشن AOS
@@ -89,7 +90,10 @@ const Projects = () => {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
+
+          <VideoSection />
+
 
           <div className="relative w-full flex flex-col md:flex-row justify-center px-2 py-2 md:p-8 rounded-lg bg-gradient-to-r from-blue-950 to-blue-900 shadow-lg border-2 border-white">
             <div

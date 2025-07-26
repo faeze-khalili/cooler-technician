@@ -232,7 +232,7 @@ const Sidebar = ({ closeSidebar }) => {
 
   const handleLogout = async () => {
     try {
-      navigate("/login");
+      navigate("/login-technician");
       await dispatch(logout());
       await dispatch(getGuestToken());
     } catch (error) {

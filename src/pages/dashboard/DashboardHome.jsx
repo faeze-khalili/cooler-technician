@@ -4,11 +4,20 @@ import OrdersGauge from "../../components/charts/chartDashboard/OrdersGauge";
 import AssignmentFetcher from "./AssignmentFetcher.jsx";
 import { FiHelpCircle } from "react-icons/fi";
 import InstallationHelpModal from "./InstallationHelpModal";
+import { getInstallCount } from "../../utils/dailyInstallCounter";
 
 const DashboardHome = () => {
   const { data: user, loading, error } = useSelector((state) => state.profile);
   const [isActive, setIsActive] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [todayCount, setTodayCount] = useState(0);
+
+  useEffect(() => {
+    if (user?.id) {
+      const count = getInstallCount(user.id);
+      setTodayCount(count);
+    }
+  }, [user]);
 
   useEffect(() => {
     if (user) setIsActive(user.IsActive);
@@ -40,7 +49,7 @@ const DashboardHome = () => {
       </div>
 
       <div className="grid gap-6 my-6">
-        <OrdersGauge completedOrders={user.TotalCompletedRequests} />
+        <OrdersGauge completedOrders={todayCount} />
       </div>
 
       <InstallationHelpModal

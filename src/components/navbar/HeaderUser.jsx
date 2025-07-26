@@ -43,7 +43,7 @@ const HeaderUser = () => {
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === "accessToken" && e.newValue === null) {
-        navigate("/loginU");
+        navigate("/login-customer");
       }
     };
     window.addEventListener("storage", onStorage);
@@ -52,7 +52,7 @@ const HeaderUser = () => {
 
   const handleLogout = async () => {
     try {
-      navigate("/loginU");
+      navigate("/login-customer");
       await dispatch(logout());
       await dispatch(getGuestToken());
     } catch (err) {
@@ -136,7 +136,7 @@ const HeaderUser = () => {
                 </div>
               ) : (
                 <Link
-                  to="/loginU"
+                  to="/login-customer"
                   className="px-4 py-2 rounded-md font-bold text-white hover:bg-blue-800 transition"
                 >
                   ورود
@@ -185,7 +185,7 @@ const HeaderUser = () => {
             </button>
           ) : (
             <Link
-              to="/loginU"
+              to="/login-customer"
               className="flex flex-col items-center hover:text-secondary"
             >
               <FaUserAlt size={22} />

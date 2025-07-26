@@ -28,9 +28,12 @@ const ScanGuideModal = ({ isOpen, onClose }) => {
     0
   );
 
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-2 md:px-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-2 md:px-4"
+    onClick={onClose}>
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 max-h-[90vh] overflow-y-auto"
+      onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex justify-between items-center mb-4 border-b pb-2">
           <h2 className="text-xl font-bold text-blue-800 flex items-center gap-2">

@@ -49,16 +49,16 @@ api.interceptors.response.use(
         toast.info("با موفقیت به عنوان مهمان وارد شدید.");
 
         // مسیر مناسب برای نقش قبلی
-        let redirectPath = "/login";
+        let redirectPath = "/login-technician";
         switch (role) {
           case "customer":
-            redirectPath = "/loginU";
+            redirectPath = "/login-customer";
             break;
           case "delivery":
-            redirectPath = "/loginD";
+            redirectPath = "/login-courier";
             break;
           case "technician":
-            redirectPath = "/login";
+            redirectPath = "/login-technician";
             break;
           default:
             redirectPath = "/";

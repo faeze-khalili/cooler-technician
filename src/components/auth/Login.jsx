@@ -79,7 +79,7 @@ const Login = () => {
         toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
 
         setTimeout(() => {
-          navigate("/register");
+          navigate("/");
         }, 3000);
       }
     } catch (err) {

@@ -12,79 +12,168 @@ import { MdOutlineMiscellaneousServices } from "react-icons/md";
 import { BsHammer } from "react-icons/bs";
 
 const PaymentSummary = ({ coolers }) => {
-  const [quantities, setQuantities] = useState({});
+  const [coolerQuantities, setCoolerQuantities] = useState({});
+  const [serviceQuantities, setServiceQuantities] = useState({});
 
-  const updateQuantity = (id, change) => {
-    setQuantities((prev) => ({
+  const updateCoolerQuantity = (id, change) => {
+    setCoolerQuantities((prev) => ({
       ...prev,
       [id]: Math.max(0, (prev[id] || 0) + change),
     }));
   };
 
+  const updateServiceQuantity = (coolerId, serviceId, change) => {
+    const coolerCount = coolerQuantities[coolerId] || 0;
+    const serviceKey = `${coolerId}_${serviceId}`;
+    
+    setServiceQuantities((prev) => {
+      const currentCount = prev[serviceKey] || 0;
+      const newCount = Math.max(0, Math.min(coolerCount, currentCount + change));
+      return {
+        ...prev,
+        [serviceKey]: newCount,
+      };
+    });
+  };
+
   const totalMotorCost = coolers.reduce((acc, cooler) => {
-    const count = quantities[cooler.Id] || 0;
+    const count = coolerQuantities[cooler.Id] || 0;
     return acc + count * cooler.Price;
   }, 0);
 
   const totalAutoServiceCost = coolers.reduce((acc, cooler) => {
-    const count = quantities[cooler.Id] || 0;
+    const count = coolerQuantities[cooler.Id] || 0;
     const autoServices = cooler.RelatedServices?.filter((s) => s.IsAutoAdd) || [];
     const autoServiceCost = autoServices.reduce((sAcc, s) => sAcc + s.Price, 0);
     return acc + count * autoServiceCost;
   }, 0);
 
-  const totalCost = totalMotorCost + totalAutoServiceCost;
+  const totalManualServiceCost = coolers.reduce((acc, cooler) => {
+    const manualServices = cooler.RelatedServices?.filter((s) => !s.IsAutoAdd) || [];
+    return acc + manualServices.reduce((sAcc, service) => {
+      const serviceKey = `${cooler.Id}_${service.Id}`;
+      const serviceCount = serviceQuantities[serviceKey] || 0;
+      return sAcc + serviceCount * service.Price;
+    }, 0);
+  }, 0);
+
+  const totalCost = totalMotorCost + totalAutoServiceCost + totalManualServiceCost;
 
   return (
     <div className="max-w-3xl w-full p-6 font-vazir mb-8 bg-white rounded-2xl shadow-xl">
-
       <div className="space-y-6">
         {coolers.map((cooler) => {
-          const count = quantities[cooler.Id] || 0;
+          const coolerCount = coolerQuantities[cooler.Id] || 0;
           const autoServices = cooler.RelatedServices?.filter((s) => s.IsAutoAdd) || [];
+          const manualServices = cooler.RelatedServices?.filter((s) => !s.IsAutoAdd) || [];
           const autoServiceCost = autoServices.reduce((sAcc, s) => sAcc + s.Price, 0);
+          
           return (
             <div
               key={cooler.Id}
-              className="flex flex-col md:flex-row items-start md:items-center justify-between bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-md gap-4"
+              className="bg-blue-50 border border-blue-200 p-4 rounded-xl shadow-md"
             >
-              <div className="space-y-1">
-                <h3 className="text-blue-900 font-semibold text-sm flex items-center gap-2">
-                  <FaSnowflake className="text-blue-400" />
-                  {cooler.Title}
-                </h3>
-                <p className="text-xs text-gray-600">
-                  <FaMoneyBillWave className="inline ml-1 text-secondary" />
-                  قیمت: {cooler.Price.toLocaleString()} ریال
-                </p>
-                {autoServices.map((s) => (
-                  <p key={s.Id} className="text-xs text-gray-500">
-                    <MdOutlineMiscellaneousServices className="inline ml-1 text-blue-600" />
-                    {s.Title}: {s.Price.toLocaleString()} ریال
+              {/* کولر اصلی */}
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
+                <div className="space-y-1">
+                  <h3 className="text-blue-900 font-semibold text-sm flex items-center gap-2">
+                    <FaSnowflake className="text-blue-400" />
+                    {cooler.Title}
+                  </h3>
+                  <p className="text-xs text-gray-600">
+                    <FaMoneyBillWave className="inline ml-1 text-secondary" />
+                    قیمت: {cooler.Price.toLocaleString()} ریال
                   </p>
-                ))}
-                <p className="text-xs text-green-600">
-                  <FaWrench className="inline ml-1" /> هزینه نصب: رایگان
-                </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => updateCoolerQuantity(cooler.Id, -1)}
+                    className="w-6 h-6 flex items-center justify-center bg-secondary hover:bg-primary-blue text-white rounded-full shadow-lg transition-transform hover:scale-110"
+                  >
+                    <FaMinus />
+                  </button>
+
+                  <span className="text-xl font-bold text-blue-800 min-w-[30px] text-center">
+                    {coolerCount}
+                  </span>
+
+                  <button
+                    onClick={() => updateCoolerQuantity(cooler.Id, 1)}
+                    className="w-6 h-6 flex items-center justify-center bg-primary-blue hover:bg text-white rounded-full shadow-lg transition-transform hover:scale-110"
+                  >
+                    <FaPlus />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => updateQuantity(cooler.Id, -1)}
-                  className="w-6 h-6 flex items-center justify-center bg-secondary hover:bg-primary-blue text-white rounded-full shadow-lg transition-transform hover:scale-110"
-                >
-                  <FaMinus />
-                </button>
+              {/* سرویس‌های خودکار */}
+              {autoServices.length > 0 && (
+                <div className="bg-green-50 border border-green-200 p-3 rounded-lg mb-3">
+                  <h4 className="text-green-800 font-semibold text-xs mb-2 flex items-center gap-2">
+                    <FaWrench className="text-green-600" />
+                    خدمات شامل:
+                  </h4>
+                  {autoServices.map((service) => (
+                    <p key={service.Id} className="text-xs text-green-700 mb-1">
+                      <MdOutlineMiscellaneousServices className="inline ml-1 text-green-600" />
+                      {service.Title}: {service.Price === 0 ? 'رایگان' : `${service.Price.toLocaleString()} ریال`}
+                    </p>
+                  ))}
+                </div>
+              )}
 
-                <span className="text-xl font-bold text-blue-800 min-w-[30px] text-center">{count}</span>
+              {/* سرویس‌های اختیاری */}
+              {/* {manualServices.length > 0 && coolerCount > 0 && ( */}
+                <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
+                  <h4 className="text-green-800 font-semibold text-xs mb-3 flex items-center gap-2">
+                    <BsHammer className="text-green-600" />
+                    خدمات تکمیلی (اختیاری):
+                  </h4>
+                  <div className="space-y-2">
+                    {manualServices.map((service) => {
+                      const serviceKey = `${cooler.Id}_${service.Id}`;
+                      const serviceCount = serviceQuantities[serviceKey] || 0;
+                      
+                      return (
+                        <div
+                          key={service.Id}
+                          className="flex items-center justify-between bg-white p-2 rounded border border-green-300"
+                        >
+                          <div className="flex-1">
+                            <p className="text-xs text-gray-800 font-medium">{service.Title}</p>
+                            <p className="text-xs text-gray-600">
+                              قیمت: {service.Price.toLocaleString()} ریال
+                            </p>
+                          </div>
+                          
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => updateServiceQuantity(cooler.Id, service.Id, -1)}
+                              disabled={serviceCount === 0}
+                              className="w-5 h-5 flex items-center justify-center bg-gray-400 hover:bg-gray-500 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-full text-xs transition-transform hover:scale-110"
+                            >
+                              <FaMinus />
+                            </button>
 
-                <button
-                  onClick={() => updateQuantity(cooler.Id, 1)}
-                  className="w-6 h-6 flex items-center justify-center bg-primary-blue hover:bg text-white rounded-full shadow-lg transition-transform hover:scale-110"
-                >
-                  <FaPlus />
-                </button>
-              </div>
+                            <span className="text-sm font-semibold text-gray-800 min-w-[20px] text-center">
+                              {serviceCount}
+                            </span>
+
+                            <button
+                              onClick={() => updateServiceQuantity(cooler.Id, service.Id, 1)}
+                              disabled={serviceCount >= coolerCount}
+                              className="w-5 h-5 flex items-center justify-center bg-secondary hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-full text-xs transition-transform hover:scale-110"
+                            >
+                              <FaPlus />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              
             </div>
           );
         })}
@@ -97,7 +186,11 @@ const PaymentSummary = ({ coolers }) => {
             </div>
             <div className="flex items-center gap-2">
               <FaTools className="text-indigo-600" />
-              خدمات جانبی: {totalAutoServiceCost.toLocaleString()} ریال
+              خدمات شامل: {totalAutoServiceCost.toLocaleString()} ریال
+            </div>
+            <div className="flex items-center gap-2">
+              <BsHammer className="text-green-600" />
+              خدمات اضافی: {totalManualServiceCost.toLocaleString()} ریال
             </div>
             <div className="flex items-center gap-2">
               <FaShippingFast className="text-orange-500" />

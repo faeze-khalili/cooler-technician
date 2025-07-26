@@ -16,6 +16,7 @@ import StepsTimeline from "../../components/stepsTimeline/StepsTimeline";
 import CoolerComparisonBanner from "../../components/banner/CoolerComparisonBanner";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
 import Bg from "../../assets/img/waves.webp"; 
+import VideoSection from "../../components/video/VideoSection";
 
 
 const faqsData = [
@@ -50,6 +51,7 @@ function Home() {
            }}>
         <Navbar />
         <Banner />
+        <VideoSection />
         <StepsTimeline />
 
         {/* <IconFeature /> */}

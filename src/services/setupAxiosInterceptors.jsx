@@ -34,22 +34,22 @@ export const setupAxiosInterceptors = (navigate) => {
       if (status) {
         switch (status) {
           case 400:
-            showToast('درخواست نامعتبر بود.');
+            //showToast('درخواست نامعتبر بود.');
             break;
           case 401:
-            toast.warning(serverMessage || 'لطفاً دوباره وارد شوید.');
+            //toast.warning(serverMessage || 'لطفاً دوباره وارد شوید.');
             switch (role) {
               case 'technician':
-                navigate('/login', { replace: true });
+                navigate('/login-technician', { replace: true });
                 break;
               case 'user':
-                navigate('/loginU', { replace: true });
+                navigate('/login-customer', { replace: true });
                 break;
               case 'delivery':
-                navigate('/loginD', { replace: true });
+                navigate('/login-courier', { replace: true });
                 break;
               default:
-                navigate('/login', { replace: true });
+                navigate('/login-technician', { replace: true });
             }
             break;
           case 403:

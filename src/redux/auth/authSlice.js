@@ -68,7 +68,7 @@ const authSlice = createSlice({
       .addCase(loginTechnician.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-        toast.error(action.payload);
+        //toast.error(action.payload);
       })
 
       // Login Customer
@@ -93,7 +93,7 @@ const authSlice = createSlice({
       .addCase(loginCustomer.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-        toast.error(action.payload);
+        //toast.error(action.payload);
       })
 
       //login Courier
@@ -110,6 +110,7 @@ const authSlice = createSlice({
         state.status = "succeeded";
         state.name = action.payload.fullName || "courier";
         localStorage.setItem("name", action.payload.name || "courier");
+        localStorage.setItem("FullName", action.payload.fullName)
         localStorage.setItem("accessToken", action.payload.token);
         localStorage.setItem("userInfo", JSON.stringify(action.payload));
         localStorage.setItem("guest", "false");

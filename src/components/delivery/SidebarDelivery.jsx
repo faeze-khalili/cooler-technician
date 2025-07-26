@@ -11,9 +11,9 @@ import { getGuestToken } from "../../redux/auth/authThunks";
 
 const menuItems = [
   { id: 0, text: "خانه", icon: BiHome, path: "/delivery-dashboard/" },
-  { id: 1, text: "اسکن QR", icon: BiQrScan, path: "/delivery-dashboard/qr-code" },
+  { id: 1, text: "دریافت کالا", icon: BiQrScan, path: "/delivery-dashboard/qr-code" },
   { id: 2, text: "سفارشات امروز", icon: BiPackage, path: "/delivery-dashboard/ordersDelivery" },
-  { id: 3, text: "سفارشات قبلی", icon: BiHistory, path: "/delivery-dashboard/past" },
+  { id: 3, text: "سفارشات پیشین", icon: BiHistory, path: "/delivery-dashboard/past" },
   // { id: 4, text: "سفارشات آینده", icon: BiTimeFive, path: "/delivery-dashboard/future" },
   { id: 6, text: "خروج", icon: BiLogOut, path: "/logout" },
 ];
@@ -26,7 +26,7 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
   const handleItemClick = async (path) => {
     if (path === "/logout") {
       try {
-        navigate("/loginD");
+        navigate("/login-courier");
         await dispatch(logout());
         await dispatch(getGuestToken());
       } catch (error) {
