@@ -23,9 +23,13 @@ const normalize = (code) => code.trim().toLowerCase();
 
 const BatchQrScanner = () => {
   const dispatch = useDispatch();
-  const { assignments = [], assignStatus, assignError } = useSelector(
-    (state) => state.qrScanner || {}
-  );
+  const {
+    assignments = [],
+    assignStatus,
+    assignError,
+    assignMessage,
+    assignCount,
+  } = useSelector((state) => state.qrScanner || {});
 
   const [manualCode, setManualCode] = useState("");
   const [showScanner, setShowScanner] = useState(false);
@@ -108,7 +112,8 @@ const BatchQrScanner = () => {
 
       <p className="text-sm text-gray-700 font-semibold">
         📊 تعداد اسکن‌شده:{" "}
-        <span className="text-blue-600">{assignments.length}</span> / {MAX_SCANS}
+        <span className="text-blue-600">{assignments.length}</span> /{" "}
+        {MAX_SCANS}
       </p>
 
       {/* لیست با قابلیت حذف تکی */}
@@ -121,7 +126,9 @@ const BatchQrScanner = () => {
               key={idx}
               className="flex justify-between items-center bg-white rounded px-3 py-1 hover:bg-blue-50 transition"
             >
-              <span className="truncate flex-1">{idx + 1}. {code}</span>
+              <span className="truncate flex-1">
+                {idx + 1}. {code}
+              </span>
               <button
                 onClick={() => handleRemoveSingle(idx)}
                 className="text-red-500 hover:text-red-700 p-1"
@@ -158,8 +165,13 @@ const BatchQrScanner = () => {
         </p>
       )}
       {assignStatus === "succeeded" && (
-        <p className="text-center text-green-600">✅ ارسال موفقیت‌آمیز بود</p>
+        <p className="text-center text-green-600">
+          ✅ {assignCount} سفارش با موفقیت تخصیص داده شد.
+          <br />
+          📩 پیام سرور: {assignMessage}
+        </p>
       )}
+
       {assignStatus === "failed" && (
         <p className="text-center text-red-600">❌ خطا: {assignError}</p>
       )}

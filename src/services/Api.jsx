@@ -1,5 +1,4 @@
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export const API_BASE_URL = "https://ecoolapi.e-cool.app/api";
@@ -9,6 +8,29 @@ const Api = axios.create({
   headers: { "Content-Type": "application/json" },
   // withCredentials: true,
 });
+
+// ✅ تابع خوندن توکن از کوکی
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
+}
+
+// ✅ افزودن توکن به هدر درخواست‌ها از کوکی
+Api.interceptors.request.use(
+  (config) => {
+    if (!navigator.onLine) {
+      return Promise.reject(new Error("اتصال اینترنت قطع است."));
+    }
+
+    const token = getCookie("accessToken");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 Api.interceptors.request.use(
   (config) => {
@@ -40,16 +62,6 @@ Api.interceptors.request.use(
 // );
 
 // افزودن توکن در هدر درخواست‌ها (در صورت موجود بودن)
-Api.interceptors.request.use(
-  async (config) => {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
 let isOtpSending = false;
 
@@ -62,12 +74,8 @@ export const sendOtp = async (phone) => {
   try {
     const response = await Api.post(
       `${API_BASE_URL}/Customer/send-verification-code`,
-      { PhoneNumber: phone },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-      }
+      { PhoneNumber: phone }
+      
     );
     return response;
   } catch (error) {
@@ -90,12 +98,7 @@ export const sendOtpTech = async (phone) => {
   try {
     const response = await Api.post(
       `${API_BASE_URL}/Technician/send-verification-code`,
-      { PhoneNumber: phone },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-      }
+      { PhoneNumber: phone }
     );
     return response;
   } catch (error) {

@@ -25,7 +25,7 @@
 //     "0000000000", "1111111111", "2222222222", "3333333333", "4444444444",
 //     "5555555555", "6666666666", "7777777777", "8888888888", "9999999999"
 //   ];
-  
+
 //   if (invalidCodes.includes(nationalCode)) {
 //     return false;
 //   }
@@ -33,14 +33,14 @@
 //   // محاسبه رقم کنترل
 //   const digits = nationalCode.split('').map(Number);
 //   let sum = 0;
-  
+
 //   for (let i = 0; i < 9; i++) {
 //     sum += digits[i] * (10 - i);
 //   }
-  
+
 //   const remainder = sum % 11;
 //   const checkDigit = remainder < 2 ? remainder : 11 - remainder;
-  
+
 //   return checkDigit === digits[9];
 // };
 
@@ -90,13 +90,13 @@
 //     .string()
 //     .required("نام و نام خانوادگی الزامی است")
 //     .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی مجاز است"),
-  
+
 //   phone: yup
 //     .string()
 //     .transform((value) => value.replace(/\s/g, ""))
 //     .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
 //     .required("شماره همراه الزامی است"),
-  
+
 // nationalCode: yup
 //   .string()
 //   .transform((value) => {
@@ -112,7 +112,6 @@
 //   .notRequired()
 
 // });
-
 
 //   const {
 //     register,
@@ -251,11 +250,11 @@
 //       const nationalCode = getValues("nationalCode");
 
 //       await dispatch(
-//         registerCustomer({ 
-//           phone, 
-//           otp: enteredOtp, 
+//         registerCustomer({
+//           phone,
+//           otp: enteredOtp,
 //           name: fullName,
-//           nationalCode: nationalCode || null 
+//           nationalCode: nationalCode || null
 //         })
 //       ).unwrap();
 
@@ -310,7 +309,6 @@
 //       setOtp(newOtp);
 //     }
 //   };
-  
 
 //   const handleResendOtp = async () => {
 //     setOtpError("");
@@ -501,6 +499,13 @@ import { ClipLoader } from "react-spinners";
 import { FaArrowLeft } from "react-icons/fa";
 import { TiTickOutline } from "react-icons/ti";
 
+const getCookie = (name) => {
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
+};
+
+
+
 const MAX_ATTEMPTS = 3;
 const OTP_LENGTH = 5;
 const INITIAL_TIMER = 180;
@@ -509,19 +514,29 @@ const validateNationalCode = (input) => {
   if (!/^\d{10}$/.test(input)) return false;
 
   const invalidList = [
-    "0000000000", "1111111111", "2222222222", "3333333333",
-    "4444444444", "5555555555", "6666666666", "7777777777",
-    "8888888888", "9999999999",
+    "0000000000",
+    "1111111111",
+    "2222222222",
+    "3333333333",
+    "4444444444",
+    "5555555555",
+    "6666666666",
+    "7777777777",
+    "8888888888",
+    "9999999999",
   ];
   if (invalidList.includes(input)) return false;
 
   const check = +input[9];
   const sum = [...input].slice(0, 9).reduce((total, num, index) => {
-    return total + (+num * (10 - index));
+    return total + +num * (10 - index);
   }, 0);
 
   const remainder = sum % 11;
-  return (remainder < 2 && check === remainder) || (remainder >= 2 && check === (11 - remainder));
+  return (
+    (remainder < 2 && check === remainder) ||
+    (remainder >= 2 && check === 11 - remainder)
+  );
 };
 
 const schema = yup.object().shape({
@@ -543,19 +558,19 @@ const schema = yup.object().shape({
       return trimmed === "" ? undefined : trimmed;
     })
     .matches(/^\d{10}$/, "کد ملی باید 10 رقم عددی باشد")
-    .test("is-valid", "کد ملی نامعتبر است", value => {
+    .test("is-valid", "کد ملی نامعتبر است", (value) => {
       if (!value) return true;
       return validateNationalCode(value);
     })
     .nullable()
-    .notRequired()
+    .notRequired(),
 });
 
 const StepOneT = ({ onNext, formData, updateFormData }) => {
   const dispatch = useDispatch();
   const reduxName = useSelector((state) => state.auth.name);
   const reduxToken = useSelector((state) => state.auth.token);
-  const token = localStorage.getItem("accessToken");
+  const token = getCookie("accessToken");
   const localName = localStorage.getItem("name");
 
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
@@ -694,7 +709,12 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       const nationalCode = getValues("nationalCode");
 
       await dispatch(
-        registerCustomer({ phone, otp: enteredOtp, name: fullName, nationalCode: nationalCode || null })
+        registerCustomer({
+          phone,
+          otp: enteredOtp,
+          name: fullName,
+          nationalCode: nationalCode || null,
+        })
       ).unwrap();
 
       toast.success("✅ ورود با موفقیت انجام شد");
@@ -814,13 +834,22 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-blue-800 text-sm flex items-start">
                 <TiTickOutline className="text-blue-600 text-lg mt-0.5 ml-2 flex-shrink-0" />
-                دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد بود.
+                دقت کنید که شماره موبایل ارائه شده تنها راه ارتباطی با شما خواهد
+                بود.
               </p>
             </div>
 
             <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-lg p-4 bg-white flex flex-col gap-3">
-              <Button type="submit" className="rounded w-full" disabled={loading}>
-                {loading ? <ClipLoader size={20} color="#1e3a8a" /> : "ارسال کد"}
+              <Button
+                type="submit"
+                className="rounded w-full"
+                disabled={loading}
+              >
+                {loading ? (
+                  <ClipLoader size={20} color="#1e3a8a" />
+                ) : (
+                  "ارسال کد"
+                )}
                 <FaArrowLeft />
               </Button>
             </div>
@@ -830,7 +859,9 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             <div className="flex items-center justify-center gap-2 text-blue-700 text-sm p-4">
               <p>
                 کد تأیید به شماره{" "}
-                <span className="font-bold text-blue-900 dir-ltr inline-block">{currentPhone}</span>{" "}
+                <span className="font-bold text-blue-900 dir-ltr inline-block">
+                  {currentPhone}
+                </span>{" "}
                 ارسال شد.
               </p>
             </div>

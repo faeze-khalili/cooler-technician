@@ -36,13 +36,13 @@ const SwiperImageSlider = ({
     <div className="w-full mx-auto">
       <div className={`group relative ${className}`}>
         {/* Slide Counter */}
-        {images.length > 1 && (
+        {/* {images.length > 1 && (
           <div className="absolute top-4 left-4 px-3 py-1.5 bg-black/50 backdrop-blur-md text-white text-sm rounded-full border border-white/20 opacity-0 group-hover:opacity-100 transition-all duration-300 z-30">
             {currentSlide + 1} / {images.length}
           </div>
-        )}
+        )} */}
 
-        {/* Play/Pause Button */}
+        {/* Play/Pause Button
         {images.length > 1 && (
           <button
             onClick={toggleAutoplay}
@@ -55,7 +55,7 @@ const SwiperImageSlider = ({
               <MdPlayArrow className="w-5 h-5" />
             )}
           </button>
-        )}
+        )} */}
 
         <Swiper
           ref={swiperRef}
@@ -111,7 +111,7 @@ const SwiperImageSlider = ({
         </Swiper>
 
         {/* Custom Navigation Buttons */}
-        {images.length > 1 && (
+        {/* {images.length > 1 && (
           <>
             <button className="swiper-button-prev-custom absolute top-1/2 left-4 transform -translate-y-1/2 w-12 h-12 bg-black/50 backdrop-blur-md text-white rounded-full hover:bg-black/70 transition duration-300 z-20 border border-white/20 opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95 flex items-center justify-center">
               <svg
@@ -150,7 +150,7 @@ const SwiperImageSlider = ({
         {/* Custom Pagination */}
         {images.length > 1 && (
           <div className="swiper-pagination-custom absolute bottom-6 flex items-center justify-center gap-3 z-20"></div>
-        )}
+        )} 
       </div>
 
       <style jsx>{`

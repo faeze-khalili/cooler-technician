@@ -55,22 +55,6 @@ const PaymentSuccess = () => {
         <p className="text-xs text-gray-500 mb-4">
           در حال انتقال به داشبورد در {redirectTime} ثانیه...
         </p>
-
-        <div className="mt-6 text-right text-sm bg-gray-50 border border-gray-200 rounded-md p-4 text-gray-800">
-          <h4 className="font-semibold mb-2">اطلاعات پرداخت:</h4>
-          <p>
-            شماره سفارش: <b>{requestId}</b>
-          </p>
-          <p>
-            کد رهگیری پرداخت: <b>{authority?.slice(-6)}</b>
-          </p>{" "}
-          <p>
-            وضعیت سیستم: <b>{status}</b>
-          </p>
-          <p>
-            وضعیت نهایی پرداخت: <b>{paymentStatus}</b>
-          </p>
-        </div>
       </div>
     </div>
   );

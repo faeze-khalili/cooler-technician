@@ -1,7 +1,12 @@
 import { jwtDecode } from "jwt-decode";
 
+const getCookie = (name) => {
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
+};
+
 export const initUserFromToken = () => {
-  const token = localStorage.getItem("accessToken");
+  const token = getCookie("accessToken") || localStorage.getItem("accessToken");
   if (!token) return null;
 
   try {

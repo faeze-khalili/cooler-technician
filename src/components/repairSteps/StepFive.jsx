@@ -307,7 +307,6 @@ const StepFive = ({ onPrevious, formData }) => {
         const latestRequestId = res?.RequestId || res?.RequestIds?.[0];
         if (latestRequestId) {
           const expiresAt = Date.now() + 30 * 60 * 1000;
-          // حذف localStorage برای Claude.ai
           localStorage.setItem(
             "latestRequestData",
             JSON.stringify({ requestId: latestRequestId, expiresAt })

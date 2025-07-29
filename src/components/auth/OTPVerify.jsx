@@ -103,7 +103,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     setLoading(true);
     try {
       await dispatch(loginTechnician({ phone, otp: code })).unwrap();
-      showToastOnce("✅ ورود موفقیت‌آمیز بود", "success", TOAST_IDS.SUCCESS);
+      //showToastOnce("✅ ورود موفقیت‌آمیز بود", "success", TOAST_IDS.SUCCESS);
       onSuccess?.();
     } catch (err) {
       setShake(true);

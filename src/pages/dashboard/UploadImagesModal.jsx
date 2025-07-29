@@ -29,8 +29,39 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
     return base64Index !== -1 ? dataUrl.substring(base64Index + 1) : dataUrl;
   };
 
-  // تابع فشرده‌سازی تصویر (اختیاری)
-  const compressImage = (file, maxWidth = 800, quality = 0.8) => {
+  // تابع فشرده‌سازی تصویر (بهبود یافته)
+  const compressImage = (file, maxWidth = 800, quality = 0.7) => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // محاسبه ابعاد جدید با حفظ نسبت
+        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
+        const newWidth = img.width * ratio;
+        const newHeight = img.height * ratio;
+        
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+        
+        // تنظیمات بهتر برای کیفیت
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        ctx.drawImage(img, 0, 0, newWidth, newHeight);
+        
+        // تولید base64 با کیفیت مشخص
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedDataUrl);
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  // تابع کامپرس برای dataURL (برای عکس‌های دوربین)
+  const compressDataUrl = (dataUrl, maxWidth = 800, quality = 0.7) => {
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -38,18 +69,26 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
       
       img.onload = () => {
         const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
-        canvas.width = img.width * ratio;
-        canvas.height = img.height * ratio;
+        const newWidth = img.width * ratio;
+        const newHeight = img.height * ratio;
         
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+        
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        ctx.drawImage(img, 0, 0, newWidth, newHeight);
+        
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedDataUrl);
       };
       
-      img.src = URL.createObjectURL(file);
+      img.src = dataUrl;
     });
   };
 
-  const handleFiles = (files, field) => {
+  const handleFiles = async (files, field) => {
     const file = files[0];
     if (!file) return;
 
@@ -66,33 +105,70 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
       return;
     }
 
-    if (file.size > MAX_SIZE) {
+    if (file.size > MAX_SIZE * 10) { // حد بالاتر برای فایل اصلی چون کامپرس می‌شه
       showToastOnce(
-        "⚠️ حجم تصویر نباید بیشتر از ۵۰۰ کیلوبایت باشد",
+        "⚠️ حجم فایل خیلی زیاد است",
         "warning",
         TOAST_IDS.ERROR
       );
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const img = reader.result;
+    try {
+      // کامپرس تصویر
+      const compressedImg = await compressImage(file, 800, 0.7);
       
-      // اختیاری: فشرده‌سازی تصویر در صورت نیاز
-      const image = new Image();
-      image.onload = () => {
-        if (field === "motor") {
-          setMotorPhoto(img);
-        } else if (field === "method") {
-          setMethodPhoto(img);
-        } else if (field === "service") {
-          setServicePhoto(img);
+      // بررسی حجم بعد از کامپرس
+      const base64String = convertToBase64(compressedImg);
+      const sizeInBytes = (base64String.length * 3) / 4;
+      
+      if (sizeInBytes > MAX_SIZE) {
+        // اگر هنوز زیاد بود، کیفیت کمتر
+        const reCompressed = await compressImage(file, 600, 0.5);
+        const reCompressedBase64 = convertToBase64(reCompressed);
+        const reCompressedSize = (reCompressedBase64.length * 3) / 4;
+        
+        if (reCompressedSize > MAX_SIZE) {
+          showToastOnce(
+            "⚠️ حجم تصویر بعد از فشرده‌سازی هنوز زیاد است",
+            "warning",
+            TOAST_IDS.ERROR
+          );
+          return;
         }
-      };
-      image.src = img;
-    };
-    reader.readAsDataURL(file);
+        
+        // استفاده از تصویر با کیفیت کمتر
+        if (field === "motor") {
+          setMotorPhoto(reCompressed);
+        } else if (field === "method") {
+          setMethodPhoto(reCompressed);
+        } else if (field === "service") {
+          setServicePhoto(reCompressed);
+        }
+      } else {
+        // استفاده از تصویر کامپرس شده اصلی
+        if (field === "motor") {
+          setMotorPhoto(compressedImg);
+        } else if (field === "method") {
+          setMethodPhoto(compressedImg);
+        } else if (field === "service") {
+          setServicePhoto(compressedImg);
+        }
+      }
+      
+      showToastOnce(
+        `✅ تصویر کامپرس شد (${Math.round(sizeInBytes / 1024)}KB)`,
+        "success",
+        TOAST_IDS.SUCCESS
+      );
+      
+    } catch (error) {
+      showToastOnce(
+        "❌ خطا در پردازش تصویر",
+        "error",
+        TOAST_IDS.ERROR
+      );
+    }
   };
 
   const startCamera = (field) => {
@@ -118,34 +194,70 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
     setCurrentField(null);
   };
 
-  const capturePhoto = () => {
+  const capturePhoto = async () => {
     const ctx = canvasRef.current.getContext("2d");
     ctx.drawImage(videoRef.current, 0, 0, 300, 225);
     
-    // تنظیم کیفیت تصویر (0.8 = 80% کیفیت)
+    // تنظیم کیفیت تصویر
     const dataUrl = canvasRef.current.toDataURL("image/jpeg", 0.8);
     
-    // بررسی حجم تصویر
-    const base64String = convertToBase64(dataUrl);
-    const sizeInBytes = (base64String.length * 3) / 4;
-    
-    if (sizeInBytes > MAX_SIZE) {
+    try {
+      // کامپرس تصویر دوربین
+      const compressedImg = await compressDataUrl(dataUrl, 600, 0.7);
+      
+      // بررسی حجم
+      const base64String = convertToBase64(compressedImg);
+      const sizeInBytes = (base64String.length * 3) / 4;
+      
+      if (sizeInBytes > MAX_SIZE) {
+        // کامپرس بیشتر اگر نیاز باشه
+        const reCompressed = await compressDataUrl(dataUrl, 400, 0.5);
+        const reCompressedBase64 = convertToBase64(reCompressed);
+        const reCompressedSize = (reCompressedBase64.length * 3) / 4;
+        
+        if (reCompressedSize > MAX_SIZE) {
+          showToastOnce(
+            "⚠️ حجم تصویر دوربین بیشتر از حد مجاز است",
+            "warning",
+            TOAST_IDS.ERROR
+          );
+          return;
+        }
+        
+        // استفاده از تصویر فشرده شده بیشتر
+        if (currentField === "motor") {
+          setMotorPhoto(reCompressed);
+        } else if (currentField === "method") {
+          setMethodPhoto(reCompressed);
+        } else if (currentField === "service") {
+          setServicePhoto(reCompressed);
+        }
+      } else {
+        // استفاده از تصویر کامپرس شده معمولی
+        if (currentField === "motor") {
+          setMotorPhoto(compressedImg);
+        } else if (currentField === "method") {
+          setMethodPhoto(compressedImg);
+        } else if (currentField === "service") {
+          setServicePhoto(compressedImg);
+        }
+      }
+      
       showToastOnce(
-        "⚠️ حجم تصویر دوربین بیشتر از حد مجاز است",
-        "warning",
+        `✅ عکس گرفته شد و کامپرس شد (${Math.round(sizeInBytes / 1024)}KB)`,
+        "success",
+        TOAST_IDS.SUCCESS
+      );
+      
+      stopCamera();
+      
+    } catch (error) {
+      showToastOnce(
+        "❌ خطا در پردازش عکس دوربین",
+        "error",
         TOAST_IDS.ERROR
       );
-      return;
     }
-    
-    if (currentField === "motor") {
-      setMotorPhoto(dataUrl);
-    } else if (currentField === "method") {
-      setMethodPhoto(dataUrl);
-    } else if (currentField === "service") {
-      setServicePhoto(dataUrl);
-    }
-    stopCamera();
   };
 
   const handleRemove = (field) => {
@@ -170,17 +282,17 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
 
     const payload = {
       ItemDetailId: installationId,
-      // تبدیل به Base64 خالص (بدون prefix)
+      // تبدیل به Base64 خالص (بدون prefix) - همه کامپرس شده هستند
       MotorPhotoBase64: convertToBase64(motorPhoto),
       InstallationPhotoBase64: convertToBase64(methodPhoto),
       ServicePhotoBase64: convertToBase64(servicePhoto),
     };
 
-    console.log("📤 ارسال به سرور:", {
+    console.log("📤 ارسال به سرور (کامپرس شده):", {
       ...payload,
-      MotorPhotoBase64: `[Base64 String - ${payload.MotorPhotoBase64?.length || 0} chars]`,
-      InstallationPhotoBase64: `[Base64 String - ${payload.InstallationPhotoBase64?.length || 0} chars]`,
-      ServicePhotoBase64: `[Base64 String - ${payload.ServicePhotoBase64?.length || 0} chars]`,
+      MotorPhotoBase64: `[Compressed Base64 - ${payload.MotorPhotoBase64?.length || 0} chars]`,
+      InstallationPhotoBase64: `[Compressed Base64 - ${payload.InstallationPhotoBase64?.length || 0} chars]`,
+      ServicePhotoBase64: `[Compressed Base64 - ${payload.ServicePhotoBase64?.length || 0} chars]`,
     });
 
     setLoading(true);
@@ -190,9 +302,8 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
       console.log("response", response);
        const {message , success} = response;
 
-
       showToastOnce(
-       message || "✅ تصاویر با موفقیت آپلود شدند",
+       message || "✅ تصاویر کامپرس شده با موفقیت آپلود شدند",
         "success",
         TOAST_IDS.SUCCESS
       );
@@ -289,7 +400,7 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
       dragEnabled
       closeOnOutsideClick
       showTitle
-      title="📷 بارگذاری تصاویر نصب"
+      title="📷 بارگذاری تصاویر نصب (با کامپرس)"
       width={Math.min(900, window.innerWidth - 20)}
       height="auto"
       showCloseButton
@@ -371,14 +482,14 @@ const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
             ) : (
               <>
                 <FaPaperPlane className="text-sm" />
-                ارسال تصاویر ({completedImages}/3)
+                ارسال تصاویر کامپرس شده ({completedImages}/3)
               </>
             )}
           </button>
           
           {/* Help Text */}
           <p className="text-center text-gray-500 text-xs mt-2">
-            {completedImages < 3 ? `${3 - completedImages} تصویر باقی مانده` : "آماده ارسال"}
+            {completedImages < 3 ? `${3 - completedImages} تصویر باقی مانده` : "آماده ارسال - همه تصاویر کامپرس شده‌اند"}
           </p>
         </div>
       </div>

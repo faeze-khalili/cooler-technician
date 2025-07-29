@@ -123,7 +123,6 @@ export const registerCustomer = createAsyncThunk(
         phone: phone,
         role: "customer"
       };
-      localStorage.setItem("FullName", name);
 
     } catch (err) {
         return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
@@ -132,6 +131,24 @@ export const registerCustomer = createAsyncThunk(
 );
 
 // مهمان
+// export const getGuestToken = createAsyncThunk(
+//   "auth/getGuestToken",
+//   async (_, thunkAPI) => {
+//     try {
+//       const res = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
+//         UserName: "Admin",
+//         Password: "",
+//       });
+//       return res.data;
+      
+//       Api.defaults.headers.Authorization = `Bearer ${res.data}`;
+
+//     } catch (err) {
+//       return thunkAPI.rejectWithValue(err.message);
+//     }
+//   }
+// );
+
 export const getGuestToken = createAsyncThunk(
   "auth/getGuestToken",
   async (_, thunkAPI) => {
@@ -140,13 +157,16 @@ export const getGuestToken = createAsyncThunk(
         UserName: "Admin",
         Password: "",
       });
-      return res.data;
-      
-      Api.defaults.headers.Authorization = `Bearer ${res.data}`;
 
+      console.log("📦 پاسخ از سرور مهمان:", res.data);
+      if (res.data) {
+        document.cookie = `accessToken=${res.data}; path=/; secure; samesite=strict`;
+        return {
+          role: "guest",
+        };
+      }
     } catch (err) {
       return thunkAPI.rejectWithValue(err.message);
     }
   }
 );
-

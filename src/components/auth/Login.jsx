@@ -15,6 +15,8 @@ import { toast } from "react-toastify";
 import RulesModal from "../../pages/rules/RulesModal";
 import logo from "../customer/company-logo.svg";
 
+
+
 const schema = yup.object().shape({
   phone: yup
     .string()

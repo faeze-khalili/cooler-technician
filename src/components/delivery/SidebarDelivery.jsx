@@ -1,7 +1,13 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  BiQrScan, BiPackage, BiTimeFive, BiUser, BiLogOut, BiHistory, BiHome
+  BiQrScan,
+  BiPackage,
+  BiTimeFive,
+  BiUser,
+  BiLogOut,
+  BiHistory,
+  BiHome,
 } from "react-icons/bi";
 import { FaTimes } from "react-icons/fa";
 import clsx from "clsx";
@@ -11,9 +17,24 @@ import { getGuestToken } from "../../redux/auth/authThunks";
 
 const menuItems = [
   { id: 0, text: "خانه", icon: BiHome, path: "/delivery-dashboard/" },
-  { id: 1, text: "دریافت کالا", icon: BiQrScan, path: "/delivery-dashboard/qr-code" },
-  { id: 2, text: "سفارشات امروز", icon: BiPackage, path: "/delivery-dashboard/ordersDelivery" },
-  { id: 3, text: "سفارشات پیشین", icon: BiHistory, path: "/delivery-dashboard/past" },
+  {
+    id: 1,
+    text: "دریافت کالا",
+    icon: BiQrScan,
+    path: "/delivery-dashboard/qr-code",
+  },
+  {
+    id: 2,
+    text: "سفارشات امروز",
+    icon: BiPackage,
+    path: "/delivery-dashboard/ordersDelivery",
+  },
+  {
+    id: 3,
+    text: "سفارشات پیشین",
+    icon: BiHistory,
+    path: "/delivery-dashboard/past",
+  },
   // { id: 4, text: "سفارشات آینده", icon: BiTimeFive, path: "/delivery-dashboard/future" },
   { id: 6, text: "خروج", icon: BiLogOut, path: "/logout" },
 ];
@@ -27,10 +48,14 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
     if (path === "/logout") {
       try {
         navigate("/login-courier");
+        localStorage.removeItem("courier_delivered_ids");
+        localStorage.removeItem("courier_optimize_data");
+        localStorage.removeItem("courier_optimize_timestamp");
         await dispatch(logout());
         await dispatch(getGuestToken());
-      } catch (error) {
-        console.error("❌ خطا در خروج:", error);
+        navigate("/login-courier");
+      } catch (err) {
+        console.error("❌ Logout error:", err);
       }
     } else {
       navigate(path);
@@ -45,8 +70,9 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
         "h-full w-20 bg-gradient-to-b from-blue-900 to-indigo-700 text-white flex flex-col items-center py-6 transition-transform duration-300 z-50 md:translate-x-0",
         {
           "fixed right-0 top-0 transform translate-x-0": isOpen,
-          "fixed right-0 top-0 transform translate-x-full": !isOpen && window.innerWidth < 768,
-          "hidden md:flex": window.innerWidth >= 768
+          "fixed right-0 top-0 transform translate-x-full":
+            !isOpen && window.innerWidth < 768,
+          "hidden md:flex": window.innerWidth >= 768,
         }
       )}
       dir="rtl"
@@ -72,7 +98,9 @@ const Sidebar = ({ isOpen, closeSidebar }) => {
               onClick={() => handleItemClick(path)}
               className={clsx(
                 "w-16 h-16 flex flex-col items-center justify-center rounded-lg transition-all duration-200 text-xs",
-                isActive ? "bg-white text-blue-900 shadow-inner font-bold" : "hover:bg-white/20"
+                isActive
+                  ? "bg-white text-blue-900 shadow-inner font-bold"
+                  : "hover:bg-white/20"
               )}
             >
               <Icon size={22} />

@@ -11,8 +11,10 @@ import {
 } from "react-icons/fa";
 import { BiTimeFive } from "react-icons/bi";
 import { MdDeliveryDining } from "react-icons/md";
+import TechnicianCard from "./TechnicianCard";
 
 const InfoBox = ({ icon, title, value }) => (
+  
   <div className="flex items-start gap-3 bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition">
     <div className="text-blue-700 bg-blue-100 rounded-full p-2 text-lg shadow-sm">
       {icon}
@@ -38,9 +40,19 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    if (isOpen) setActiveTab("tracking");
+    if (isOpen) {
+      setActiveTab("tracking");
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, [isOpen, orderInfo?.Id]);
 
+  // ✅ حالا بعد از useEffect اینو بذار
   if (!isOpen || !orderInfo) return null;
 
   const tabs = [
@@ -52,8 +64,15 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 relative">
+        {/* بقیه‌ی کد همونه 👌 */}
+
         <button
           onClick={onClose}
           className="absolute top-4 left-4 text-blue-800 hover:text-red-500 text-2xl"
@@ -125,51 +144,11 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
 
           {activeTab === "technician" && (
             <>
-              <div className="flex flex-col items-center gap-4">
-                {/* عکس تکنسین */}
-                {orderInfo?.TechnicianInfo?.Photo && (
-                  <>
-                    <img
-                      src={`data:image/jpeg;base64,${orderInfo.TechnicianInfo.Photo}`}
-                      alt="تصویر نصاب"
-                      className="w-32 h-32 rounded-full shadow-md border-2 border-gray-300 object-cover cursor-pointer transition-transform duration-300 hover:scale-105"
-                      onClick={() => setShowModal(true)}
-                    />
-
-                    {showModal && (
-                      <div
-                        className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center"
-                        onClick={() => setShowModal(false)}
-                      >
-                        <div
-                          className="bg-white p-4 rounded-lg max-w-full max-h-full overflow-auto shadow-lg"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <img
-                            src={`data:image/jpeg;base64,${orderInfo.TechnicianInfo.Photo}`}
-                            alt="تصویر بزرگ نصاب"
-                            className="w-full max-w-md mx-auto rounded-lg"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-
-                {/* اطلاعات نصاب زیر عکس */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
-                  <InfoBox
-                    icon={<FaUserAlt />}
-                    title="نام نصاب"
-                    value={orderInfo?.TechnicianInfo?.Name}
-                  />
-                  <InfoBox
-                    icon={<FaPhoneAlt />}
-                    title="شماره تماس"
-                    value={orderInfo?.TechnicianInfo?.PhoneNumber}
-                  />
-                </div>
-              </div>
+                <TechnicianCard
+                  orderInfo={orderInfo}
+                  installationCode="INS-2024-001234"
+                />
+           
             </>
           )}
         </div>

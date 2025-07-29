@@ -23,6 +23,7 @@ import OrderProgress from "./OrderProgress";
 import OrderTabsModal from "./OrderTabsModal";
 import { useNavigate } from "react-router-dom";
 import InvoiceWrapper from "./InvoiceWrapper";
+import RateModal from "./RateModal";
 
 // ✅ InfoRow Component
 const InfoRow = ({ icon, label, value }) => (
@@ -47,6 +48,7 @@ const OrdersAccordion = ({ orders = [] }) => {
   const [loadingDetailsId, setLoadingDetailsId] = useState(null);
   const [loadingInvoiceOrder, setLoadingInvoiceOrder] = useState(null);
   const [openOrderId, setOpenOrderId] = useState(orders[0]?.Id || null);
+  const [ratingData, setRatingData] = useState(null);
 
   useEffect(() => {
     AOS.init({ duration: 600 });
@@ -97,6 +99,17 @@ const OrdersAccordion = ({ orders = [] }) => {
   const toggleAccordion = (orderId) => {
     const willOpen = openOrderId !== orderId;
     setOpenOrderId(willOpen ? orderId : null);
+  };
+
+  const handleRateTechnician = (orderId) => {
+    if (!orderId) {
+      toast.error("شناسه سفارش یافت نشد");
+      return;
+    }
+
+    setRatingData({
+      requestId: orderId,
+    });
   };
 
   return (
@@ -205,7 +218,10 @@ const OrdersAccordion = ({ orders = [] }) => {
                     )}
                   </button>
 
-                  {(order.PaymentStatus?.Id === 1 || order.PaymentStatus?.Id === 0 || order.PaymentStatus?.Id === 2 || order.PaymentStatus?.Id === 5) ? (
+                  {order.PaymentStatus?.Id === 1 ||
+                  order.PaymentStatus?.Id === 0 ||
+                  order.PaymentStatus?.Id === 2 ||
+                  order.PaymentStatus?.Id === 5 ? (
                     // پرداخت نشده ➤ نمایش دکمه پرداخت
                     <button
                       onClick={() => handlePayment(order.Id)}
@@ -230,6 +246,15 @@ const OrdersAccordion = ({ orders = [] }) => {
                       )}
                     </button>
                   ) : null}
+
+                  {order.Status?.Id === 5 && (
+                    <button
+                      onClick={() => handleRateTechnician(order.Id)}
+                      className="px-4 py-2 rounded-lg border border-yellow-600 text-yellow-700 hover:bg-yellow-100 transition flex items-center gap-2"
+                    >
+                      <FaUserCheck /> ثبت امتیاز
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -242,6 +267,13 @@ const OrdersAccordion = ({ orders = [] }) => {
         onClose={() => setSelectedOrderData(null)}
         orderInfo={selectedOrderData}
       />
+      {ratingData && (
+        <RateModal
+          isOpen={!!ratingData}
+          onClose={() => setRatingData(null)}
+          requestId={ratingData.requestId}
+        />
+      )}
     </div>
   );
 };

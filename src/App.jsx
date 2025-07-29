@@ -87,13 +87,11 @@ function App() {
   const dispatch = useDispatch();
 
   const token = useSelector((state) => state.auth.token);
-  const isTokenValid = (token) => {
-    try {
-      const decoded = jwtDecode(token);
-      return decoded.exp * 1000 > Date.now();
-    } catch (err) {
-      return false;
-    }
+  const getCookie = (name) => {
+    const match = document.cookie.match(
+      new RegExp("(^| )" + name + "=([^;]+)")
+    );
+    return match ? match[2] : null;
   };
 
   // console.log("Redux token:", token);
@@ -101,16 +99,19 @@ function App() {
 
   useEffect(() => {
     const ensureGuest = async () => {
-      const token = localStorage.getItem("accessToken");
+      const token = getCookie("accessToken");
       const name = localStorage.getItem("name");
       const guest = localStorage.getItem("guest");
 
       const valid = token && isTokenValid(token);
 
       if (!valid || !name || !guest) {
-        localStorage.removeItem("accessToken");
+        // 🧹 پاک کردن داده‌های قبلی
+        document.cookie = "accessToken=; path=/; max-age=0";
         localStorage.removeItem("name");
         localStorage.removeItem("guest");
+        localStorage.removeItem("FullName");
+
         localStorage.removeItem("userInfo");
 
         const action = await dispatch(getGuestToken());
@@ -127,6 +128,15 @@ function App() {
 
     ensureGuest();
   }, [dispatch]);
+
+  const isTokenValid = (token) => {
+    try {
+      const decoded = jwtDecode(token);
+      return decoded.exp * 1000 > Date.now();
+    } catch (err) {
+      return false;
+    }
+  };
 
   useEffect(() => {
     setupAxiosInterceptors(navigate);

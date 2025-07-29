@@ -12,6 +12,7 @@ import uiReducer from "../components/delivery/uiSlice";
 import qrScannerReducer from "./courier/qrScannerSlice";
 import assignmentReducer from "./slices/assignmentSlice";
 import technicianRequestReducer from "./slices/technicianRequestSlice";
+import ratingReducer from "./customer/ratingSlice"
 
 
 
@@ -30,6 +31,7 @@ const store = configureStore({
     qrScanner: qrScannerReducer,
     assignment: assignmentReducer,
     technicianRequests: technicianRequestReducer,
+    rating: ratingReducer,
 
   },
 });

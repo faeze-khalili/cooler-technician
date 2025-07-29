@@ -75,6 +75,8 @@ const qrScannerSlice = createSlice({
     pendingQrCodesList: [],
     pendingStatus: "idle",
     pendingError: null,
+    assignMessage: null,
+    assignCount: 0,
   },
   reducers: {
     addQrCode: (state, action) => {
@@ -114,11 +116,17 @@ const qrScannerSlice = createSlice({
       .addCase(assignSerialNumbers.pending, (state) => {
         state.assignStatus = "loading";
         state.assignError = null;
+        state.assignMessage = null; 
+        state.assignCount = 0; 
       })
-      .addCase(assignSerialNumbers.fulfilled, (state) => {
+
+      .addCase(assignSerialNumbers.fulfilled, (state, action) => {
         state.assignStatus = "succeeded";
-        state.assignments = []; // پاک کردن بعد از موفقیت
+        state.assignments = [];
+        state.assignMessage = action.payload.Message || "ارسال موفقیت‌آمیز بود";
+        state.assignCount = action.payload.SuccessCount || 0;
       })
+
       .addCase(assignSerialNumbers.rejected, (state, action) => {
         state.assignStatus = "failed";
         state.assignError = action.payload;

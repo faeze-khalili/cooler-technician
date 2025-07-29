@@ -301,22 +301,65 @@ const TodayRequests = () => {
     setShowModal(true);
   }, []);
 
-  const handleDeliverSuccess = useCallback(
-    (id) => {
-      setDeliveredIds((prev) => {
-        const updated = [...prev, id];
-        showToastOnce(
-          "✅ تحویل با موفقیت ثبت شد",
-          "success",
-          TOAST_IDS.SUCCESS
-        );
-        setShowDeliveryModal(false);
+  // const handleDeliverSuccess = useCallback(
+  //   (id) => {
+  //     setDeliveredIds((prev) => {
+  //       if (prev.includes(id)) return prev;
 
-        return updated;
-      });
-    },
-    [showDeliveredOrders]
-  );
+  //       const updated = [...prev, id];
+
+  //       showToastOnce(
+  //         "✅ تحویل با موفقیت ثبت شد",
+  //         "success",
+  //         TOAST_IDS.SUCCESS
+  //       );
+  //       setShowDeliveryModal(false);
+
+  //       return updated;
+  //     });
+  //   },
+  //   [showDeliveredOrders]
+  // );
+
+  const handleDeliverSuccess = useCallback((id) => {
+  // 1. حذف از استیت تحویل‌شده‌ها
+  setDeliveredIds((prev) => {
+    const updated = [...prev, id];
+    localStorage.setItem(STORAGE_KEYS.DELIVERED_IDS, JSON.stringify(updated));
+    return updated;
+  });
+
+  // 2. حذف از optimizeData در استیت و localStorage
+  setOptimizeData((prev) => {
+    if (!prev) return null;
+
+    const filteredOptimized = prev.optimizedOrder?.filter(
+      (item) => item.Id !== id
+    );
+    const filteredOriginal = prev.originalData?.filter(
+      (item) => item.Id !== id
+    );
+
+    const updatedOptimizeData = {
+      ...prev,
+      optimizedOrder: filteredOptimized,
+      originalData: filteredOriginal,
+    };
+
+    localStorage.setItem(
+      STORAGE_KEYS.OPTIMIZE_DATA,
+      JSON.stringify(updatedOptimizeData)
+    );
+
+    return updatedOptimizeData;
+  });
+
+  // 3. تایید نهایی و بستن مودال
+  setShowDeliveryModal(false);
+  showToastOnce("✅ تحویل با موفقیت ثبت شد", "success", TOAST_IDS.SUCCESS);
+}, []);
+
+
 
   const handleNavigationClick = useCallback(
     (orderData) => {
@@ -515,6 +558,15 @@ const TodayRequests = () => {
       setShowMapModal(false);
     },
     [dispatch, startCountdownTimer, requests]
+  );
+
+  const removeDeliveredId = useCallback(
+    (id) => {
+      const updated = deliveredIds.filter((itemId) => itemId !== id);
+      setDeliveredIds(updated);
+      localStorage.setItem(STORAGE_KEYS.DELIVERED_IDS, JSON.stringify(updated));
+    },
+    [deliveredIds]
   );
 
   // نمایش وضعیت بهینه‌سازی
@@ -924,9 +976,6 @@ const TodayRequests = () => {
 
 export default TodayRequests;
 
-
-
-
 // import React, {
 //   useEffect,
 //   useState,
@@ -1064,7 +1113,7 @@ export default TodayRequests;
 //       if (timeDiff < LOCK_DURATION) {
 //         setOptimizeLocked(true);
 //         setLockTimeRemaining(LOCK_DURATION - timeDiff);
-        
+
 //         // اگر موقعیت کاربر ذخیره شده بود
 //         if (lockData.userLocation) {
 //           setUserLocation(lockData.userLocation);
@@ -1271,7 +1320,7 @@ export default TodayRequests;
 //                 optimizedOrder: result.payload || [],
 //                 timestamp: Date.now(),
 //               });
-              
+
 //               setUserLocation(location);
 //               setOptimizeLocked(true);
 //               setLockTimeRemaining(LOCK_DURATION);

@@ -1,8 +1,13 @@
 // utils/authUtils.js
 import { jwtDecode } from "jwt-decode";
+const getCookie = (name) => {
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
+};
 
 export const getTokenAuthInfo = () => {
-  const token = localStorage.getItem("accessToken");
+  const token = getCookie("accessToken");
+
   const name = localStorage.getItem("name");
 
   try {

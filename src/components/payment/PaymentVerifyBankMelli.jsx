@@ -35,8 +35,8 @@ const PaymentVerifyBankMelli = () => {
         console.log("📦 پاسخ از بک‌اند:", result);
 
         if (result.success || result.status === "Success") {
-          localStorage.setItem("paymentStatus", result.paymentStatus || "Paid");
-          localStorage.setItem("status", result.status || "Success");
+          // localStorage.setItem("paymentStatus", result.paymentStatus || "Paid");
+          // localStorage.setItem("status", result.status || "Success");
           localStorage.setItem(
             "paymentMessage",
             result.message || "پرداخت موفق بود"

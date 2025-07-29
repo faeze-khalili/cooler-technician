@@ -61,14 +61,14 @@ const PaymentVerify = () => {
         ).unwrap();
 
         if (result.success) {
-          localStorage.setItem("authority", authority);
-          localStorage.setItem("requestId", requestId);
-          localStorage.setItem("paymentStatus", result.paymentStatus);
-          localStorage.setItem("status", result.status);
-          localStorage.setItem(
-            "paymentMessage",
-            result.message || "پرداخت موفق بود"
-          );
+          // localStorage.setItem("authority", authority);
+          // localStorage.setItem("requestId", requestId);
+          // localStorage.setItem("paymentStatus", result.paymentStatus);
+        //  localStorage.setItem("status", result.status);
+          // localStorage.setItem(
+          //   "paymentMessage",
+          //   result.message || "پرداخت موفق بود"
+          // );
           toast.update(toastId, {
             render: "پرداخت با موفقیت انجام شد!",
             type: "success",

@@ -8,19 +8,23 @@ import {
   getGuestToken,
 } from "./authThunks";
 import { initUserFromToken } from "../../utils/jwtHelpers";
-import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
-import { Navigate } from "react-router-dom";
+
+const decodedUser = initUserFromToken();
+const setCookie = (name, value, days = 7) => {
+  const expires = new Date(Date.now() + days * 86400000).toUTCString();
+  document.cookie = `${name}=${value}; path=/; expires=${expires}; secure; samesite=strict`;
+};
 
 const initialState = {
-  user: initUserFromToken(),
-  token: localStorage.getItem("accessToken") || null,
-  name: localStorage.getItem("name") || null,
+  user: decodedUser,
+  name: localStorage.getItem("name") || decodedUser?.fullName || null,
+  FullName: decodedUser?.fullName || null,
   loading: false,
   error: null,
   status: "idle",
-  guest: localStorage.getItem("guest") === "true",
-  isAuthenticated: !!localStorage.getItem("accessToken"),
+  guest: !decodedUser || decodedUser?.role === "guest",
+  isAuthenticated: !!decodedUser,
 };
 
 const authSlice = createSlice({
@@ -31,19 +35,27 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.guest = true;
+      state.name = "guest";
+      state.FullName = null;
+      state.loading = false;
+      state.error = null;
+      state.status = "idle";
+      state.role = null;
+      state.user = null;
+
       state.isAuthenticated = false;
-      localStorage.removeItem("accessToken");
       localStorage.removeItem("userInfo");
       localStorage.removeItem("FullName");
       localStorage.removeItem("name");
       localStorage.setItem("guest", "true");
       localStorage.setItem("name", "guest");
-      state.name = "guest";
       showToastOnce(
         "شما از حساب کاربری خود با موفقیت خارج شدید.",
         "info",
         TOAST_IDS.INFO
       );
+      // پاک‌سازی کوکی توکن
+      document.cookie = "accessToken=; path=/; max-age=0";
     },
   },
   extraReducers: (builder) => {
@@ -53,6 +65,9 @@ const authSlice = createSlice({
         state.loading = true;
       })
       .addCase(loginTechnician.fulfilled, (state, action) => {
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
         state.user = action.payload;
         state.token = action.payload.token;
         state.guest = false;
@@ -62,8 +77,11 @@ const authSlice = createSlice({
         state.status = "succeeded";
         localStorage.setItem("name", action.payload.name || "technician");
         localStorage.setItem("guest", "false");
-        localStorage.setItem("userInfo", JSON.stringify(action.payload));
-        localStorage.setItem("accessToken", action.payload.token);
+        const { token, ...safeUserInfo } = action.payload;
+        localStorage.setItem("userInfo", JSON.stringify(safeUserInfo));
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
       .addCase(loginTechnician.rejected, (state, action) => {
         state.loading = false;
@@ -76,6 +94,9 @@ const authSlice = createSlice({
         state.loading = true;
       })
       .addCase(loginCustomer.fulfilled, (state, action) => {
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
         state.user = action.payload;
         state.token = action.payload.token;
         state.isAuthenticated = true;
@@ -86,9 +107,12 @@ const authSlice = createSlice({
         localStorage.setItem("FullName", action.payload.fullName);
         localStorage.setItem("name", action.payload.name || "customer");
         state.status = "succeeded";
-        localStorage.setItem("accessToken", action.payload.token);
-        localStorage.setItem("userInfo", JSON.stringify(action.payload));
+        const { token, ...safeUserInfo } = action.payload;
+        localStorage.setItem("userInfo", JSON.stringify(safeUserInfo));
         localStorage.setItem("guest", "false");
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
       .addCase(loginCustomer.rejected, (state, action) => {
         state.loading = false;
@@ -102,6 +126,9 @@ const authSlice = createSlice({
         state.status = "loading";
       })
       .addCase(loginCourier.fulfilled, (state, action) => {
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
         state.user = action.payload;
         state.token = action.payload.token;
         state.isAuthenticated = true;
@@ -110,10 +137,13 @@ const authSlice = createSlice({
         state.status = "succeeded";
         state.name = action.payload.fullName || "courier";
         localStorage.setItem("name", action.payload.name || "courier");
-        localStorage.setItem("FullName", action.payload.fullName)
-        localStorage.setItem("accessToken", action.payload.token);
-        localStorage.setItem("userInfo", JSON.stringify(action.payload));
+        localStorage.setItem("FullName", action.payload.fullName);
+        const { token, ...safeUserInfo } = action.payload;
+        localStorage.setItem("userInfo", JSON.stringify(safeUserInfo));
         localStorage.setItem("guest", "false");
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
       .addCase(loginCourier.rejected, (state, action) => {
         state.loading = false;
@@ -123,6 +153,9 @@ const authSlice = createSlice({
 
       // Register Technician
       .addCase(registerTechnician.fulfilled, (state, action) => {
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
         state.user = action.payload;
         state.token = action.payload.token;
         state.isAuthenticated = true;
@@ -131,12 +164,18 @@ const authSlice = createSlice({
         localStorage.setItem("name", action.payload.name || "technician");
         state.loading = false;
         localStorage.setItem("guest", "false");
-        localStorage.setItem("userInfo", JSON.stringify(action.payload));
-        localStorage.setItem("accessToken", action.payload.token);
+        // localStorage.setItem("userInfo", JSON.stringify(action.payload));
+
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
 
       // Register Customer
       .addCase(registerCustomer.fulfilled, (state, action) => {
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+
         state.user = action.payload;
         state.token = action.payload.token;
         state.guest = false;
@@ -148,8 +187,11 @@ const authSlice = createSlice({
         localStorage.setItem("name", action.payload.name || "customer");
         state.status = "succeeded";
         localStorage.setItem("guest", "false");
-        localStorage.setItem("userInfo", JSON.stringify(action.payload));
-        localStorage.setItem("accessToken", action.payload.token);
+        const { token, ...safeUserInfo } = action.payload;
+        localStorage.setItem("userInfo", JSON.stringify(safeUserInfo));
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
 
       // Guest Token
@@ -158,13 +200,15 @@ const authSlice = createSlice({
       })
       .addCase(getGuestToken.fulfilled, (state, action) => {
         state.token = action.payload;
-        localStorage.setItem("accessToken", action.payload);
         localStorage.setItem("guest", "true");
         state.guest = true;
         state.name = "guest";
         state.loading = false;
         localStorage.setItem("name", "guest");
         state.isAuthenticated = true;
+        if (action.payload.token) {
+          setCookie("accessToken", action.payload.token);
+        }
       })
 
       .addCase(getGuestToken.rejected, (state) => {

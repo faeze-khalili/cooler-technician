@@ -30,7 +30,6 @@ const SuccessModal = ({ assignedItemId, onClose }) => {
 
 useEffect(() => {
   if (success) {
-    // 👇 فقط اگه technicianId هست، شمارنده رو آپدیت کن
     const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.id;
     if (technicianId) {
       updateInstallCount(technicianId);
