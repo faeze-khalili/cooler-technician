@@ -24,6 +24,7 @@ import OrderTabsModal from "./OrderTabsModal";
 import { useNavigate } from "react-router-dom";
 import InvoiceWrapper from "./InvoiceWrapper";
 import RateModal from "./RateModal";
+import RescheduleModal from "./RescheduleModal";
 
 // ✅ InfoRow Component
 const InfoRow = ({ icon, label, value }) => (
@@ -49,6 +50,7 @@ const OrdersAccordion = ({ orders = [] }) => {
   const [loadingInvoiceOrder, setLoadingInvoiceOrder] = useState(null);
   const [openOrderId, setOpenOrderId] = useState(orders[0]?.Id || null);
   const [ratingData, setRatingData] = useState(null);
+  const [rescheduleData, setRescheduleData] = useState(null);
 
   useEffect(() => {
     AOS.init({ duration: 600 });
@@ -112,6 +114,16 @@ const OrdersAccordion = ({ orders = [] }) => {
     });
   };
 
+  const handleReschedule = (orderId) => {
+    if (!orderId) {
+      toast.error("شناسه سفارش یافت نشد");
+      return;
+    }
+
+    setRescheduleData({
+      requestId: orderId,
+    });
+  }
   return (
     <div className="space-y-4">
       {orders.map((order) => {
@@ -204,6 +216,7 @@ const OrdersAccordion = ({ orders = [] }) => {
                 </div>
 
                 <div className="flex flex-wrap justify-end gap-3 pt-2">
+                 
                   <button
                     onClick={() => handleShowDetails(order.Id)}
                     disabled={loadingDetailsId === order.Id}
@@ -255,6 +268,15 @@ const OrdersAccordion = ({ orders = [] }) => {
                       <FaUserCheck /> ثبت امتیاز
                     </button>
                   )}
+                  {order.Status?.Id === 4 && (
+                    <button
+                      onClick={() => handleReschedule(order.Id)}
+                      className="px-4 py-2 rounded-lg border border-red-600 text-red-700 hover:bg-yellow-100 transition flex items-center gap-2"
+                    >
+                      <FaUserCheck /> تعیین زمان دوباره تحویل
+                    </button>
+                  )}
+
                 </div>
               </div>
             )}
@@ -274,6 +296,13 @@ const OrdersAccordion = ({ orders = [] }) => {
           requestId={ratingData.requestId}
         />
       )}
+      {rescheduleData && (
+        <RescheduleModal
+          isOpen={!!rescheduleData}
+          onClose={() => setRescheduleData(null)}
+          requestId={rescheduleData.requestId}
+        />
+      )}  
     </div>
   );
 };

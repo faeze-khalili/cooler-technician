@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { API_BASE_URL } from '../../services/Api';
-import Api from '../../services/Api';
+import { API_BASE_URL } from "../../services/Api";
+import Api from "../../services/Api";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 
@@ -50,19 +50,22 @@ export const fetchInvoiceByRequestId = createAsyncThunk(
   async (requestId, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("accessToken");
-      const res = await Api.get(`${API_BASE_URL}/Customer/request/factor/${requestId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await Api.get(
+        `${API_BASE_URL}/Customer/request/factor/${requestId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       return res.data;
     } catch (err) {
       console.error("❌ ERROR FETCHING INVOICE:", err.response);
-      
+
       const statusCode = err.response?.status;
       let errorMessage = err.message;
-      
+
       // بررسی اینکه آیا response متنی است (مثل "کد ملی ثبت نشده است")
       if (err.response?.data) {
-        if (typeof err.response.data === 'string') {
+        if (typeof err.response.data === "string") {
           errorMessage = err.response.data;
         } else if (err.response.data.message) {
           errorMessage = err.response.data.message;
@@ -70,14 +73,14 @@ export const fetchInvoiceByRequestId = createAsyncThunk(
           errorMessage = err.response.data.error;
         }
       }
-      
+
       // نمایش پیام خطا
       showToastOnce(`❌ ${errorMessage}`, "error", TOAST_IDS.ERROR);
-      
+
       return rejectWithValue({
         code: statusCode,
         message: errorMessage,
-        fullError: err.response?.data
+        fullError: err.response?.data,
       });
     }
   }
@@ -89,24 +92,68 @@ export const fetchNationalCode = createAsyncThunk(
   async (nationalCode, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("accessToken");
-      const res = await Api.post(`${API_BASE_URL}/Customer/update-national-code`, {
-        NationalCode: nationalCode
-      }, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await Api.post(
+        `${API_BASE_URL}/Customer/update-national-code`,
+        {
+          NationalCode: nationalCode,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       return res.data;
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message;
       showToastOnce(`❌ ${errorMessage}`, "error", TOAST_IDS.ERROR);
-      
+
       return rejectWithValue({
         code: err.response?.status,
         message: errorMessage,
-        fullError: err.response?.data
+        fullError: err.response?.data,
       });
     }
   }
 );
+
+export const rescheduleServiceRequest = createAsyncThunk(
+  "serviceRequest/reschedule",
+  async ({ id, newDeliveryTimeSlotId }, { rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await Api.post(
+        `${API_BASE_URL}/Customer/request/${id}/reschedule`,
+        { NewDeliveryTimeSlotId: newDeliveryTimeSlotId },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      toast.success("✅ زمان تحویل با موفقیت تغییر کرد");
+      return res.data;
+    } catch (err) {
+      let errorMessage = err.message;
+
+      // 👇 استخراج متن خام از response
+      if (err.response?.data) {
+        if (typeof err.response.data === "string") {
+          errorMessage = err.response.data;
+        } else if (err.response.data.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.response.data.error) {
+          errorMessage = err.response.data.error;
+        }
+      }
+
+      //showToastOnce(`${errorMessage}`, "error", TOAST_IDS.ERROR);
+
+      return rejectWithValue({
+        code: err.response?.status,
+        message: errorMessage,
+        fullError: err.response?.data,
+      });
+    }
+  }
+);
+
 
 export const selectOrders = (state) => state.serviceRequest.list;
 export const selectCurrentOrder = (state) => state.serviceRequest.detail;
@@ -123,17 +170,19 @@ const initialState = {
   detail: null,
   loading: false,
   error: null,
-  invoiceError: null, // جداگانه برای خطای فاکتور
+  invoiceError: null,
   nationalCodeLoading: false,
   nationalCodeError: null,
+  rescheduleLoading: false,
+  rescheduleError: null,
 };
 
 const serviceRequestSlice = createSlice({
   name: "serviceRequest",
   initialState,
   reducers: {
-    clearInvoice: (state) => { 
-      state.invoice = null; 
+    clearInvoice: (state) => {
+      state.invoice = null;
       state.invoiceError = null;
     },
     clearDetail: (state) => {
@@ -200,9 +249,23 @@ const serviceRequestSlice = createSlice({
       .addCase(fetchNationalCode.rejected, (state, action) => {
         state.nationalCodeLoading = false;
         state.nationalCodeError = action.payload;
+      })
+      // Reschedule request
+      .addCase(rescheduleServiceRequest.pending, (state) => {
+        state.rescheduleLoading = true;
+        state.rescheduleError = null;
+      })
+      .addCase(rescheduleServiceRequest.fulfilled, (state, action) => {
+        state.rescheduleLoading = false;
+        // در صورت نیاز می‌تونی detail یا لیست رو هم آپدیت کنی
+      })
+      .addCase(rescheduleServiceRequest.rejected, (state, action) => {
+        state.rescheduleLoading = false;
+        state.rescheduleError = action.payload;
       });
   },
 });
 
-export const { clearDetail, clearInvoice, clearNationalCodeError } = serviceRequestSlice.actions;
+export const { clearDetail, clearInvoice, clearNationalCodeError } =
+  serviceRequestSlice.actions;
 export default serviceRequestSlice.reducer;

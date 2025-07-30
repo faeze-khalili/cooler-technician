@@ -3,7 +3,7 @@ import PendingIcon from "./PendingIcon";
 import InProgressIcon from "./InProgressIcon";
 import AssignedIcon from "./AssignedIcon";
 import DeliveredIcon from "./DeliveredIcon";
-import { FaBox, FaTools } from "react-icons/fa";
+import { FaBox, FaTools, FaExclamationTriangle } from "react-icons/fa";
 
 const statusSteps = [
   {
@@ -48,17 +48,27 @@ const statusSteps = [
     description: "سفارش شما با موفقیت نصب شده است.",
     icon: FaTools,
   },
+  {
+    value: 6,
+    key: "Paused",
+    label: "وقفه در انجام",
+    description: "وقفه در انجام روند کار",
+    icon: FaExclamationTriangle,
+  },
 ];
 
 const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
   const [activeTooltip, setActiveTooltip] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
 
-  const currentStepData = statusSteps.find((step) => step.value === currentStep);
-  const completedPercentage = Math.min(
-    (currentStep / (statusSteps.length - 1)) * 100,
-    100
-  );
+  // برای وضعیت‌های 6 به بالا، مرحله آخر (وقفه) را نمایش می‌دهیم
+  const displayStep = currentStep >= 6 ? 6 : currentStep;
+  const currentStepData = statusSteps.find((step) => step.value === displayStep);
+  
+  // محاسبه درصد پیشرفت
+  const completedPercentage = displayStep >= 6 
+    ? 100 // اگر وقفه است، نوار پیشرفت کامل اما قرمز
+    : Math.min((displayStep / (statusSteps.length - 2)) * 100, 100); // منهای مرحله وقفه
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -76,20 +86,17 @@ const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
   }
 
   const isCancelled = currentStepData.key === "Cancelled";
+  const isPaused = currentStep >= 6;
 
   return (
     <div className="w-full py-8 px-4 flex flex-col items-center">
       {/* Step Info */}
       <div className="mb-6 text-center">
-        <h2 className="text-xl font-bold text-blue-800">
+        <h2 className={`text-xl font-bold ${isPaused ? 'text-red-600' : 'text-blue-800'}`}>
           {statusTitle || currentStepData.label}
         </h2>
         <p className="text-gray-700 mt-2">{currentStepData.description}</p>
-        {isCancelled && (
-          <p className="mt-4 text-red-600 font-bold">
-            ⚠️ این سفارش توسط پشتیبانی لغو شده است.
-          </p>
-        )}
+       
       </div>
 
       {/* Progress Line */}
@@ -97,7 +104,7 @@ const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
         <div className="absolute top-1/2 w-full h-2 bg-gray-300 rounded-full transform -translate-y-1/2"></div>
         <div
           className={`absolute top-1/2 h-2 rounded-full transform -translate-y-1/2 transition-all duration-500 ${
-            isCancelled ? "bg-red-600" : "bg-blue-600"
+            isCancelled || isPaused ? "bg-red-600" : "bg-blue-600"
           }`}
           style={{ width: `${completedPercentage}%` }}
         ></div>
@@ -105,13 +112,23 @@ const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
         {/* Steps */}
         <div className="flex justify-between items-center relative z-10">
           {statusSteps.map((step) => {
-            const isActive = currentStep === step.value;
-            const isCompleted = currentStep > step.value;
+            // اگر کد وضعیت 5 یا کمتر است، مرحله وقفه (6) را نشان نده
+            if (currentStep <= 5 && step.value === 6) {
+              return null;
+            }
+            // برای وضعیت‌های 6 به بالا، فقط مراحل عادی و مرحله وقفه را نمایش می‌دهیم
+            if (currentStep >= 6 && step.value !== 6 && step.value > 5) {
+              return null;
+            }
+            
+            const isActive = displayStep === step.value;
+            const isCompleted = displayStep > step.value && step.value <= 5;
 
             const getCircleStyle = () => {
-              if (isCancelled && step.value === currentStep) return "bg-red-600";
+              if (isPaused && step.value === 6) return "bg-red-600";
+              if (isCancelled && step.value === displayStep) return "bg-red-600";
               if (isCompleted) return "bg-green-500";
-              if (isActive) return "bg-blue-600";
+              if (isActive) return step.value === 6 ? "bg-red-600" : "bg-blue-600";
               return "bg-gray-400";
             };
 
@@ -140,7 +157,9 @@ const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
 
                 {/* Tooltip */}
                 <div
-                  className={`absolute bottom-full mb-2 px-1 py-1 bg-blue-800 text-white text-[10px] rounded shadow-lg max-w-[200px] transition-all duration-300
+                  className={`absolute bottom-full mb-2 px-1 py-1 ${
+                    step.value === 6 ? 'bg-red-600' : 'bg-blue-800'
+                  } text-white text-[10px] rounded shadow-lg max-w-[200px] transition-all duration-300
                     ${
                       activeTooltip === step.value
                         ? "opacity-100 translate-y-0 visible"

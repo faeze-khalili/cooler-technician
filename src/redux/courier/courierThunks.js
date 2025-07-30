@@ -189,3 +189,31 @@ export const optimizeRoute = createAsyncThunk(
 );
 
 
+// ❌ ثبت مشتری ناموجود
+export const markCustomerNotPresent = createAsyncThunk(
+  "courier/markCustomerNotPresent",
+  async ({ RequestId, Notes }, { rejectWithValue, getState }) => {
+    try {
+      const token = getState().auth.token;
+      const res = await Api.post(`${API_BASE_URL}/Courier/customer-not-present`, {
+        RequestId,
+        Notes,
+      }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data?.Success) {
+        return rejectWithValue(res.data?.Message || "خطا در ثبت مشتری ناموجود");
+      }
+
+      return res.data;
+    } catch (err) {
+      const message =
+        err.response?.data?.Message ||
+        err.response?.data?.message ||
+        err.message ||
+        "خطای شبکه در ثبت مشتری ناموجود";
+      return rejectWithValue(message);
+    }
+  }
+);

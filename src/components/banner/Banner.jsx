@@ -56,7 +56,7 @@ const Banner = () => {
     >
       <Container>
         <div
-          className="relative z-10 flex flex-col lg:flex-row-reverse items-center justify-between gap-10 lg:gap-14"
+          className="relative mt-[50px] z-10 flex flex-col lg:flex-row-reverse items-center justify-between gap-10 lg:gap-14"
           data-aos="fade-up"
         >
           {/* تصویر */}

@@ -6,6 +6,7 @@ import {
   getOrderById,
   deliverRequest,
   optimizeRoute,
+  markCustomerNotPresent,
 } from "./courierThunks";
 
 const initialState = {
@@ -21,6 +22,7 @@ const initialState = {
     optimize: "idle",
     deliver: "idle",
     current: "idle",
+    notDelivered: "idle",
   },
   error: null,
 };
@@ -117,7 +119,19 @@ const courierSlice = createSlice({
       .addCase(optimizeRoute.rejected, (state, action) => {
         state.loadingStates.optimize = "failed";
         state.error = action.payload;
-      });
+      })
+
+      .addCase(markCustomerNotPresent.pending, (state) => {
+      state.status = "loading";
+    })
+    .addCase(markCustomerNotPresent.fulfilled, (state, action) => {
+      state.status = "succeeded";
+      // می‌تونی state رو آپدیت کنی اگر نیاز باشه
+    })
+    .addCase(markCustomerNotPresent.rejected, (state, action) => {
+      state.status = "failed";
+      state.error = action.payload || "خطا در ثبت مشتری ناموجود";
+    });
   },
 });
 

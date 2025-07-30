@@ -21,7 +21,7 @@ import {
   optimizeRoute,
 } from "../../redux/courier/courierThunks";
 import OrderDetailsModal from "./OrderDetailsModal";
-import DeliveryConfirmModal from "./DeliveryConfirmModal";
+import DeliveryConfirmModal from "./DeliveryStatusModal";
 import MapLocationPicker from "./MapLocationPicker";
 import NavigationModal from "../navigation/MapSelectorModal";
 

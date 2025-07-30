@@ -76,6 +76,9 @@ const ProfileDelivery = lazy(() =>
 const QrCode = lazy(() =>
   import("./components/qrcodeScanner/BatchQrScanner.jsx")
 );
+const Instruction = lazy(() =>
+  import("./pages/instruction/Instruction.jsx")
+);
 const Optimize = lazy(() => import("./components/delivery/Optimize.jsx"));
 const DashboardHome = lazy(() =>
   import("./components/delivery/DashboardHome.jsx")
@@ -161,6 +164,7 @@ function App() {
             <Route path="/faq" element={<FAQSection />} />
             <Route path="/news" element={<News />} />
             <Route path="/technology" element={<TechnologyIntro />} />
+            <Route path="/instruction" element={<Instruction />} />
             <Route
               path="/payment/verify/zarinpal"
               element={<PaymentVerify />}

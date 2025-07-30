@@ -72,10 +72,10 @@ const Navbar = () => {
             href="https://arjgroup.ir"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="سایت خارجی"
+            aria-label="سایت ارج"
             className="hidden md:block"
           >
-            <img src={arjlogo} alt="لوگوی خارجی" className="h-10 object-contain" />
+            <img src={arjlogo} alt="سایت ارج" className="h-10 object-contain" />
           </a>
 
           {/* Mobile Menu Toggle */}
@@ -109,15 +109,14 @@ const Navbar = () => {
           </NavLink>
         ))}
 
-        {/* Logo at Bottom Mobile Menu (External Link) */}
         <div className="mt-auto pb-10">
           <a
             href="https://arjgroup.ir"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="لوگوی خارجی پایین"
+            aria-label="لوگو ارج"
           >
-            <img src={arjlogo} alt="لوگو" className="h-10 object-contain" />
+            <img src={arjlogo} alt=" ارج لوگو" className="h-10 object-contain" />
           </a>
         </div>
       </nav>

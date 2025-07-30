@@ -148,35 +148,12 @@ const SwiperImageSlider = ({
         )}
 
         {/* Custom Pagination */}
-        {images.length > 1 && (
+        {/* {images.length > 1 && (
           <div className="swiper-pagination-custom absolute bottom-6 flex items-center justify-center gap-3 z-20"></div>
-        )} 
+        )}  */}
       </div>
 
-      <style jsx>{`
-        .custom-bullet {
-          width: 12px !important;
-          height: 12px !important;
-          border-radius: 50% !important;
-          background: rgba(255, 255, 255, 0.7) !important;
-          opacity: 1 !important;
-          transition: all 0.3s ease !important;
-          cursor: pointer !important;
-          border: 2px solid transparent !important;
-        }
-
-        .custom-bullet:hover {
-          background: rgba(255, 255, 255, 0.8) !important;
-          transform: scale(1.2) !important;
-        }
-
-        .custom-bullet.swiper-pagination-bullet-active {
-          background: linear-gradient(135deg, #667eea, #764ba2) !important;
-          border-color: white !important;
-          transform: scale(1.3) !important;
-          box-shadow: 0 0 20px rgba(102, 126, 234, 0.6) !important;
-        }
-      `}</style>
+   
     </div>
   );
 };

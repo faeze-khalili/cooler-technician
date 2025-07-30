@@ -42,27 +42,39 @@ const normalSteps = [
   },
 ];
 
-const OrderTimeline = ({ currentStep = 2,  }) => {
+const OrderProgress = ({ currentStep = 0, statusTitle = "" }) => {
   const steps = [...normalSteps];
 
-  // اگر مرحله ۶ به بالا بود یعنی شکست خورده → گام قرمز اضافه کن
-  const isError = currentStep >= 6;
+  // اگر currentStep بزرگتر از 5 باشد، یعنی خطا رخ داده
+  const isError = currentStep > 5 || (currentStep === 0 && statusTitle);
 
+  // اگر خطا باشد، گام خطا اضافه می‌کنیم
   if (isError) {
     steps.push({
       id: 6,
-      label: "تکمیل ناموفق",
+      label: statusTitle || "تکمیل ناموفق",
       icon: FaTimesCircle,
-      description: serverMessage,
+      description: statusTitle || "خطایی در پردازش سفارش رخ داد",
       error: true,
     });
   }
 
-  const progressPercent = ((Math.min(currentStep, steps.length) - 1) / (steps.length - 1)) * 100;
+  // محاسبه درصد پیشرفت
+  const activeStep = isError ? steps.length : Math.max(currentStep, 1);
+  const progressPercent = ((activeStep - 1) / (steps.length - 1)) * 100;
 
   return (
     <div className="p-4 bg-gradient-to-r from-blue-950 to-blue-900 rounded-lg shadow-md text-white max-w-full">
       <h3 className="text-2xl font-bold mb-4 text-center">پیگیری سفارش</h3>
+
+      {/* نمایش وضعیت فعلی */}
+      {statusTitle && (
+        <div className="text-center mb-4">
+          <p className={`text-lg font-semibold ${isError ? 'text-red-400' : 'text-blue-300'}`}>
+            وضعیت فعلی: {statusTitle}
+          </p>
+        </div>
+      )}
 
       <div className="relative flex justify-between items-center w-full max-w-4xl mx-auto py-4">
         {/* خط پس‌زمینه */}
@@ -82,9 +94,9 @@ const OrderTimeline = ({ currentStep = 2,  }) => {
 
         {/* مراحل */}
         {steps.map((step, index) => {
-          const isLast = index === steps.length - 1;
-          const isCompleted = index < currentStep - 1;
-          const isActive = index === currentStep - 1;
+          const stepNumber = index + 1;
+          const isCompleted = stepNumber < activeStep && !isError;
+          const isActive = stepNumber === activeStep;
           const Icon = step.icon;
 
           const bgColor = step.error
