@@ -69,12 +69,18 @@ const authSlice = createSlice({
           "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 
         state.user = action.payload;
+        console.log("action.payload", action.payload);
         state.token = action.payload.token;
         state.guest = false;
+        state.userId = action.payload.UserId;
         state.isAuthenticated = true;
         state.loading = false;
         state.name = action.payload.name || "technician";
+        state.FullName = action.payload.FullName;
         state.status = "succeeded";
+        localStorage.setItem("UserId", action.payload.UserId);
+        console.log("UserId", action.payload.UserId);
+        localStorage.setItem("FullName", action.payload.FullName);
         localStorage.setItem("name", action.payload.name || "technician");
         localStorage.setItem("guest", "false");
         const { token, ...safeUserInfo } = action.payload;

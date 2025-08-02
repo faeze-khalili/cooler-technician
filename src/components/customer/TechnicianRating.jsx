@@ -151,7 +151,7 @@ const TechnicianRating = ({ requestId, onClose }) => {
       className="w-full bg-white rounded-2xl shadow-2xl border overflow-hidden h-[600px]"
     >
       {/* Header */}
-      <div className="bg-gradient-to-l from-blue-600 via-secondary to-indigo-700 px-4 py-2 text-white relative">
+      <div className="bg-gradient-to-l from-blue-600 to-blue-900 px-4 py-2 text-white relative">
         <button
           onClick={onClose}
           aria-label="بستن"
@@ -290,7 +290,7 @@ const TechnicianRating = ({ requestId, onClose }) => {
                 ${
                   localLoading
                     ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-gradient-to-l from-blue-600 via-secondary to-indigo-700 hover:opacity-90"
+                    : "bg-gradient-to-l from-blue-600 to-blue-900 hover:opacity-90"
                 }
               `}
             >

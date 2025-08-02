@@ -30,7 +30,7 @@ const SuccessModal = ({ assignedItemId, onClose }) => {
 
 useEffect(() => {
   if (success) {
-    const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.id;
+    const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.UserId;
     if (technicianId) {
       updateInstallCount(technicianId);
     }

@@ -1,7 +1,12 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import Api, { API_BASE_URL, loginOrRegisterCusLog, loginOrRegisterTechLog, registerCusLog, registerTechLog } from "../../services/Api";
+import Api, {
+  API_BASE_URL,
+  loginOrRegisterCusLog,
+  loginOrRegisterTechLog,
+  registerCusLog,
+  registerTechLog,
+} from "../../services/Api";
 import { loginCourier as loginCourierApi } from "../../services/Api";
-
 
 // نصاب - لاگین
 export const loginTechnician = createAsyncThunk(
@@ -10,18 +15,19 @@ export const loginTechnician = createAsyncThunk(
     try {
       const data = await loginOrRegisterTechLog({ phone, otp });
       return {
-        id: data.TechnicianId,
+        UserId: data.UserId,
         token: data.Token,
-        // fullName: data.FullName,
+        fullName: data.fullName,
         phone,
         isActive: data.IsActive,
         needsApproval: data.NeedsApproval,
         message: data.Message,
-        role: "technician"
-
+        role: "technician",
       };
     } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.Message || err.message
+      );
     }
   }
 );
@@ -38,10 +44,12 @@ export const loginCustomer = createAsyncThunk(
         fullName: data.FullName,
         phone,
         message: data.Message,
-        role: "customer"
+        role: "customer",
       };
     } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.Message || err.message
+      );
     }
   }
 );
@@ -50,7 +58,10 @@ export const loginCourier = createAsyncThunk(
   "auth/loginCourier",
   async ({ username, password }, thunkAPI) => {
     try {
-      const response = await loginCourierApi({ Username: username, Password: password });
+      const response = await loginCourierApi({
+        Username: username,
+        Password: password,
+      });
       console.log("جواب سرور", response);
 
       if (response.status === 200 && response.data) {
@@ -61,13 +72,12 @@ export const loginCourier = createAsyncThunk(
           phone: username,
           message: response.data.Message,
           isActive: response.data.IsActive,
-          role: "delivery"
+          role: "delivery",
         };
-
-      
-
       } else {
-        return thunkAPI.rejectWithValue(response.data?.Message || "ورود ناموفق.");
+        return thunkAPI.rejectWithValue(
+          response.data?.Message || "ورود ناموفق."
+        );
       }
     } catch (err) {
       const errorMsg =
@@ -79,7 +89,6 @@ export const loginCourier = createAsyncThunk(
     }
   }
 );
-
 
 // نصاب - ثبت‌نام
 export const registerTechnician = createAsyncThunk(
@@ -95,12 +104,13 @@ export const registerTechnician = createAsyncThunk(
         isActive: response.IsActive,
         needsApproval: response.NeedsApproval,
         message: response.Message,
-        role: "technician"
-
+        role: "technician",
       };
       console.log("جواب سرور", response);
     } catch (err) {
-     return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.Message || err.message
+      );
     }
   }
 );
@@ -110,22 +120,22 @@ export const registerCustomer = createAsyncThunk(
   "auth/registerCustomer",
   async (formData, thunkAPI) => {
     try {
-    
-     const { phone, otp, name, nationalCode } = formData; 
-     console.log("📤 ارسال داده به API:2", { phone, otp, name, nationalCode  });
+      const { phone, otp, name, nationalCode } = formData;
+      console.log("📤 ارسال داده به API:2", { phone, otp, name, nationalCode });
 
-      const response = await registerCusLog({phone, otp, name, nationalCode});
+      const response = await registerCusLog({ phone, otp, name, nationalCode });
       return {
         id: response.UserId,
         token: response.Token,
         FullName: response.FullName,
         fullName: name,
         phone: phone,
-        role: "customer"
+        role: "customer",
       };
-
     } catch (err) {
-        return thunkAPI.rejectWithValue(err.response?.data?.Message || err.message);
+      return thunkAPI.rejectWithValue(
+        err.response?.data?.Message || err.message
+      );
     }
   }
 );
@@ -140,7 +150,7 @@ export const registerCustomer = createAsyncThunk(
 //         Password: "",
 //       });
 //       return res.data;
-      
+
 //       Api.defaults.headers.Authorization = `Bearer ${res.data}`;
 
 //     } catch (err) {
@@ -153,10 +163,13 @@ export const getGuestToken = createAsyncThunk(
   "auth/getGuestToken",
   async (_, thunkAPI) => {
     try {
-      const res = await Api.post(`${API_BASE_URL}/Authentication/Authenticate`, {
-        UserName: "Admin",
-        Password: "",
-      });
+      const res = await Api.post(
+        `${API_BASE_URL}/Authentication/Authenticate`,
+        {
+          UserName: "Admin",
+          Password: "",
+        }
+      );
 
       console.log("📦 پاسخ از سرور مهمان:", res.data);
       if (res.data) {

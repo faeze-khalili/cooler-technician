@@ -12,9 +12,17 @@ const DashboardHome = () => {
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
 
+const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+
+
+const userName = userInfo?.fullName
+; 
+const userId = userInfo?.UserId
+; 
+
   useEffect(() => {
-    if (user?.id) {
-      const count = getInstallCount(user.id);
+    if (userId) {
+      const count = getInstallCount(userId);
       setTodayCount(count);
     }
   }, [user]);
