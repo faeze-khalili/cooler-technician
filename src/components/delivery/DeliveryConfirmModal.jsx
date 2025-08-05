@@ -65,21 +65,22 @@ const DeliveryConfirmModal = ({ requestId, onClose, onBack, onSuccess }) => {
       <div className="relative bg-gradient-to-r from-emerald-600 to-green-600 px-6 py-4 rounded-t-2xl">
         <button
           onClick={onBack}
-          className="absolute top-4 left-4 p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-full transition-all duration-200"
+          className="absolute top-2 left-2 p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-full transition-all duration-200"
         >
           <IoArrowBack className="w-5 h-5" />
         </button>
         
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-col pt-2">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
               <IoCheckmarkDoneOutline className="w-6 h-6 text-white" />
             </div>
             <h4 className="text-xl font-bold text-white">ثبت تحویل موفق</h4>
+             <p className="text-white/80 text-xs">شماره سفارش || </p>
+            <p className="text-lg text-white font-bold">{requestId}</p>
           </div>
-          <div className="text-white text-right">
-            <p className="text-white/80 text-xs">شماره سفارش</p>
-            <p className="font-mono text-lg font-bold">{requestId}</p>
+          <div className="flex items-center justify-center text-white text-right">
+           
           </div>
         </div>
       </div>
@@ -102,7 +103,7 @@ const DeliveryConfirmModal = ({ requestId, onClose, onBack, onSuccess }) => {
                 setConfirmationCode(e.target.value);
                 setCodeError("");
               }}
-              className={`w-full px-4 py-3 text-lg font-mono text-center border-2 rounded-xl transition-all duration-200 focus:outline-none focus:ring-0 ${
+              className={`w-full px-4 py-3 text-lg text-center border-2 rounded-xl transition-all duration-200 focus:outline-none focus:ring-0 ${
                 codeError
                   ? "border-red-300 bg-red-50 focus:border-red-500"
                   : "border-gray-200 bg-gray-50 focus:border-emerald-400 focus:bg-white"

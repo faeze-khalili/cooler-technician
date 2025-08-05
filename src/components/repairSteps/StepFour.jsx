@@ -243,7 +243,7 @@ import useCoolerData from "../../hooks/useCoolerData";
 import { toast } from "react-toastify";
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { TiTickOutline } from "react-icons/ti";
-import ImageBLDC from "../../assets/img/motorImage.webp";
+import ImageBLDC from "../../assets/img/motorImage1.webp";
 
 const schema = yup.object().shape({
   coolerCounts: yup
@@ -463,21 +463,21 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                 >
                   <div className="flex flex-row items-center gap-4">
                     <div className="flex-shrink-0 relative">
-                    {/* بخش عکس تامبنیل */}
-                    <div
-                      className="w-16 h-16 sm:w-24 sm:h-24 rounded-lg overflow-hidden cursor-pointer group shadow-sm hover:shadow-lg transition-all duration-200"
-                      onClick={() => handleImageClick(imageSrc, cooler.Title)}
-                    >
-                      <img
-                        src={imageSrc}
-                        alt={cooler.Title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 flex items-center justify-center transition-all duration-200">
-                        <FaExpand className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                      {/* بخش عکس تامبنیل */}
+                      <div
+                        className="w-16 h-16 sm:w-24 sm:h-24 rounded-lg overflow-hidden cursor-pointer group shadow-sm hover:shadow-lg transition-all duration-200"
+                        onClick={() => handleImageClick(imageSrc, cooler.Title)}
+                      >
+                        <img
+                          src={imageSrc}
+                          alt={cooler.Title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 flex items-center justify-center transition-all duration-200">
+                          <FaExpand className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                        </div>
                       </div>
-                    </div>
                     </div>
 
                     {/* بخش اطلاعات محصول */}
@@ -495,6 +495,9 @@ const StepFour = ({ onNext, onPrevious, formData, updateFormData }) => {
                             {Number(cooler.Price).toLocaleString()}
                           </span>{" "}
                           ریال
+                        </p>
+                        <p className="text-xs md:text-sm text-gray-500">
+                          {cooler.Description}
                         </p>
                       </div>
 

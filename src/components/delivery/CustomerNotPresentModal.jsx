@@ -85,10 +85,11 @@ const CustomerNotPresentModal = ({ requestId, onClose, onBack, onSuccess }) => {
               <HiOutlineExclamationTriangle className="w-5 h-5 text-white" />
             </div>
             <h4 className="text-lg font-bold text-white">ثبت عدم تحویل</h4>
+            <p className="text-white/80 text-xs"> شماره سفارش: <span className="font-bold">{requestId}</span></p>
           </div>
-          <div className="text-white text-right">
+          {/* <div className="text-white text-right">
             <p className="text-white/80 text-xs">شماره: <span className="font-mono font-bold">{requestId}</span></p>
-          </div>
+          </div> */}
         </div>
       </div>
 

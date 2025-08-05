@@ -27,14 +27,13 @@ export const sendRequest = createAsyncThunk(
 // آغاز پرداخت
 export const initiatePayment = createAsyncThunk(
   "request/payment",
-  async (RequestIds, { rejectWithValue }) => {
+  async ({ requestIds, discountCode = null }, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem("accessToken");
       const response = await Api.post(
         `${API_BASE_URL}/Customer/request/initiate-payment`,
-        { RequestId: RequestIds[0] },
         {
-          headers: { Authorization: `Bearer ${token}` },
+          RequestId: requestIds[0],
+          DiscountCode: discountCode || null, 
         }
       );
 
@@ -55,6 +54,7 @@ export const initiatePayment = createAsyncThunk(
     }
   }
 );
+
 
 export const verifyPayment = createAsyncThunk(
   "request/verify",

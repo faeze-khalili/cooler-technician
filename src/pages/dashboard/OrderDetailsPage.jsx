@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { fetchRequestById } from "../../redux/slices/technicianRequestSlice";
 import TechnicianConfirmModal from "./OrderStatusModal";
 import UploadImagesModal from "./UploadImagesModal";
+import FailedForm from "./FailedModal";
 
 // Import Icons
 import {
@@ -43,6 +44,7 @@ const OrderDetailsPage = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedAssignedItemId, setSelectedAssignedItemId] = useState(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
+  const [showCancelForm, setShowCancelForm] = useState(false);
 
   const { current, loading, error } = useSelector(
     (state) => state.technicianRequests
@@ -162,7 +164,7 @@ const OrderDetailsPage = () => {
               <p>وضعیت سفارش:</p> <StatusBadge status={orderData.Status} />
             </div>
           </div>
-          <div className="flex justify-end">
+          <div className="flex justify-between">
             <button
               onClick={handleBack}
               className="inline-flex items-center gap-2 px-4 py-2 text-gray-700 rounded-lg transition-colors font-medium"
@@ -170,6 +172,14 @@ const OrderDetailsPage = () => {
               <FaArrowLeft className="text-sm" />
               بازگشت
             </button>
+            {orderData.Status?.Id === 4 && (
+            <button
+              className="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm md:text-base"
+              onClick={() => setShowCancelForm(true)}
+            >
+              ❌ عدم تکمیل سفارش
+            </button>
+            )}
           </div>
         </div>
       </header>
@@ -209,6 +219,13 @@ const OrderDetailsPage = () => {
           installationId={selectedAssignedItemId}
           onClose={handleCloseModals}
           onSuccess={handleCloseModals}
+        />
+      )}
+
+      {showCancelForm && (
+        <FailedForm
+          requestId={orderData.Id}
+          onClose={() => setShowCancelForm(false)}
         />
       )}
     </div>

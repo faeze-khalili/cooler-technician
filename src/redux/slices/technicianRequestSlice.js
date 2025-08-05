@@ -1,59 +1,15 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { API_BASE_URL } from "../../services/Api";
 import Api from "../../services/Api";
 // Base API URL
 
-
 // 📦 Async Thunks
 
-export const fetchTodayRequests = createAsyncThunk('requests/fetchToday', async (_, thunkAPI) => {
-  try {
-    const res = await Api.get(`${API_BASE_URL}/technician/Request/today`);
-    return res.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data || error.message);
-  }
-});
-
-export const fetchFutureRequests = createAsyncThunk('requests/fetchFuture', async (_, thunkAPI) => {
-  try {
-    const res = await Api.get(`${API_BASE_URL}/technician/Request/future`);
-    return res.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data || error.message);
-  }
-});
-
-export const fetchPastRequests = createAsyncThunk('requests/fetchPast', async (_, thunkAPI) => {
-  try {
-    const res = await Api.get(`${API_BASE_URL}/technician/Request/past`);
-    return res.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data || error.message);
-  }
-});
-
-export const fetchRequestById = createAsyncThunk('requests/fetchById', async (id, thunkAPI) => {
-  try {
-    const res = await Api.get(`${API_BASE_URL}/technician/Request/${id}`);
-    return res.data;
-  } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data || error.message);
-  }
-});
-
-export const completeRequest = createAsyncThunk(
-  'requests/complete', 
-  async (requestData, thunkAPI) => {
+export const fetchTodayRequests = createAsyncThunk(
+  "requests/fetchToday",
+  async (_, thunkAPI) => {
     try {
-      const res = await Api.post(`${API_BASE_URL}/technician/Request/complete`, {
-        ItemDetailId: requestData.ItemDetailId,
-        Notes: requestData.Notes || "",
-        TechnicianConfirmationCode: requestData.TechnicianConfirmationCode,
-        ElectricMeterNumber: requestData.ElectricMeterNumber,
-        BillNumber: requestData.BillNumber || "",
-        QRCode: requestData.QRCode || ""
-      });
+      const res = await Api.get(`${API_BASE_URL}/technician/Request/today`);
       return res.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data || error.message);
@@ -61,17 +17,100 @@ export const completeRequest = createAsyncThunk(
   }
 );
 
+export const fetchFutureRequests = createAsyncThunk(
+  "requests/fetchFuture",
+  async (_, thunkAPI) => {
+    try {
+      const res = await Api.get(`${API_BASE_URL}/technician/Request/future`);
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const fetchPastRequests = createAsyncThunk(
+  "requests/fetchPast",
+  async (_, thunkAPI) => {
+    try {
+      const res = await Api.get(`${API_BASE_URL}/technician/Request/past`);
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const fetchRequestById = createAsyncThunk(
+  "requests/fetchById",
+  async (id, thunkAPI) => {
+    try {
+      const res = await Api.get(`${API_BASE_URL}/technician/Request/${id}`);
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const completeRequest = createAsyncThunk(
+  "requests/complete",
+  async (requestData, thunkAPI) => {
+    try {
+      const res = await Api.post(
+        `${API_BASE_URL}/technician/Request/complete`,
+        {
+          ItemDetailId: requestData.ItemDetailId,
+          Notes: requestData.Notes || "",
+          TechnicianConfirmationCode: requestData.TechnicianConfirmationCode,
+          ElectricMeterNumber: requestData.ElectricMeterNumber,
+          BillNumber: requestData.BillNumber || "",
+          QRCode: requestData.QRCode || "",
+        }
+      );
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 
 export const uploadInstallationPhotos = createAsyncThunk(
-  'requests/uploadPhotos',
-  async ({ ItemDetailId, MotorPhotoBase64, InstallationPhotoBase64, ServicePhotoBase64 }, thunkAPI) => {
+  "requests/uploadPhotos",
+  async (
+    {
+      ItemDetailId,
+      MotorPhotoBase64,
+      InstallationPhotoBase64,
+      ServicePhotoBase64,
+    },
+    thunkAPI
+  ) => {
     try {
-      const res = await Api.post(`${API_BASE_URL}/technician/Request/upload-installation-photos`, {
-        ItemDetailId,
-        MotorPhotoBase64,
-        InstallationPhotoBase64,
-        ServicePhotoBase64,  
-      });
+      const res = await Api.post(
+        `${API_BASE_URL}/technician/Request/upload-installation-photos`,
+        {
+          ItemDetailId,
+          MotorPhotoBase64,
+          InstallationPhotoBase64,
+          ServicePhotoBase64,
+        }
+      );
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const cancelRequest = createAsyncThunk(
+  "requests/cancel",
+  async ({ id, reason }, thunkAPI) => {
+    try {
+      const res = await Api.post(
+        `${API_BASE_URL}/technician/Request/cancel/${id}`,
+        { Reason: reason }
+      );
       return res.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(error.response?.data || error.message);
@@ -87,11 +126,12 @@ const initialState = {
   current: { data: null, loading: false, error: null },
   complete: { success: false, loading: false, error: null },
   upload: { success: false, loading: false, error: null },
+  cancel: { success: false, loading: false, error: null },
 };
 
 // 🧩 Slice
 const technicianRequestSlice = createSlice({
-  name: 'technicianRequests',
+  name: "technicianRequests",
   initialState,
   reducers: {
     resetCompleteStatus: (state) => {
@@ -191,10 +231,28 @@ const technicianRequestSlice = createSlice({
       .addCase(uploadInstallationPhotos.rejected, (state, action) => {
         state.upload.loading = false;
         state.upload.error = action.payload;
+      })
+      // 🟥 CANCEL
+      .addCase(cancelRequest.pending, (state) => {
+        state.cancel.loading = true;
+        state.cancel.success = false;
+        state.cancel.error = null;
+      })
+      .addCase(cancelRequest.fulfilled, (state, action) => {
+        state.cancel.loading = false;
+        state.cancel.success = true;
+        state.cancel.error = null;
+        // state.cancel.data = action.payload;
+      })
+      .addCase(cancelRequest.rejected, (state, action) => {
+        state.cancel.loading = false;
+        state.cancel.success = false;
+        state.cancel.error = action.payload;
       });
   },
 });
 
 // 🛠️ Export actions and reducer
-export const { resetCompleteStatus, resetUploadStatus } = technicianRequestSlice.actions;
+export const { resetCompleteStatus, resetUploadStatus, resetCancelStatus } = technicianRequestSlice.actions;
+  technicianRequestSlice.actions;
 export default technicianRequestSlice.reducer;

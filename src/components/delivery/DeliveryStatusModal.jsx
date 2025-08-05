@@ -64,7 +64,7 @@ const DeliverySelector = ({ requestId, onClose, onSelectDelivered, onSelectNotDe
       <div className="text-center text-white pt-2">
         <h4 className="text-xl font-bold mb-1">وضعیت تحویل سفارش</h4>
         <p className="text-white/80 text-sm">
-          شماره سفارش: <span className="font-mono font-bold">{requestId}</span>
+          شماره سفارش: <span className="font-bold">{requestId}</span>
         </p>
       </div>
     </div>

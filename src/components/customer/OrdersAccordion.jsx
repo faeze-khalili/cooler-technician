@@ -25,6 +25,7 @@ import { useNavigate } from "react-router-dom";
 import InvoiceWrapper from "./InvoiceWrapper";
 import RateModal from "./RateModal";
 import RescheduleModal from "./RescheduleModal";
+import DiscountCodeModal from "./DiscountCodeModal";
 
 // ✅ InfoRow Component
 const InfoRow = ({ icon, label, value }) => (
@@ -51,6 +52,8 @@ const OrdersAccordion = ({ orders = [] }) => {
   const [openOrderId, setOpenOrderId] = useState(orders[0]?.Id || null);
   const [ratingData, setRatingData] = useState(null);
   const [rescheduleData, setRescheduleData] = useState(null);
+   const [discountModalData, setDiscountModalData] = useState(null);
+  const [loadingDiscount, setLoadingDiscount] = useState(false);
 
   useEffect(() => {
     AOS.init({ duration: 600 });
@@ -87,16 +90,16 @@ const OrdersAccordion = ({ orders = [] }) => {
     navigate(`/invoice/${orderId}`); // ✅ رفتن به صفحه فاکتور رسمی
   };
 
-  const handlePayment = async (orderId) => {
-    if (!orderId) return;
-    try {
-      const res = await dispatch(initiatePayment([orderId])).unwrap();
-      toast.success("در حال انتقال به درگاه پرداخت...");
-      window.location.href = res.paymentUrl;
-    } catch {
-      toast.error("خطا در پرداخت سفارش");
-    }
-  };
+  // const handlePayment = async (orderId) => {
+  //   if (!orderId) return;
+  //   try {
+  //     const res = await dispatch(initiatePayment([orderId])).unwrap();
+  //     toast.success("در حال انتقال به درگاه پرداخت...");
+  //     window.location.href = res.paymentUrl;
+  //   } catch {
+  //     toast.error("خطا در پرداخت سفارش");
+  //   }
+  // };
 
   const toggleAccordion = (orderId) => {
     const willOpen = openOrderId !== orderId;
@@ -124,6 +127,97 @@ const OrdersAccordion = ({ orders = [] }) => {
       requestId: orderId,
     });
   }
+
+  const handleOpenDiscountModal = (order) => {
+    setDiscountModalData({
+      orderId: order.Id,
+      originalPrice: order.TotalPrice
+    });
+  };
+
+  // ✅ تابع واقعی برای بررسی کد تخفیف با API
+  const handleApplyDiscount = async (discountCode) => {
+    setLoadingDiscount(true);
+    try {
+      // اگه API مخصوص validate داری:
+      // const result = await dispatch(validateDiscountCode({
+      //   requestId: discountModalData.orderId,
+      //   discountCode: discountCode
+      // })).unwrap();
+
+      // فعلاً از همون initiatePayment استفاده می‌کنیم برای تست
+      const result = await dispatch(initiatePayment({
+        requestIds: [discountModalData.orderId],
+        discountCode: discountCode
+      })).unwrap();
+
+      if (result.discountPrice > 0) {
+        return {
+          success: true,
+          discountAmount: result.discountPrice,
+          finalPrice: result.totalPrice,
+          originalPrice: result.totalPrice + result.discountPrice
+        };
+      } else {
+        return {
+          success: false,
+          message: "کد تخفیف نامعتبر است یا قابل اعمال نیست"
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        message: error || "خطا در بررسی کد تخفیف"
+      };
+    } finally {
+      setLoadingDiscount(false);
+    }
+  };
+
+  // ✅ تابع پرداخت با کد تخفیف
+  const handlePaymentWithDiscount = async (result) => {
+    if (!result || !discountModalData) return;
+    
+    try {
+      // اگه قبلاً کد تخفیف تست شده و معتبر بوده، مستقیماً redirect کن
+      if (result.discountCode && result.discountAmount > 0) {
+        // فرض می‌کنیم که در handleApplyDiscount قبلاً URL دریافت شده
+        // پس باید URL رو ذخیره کنی یا دوباره API کال کنی
+        const paymentResult = await dispatch(initiatePayment({
+          requestIds: [discountModalData.orderId],
+          discountCode: result.discountCode
+        })).unwrap();
+        
+        toast.success("در حال انتقال به درگاه پرداخت...");
+        window.location.href = paymentResult.paymentUrl;
+      } else {
+        // بدون کد تخفیف
+        const paymentResult = await dispatch(initiatePayment({
+          requestIds: [discountModalData.orderId],
+          discountCode: null
+        })).unwrap();
+        
+        toast.success("در حال انتقال به درگاه پرداخت...");
+        window.location.href = paymentResult.paymentUrl;
+      }
+    } catch (error) {
+      toast.error("خطا در پرداخت سفارش");
+    } finally {
+      setDiscountModalData(null);
+    }
+  };
+
+  const handlePayment = async (orderId) => {
+    if (!orderId) return;
+    const order = orders.find(o => o.Id === orderId);
+    if (!order) return;
+    
+    // باز کردن مودال تخفیف
+    handleOpenDiscountModal(order);
+  };
+
+
+
   return (
     <div className="space-y-4">
       {orders.map((order) => {
@@ -303,6 +397,20 @@ const OrdersAccordion = ({ orders = [] }) => {
           requestId={rescheduleData.requestId}
         />
       )}  
+
+       <DiscountCodeModal
+        isOpen={!!discountModalData}
+        onClose={(result) => {
+          if (result) {
+            handlePaymentWithDiscount(result);
+          } else {
+            setDiscountModalData(null);
+          }
+        }}
+        onApplyDiscount={handleApplyDiscount}
+        originalPrice={discountModalData?.originalPrice}
+        loading={loadingDiscount}
+      />
     </div>
   );
 };

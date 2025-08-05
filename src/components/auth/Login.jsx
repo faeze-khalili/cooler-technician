@@ -14,8 +14,7 @@ import Api, { API_BASE_URL } from "../../services/Api";
 import { toast } from "react-toastify";
 import RulesModal from "../../pages/rules/RulesModal";
 import logo from "../customer/company-logo.svg";
-
-
+import SimpleMathCaptcha from "./SimpleMathCaptcha";
 
 const schema = yup.object().shape({
   phone: yup
@@ -32,7 +31,8 @@ const Login = () => {
   const [isButtonDisabled, setIsButtonDisabled] = useState(false);
   const navigate = useNavigate();
   const [showRules, setShowRules] = useState(false);
-
+  const [isCaptchaValid, setIsCaptchaValid] = useState(false);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const {
     register,
     handleSubmit,
@@ -58,28 +58,32 @@ const Login = () => {
     }
   }, [isButtonDisabled, timer]);
 
+  const handleCaptchaChange = (isValid) => {
+    setIsCaptchaValid(isValid);
+  };
+
   const checkAndSendOtp = async (data) => {
+    if (!isCaptchaValid) {
+      toast.error("⛔️ لطفا ابتدا کپچا را تکمیل کنید.");
+      setCaptchaReset((prev) => prev + 1);
+      return;
+    }
     setLoading(true);
     setError(null);
     setIsButtonDisabled(true);
     setTimer(180);
     setOtpSent(true);
 
-    const token = localStorage.getItem("accessToken");
-    console.log("📌 شماره ارسال‌شده به سرور:", data.phone);
-    console.log("📌 توکن ارسال‌شده در هدر:", token);
-
     try {
       const response = await sendOtpTech(data.phone);
       const result = response.data;
-      console.log("📌 پاسخ کامل از سرور:", result);
 
       // اگر کاربر وجود داشته باشد، کد ارسال می‌شود
       if (result.UserExist === true) {
         toast.success("✅ کد تأیید به شماره شما ارسال شد.");
       } else {
         toast.error("⛔️ شماره شما ثبت نشده است. لطفا ثبت‌نام کنید.");
-
+        setCaptchaReset((prev) => prev + 1);
         setTimeout(() => {
           navigate("/");
         }, 3000);
@@ -93,6 +97,7 @@ const Login = () => {
         err.response?.data?.Message || "❌ مشکلی در ارتباط با سرور پیش آمد."
       );
       setIsButtonDisabled(false);
+      setCaptchaReset((prev) => prev + 1);
     } finally {
       setLoading(false);
     }
@@ -116,7 +121,7 @@ const Login = () => {
           <img
             src={repairman}
             alt="Login"
-            className="mb-6 w-32 h-32 object-cover rounded-full sm:w-48 sm:h-48 mx-auto"
+            className="mb-6 w-32 h-32 object-cover rounded-full sm:w-24 mx-auto"
             loading="lazy"
           />
         </Link>
@@ -144,6 +149,10 @@ const Login = () => {
                 </p>
               )}
             </div>
+            <SimpleMathCaptcha
+              onCaptchaChange={handleCaptchaChange}
+              reset={captchaReset}
+            />
 
             {/* دکمه ارسال OTP */}
             <Button
