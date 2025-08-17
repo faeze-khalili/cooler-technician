@@ -5,21 +5,47 @@ import Api, { API_BASE_URL } from "../../services/Api";
 export const sendRequest = createAsyncThunk(
   "request/send",
   async (formData, { rejectWithValue }) => {
+    console.log("Sending request with data:", formData);
     try {
-      const token = localStorage.getItem("accessToken");
       const response = await Api.post(
         `${API_BASE_URL}/Customer/request`,
         formatDataBeforeSending(formData),
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
       );
+      console.log("Response from server:", formatDataBeforeSending(formData));
       const { Message, RequestId, Success, TotalPrice } = response.data;
       if (!Success)
         return rejectWithValue(Message || "مشکلی در ارسال سفارش رخ داده");
       return { RequestId, TotalPrice };
     } catch (err) {
       return rejectWithValue("مشکلی در ارتباط با سرور رخ داده است.");
+    }
+  }
+);
+
+//discount code
+export const applyDiscountCode = createAsyncThunk(
+  "request/applyDiscount",
+  async ({ requestIds, discountCode }, { rejectWithValue }) => {
+    try {
+      const response = await Api.post(
+        `${API_BASE_URL}/Customer/request/initiate-payment`,
+        {
+          RequestId: requestIds[0],
+          DiscountCode: discountCode || null,
+        }
+      );
+      const { Success, Message, TotalPrice, DiscountPrice } = response.data;
+      if (!Success) {
+        return rejectWithValue(Message || "خطا در اعمال کد تخفیف");
+      }
+      return { TotalPrice, DiscountPrice };
+    } catch (error) {
+      const message =
+        error.response?.data?.Message ||
+        error.response?.data?.message ||
+        error.message ||
+        "خطا در اعمال کد تخفیف. لطفاً دوباره تلاش کنید.";
+      return rejectWithValue(message);
     }
   }
 );
@@ -190,7 +216,20 @@ const requestSlice = createSlice({
       .addCase(verifyPaymentBankMelli.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
+      })
+      .addCase(applyDiscountCode.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(applyDiscountCode.fulfilled, (state, action) => {
+      state.loading = false;
+      state.error = null;
+     
+    })
+    .addCase(applyDiscountCode.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.payload;
+    });
   },
 });
 

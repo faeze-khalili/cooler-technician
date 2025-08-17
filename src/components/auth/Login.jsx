@@ -182,7 +182,7 @@ const Login = () => {
           <p className="text-gray-700 mt-4 text-center">
             حساب کاربری ندارید؟{" "}
             <a
-              href="/register"
+              href="/"
               className="text-blue-600 font-semibold hover:underline"
             >
               ثبت‌نام کنید

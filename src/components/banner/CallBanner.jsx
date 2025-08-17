@@ -23,8 +23,8 @@ const PromoBanner = () => {
               پشتیبانی{" "}
             </h2>
             <p className="mt-2 text-gray-300 text-center md:text-right">
-              تیم پشتیبانی ایکول از لحظه انتخاب تا نصب و خدمات پس از
-              فروش، همراهی مطمئن و همیشگی برای شما خواهند بود.
+              تیم پشتیبانی ایکول از لحظه انتخاب تا نصب و خدمات پس از فروش،
+              همراهی مطمئن و همیشگی برای شما خواهند بود.
             </p>
 
             {/* ✅ لیست ویژگی‌ها */}
@@ -43,10 +43,10 @@ const PromoBanner = () => {
             {/* ✅ بخش تماس */}
             <div className="flex flex-col md:flex-row items-center justify-center md:justify-start mt-6 gap-4">
               <span>مرکز تماس طرح ایکول:</span>
-              <a href="tel:02144565496" className="inline-block">
+              <a href="tel:02144516007" className="inline-block">
                 <div className="flex items-center space-x-reverse space-x-2 bg-[#14153D] px-6 py-3 rounded-lg hover:bg-[#1c1d4f] transition">
                   <span className="text-lg font-bold text-white">
-                    021-44565495
+                    021-44516007-9{" "}
                   </span>
                   <FaPhoneAlt className="text-secondary text-xl" />
                 </div>

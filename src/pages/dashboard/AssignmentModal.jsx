@@ -8,6 +8,10 @@ import {
   FiUser,
   FiTrendingUp,
 } from "react-icons/fi";
+import { MdLowPriority } from "react-icons/md";
+import { MdOutlineCountertops } from "react-icons/md";
+
+
 
 const InfoRow = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 bg-gray-50 p-2.5 rounded-md border border-gray-200 shadow-sm">
@@ -33,6 +37,7 @@ const AssignmentModal = ({
   const distance = assignmentData?.Distance;
   const timeSlot = assignmentData?.TimeSlot || request?.TimeSlot;
   const requestId = request?.Id || request?.RequestId;
+  const priority = assignmentData?.Priority;
 
   return (
     <div
@@ -86,6 +91,17 @@ const AssignmentModal = ({
                 label="فاصله تا مشتری"
                 value={`${distance?.toFixed(1)} کیلومتر`}
               />
+               <InfoRow
+                icon={MdOutlineCountertops}
+                label="تعداد"
+                value={request.ItemsCount}
+              />
+            {/* <InfoRow
+                icon={MdLowPriority}
+                label="اولویت"
+                value={`${priority} `}
+
+              /> */}
             </div>
           </div>
         )}

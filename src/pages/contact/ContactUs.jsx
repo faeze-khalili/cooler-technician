@@ -23,7 +23,7 @@ import Container from "../../components/container/Container.jsx";
 import PageBanner from "../../components/banner/PageBanner.jsx";
 import BackToTopButton from "../../components/button/BackToTopButton.jsx";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions.jsx";
-import CallPhoto from "../../assets/img/Contact.jpg"
+import CallPhoto from "../../assets/img/Contact.jpg";
 
 const validationSchema = Yup.object({
   name: Yup.string().required("نام و نام خانوادگی الزامی است"),
@@ -94,9 +94,22 @@ const ContactUs = () => {
                     <h4 className="text-blue-900 font-bold mb-2 flex items-center gap-2">
                       <BsTelephone className="text-[#00a491]" /> اطلاعات تماس
                     </h4>
+
+                   
+
                     <p>
-                      شماره تماس: <strong>44565495-021</strong>
+                      شماره تماس:{" "}
+                      <strong dir="ltr" className="inline-block text-left">
+                        021-44516007-9
+                      </strong>
                     </p>
+                     <p className="flex items-center justify-center">
+
+                      <strong dir="ltr" className="inline-block text-left">
+                     021-44565495
+                      </strong>
+                    </p>
+
                     <p className="flex items-center gap-1">
                       <AiOutlineMail className="text-[#00a491]" />{" "}
                       info@noavar-tadbir.ir
@@ -118,7 +131,7 @@ const ContactUs = () => {
                       پاسخ‌گویی
                     </h4>
                     <p>شنبه تا چهارشنبه: ۸ تا ۱۶</p>
-                    <p>پنج‌شنبه‌ها: ۸ تا ۱۲</p>   
+                    <p>پنج‌شنبه‌ها: ۸ تا ۱۲</p>
                   </div>
 
                   <div className="bg-blue-50 border-2 border-blue-200 p-6 rounded-xl shadow-2xl text-right space-y-2 m-2 group px-10 py-5 bg-white/10 flex flex-col gap-2 relative after:absolute after:h-full after:bg-blue-200 z-20  after:-z-20 after:w-full after:inset-0 after:rounded-lg transition-all duration-300 hover:transition-all hover:duration-300 after:transition-all after:duration-500 after:hover:transition-all after:hover:duration-500 overflow-hidden cursor-pointer after:-translate-y-full after:hover:translate-y-0 [&amp;_p]:delay-200 [&amp;_p]:transition-all">
@@ -133,7 +146,8 @@ const ContactUs = () => {
                       مرکزی
                     </h4>
                     <p>
-                    شهرک فرهنگیان-آزادی - خیابان ش مصطفی خمینی - بزرگراه امیر سر لشگر ش حسین لشگری - صنعتی ارج
+                      شهرک فرهنگیان-آزادی - خیابان ش مصطفی خمینی - بزرگراه امیر
+                      سر لشگر ش حسین لشگری - صنعتی ارج
                     </p>
                   </div>
                 </div>

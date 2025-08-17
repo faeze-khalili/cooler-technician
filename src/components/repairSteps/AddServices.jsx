@@ -15,6 +15,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
   const MAX_QUANTITY = 5; // حداکثر تعداد مجاز برای هر سرویس
 
 
+
   useEffect(() => {
     if (!formData?.coolerSelection) return;
 
@@ -23,7 +24,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
       if (cooler.selectedServices) {
         // کپی عمیق از سرویس‌های موجود
         initialServices[cooler.Id] = cooler.selectedServices.map((service) => ({
-          ServiceId: service.ServiceId,
+          ServiceId: service.Id,
           Title: service.Title,
           Price: service.Price,
           Selected: service.Selected || 0,
@@ -207,7 +208,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
                           ? "bg-gray-400 cursor-not-allowed"
                           : "bg-blue-900 hover:bg-blue-600"
                       }`}
-                      disabled={service.Quantity >= MAX_QUANTITY}
+                      disabled={service.Quantity >= MAX_QUANTITY || service.Quantity >= cooler.count}
                     >
                       <FaPlus className="text-xs" />
                     </button>

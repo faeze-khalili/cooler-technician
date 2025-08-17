@@ -153,7 +153,7 @@ const Footer = () => {
                 <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">
                   <FaPhoneAlt />
                 </span>
-                <span>021-44565495</span>
+                <span>021-44516007-9</span>
               </li>
               <li className="flex items-center space-x-reverse space-x-2 justify-center md:justify-start text-gray-300">
                 <span className="bg-[#00a491] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200">

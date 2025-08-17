@@ -815,14 +815,14 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
                   <HiOutlineLocationMarker className="text-amber-600 mt-0.5 flex-shrink-0" size={16} />
                   <p>{origin && origin.lat && origin.lng ? 'مسیر از موقعیت مبدا به مقصد نمایش داده می‌شود' : 'موقعیت فعلی شما توسط اپلیکیشن مسیریابی تشخیص داده می‌شود'}</p>
                 </div>
-                <div className="flex items-start gap-3">
+                {/* <div className="flex items-start gap-3">
                   <HiOutlineDeviceMobile className="text-amber-600 mt-0.5 flex-shrink-0" size={16} />
                   <p>در صورت عدم نصب اپ، به نسخه وب یا استور هدایت می‌شوید</p>
-                </div>
-                <div className="flex items-start gap-3">
+                </div> */}
+                {/* <div className="flex items-start gap-3">
                   <HiOutlineSparkles className="text-amber-600 mt-0.5 flex-shrink-0" size={16} />
                   <p>برای بهترین تجربه، اپلیکیشن‌ها را از فروشگاه رسمی نصب کنید</p>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

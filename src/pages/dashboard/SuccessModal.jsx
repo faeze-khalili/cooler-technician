@@ -19,30 +19,15 @@ import {
 import QrScanner from "./QrScanner";
 import { updateInstallCount } from "../../utils/dailyInstallCounter";
 
+const SuccessModal = ({ open, assignedItemId, onClose }) => {
+  // اگر open false باشه اصلاً هیچ چیز رندر نشه
+  if (!open) return null;
 
-const SuccessModal = ({ assignedItemId, onClose }) => {
   console.log("assignedItemId", assignedItemId);
   const dispatch = useDispatch();
   const { loading, error, success } = useSelector(
     (state) => state.technicianRequests.complete
   );
-
-
-useEffect(() => {
-  if (success) {
-    const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.UserId;
-    if (technicianId) {
-      updateInstallCount(technicianId);
-    }
-
-    setErrors({});
-    const timer = setTimeout(() => {
-      dispatch(resetCompleteStatus());
-      onClose();
-    }, 1500);
-    return () => clearTimeout(timer);
-  }
-}, [success, dispatch, onClose]);
 
   const [formData, setFormData] = useState({
     confirmationCode: "",
@@ -55,12 +40,46 @@ useEffect(() => {
   const [errors, setErrors] = useState({});
   const [showQrScanner, setShowQrScanner] = useState(false);
 
+  // وقتی اسکنر بسته شد، ارورها رو پاک کن (رفتار قبلی حفظ شده)
   useEffect(() => {
-  if (!showQrScanner) {
-    setErrors({});
-  }
-}, [showQrScanner]);
+    if (!showQrScanner) {
+      setErrors({});
+    }
+  }, [showQrScanner]);
 
+  // اثر واکنش به success — فقط یکبار؛ تایمر پاک‌شدنی
+  useEffect(() => {
+    let timer;
+    if (success) {
+      // به‌روزرسانی کانتر نصب‌ها (مثل قبل)
+      const technicianId = JSON.parse(localStorage.getItem("userInfo"))?.UserId;
+      if (technicianId) {
+        updateInstallCount(technicianId);
+      }
+
+      // پاک کردن ارورها
+      setErrors({});
+
+      // بعد از 1.5 ثانیه، status ریست و مودال بسته می‌شود
+      timer = setTimeout(() => {
+        dispatch(resetCompleteStatus());
+        // ریست فرم محلی قبل از بستن
+        setFormData({
+          confirmationCode: "",
+          notes: "",
+          meterNumber: "",
+          billNumber: "",
+          qrCode: "",
+        });
+        setShowQrScanner(false);
+        if (typeof onClose === "function") onClose();
+      }, 1500);
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [success, dispatch, onClose]);
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -78,21 +97,23 @@ useEffect(() => {
     setFormData((prev) => ({ ...prev, qrCode: "" }));
   };
 
-const validate = () => {
-  const newErrors = {};
+  const validate = () => {
+    const newErrors = {};
 
-  if (!formData.confirmationCode)
-    newErrors.confirmationCode = "کد تایید الزامی است";
-  else if (!/^\d{5}$/.test(formData.confirmationCode))
-    newErrors.confirmationCode = "کد باید دقیقاً ۵ رقم باشد";
+    if (!formData.confirmationCode)
+      newErrors.confirmationCode = "کد تایید الزامی است";
+    else if (!/^\d{5}$/.test(formData.confirmationCode))
+      newErrors.confirmationCode = "کد باید دقیقاً ۵ رقم باشد";
 
-  if (formData.meterNumber && !/^\d{8,12}$/.test(formData.meterNumber))
-    newErrors.meterNumber = "شماره کنتور باید ۸-۱۲ رقم باشد";
+    if (!formData.qrCode)
+      newErrors.qrCode = "QR کد الزامی است";
 
-  setErrors(newErrors);
-  return Object.keys(newErrors).length === 0;
-};
+    if (formData.meterNumber && !/^\d{8,12}$/.test(formData.meterNumber))
+      newErrors.meterNumber = "شماره کنتور باید ۸-۱۲ رقم باشد";
 
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = () => {
     if (!validate()) return;
@@ -109,35 +130,27 @@ const validate = () => {
     );
   };
 
- useEffect(() => {
-  if (success) {
+  const handleClose = () => {
+    // ریست internal state
+    setFormData({
+      confirmationCode: "",
+      notes: "",
+      meterNumber: "",
+      billNumber: "",
+      qrCode: "",
+    });
     setErrors({});
-    const timer = setTimeout(() => {
-      dispatch(resetCompleteStatus());
-      onClose();
-    }, 1500);
-    return () => clearTimeout(timer);
-  }
-}, [success, dispatch, onClose]);
+    setShowQrScanner(false);
 
-const handleClose = () => {
-  setFormData({
-    confirmationCode: "",
-    notes: "",
-    meterNumber: "",
-    billNumber: "",
-    qrCode: "",
-  });
-  setErrors({});
-  dispatch(resetCompleteStatus());
-  onClose();
-};
+    // ریست وضعیت complete در redux
+    dispatch(resetCompleteStatus());
 
-
+    // کال‌بک والد برای بستن
+    if (typeof onClose === "function") onClose();
+  };
 
   return (
     <>
-      {/* // {showQrScanner && ( */}
       <QrScanner
         isOpen={showQrScanner}
         onClose={() => setShowQrScanner(false)}
@@ -146,10 +159,11 @@ const handleClose = () => {
           handleQrScan(code);
         }}
       />
-      {/* //  )} */}
 
-      <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-4">
-        <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-hidden flex flex-col">
+      <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4"
+      onClick={handleClose}>
+        <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-hidden flex flex-col"
+       onClick={(e) => e.stopPropagation()} >
           {/* Header */}
           <div className="bg-blue-900 text-white p-4 flex justify-between items-center">
             <div className="flex items-center gap-3">
@@ -161,7 +175,7 @@ const handleClose = () => {
                 </p>
               </div>
             </div>
-            <button onClick={handleClose}>
+            <button onClick={handleClose} disabled={loading}>
               <FaTimes className="text-white text-xl" />
             </button>
           </div>
@@ -238,11 +252,11 @@ const handleClose = () => {
                   />
                 </div>
 
-                {/* QR Code */}
+                {/* QR Code - Now Required */}
                 <div>
                   <label className="flex items-center gap-2 font-bold text-sm text-gray-700 mb-2">
                     <FaQrcode className="text-purple-500" />
-                    QR کد (اختیاری)
+                    QR کد *
                   </label>
                   <div className="flex gap-2">
                     <div className="flex-1 relative">
@@ -252,7 +266,9 @@ const handleClose = () => {
                         onChange={(e) =>
                           handleInputChange("qrCode", e.target.value)
                         }
-                        className="w-full p-2 border border-purple-200 rounded-xl text-sm pr-10"
+                        className={`w-full p-2 border rounded-xl text-sm pr-10 ${
+                          errors.qrCode ? "border-red-400" : "border-purple-200"
+                        }`}
                         placeholder="QR کد را وارد کنید یا اسکن کنید"
                       />
                     </div>
@@ -276,6 +292,11 @@ const handleClose = () => {
                       </button>
                     )}
                   </div>
+                  {errors.qrCode && (
+                    <p className="text-red-600 text-sm mt-1">
+                      {errors.qrCode}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -323,7 +344,7 @@ const handleClose = () => {
                 ثبت نصب موفق
               </button>
               <button
-                onClick={onClose}
+                onClick={handleClose}
                 disabled={loading}
                 className="bg-gray-200 text-gray-700 py-3 px-6 rounded-xl font-bold hover:bg-gray-300 disabled:opacity-50"
               >

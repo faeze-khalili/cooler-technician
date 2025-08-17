@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { FaTimes, FaTag, FaSpinner } from "react-icons/fa";
+import { applyDiscountCode } from "../../redux/customer/requestSlice";
+
 
 const DiscountCodeModal = ({ 
   isOpen, 

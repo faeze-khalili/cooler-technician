@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import { fetchRequestById } from "../../redux/slices/technicianRequestSlice";
 import TechnicianConfirmModal from "./OrderStatusModal";
+import SuccessModal from "./SuccessModal";
 import UploadImagesModal from "./UploadImagesModal";
 import FailedForm from "./FailedModal";
 
@@ -40,7 +41,7 @@ const OrderDetailsPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedAssignedItemId, setSelectedAssignedItemId] = useState(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
@@ -62,7 +63,7 @@ const OrderDetailsPage = () => {
 
   const handleCompleteClick = (assignedItemId) => {
     setSelectedAssignedItemId(assignedItemId);
-    setShowConfirmModal(true);
+    setShowSuccessModal(true);
   };
 
   const handleUploadClick = (assignedItemId) => {
@@ -71,7 +72,7 @@ const OrderDetailsPage = () => {
   };
 
   const handleCloseModals = () => {
-    setShowConfirmModal(false);
+    setShowSuccessModal(false);
     setShowUploadModal(false);
     setSelectedAssignedItemId(null);
     setRefetchToken(Date.now());
@@ -173,12 +174,12 @@ const OrderDetailsPage = () => {
               بازگشت
             </button>
             {orderData.Status?.Id === 4 && (
-            <button
-              className="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm md:text-base"
-              onClick={() => setShowCancelForm(true)}
-            >
-              ❌ عدم تکمیل سفارش
-            </button>
+              <button
+                className="bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm md:text-base"
+                onClick={() => setShowCancelForm(true)}
+              >
+                ❌ عدم تکمیل سفارش
+              </button>
             )}
           </div>
         </div>
@@ -208,11 +209,11 @@ const OrderDetailsPage = () => {
 
       {/* Modals */}
 
-      <TechnicianConfirmModal
-        open={showConfirmModal}
+     
+      <SuccessModal 
+       open={showSuccessModal}
         onClose={handleCloseModals}
-        assignedItemId={selectedAssignedItemId}
-      />
+      assignedItemId={selectedAssignedItemId} />
 
       {showUploadModal && (
         <UploadImagesModal

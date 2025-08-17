@@ -18,7 +18,7 @@ import {
 } from "react-icons/fa";
 
 import { fetchServiceRequestById } from "../../redux/customer/serviceRequestSlice";
-import { initiatePayment } from "../../redux/customer/requestSlice";
+import { applyDiscountCode, initiatePayment } from "../../redux/customer/requestSlice";
 import OrderProgress from "./OrderProgress";
 import OrderTabsModal from "./OrderTabsModal";
 import { useNavigate } from "react-router-dom";
@@ -135,44 +135,30 @@ const OrdersAccordion = ({ orders = [] }) => {
     });
   };
 
-  // ✅ تابع واقعی برای بررسی کد تخفیف با API
-  const handleApplyDiscount = async (discountCode) => {
-    setLoadingDiscount(true);
-    try {
-      // اگه API مخصوص validate داری:
-      // const result = await dispatch(validateDiscountCode({
-      //   requestId: discountModalData.orderId,
-      //   discountCode: discountCode
-      // })).unwrap();
-
-      // فعلاً از همون initiatePayment استفاده می‌کنیم برای تست
-      const result = await dispatch(initiatePayment({
+ const handleApplyDiscount = async (discountCode) => {
+  setLoadingDiscount(true);
+  try {
+    const result = await dispatch(
+      applyDiscountCode({
         requestIds: [discountModalData.orderId],
-        discountCode: discountCode
-      })).unwrap();
+        discountCode
+      })
+    ).unwrap();
 
-      if (result.discountPrice > 0) {
-        return {
-          success: true,
-          discountAmount: result.discountPrice,
-          finalPrice: result.totalPrice,
-          originalPrice: result.totalPrice + result.discountPrice
-        };
-      } else {
-        return {
-          success: false,
-          message: "کد تخفیف نامعتبر است یا قابل اعمال نیست"
-        };
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: error || "خطا در بررسی کد تخفیف"
-      };
-    } finally {
-      setLoadingDiscount(false);
-    }
-  };
+    return {
+      success: true,
+      discountAmount: result.DiscountPrice,
+      finalPrice: result.TotalPrice
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error || "کد تخفیف نامعتبر است"
+    };
+  } finally {
+    setLoadingDiscount(false);
+  }
+};
 
   // ✅ تابع پرداخت با کد تخفیف
   const handlePaymentWithDiscount = async (result) => {
@@ -362,7 +348,7 @@ const OrdersAccordion = ({ orders = [] }) => {
                       <FaUserCheck /> ثبت امتیاز
                     </button>
                   )}
-                  {order.Status?.Id === 4 && (
+                  {order.Status?.Id === 7 || order.Status?.Id === 8   && (
                     <button
                       onClick={() => handleReschedule(order.Id)}
                       className="px-4 py-2 rounded-lg border border-red-600 text-red-700 hover:bg-yellow-100 transition flex items-center gap-2"
