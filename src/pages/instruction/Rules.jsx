@@ -20,10 +20,19 @@ import {
   FaClock,
   FaExclamationTriangle,
 } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { RiUserSettingsFill } from "react-icons/ri";
+
 
 const Terms = () => {
   const [expandedSection, setExpandedSection] = useState(null);
   const [readConfirmed, setReadConfirmed] = useState(false);
+  const navigate = useNavigate();
+
+  // این تابع برای هدایت به صفحه قوانین و مقررات استفاده می‌شود
+  const handleRulesClick = () => {
+    navigate("/repair");
+  }
 
   const toggleSection = (sectionId) => {
     setExpandedSection(expandedSection === sectionId ? null : sectionId);
@@ -553,6 +562,7 @@ const Terms = () => {
                 ? 'bg-blue-900 text-white hover:bg-blue-800 shadow-lg hover:shadow-xl transform hover:scale-[1.02]'
                 : 'bg-blue-200 text-blue-500 cursor-not-allowed'
             }`}
+            onClick={readConfirmed ? handleRulesClick : null}
             disabled={!readConfirmed}
           >
             {readConfirmed ? 'ادامه خرید' : 'لطفاً ابتدا شرایط را بپذیرید'}
@@ -582,7 +592,7 @@ const Terms = () => {
               </div>
               <div className="text-center">
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-3 mx-auto">
-                  <FaPhoneAlt className="w-8 h-8 text-blue-700" />
+                  <RiUserSettingsFill className="w-8 h-8 text-blue-700" />
                 </div>
                 <p className="font-medium text-blue-900 mb-1">نصب تخصصی</p>
                 <p className="text-sm text-blue-500">توسط نصاب‌های مجاز</p>
@@ -591,8 +601,8 @@ const Terms = () => {
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-3 mx-auto">
                   <FaPhoneAlt className="w-8 h-8 text-blue-700" />
                 </div>
-                <p className="font-medium text-blue-900 mb-1">پشتیبانی ۲۴/۷</p>
-                <p className="text-sm text-blue-500">در تمام ساعات شبانه‌روز</p>
+                <p className="font-medium text-blue-900 mb-1">پشتیبانی </p>
+                <p className="text-sm text-blue-500">پشتیبانی در تمام مراحل خرید تا پایان نصب</p>
               </div>
             </div>
           </div>

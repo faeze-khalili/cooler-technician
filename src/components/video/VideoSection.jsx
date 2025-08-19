@@ -5,9 +5,8 @@ import ModernVideoPlayer from "./ModernVideoPlayer";
 import Container from "../container/Container";
 
 const VideoSection = () => {
-  const navigate = useNavigate(); // اصلاح شده
+  const navigate = useNavigate(); 
   
-  // این تابع برای هدایت به صفحه قوانین و مقررات استفاده می‌شود
   const handleRulesClick = () => {
     navigate("/instruction");
   };

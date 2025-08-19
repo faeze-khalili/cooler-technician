@@ -6,12 +6,14 @@ import ProjectPhoto from "../../assets/img/Electromotor.jpg";
 import Navbar from "../../components/navbar/Navbar";
 import Rules from "./Rules";
 import BackToTopButton from "../../components/button/BackToTopButton";
-
+import { useNavigate } from "react-router-dom";
 import GlobalFloatingActions from "../../components/button/GlobalFloatingActions";
 import Bg from "../../assets/img/waves.webp";
 import VideoSection from "../../components/video/VideoSection";
 
 function Instruction() {
+  
+
   return (
     <>
       <div
