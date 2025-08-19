@@ -130,7 +130,7 @@ const AddServices = ({ onNext, onPrevious, formData, updateFormData }) => {
         {formData.coolerSelection.map((cooler) => (
           <div key={cooler.Id} className="mb-4 border p-3 rounded bg-blue-50">
             <p className="text-sm text-primary-blue mb-2">
-              خدمات مربوط به موتور کولر شماره {cooler.Id} ({cooler.Title}) -
+              خدمات مربوط به موتور کولر  ({cooler.Title}) -
               تعداد: {cooler.count || 1}
             </p>
 

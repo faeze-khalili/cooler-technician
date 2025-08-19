@@ -69,7 +69,7 @@ const Footer = () => {
     <div className="relative bg-blue-950 text-white pt-10 pb-10">
       {/* دکمه تماس سریع داخل برش */}
       <div className="flex justify-center z-10">
-        <a href="tel:02144565496">
+        <a href="tel:02144516007">
           <button className="bg-gradient-to-r from-[#00a491] to-[#007a69] text-white font-bold flex items-center gap-2 px-5 py-2 rounded-full shadow-md hover:scale-105 transition">
             <IoCall />
             تماس سریع

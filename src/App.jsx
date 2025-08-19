@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getGuestToken } from "./redux/auth/authThunks.js";
 import { ToastContainer } from "react-toastify";
 import { Route, Routes, useNavigate } from "react-router-dom";
-
+import { App as CapacitorApp } from '@capacitor/app';
 import Providers from "./Providers.jsx";
 import ProtectedRoute from "./components/protectedRoute/ProtectedRoute";
 import PageLoader from "./components/spinner/PageLoader";
@@ -24,6 +24,7 @@ import "./index.css";
 import "./App.css";
 import { jwtDecode } from "jwt-decode";
 import InvoiceWrapper from "./components/customer/InvoiceWrapper.jsx";
+import AppLayout from "./components/layouts/AppLayout.jsx";
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/home/Home"));
 const ContactUs = lazy(() => import("./pages/contact/ContactUs.jsx"));
@@ -145,6 +146,27 @@ function App() {
     setupAxiosInterceptors(navigate);
   }, [navigate]);
 
+useEffect(() => {
+  let listener;
+
+  const setupListener = async () => {
+    listener = await CapacitorApp.addListener("backButton", ({ canGoBack }) => {
+      if (canGoBack) {
+        window.history.back();
+      } else {
+        CapacitorApp.exitApp();
+      }
+    });
+  };
+
+  setupListener();
+
+  return () => {
+    listener && listener.remove(); 
+  };
+}, []);
+
+
   return (
     <>
       <Providers>
@@ -152,6 +174,7 @@ function App() {
         <GlobalLoader />
         <NProgressLoader />
         <NetworkStatus />
+        <AppLayout>
         {/* //    <ErrorBoundary> */}
         <Suspense fallback={<PageLoader />}>
           <Routes>
@@ -265,6 +288,7 @@ function App() {
           pauseOnHover={true}
           closeButton={true}
         />
+        </AppLayout>
       </Providers>
     </>
   );

@@ -127,7 +127,7 @@ const Projects = () => {
                   آغاز می‌گردد. برای کسب اطلاعات بیشتر می‌توانید از منوهای صفحه
                   اصلی استفاده کنید یا از{" "}
                   <Link
-                    to="tel:02144565496"
+                    to="tel:02144516007"
                     className="text-secondary hover:underline font-medium"
                   >
                     پشتیبانی
