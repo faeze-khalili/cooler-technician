@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import Modal from "react-modal";
 import { FiX } from "react-icons/fi";
 import { Scanner, useDevices } from "@yudiel/react-qr-scanner";
-import { qrService } from "../services/qr";
 import { Capacitor } from "@capacitor/core";
 
 Modal.setAppElement("#root");
@@ -57,16 +56,20 @@ const QrScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   // 📱 حالت موبایل (Capacitor)
   const handleMobileScan = async () => {
     try {
-      const result = await qrService.scanWithCamera();
-      if (result) {
-        setScannedCodes([result]); // اینجا باید سمت سرور QR رو decode کنی
+      // 📌 lazy import → فقط وقتی روی موبایل واقعی هستیم
+      const { Camera } = await import("@capacitor/camera");
+      const result = await Camera.getPhoto({
+        resultType: "base64",
+        quality: 70,
+      });
+
+      if (result?.base64String) {
+        // اینجا باید base64 به سرور بفرستی و QR رو decode کنی
+        setScannedCodes([result.base64String]);
       }
     } catch (err) {
-      if (err.message === "useWebScanner") {
-        console.log("در وب هستیم → رفتیم سراغ react-qr-scanner");
-      } else {
-        setCameraError("❌ خطا در اسکن QR روی موبایل");
-      }
+      console.error("Camera error:", err);
+      setCameraError("❌ خطا در اسکن QR روی موبایل");
     }
   };
 
