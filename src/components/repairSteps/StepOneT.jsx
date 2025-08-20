@@ -51,7 +51,17 @@ const validateNationalCode = (input) => {
   );
 };
 
-const schema = yup.object().shape({
+// Schema برای مرحله اول (فقط شماره موبایل)
+const phoneSchema = yup.object().shape({
+  phone: yup
+    .string()
+    .transform((value) => value.replace(/\s/g, ""))
+    .matches(/^09\d{9}$/, "شماره باید با 09 شروع شود و 11 رقم باشد")
+    .required("شماره همراه الزامی است"),
+});
+
+// Schema برای مرحله دوم (در صورت userExist فالس)
+const fullSchema = yup.object().shape({
   firstName: yup
     .string()
     .required("نام الزامی است")
@@ -79,7 +89,6 @@ const schema = yup.object().shape({
       if (!value) return true;
       return validateNationalCode(value);
     })
-
     .nullable()
     .notRequired(),
 });
@@ -100,6 +109,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const [resendDisabled, setResendDisabled] = useState(true);
   const [inputsDisabled, setInputsDisabled] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [userExist, setUserExist] = useState(null); // null, true, false
 
   const warnedRef = useRef(false);
   const inputsRef = useRef([]);
@@ -120,6 +130,14 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
   const { firstName: initialFirstName, lastName: initialLastName } =
     splitFullName(formData.fullName);
 
+  // تعیین schema بر اساس مرحله و وضعیت کاربر
+  const getCurrentSchema = () => {
+    if (!otpSent || userExist === true) {
+      return phoneSchema;
+    }
+    return fullSchema;
+  };
+
   const {
     register,
     handleSubmit,
@@ -134,7 +152,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       phone: formData.phone || "",
       nationalCode: formData.nationalCode || "",
     },
-    resolver: yupResolver(schema),
+    resolver: yupResolver(getCurrentSchema()),
   });
 
   const resetOtpState = () => {
@@ -200,26 +218,25 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
 
   const handleSendOtp = async () => {
     const phone = getValues("phone");
-    const firstName = getValues("firstName");
-    const lastName = getValues("lastName");
-    const nationalCode = getValues("nationalCode");
-    const fullName = getFullName();
 
-    if (!phone || !firstName || !lastName) {
-      toast.error("❌ پر کردن نام، نام خانوادگی و شماره همراه الزامی است");
+    if (!phone) {
+      toast.error("❌ پر کردن شماره همراه الزامی است");
       return;
     }
 
     setLoading(true);
-    setOtpSent(true);
     try {
       const res = await sendOtp(phone);
+      
+      // فرض می‌کنیم بک‌اند در پاسخ مشخص می‌کنه که آیا کاربر موجود است یا نه
+      // اگر این اطلاع در پاسخ نیست، باید از API دیگری استفاده کنید
+      const userExists = res?.data?.userExists || false;
+      
+      setUserExist(userExists);
+      setOtpSent(true);
+      
       toast.success(res?.data?.Message || "✅ کد با موفقیت ارسال شد");
-
-      // ذخیره در formData به صورت ترکیبی برای سازگاری با بک‌اند
       updateFormData("phone", phone);
-      updateFormData("fullName", fullName);
-      updateFormData("nationalCode", nationalCode);
 
       resetOtpState();
     } catch {
@@ -251,25 +268,40 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
       return;
     }
 
+    // اگر کاربر جدید است، بررسی کنیم که اطلاعات تکمیلی وارد شده باشد
+    if (userExist === false) {
+      const firstName = getValues("firstName");
+      const lastName = getValues("lastName");
+      
+      if (!firstName || !lastName) {
+        toast.error("❌ پر کردن نام و نام خانوادگی الزامی است");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const phone = getValues("phone");
       const nationalCode = getValues("nationalCode");
-      const fullName = getFullName();
+      const fullName = userExist === false ? getFullName() : null;
 
       await dispatch(
         registerCustomer({
           phone,
           otp: enteredOtp,
-          name: fullName, // ارسال نام کامل به بک‌اند
-          nationalCode: nationalCode || null,
+          name: fullName, // فقط برای کاربران جدید
+          nationalCode: userExist === false ? (nationalCode || null) : null,
         })
       ).unwrap();
 
       toast.success("✅ ورود با موفقیت انجام شد");
       updateFormData("phone", phone);
-      updateFormData("fullName", fullName);
-      updateFormData("nationalCode", nationalCode);
+      
+      if (userExist === false) {
+        updateFormData("fullName", fullName);
+        updateFormData("nationalCode", nationalCode);
+      }
+      
       onNext();
     } catch (err) {
       setAttempts((prev) => prev + 1);
@@ -343,42 +375,11 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
         )}
 
         {!otpSent ? (
+          // مرحله اول: فقط شماره موبایل
           <form onSubmit={handleSubmit(handleSendOtp)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <InputComponent
-                type="text"
-                placeholder="نام"
-                label="نام: *"
-                {...register("firstName", {
-                  onChange: (e) => {
-                    const fullName = getFullName();
-                    updateFormData("fullName", fullName);
-                  },
-                })}
-                error={errors.firstName?.message}
-                value={getValues("firstName")}
-                touched={touchedFields.firstName}
-              />
-
-              <InputComponent
-                type="text"
-                placeholder="نام خانوادگی"
-                label="نام خانوادگی: *"
-                {...register("lastName", {
-                  onChange: (e) => {
-                    const fullName = getFullName();
-                    updateFormData("fullName", fullName);
-                  },
-                })}
-                error={errors.lastName?.message}
-                value={getValues("lastName")}
-                touched={touchedFields.lastName}
-              />
-            </div>
-
             <InputComponent
               type="tel"
-              placeholder="شماره همراه: *"
+              placeholder="شماره همراه"
               label="شماره همراه: *"
               {...register("phone", {
                 onChange: (e) => updateFormData("phone", e.target.value),
@@ -386,51 +387,6 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               error={errors.phone?.message}
               value={getValues("phone")}
               touched={touchedFields.phone}
-            />
-
-            <InputComponent
-              type="text"
-              placeholder="کد ملی (اختیاری)"
-              label="کد ملی (اختیاری)"
-              {...register("nationalCode", {
-                onChange: (e) => {
-                  // فقط اعداد رو اجازه می‌دیم
-                  const numericValue = e.target.value.replace(/\D/g, "");
-                  // محدود کردن به 10 رقم
-                  const limitedValue = numericValue.slice(0, 10);
-
-                  // مقدار رو در input تنظیم می‌کنیم
-                  e.target.value = limitedValue;
-
-                  // setValue رو هم صدا می‌زنیم تا react-hook-form بروز بشه
-                  setValue("nationalCode", limitedValue);
-
-                  // formData رو هم بروز می‌کنیم
-                  updateFormData("nationalCode", limitedValue);
-                },
-                onKeyPress: (e) => {
-                  // فقط اعداد و کلیدهای کنترلی رو اجازه می‌دیم
-                  if (
-                    !/\d/.test(e.key) &&
-                    ![
-                      "Backspace",
-                      "Delete",
-                      "Tab",
-                      "Enter",
-                      "ArrowLeft",
-                      "ArrowRight",
-                    ].includes(e.key)
-                  ) {
-                    e.preventDefault();
-                  }
-                },
-              })}
-              error={errors.nationalCode?.message}
-              value={getValues("nationalCode")}
-              touched={touchedFields.nationalCode}
-              maxLength={10}
-              inputMode="numeric"
-              pattern="[0-9]*" // برای موبایل‌ها کیبورد عددی نشان می‌ده
             />
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -457,6 +413,7 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
             </div>
           </form>
         ) : (
+          // مرحله دوم: کد OTP + اطلاعات تکمیلی (در صورت کاربر جدید)
           <div className="space-y-4">
             <div className="flex items-center justify-center gap-2 text-blue-700 text-sm p-4">
               <p>
@@ -468,6 +425,80 @@ const StepOneT = ({ onNext, formData, updateFormData }) => {
               </p>
             </div>
 
+            {/* اطلاعات تکمیلی فقط برای کاربران جدید */}
+            {userExist === false && (
+              <form className="space-y-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <InputComponent
+                    type="text"
+                    placeholder="نام"
+                    label="نام: *"
+                    {...register("firstName", {
+                      onChange: (e) => {
+                        const fullName = getFullName();
+                        updateFormData("fullName", fullName);
+                      },
+                    })}
+                    error={errors.firstName?.message}
+                    value={getValues("firstName")}
+                    touched={touchedFields.firstName}
+                  />
+
+                  <InputComponent
+                    type="text"
+                    placeholder="نام خانوادگی"
+                    label="نام خانوادگی: *"
+                    {...register("lastName", {
+                      onChange: (e) => {
+                        const fullName = getFullName();
+                        updateFormData("fullName", fullName);
+                      },
+                    })}
+                    error={errors.lastName?.message}
+                    value={getValues("lastName")}
+                    touched={touchedFields.lastName}
+                  />
+                </div>
+
+                <InputComponent
+                  type="text"
+                  placeholder="کد ملی (اختیاری)"
+                  label="کد ملی (اختیاری)"
+                  {...register("nationalCode", {
+                    onChange: (e) => {
+                      const numericValue = e.target.value.replace(/\D/g, "");
+                      const limitedValue = numericValue.slice(0, 10);
+                      e.target.value = limitedValue;
+                      setValue("nationalCode", limitedValue);
+                      updateFormData("nationalCode", limitedValue);
+                    },
+                    onKeyPress: (e) => {
+                      if (
+                        !/\d/.test(e.key) &&
+                        ![
+                          "Backspace",
+                          "Delete",
+                          "Tab",
+                          "Enter",
+                          "ArrowLeft",
+                          "ArrowRight",
+                        ].includes(e.key)
+                      ) {
+                        e.preventDefault();
+                      }
+                    },
+                  })}
+                  error={errors.nationalCode?.message}
+                  value={getValues("nationalCode")}
+                  touched={touchedFields.nationalCode}
+                  maxLength={10}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                />
+              </form>
+            )}
+
+            {/* فیلد OTP */}
             <div className="flex gap-2 justify-center otp-container">
               {otp.map((digit, index) => (
                 <input

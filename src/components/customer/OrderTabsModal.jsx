@@ -12,6 +12,7 @@ import {
 import { BiTimeFive } from "react-icons/bi";
 import { MdDeliveryDining } from "react-icons/md";
 import TechnicianCard from "./TechnicianCard";
+import CourierCard from "./CourierCard";
 
 const InfoBox = ({ icon, title, value }) => (
   
@@ -60,6 +61,9 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
     { key: "payment", label: "جزئیات پرداخت", icon: <FaCreditCard /> },
     ...(orderInfo?.TechnicianInfo
       ? [{ key: "technician", label: "اطلاعات نصاب", icon: <FaUserAlt /> }]
+      : []),
+      ...(orderInfo?.CourierInfo
+      ? [{ key: "courier", label: "اطلاعات پیک", icon: <FaUserAlt /> }]
       : []),
   ];
 
@@ -150,6 +154,16 @@ const OrderTabsModal = ({ isOpen, onClose, orderInfo }) => {
                 />
            
             </>
+          )}
+          {activeTab === "courier" && (
+             <>
+                <CourierCard
+                  orderInfo={orderInfo}
+                  installationCode="INS-2024-001234"
+                />
+           
+            </>
+            
           )}
         </div>
       </div>

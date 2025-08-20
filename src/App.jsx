@@ -179,15 +179,7 @@ useEffect(() => {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Routes */}
-            <Route path="/" element={<Home />} />
-            <Route path="/repair" element={<RepairForm />} />
-            <Route path="/verify-otp" element={<OTPVerify />} />
-            <Route path="/contact" element={<ContactUs />} />
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/faq" element={<FAQSection />} />
-            <Route path="/news" element={<News />} />
-            <Route path="/technology" element={<TechnologyIntro />} />
-            <Route path="/instruction" element={<Instruction />} />
+         
             <Route
               path="/payment/verify/zarinpal"
               element={<PaymentVerify />}
@@ -211,7 +203,7 @@ useEffect(() => {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
             <Route
-              path="/login-technician"
+              path="/"
               element={
                 <PublicRouteLogin>
                   <Login />
@@ -226,31 +218,14 @@ useEffect(() => {
                 </PublicRouteLogin>
               }
             /> */}
-            <Route
-              path="/login-customer"
-              element={
-                <PublicRouteLoginU>
-                  <LoginU />
-                </PublicRouteLoginU>
-              }
-            />
-            <Route
-              path="/login-courier"
-              element={
-                <PublicRouteLoginD>
-                  <LoginD />
-                </PublicRouteLoginD>
-              }
-            />
+           
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard/*" element={<DashboardRoutes />} />
             </Route>
 
-            <Route element={<ProtectedRoute />}>
-              <Route path="/user-dashboard/*" element={<UserDashboard />} />
-            </Route>
+            
 
             {/* <Route element={<ProtectedRoute />}>
               <Route
@@ -261,17 +236,7 @@ useEffect(() => {
               <Route path="/profileDelivery" element={<ProfileDelivery />} />
               <Route path="/qr-code" element={<QrCode />} />
             </Route> */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/delivery-dashboard" element={<DeliveryDashboard />}>
-                <Route index element={<DashboardHome />} />
-                <Route path="ordersDelivery" element={<OrdersDelivery />} />
-                <Route path="profileDelivery" element={<ProfileDelivery />} />
-                <Route path="qr-code" element={<QrCode />} />
-                <Route path="past" element={<PastOrders />} />
-                <Route path="future" element={<FutureOrders />} />
-                <Route path="optimize" element={<Optimize />} />
-              </Route>
-            </Route>
+           
             {/* Error Handling */}
             <Route path="/server-error" element={<ServerErrorPage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />

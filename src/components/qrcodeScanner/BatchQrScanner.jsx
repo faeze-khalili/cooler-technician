@@ -166,9 +166,9 @@ const BatchQrScanner = () => {
       )}
       {assignStatus === "succeeded" && (
         <p className="text-center text-green-600">
-          ✅ {assignCount} سفارش با موفقیت تخصیص داده شد.
+          ✅ {assignCount}
           <br />
-          📩 پیام سرور: {assignMessage}
+         {assignMessage}
         </p>
       )}
 
