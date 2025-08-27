@@ -36,6 +36,8 @@ const TechnologyIntro = lazy(() =>
 );
 const RepairForm = lazy(() => import("./pages/repairForm/RepairForm"));
 const Login = lazy(() => import("./components/auth/Login"));
+const LoginApp = lazy(() => import("./components/auth/LoginApp"));
+
 const LoginU = lazy(() => import("./components/authUser/LoginU"));
 const LoginD = lazy(() => import("./components/authDelivery/CourierLogin"));
 const Register = lazy(() => import("./components/auth/Register"));
@@ -210,6 +212,7 @@ useEffect(() => {
                 </PublicRouteLogin>
               }
             />
+            <Route path="/loginApp" element={<LoginApp />} />
             {/* <Route
               path="/register"
               element={
