@@ -66,39 +66,3 @@ InputComponent.displayName = "InputComponent";
 
 export default InputComponent;
 
-//  import React from "react";
-//  import styles from "./form.module.css";
-//  import { FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
-//  import { useEffect } from "react";
-//  import { toast } from "react-toastify";
-//  const InputComponent = ({
-//   label,
-//   error,
-//   isTextarea = false,
-//   ...props
-// }) => {
-//   const InputTag = isTextarea ? "textarea" : "input";
-//   const hasValue = props.value?.toString().trim().length > 0;
-
-//   return (
-//     <div className="mb-4">
-//       {label && (
-//         <label className="block mb-1 text-sm font-medium text-gray-700">
-//           {label}
-//         </label>
-//       )}
-//       <InputTag
-//         {...props}
-//         className={`w-full px-3 py-2 border rounded focus:outline-none transition duration-300
-//           ${error ? "border-red-500 focus:ring-red-200"
-//                  : hasValue
-//                  ? "border-green-500 focus:ring-green-200"
-//                  : "border-gray-300 focus:ring-blue-200"
-//           }`}
-//       />
-//       {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
-//     </div>
-//   );
-// };
-
-// export default InputComponent

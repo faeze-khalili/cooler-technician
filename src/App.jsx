@@ -27,32 +27,8 @@ import NewOrderScreen from "./pages/dashboard/Orders.jsx";
 import OrderHistory from "./pages/dashboard/PastOrders.jsx";
 import WorkingZones from "./pages/dashboard/ServiceAreaSelector.jsx";
 import TechnicianProfile from "./pages/dashboard/Profile.jsx";
-import NotificationsCenter from "./pages/dashboard/Settings.jsx";
 
-// 🟡 Lazy-loaded pages قدیمی
-const PaymentVerify = lazy(() =>
-  import("./components/payment/PaymentVerify.jsx")
-);
-const PaymentVerifyBankMelli = lazy(() =>
-  import("./components/payment/PaymentVerifyBankMelli.jsx")
-);
-const PaymentFailed = lazy(() =>
-  import("./components/payment/PaymentFailed.jsx")
-);
-const PaymentSuccess = lazy(() =>
-  import("./components/payment/PaymentSuccess.jsx")
-);
-const Projects = lazy(() => import("./pages/projects/Projects.jsx"));
-const PaymentGuide = lazy(() => import("./pages/payment/PaymentGuide.jsx"));
-const TechLandingPage = lazy(() =>
-  import("./pages/techLandingPage/TechLandingPage.jsx")
-);
-const DeliveryLandingPage = lazy(() =>
-  import("./pages/deliveryLandingPage/DeliveryLandingPage.jsx")
-);
-const InvoiceWrapper = lazy(() =>
-  import("./components/customer/InvoiceWrapper.jsx")
-);
+
 const DashboardRoutes = lazy(() => import("./DashboardRoutes"));
 const TermsAndConditions = lazy(() =>
   import("./pages/rules/TermsAndConditions.jsx")
@@ -169,18 +145,7 @@ function App() {
           <Route path="/login" element={<LoginApp />} />
 
           {/* --- مسیرهای عمومی --- */}
-          <Route path="/payment/verify/zarinpal" element={<PaymentVerify />} />
-          <Route
-            path="/payment/verify/bankmelli"
-            element={<PaymentVerifyBankMelli />}
-          />
-          <Route path="/payment-success" element={<PaymentSuccess />} />
-          <Route path="/payment-failed" element={<PaymentFailed />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/paymentguide" element={<PaymentGuide />} />
-          <Route path="/technician" element={<TechLandingPage />} />
-          <Route path="/delivery" element={<DeliveryLandingPage />} />
-          <Route path="/invoice/:id" element={<InvoiceWrapper />} />
+    
           <Route
             path="/terms-and-conditions"
             element={<TermsAndConditions />}
@@ -195,7 +160,7 @@ function App() {
               <Route path="history" element={<OrderHistory />} />
               <Route path="zones" element={<WorkingZones />} />
               <Route path="profile" element={<TechnicianProfile />} />
-              <Route path="notifications" element={<NotificationsCenter />} />
+              {/* <Route path="notifications" element={<NotificationsCenter />} /> */}
 
               <Route path="dashboard/*" element={<DashboardRoutes />} />
             </Route>

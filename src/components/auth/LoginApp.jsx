@@ -15,9 +15,9 @@ import { Button } from "./Button";
 //import { Input } from "./Input";
 import { Label } from "./Lable";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
-import Input from "../registerStep/InputComponent";
+import Input from "./InputComponent";
 
-import logo from "../customer/company-logo.svg";
+import logo from "./company-logo.svg";
 import repairman from "../../assets/img/repairman.png";
 
 import {

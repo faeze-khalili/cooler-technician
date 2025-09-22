@@ -8,7 +8,6 @@ import userDashboardReducer from "./slices/userDashboardSlice";
 import serviceRequestReducer from "./customer/serviceRequestSlice";
 import requestReducer from "./customer/requestSlice"
 import courierReducer from "./courier/courierSlice";
-import uiReducer from "../components/delivery/uiSlice";
 import qrScannerReducer from "./courier/qrScannerSlice";
 import assignmentReducer from "./slices/assignmentSlice";
 import technicianRequestReducer from "./slices/technicianRequestSlice";
@@ -27,7 +26,6 @@ const store = configureStore({
     serviceRequest: serviceRequestReducer,
     request: requestReducer,
     courier: courierReducer,
-    ui: uiReducer,
     qrScanner: qrScannerReducer,
     assignment: assignmentReducer,
     technicianRequests: technicianRequestReducer,
