@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Android emulator files
+*.avd/
+*.img
+*.qcow2
+src/services/.android/
+
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
