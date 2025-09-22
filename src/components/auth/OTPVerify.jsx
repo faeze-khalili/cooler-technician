@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
-import Button from "../button/ButtonCom";
+import { Button } from "./Button";
 import { useNavigate } from "react-router-dom";
 import { sendOtpTech } from "../../services/Api";
 import { useDispatch } from "react-redux";
@@ -169,8 +169,8 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
 
   return (
     <div className="max-w-md w-full bg-white rounded-xl text-center space-y-5 p-6">
-      <div className="flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <BsCheckCircle className="text-blue-800 text-2xl" />
+      <div className="flex items-center justify-center text-[12px] gap-2 bg-blue-50 border border-blue-200 rounded-lg p-2">
+        <BsCheckCircle className="text-blue-800 text-xl" />
         <span className="text-blue-800">
           کد به شماره{" "}
           <span className="font-bold text-blue-900 dir-ltr inline-block">
@@ -181,7 +181,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       </div>
 
       {!expired && (
-        <div className="text-sm text-blue-900">
+        <div className="text-[12px] text-blue-900">
           زمان باقی‌مانده: {min}:{sec}
         </div>
       )}
@@ -202,9 +202,19 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
             ref={(el) => (inputsRef.current[i] = el)}
             aria-label={`Digit ${i + 1}`}
             autoComplete="one-time-code"
-            className="w-14 h-14 text-center text-2xl border border-gray-300 rounded-lg focus:border-blue-500 focus:ring focus:ring-blue-200 transition-shadow"
-          />
+            placeholder="•"
+  className={`w-12 h-12 text-center text-2xl font-bold rounded-full
+         transition-all duration-300 ease-in-out
+        ${
+          digit
+            ? "bg-blue-900 text-white border-2 border-blue-900 shadow-lg shadow-purple-200"
+            : "bg-gray-100 text-gray-400 border-2 border-transparent hover:bg-gray-200 focus:bg-white focus:border-blue-300"
+        }
+        ${inputsDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+        focus:outline-none focus:ring-4 focus:ring-purple-100
+      `}          />
         ))}
+                
       </div>
 
       <div className="min-h-[48px] text-center transition-all duration-300">
@@ -220,7 +230,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       <Button
         onClick={resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp}
         disabled={loading || inputsDisabled || (resendDisabled && otp.some((d) => !d))}
-        className="w-full py-3 text-lg font-semibold"
+         className="w-full h-14 rounded-xl font-semibold text-base  text-white"
       >
         {loading
           ? resendDisabled

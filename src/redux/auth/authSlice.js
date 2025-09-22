@@ -76,11 +76,11 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.loading = false;
         state.name = action.payload.name || "technician";
-        state.FullName = action.payload.FullName;
+        state.FullName = action.payload.fullName;
         state.status = "succeeded";
         localStorage.setItem("UserId", action.payload.UserId);
         console.log("UserId", action.payload.UserId);
-        localStorage.setItem("FullName", action.payload.FullName);
+        localStorage.setItem("FullName", action.payload.fullName);
         localStorage.setItem("name", action.payload.name || "technician");
         localStorage.setItem("guest", "false");
         const { token, ...safeUserInfo } = action.payload;

@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -21,8 +19,9 @@ import {
 
 import AssignmentModal from "./AssignmentModal";
 import MapSelectorModal from "../../components/navigation/MapSelectorModal";
-
+import { getCurrentLocation } from "./locationService";
 import "leaflet/dist/leaflet.css";
+
 
 // Fix for default markers in react-leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -118,12 +117,15 @@ const ActiveOrderDisplay = ({ activeRequest, onShowNavigation }) => {
             <p className="text-gray-700 leading-relaxed mb-2">
               {request?.Address || "آدرس مشخص نشده"}
             </p>
-            {location?.Latitude && location?.Longitude && (
+            <p className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded">
+              {request?.UserNotes || activeRequest?.UserNotes || "نامشخص"}
+            </p>
+            {/* {location?.Latitude && location?.Longitude && (
               <p className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded">
                 📍 {location.Latitude.toFixed(6)},{" "}
                 {location.Longitude.toFixed(6)}
               </p>
-            )}
+            )} */}
           </div>
 
           {/* جزئیات سفارش */}
@@ -173,7 +175,7 @@ const ActiveOrderDisplay = ({ activeRequest, onShowNavigation }) => {
 
               {/* Distance */}
               {activeRequest?.Distance && (
-              <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
+                <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
                   <div className="flex items-center gap-2 text-gray-600 mb-1">
                     <FaRoute className="text-blue-900 text-xs" />
                     <span>فاصله:</span>
@@ -255,25 +257,43 @@ const AssignmentFetcher = () => {
     }
   };
 
+  // const handleGetCurrentLocation = async () => {
+  //   setGettingLocation(true);
+  //   try {
+  //     const position = await getUserLocation();
+  //     setCoords(position);
+  //     setUserCurrentLocation(position); // ذخیره موقعیت کاربر
+  //     setMapPosition([position.lat, position.lng]);
+  //     showToastOnce("موقعیت شما دریافت شد!", "success", TOAST_IDS.SUCCESS);
+  //   } catch (error) {
+  //     console.error("خطا در دریافت موقعیت:", error);
+  //     showToastOnce(
+  //       "نتوانستیم موقعیت شما را دریافت کنیم. لطفاً دستی انتخاب کنید.",
+  //       "warning",
+  //       TOAST_IDS.Warning
+  //     );
+  //   } finally {
+  //     setGettingLocation(false);
+  //   }
+  // };
   const handleGetCurrentLocation = async () => {
-    setGettingLocation(true);
-    try {
-      const position = await getUserLocation();
-      setCoords(position);
-      setUserCurrentLocation(position); // ذخیره موقعیت کاربر
-      setMapPosition([position.lat, position.lng]);
-      showToastOnce("موقعیت شما دریافت شد!", "success", TOAST_IDS.SUCCESS);
-    } catch (error) {
-      console.error("خطا در دریافت موقعیت:", error);
-      showToastOnce(
-        "نتوانستیم موقعیت شما را دریافت کنیم. لطفاً دستی انتخاب کنید.",
-        "warning",
-        TOAST_IDS.Warning
-      );
-    } finally {
-      setGettingLocation(false);
-    }
-  };
+  setGettingLocation(true);
+  try {
+    const position = await getCurrentLocation();
+    setCoords(position);
+    setUserCurrentLocation(position);
+    setMapPosition([position.lat, position.lng]);
+    showToastOnce("📍 موقعیت شما دریافت شد!", "success", TOAST_IDS.SUCCESS);
+  } catch {
+    showToastOnce(
+      "⚠️ نتوانستیم موقعیت شما را دریافت کنیم. لطفاً دستی انتخاب کنید.",
+      "warning",
+      TOAST_IDS.Warning
+    );
+  } finally {
+    setGettingLocation(false);
+  }
+}
 
   const handleMapLocationSelect = (location) => {
     const selectedLocation = {
@@ -386,6 +406,8 @@ const AssignmentFetcher = () => {
         // بررسی موفقیت
         if (acceptAssignment.fulfilled.match(result)) {
           showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
+          window.location.reload();
+
         } else {
           // اگر ارور برگشت خورد، پیام خطا نشون بده
           throw new Error(result.payload || "خطا در قبول سفارش");
@@ -580,7 +602,7 @@ const AssignmentFetcher = () => {
               <button
                 onClick={handleGetAssignment}
                 disabled={loading || isProcessing || !coords}
-                className={`relative w-full h-20 flex items-center justify-center rounded-2xl text-white font-bold transition-all duration-200 text-lg ${
+                className={`relative w-full p-6 flex items-center justify-center rounded-2xl text-white font-bold transition-all duration-200 text-lg ${
                   loading || isProcessing || !coords
                     ? "bg-gray-400 cursor-not-allowed"
                     : "bg-gradient-to-r from-green-400 to-green-600 shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"

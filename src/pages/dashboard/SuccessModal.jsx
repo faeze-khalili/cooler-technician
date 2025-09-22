@@ -105,8 +105,7 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
     else if (!/^\d{5}$/.test(formData.confirmationCode))
       newErrors.confirmationCode = "کد باید دقیقاً ۵ رقم باشد";
 
-    if (!formData.qrCode)
-      newErrors.qrCode = "QR کد الزامی است";
+    if (!formData.qrCode) newErrors.qrCode = "QR کد الزامی است";
 
     if (formData.meterNumber && !/^\d{8,12}$/.test(formData.meterNumber))
       newErrors.meterNumber = "شماره کنتور باید ۸-۱۲ رقم باشد";
@@ -160,10 +159,14 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
         }}
       />
 
-      <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4"
-      onClick={handleClose}>
-        <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-hidden flex flex-col"
-       onClick={(e) => e.stopPropagation()} >
+      <div
+        className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-0 sm:p-4"
+        onClick={handleClose}
+      >
+        <div
+          className="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
+          onClick={(e) => e.stopPropagation()}
+        >
           {/* Header */}
           <div className="bg-blue-900 text-white p-4 flex justify-between items-center">
             <div className="flex items-center gap-3">
@@ -293,9 +296,7 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
                     )}
                   </div>
                   {errors.qrCode && (
-                    <p className="text-red-600 text-sm mt-1">
-                      {errors.qrCode}
-                    </p>
+                    <p className="text-red-600 text-sm mt-1">{errors.qrCode}</p>
                   )}
                 </div>
               </div>
@@ -318,39 +319,38 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
           </div>
 
           {/* Footer */}
-          <div className="bg-gray-50 border-t border-gray-200 p-4">
+          <div className="bg-gray-50 border-t border-gray-200 p-4 space-y-2">
             {error && (
-              <p className="text-red-600 bg-red-100 border border-red-200 rounded-xl px-4 py-2 mb-2">
+              <p className="text-red-600 bg-red-100 border border-red-200 rounded-xl px-4 py-2">
                 {typeof error === "string" ? error : "خطا در ثبت اطلاعات"}
               </p>
             )}
             {success && (
-              <p className="text-green-600 bg-green-100 border border-green-200 rounded-xl px-4 py-2 mb-2 flex items-center gap-2">
+              <p className="text-green-600 bg-green-100 border border-green-200 rounded-xl px-4 py-2 flex items-center gap-2">
                 <FaCheckCircle /> ثبت موفق!
               </p>
             )}
 
-            <div className="flex gap-4">
-              <button
-                onClick={handleSubmit}
-                disabled={loading || success}
-                className="flex-1 bg-blue-900 text-white py-3 rounded-xl flex justify-center items-center gap-2 font-bold hover:opacity-90 disabled:opacity-50"
-              >
-                {loading ? (
-                  <FaSpinner className="animate-spin" />
-                ) : (
-                  <FaCheckCircle />
-                )}
-                ثبت نصب موفق
-              </button>
-              <button
-                onClick={handleClose}
-                disabled={loading}
-                className="bg-gray-200 text-gray-700 py-3 px-6 rounded-xl font-bold hover:bg-gray-300 disabled:opacity-50"
-              >
-                انصراف
-              </button>
-            </div>
+            <button
+              onClick={handleSubmit}
+              disabled={loading || success}
+              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white py-3 rounded-xl font-medium transition-colors"
+            >
+              {loading ? (
+                <FaSpinner className="animate-spin" />
+              ) : (
+                <FaCheckCircle />
+              )}
+              ثبت نصب موفق
+            </button>
+
+            <button
+              onClick={handleClose}
+              disabled={loading}
+              className="w-full py-2.5 text-gray-700 hover:text-gray-900 font-medium transition-colors"
+            >
+              انصراف
+            </button>
           </div>
         </div>
       </div>

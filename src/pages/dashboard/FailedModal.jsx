@@ -13,7 +13,6 @@ import {
   MdError,
   MdCancel,
 } from 'react-icons/md';
-import { AiOutlineFileText } from 'react-icons/ai';
 import { BsTextareaT } from 'react-icons/bs';
 import { useDispatch } from 'react-redux';
 import { cancelRequest } from '../../redux/slices/technicianRequestSlice';
@@ -67,12 +66,8 @@ const FailedForm = ({ requestId, onClose }) => {
   ];
 
   const buildReasonText = () => {
-    const baseReason =
-      failureReasons.find((r) => r.id === selectedReason)?.title || '';
-    const extra =
-      selectedReason === 'other' && customReason.trim()
-        ? ` - ${customReason.trim()}`
-        : '';
+    const baseReason = failureReasons.find((r) => r.id === selectedReason)?.title || '';
+    const extra = selectedReason === 'other' && customReason.trim() ? ` - ${customReason.trim()}` : '';
     const notePart = notes.trim() ? ` - توضیح: ${notes.trim()}` : '';
     return `${baseReason}${extra}${notePart}`.trim();
   };
@@ -87,13 +82,7 @@ const FailedForm = ({ requestId, onClose }) => {
 
     setLoading(true);
     try {
-      await dispatch(
-        cancelRequest({
-          id: requestId,
-          reason: finalReason,
-        })
-      ).unwrap();
-
+      await dispatch(cancelRequest({ id: requestId, reason: finalReason })).unwrap();
       toast.success('دلیل عدم تکمیل با موفقیت ثبت شد');
       onClose();
     } catch (error) {
@@ -104,117 +93,155 @@ const FailedForm = ({ requestId, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-6">
-      <div className="bg-white rounded-xl w-full max-w-4xl max-h-[95vh] shadow-2xl overflow-y-auto flex flex-col">
-        {/* Header */}
-        <div className="bg-blue-900 text-white p-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <FaExclamationCircle className="text-white" />
+    <>
+      {/* Mobile Bottom Sheet Style Modal */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 mb-10"
+        onClick={onClose}
+      >
+        <div 
+          className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
+          onClick={(e) => e.stopPropagation()}
+        >
+          
+          {/* Header */}
+          <div className="bg-red-700 text-white p-4 flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                <FaExclamationCircle className="text-red-600 text-sm" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white">عدم تکمیل سفارش</h3>
+                <p className="text-sm text-gray-100">سفارش #{requestId}</p>
+              </div>
+            </div>
+            <button 
+              onClick={onClose}
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+            >
+              <FaTimes className="text-gray-600 text-sm" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            
+            {/* Reason Selection */}
             <div>
-              <p className="text-sm text-blue-200">
-                شماره سفارش: {requestId}
-              </p>
+              <div className="flex items-center gap-2 mb-3">
+                <MdError className="text-red-600 text-lg" />
+                <label className="font-medium text-gray-900">دلیل عدم تکمیل</label>
+                <span className="text-red-500">*</span>
+              </div>
+              
+              <div className="space-y-2">
+                {failureReasons.map((reason) => {
+                  const Icon = reason.icon;
+                  return (
+                    <label
+                      key={reason.id}
+                      className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                        selectedReason === reason.id
+                          ? 'border-red-500 bg-red-50'
+                          : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="failureReason"
+                        value={reason.id}
+                        checked={selectedReason === reason.id}
+                        onChange={(e) => setSelectedReason(e.target.value)}
+                        className="sr-only"
+                      />
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                        selectedReason === reason.id ? 'bg-red-100' : 'bg-white'
+                      }`}>
+                        <Icon className={`text-lg ${
+                          selectedReason === reason.id ? 'text-red-600' : 'text-gray-500'
+                        }`} />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-900 text-sm">{reason.title}</h4>
+                        <p className="text-xs text-gray-600">{reason.description}</p>
+                      </div>
+                      <div className={`w-4 h-4 rounded-full border-2 ${
+                        selectedReason === reason.id
+                          ? 'border-red-500 bg-red-500'
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedReason === reason.id && (
+                          <div className="w-full h-full rounded-full bg-white scale-50"></div>
+                        )}
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Custom Reason Input (if "other" selected) */}
+            {selectedReason === 'other' && (
+              <div>
+                <label className="flex items-center gap-2 mb-2">
+                  <FaClipboardList className="text-gray-600" />
+                  <span className="font-medium text-gray-900 text-sm">توضیح دلیل</span>
+                </label>
+                <input
+                  type="text"
+                  value={customReason}
+                  onChange={(e) => setCustomReason(e.target.value)}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
+                  placeholder="دلیل خود را بنویسید..."
+                />
+              </div>
+            )}
+
+            {/* Notes */}
+            <div>
+              <label className="flex items-center gap-2 mb-2">
+                <BsTextareaT className="text-gray-600" />
+                <span className="font-medium text-gray-900 text-sm">توضیحات اضافی</span>
+              </label>
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none text-sm"
+                placeholder="توضیحات تکمیلی..."
+              />
             </div>
           </div>
-          <button onClick={onClose}>
-            <FaTimes className="text-white text-xl" />
-          </button>
-        </div>
 
-        {/* دلیل عدم تکمیل */}
-        <div className="bg-red-50 p-3 rounded-lg">
-          <div className="flex items-center gap-2 mb-3">
-            <MdError className="text-lg text-red-600" />
-            <label className="font-bold text-gray-800">دلیل عدم تکمیل</label>
-            <span className="text-red-500">*</span>
+          {/* Footer Actions */}
+          <div className="p-4 border-t border-gray-200 space-y-2">
+            <button
+              onClick={handleSubmit}
+              disabled={loading || !selectedReason}
+              className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white py-3 rounded-xl font-medium transition-colors"
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  در حال ثبت...
+                </>
+              ) : (
+                <>
+                  <MdCancel className="text-lg" />
+                  ثبت عدم تکمیل
+                </>
+              )}
+            </button>
+             <button
+              onClick={onClose}
+              className="w-full py-2.5 text-gray-700 hover:text-gray-900 font-medium transition-colors"
+            >
+              انصراف
+            </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {failureReasons.map((reason) => {
-              const Icon = reason.icon;
-              return (
-                <div key={reason.id} className="relative">
-                  <input
-                    type="radio"
-                    id={reason.id}
-                    name="failureReason"
-                    value={reason.id}
-                    onChange={(e) => setSelectedReason(e.target.value)}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor={reason.id}
-                    className={`block p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                      selectedReason === reason.id
-                        ? 'border-red-500 bg-red-100'
-                        : 'border-gray-200 bg-white hover:border-red-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        className={`text-xl ${
-                          selectedReason === reason.id
-                            ? 'text-red-600'
-                            : 'text-gray-500'
-                        }`}
-                      />
-                      <div>
-                        <h4 className="font-bold text-gray-800">
-                          {reason.title}
-                        </h4>
-                        <p className="text-xs text-gray-600">
-                          {reason.description}
-                        </p>
-                      </div>
-                    </div>
-                  </label>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        {/* یادداشت تکمیلی */}
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <div className="flex items-center gap-2 mb-2">
-            <BsTextareaT className="text-lg text-gray-600" />
-            <label className="font-bold text-gray-800">یادداشت تکمیلی</label>
-          </div>
-          <textarea
-            rows={4}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full border border-gray-300 px-3 py-2 rounded resize-none focus:ring-gray-500"
-            placeholder="توضیحات اضافی در مورد دلیل عدم تکمیل..."
-          />
-        </div>
-
-        {/* دکمه‌ها */}
-        <div className="flex gap-3 mt-2 p-2">
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="flex-1 flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                در حال ثبت...
-              </>
-            ) : (
-              <>
-                <MdCancel />
-                ثبت عدم تکمیل
-              </>
-            )}
-          </button>
-          <button
-            onClick={onClose}
-            className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg"
-          >
-            انصراف
-          </button>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
