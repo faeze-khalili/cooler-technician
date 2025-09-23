@@ -6,6 +6,7 @@ import { Route, Routes, useNavigate } from "react-router-dom";
 import { App as CapacitorApp } from "@capacitor/app";
 import Providers from "./Providers.jsx";
 import ProtectedRoute from "./components/protectedRoute/ProtectedRoute";
+import PublicRouteLogin from "./components/protectedRoute/PublicRouteLogin.jsx";
 import PageLoader from "./components/spinner/PageLoader";
 import GlobalLoader from "./components/spinner/GlobalLoader";
 import ScrollToTop from "./services/ScrollToTop.jsx";
@@ -57,6 +58,7 @@ function App() {
   useEffect(() => {
     const ensureGuest = async () => {
       const token = getCookie("accessToken");
+      console.log("tokenApp", token)
       const name = localStorage.getItem("name");
       const guest = localStorage.getItem("guest");
 
@@ -142,7 +144,15 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* 🟢 وقتی اسپلش تموم شد → لاگین */}
-          <Route path="/login" element={<LoginApp />} />
+          {/* <Route path="/login" element={<LoginApp />} /> */}
+            <Route
+              path="/login"
+              element={
+                <PublicRouteLogin>
+                  <LoginApp />
+                </PublicRouteLogin>
+              }
+            />
 
           {/* --- مسیرهای عمومی --- */}
     

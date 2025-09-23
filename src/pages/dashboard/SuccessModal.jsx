@@ -160,15 +160,21 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
       />
 
       <div
-        className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-0 sm:p-4"
+        className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-0"
         onClick={handleClose}
+        style={{
+          paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`,
+        }}
       >
         <div
-          className="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
+          className="bg-white w-full max-w-2xl rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
           onClick={(e) => e.stopPropagation()}
+          style={{
+            maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`,
+          }}
         >
           {/* Header */}
-          <div className="bg-blue-900 text-white p-4 flex justify-between items-center">
+          <div className="bg-blue-900 text-white p-4 flex justify-between items-center rounded-t-2xl">
             <div className="flex items-center gap-3">
               <FaCheckCircle className="text-white" />
               <div>

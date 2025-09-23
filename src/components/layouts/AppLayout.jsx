@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchTechnicianProfile } from "../../redux/slices/profileSlice";
 import "../sidebar/sidebar.css";
 
-
 export default function AppLayout() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -18,7 +17,7 @@ export default function AppLayout() {
 
   return (
     <div
-      className="min-h-screen mx-auto bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col relative"
+      className="min-h-screen mx-auto bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col relative scroll-hidden"
       dir="rtl"
       style={{ minHeight: "100vh", maxHeight: "100vh" }}
     >
@@ -76,7 +75,11 @@ export default function AppLayout() {
       </main>
 
       {/* Enhanced Bottom Navigation */}
-      <BottomNavigation />
+      {/* Enhanced Bottom Navigation */}
+<div className="safe-area shadow-inner">
+  <BottomNavigation />
+</div>
+
 
       {/* Bottom Safe Area with gradient */}
       <div className="h-8 bg-gradient-to-t from-white to-white/95 backdrop-blur-sm"></div>

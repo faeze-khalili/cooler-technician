@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "./Button";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +10,7 @@ import { BsCheckCircle } from "react-icons/bs";
 const OTP_LENGTH = 5;
 const MAX_ATTEMPTS = 3;
 const INITIAL_TIMER = 180;
+const RESEND_TIMER = 180; 
 
 const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const dispatch = useDispatch();
@@ -20,6 +20,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const [loading, setLoading] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [timer, setTimer] = useState(INITIAL_TIMER);
+  const [resendTimer, setResendTimer] = useState(RESEND_TIMER); 
   const [inputsDisabled, setInputsDisabled] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(true);
   const [otpError, setOtpError] = useState("");
@@ -31,6 +32,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const formatPhone = (p) =>
     p?.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3");
 
+  // تایمر انقضای کد
   useEffect(() => {
     if (timer <= 0) {
       setExpired(true);
@@ -40,6 +42,16 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     return () => clearInterval(interval);
   }, [timer]);
 
+  // تایمر ارسال مجدد
+  useEffect(() => {
+    if (resendTimer <= 0) {
+      setResendDisabled(false);
+      return;
+    }
+    const interval = setInterval(() => setResendTimer((t) => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [resendTimer]);
+
   useEffect(() => {
     if (externalError) {
       setOtpError(externalError);
@@ -48,10 +60,6 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       }
     }
   }, [externalError, attempts]);
-
-  useEffect(() => {
-    setResendDisabled(!(timer <= 0 || attempts >= MAX_ATTEMPTS || externalError));
-  }, [timer, attempts, externalError]);
 
   useEffect(() => {
     inputsRef.current[0]?.focus();
@@ -64,8 +72,10 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     setAttempts(0);
     setTimer(INITIAL_TIMER);
     setExpired(false);
-    setResendDisabled(true);
     setShake(false);
+    // راه‌اندازی مجدد تایمر ارسال مجدد
+    setResendTimer(RESEND_TIMER);
+    setResendDisabled(true);
     setTimeout(() => inputsRef.current[0]?.focus(), 0);
   };
 
@@ -79,6 +89,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     } catch {
       showToastOnce("خطا در ارسال مجدد کد", "error", TOAST_IDS.ERROR);
       setResendDisabled(false);
+      setResendTimer(0);
     } finally {
       setLoading(false);
     }
@@ -88,7 +99,7 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
     if (attempts >= MAX_ATTEMPTS) {
       showToastOnce("تعداد تلاش بیش از حد مجاز است.", "error", TOAST_IDS.ERROR);
       setInputsDisabled(true);
-      setResendDisabled(false);
+      // تایمر ارسال مجدد باید رعایت بشه حتی وقتی تعداد تلاش‌ها تموم شده
       return;
     }
 
@@ -113,7 +124,10 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       setOtpError(msg);
       setAttempts((prev) => {
         const next = prev + 1;
-        if (next >= MAX_ATTEMPTS) setInputsDisabled(true);
+        if (next >= MAX_ATTEMPTS) {
+          setInputsDisabled(true);
+          // حذف این خطوط که باعث فعال شدن ارسال مجدد می‌شد
+        }
         return next;
       });
       showToastOnce(msg, "error", TOAST_IDS.ERROR);
@@ -122,6 +136,8 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
       setLoading(false);
     }
   };
+
+
 
   const handleOtpChange = (e, i) => {
     const v = e.target.value.replace(/\D/g, "");
@@ -167,6 +183,10 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
   const min = String(Math.floor(timer / 60)).padStart(2, "0");
   const sec = String(timer % 60).padStart(2, "0");
 
+  // فرمت کردن تایمر ارسال مجدد
+  const resendMin = String(Math.floor(resendTimer / 60)).padStart(2, "0");
+  const resendSec = String(resendTimer % 60).padStart(2, "0");
+
   return (
     <div className="max-w-md w-full bg-white rounded-xl text-center space-y-5 p-6">
       <div className="flex items-center justify-center text-[12px] gap-2 bg-blue-50 border border-blue-200 rounded-lg p-2">
@@ -203,18 +223,18 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
             aria-label={`Digit ${i + 1}`}
             autoComplete="one-time-code"
             placeholder="•"
-  className={`w-12 h-12 text-center text-2xl font-bold rounded-full
-         transition-all duration-300 ease-in-out
-        ${
-          digit
-            ? "bg-blue-900 text-white border-2 border-blue-900 shadow-lg shadow-purple-200"
-            : "bg-gray-100 text-gray-400 border-2 border-transparent hover:bg-gray-200 focus:bg-white focus:border-blue-300"
-        }
-        ${inputsDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-        focus:outline-none focus:ring-4 focus:ring-purple-100
-      `}          />
+            className={`w-12 h-12 text-center text-2xl font-bold rounded-full
+               transition-all duration-300 ease-in-out
+              ${
+                digit
+                  ? "bg-blue-900 text-white border-2 border-blue-900 shadow-lg shadow-purple-200"
+                  : "bg-gray-100 text-gray-400 border-2 border-transparent hover:bg-gray-200 focus:bg-white focus:border-blue-300"
+              }
+              ${inputsDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+              focus:outline-none focus:ring-4 focus:ring-purple-100
+            `}
+          />
         ))}
-                
       </div>
 
       <div className="min-h-[48px] text-center transition-all duration-300">
@@ -229,8 +249,8 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
 
       <Button
         onClick={resendDisabled ? () => handleVerify(otp.join("")) : handleResendOtp}
-        disabled={loading || inputsDisabled || (resendDisabled && otp.some((d) => !d))}
-         className="w-full h-14 rounded-xl font-semibold text-base  text-white"
+        disabled={loading || (resendDisabled && !otp.every(Boolean))}
+        className="w-full h-14 rounded-xl font-semibold text-base text-white"
       >
         {loading
           ? resendDisabled
@@ -240,6 +260,19 @@ const OTPVerify = ({ phone, onSuccess, externalError }) => {
           ? "تأیید و ورود"
           : "ارسال مجدد کد"}
       </Button>
+
+      {/* نمایش تایمر ارسال مجدد یا پیام حداکثر تلاش 
+      {resendDisabled && resendTimer > 0 && (
+        <div className="text-[12px] text-gray-600">
+          امکان ارسال مجدد تا {resendMin}:{resendSec} دیگر
+        </div>
+      )}*/}
+      
+      {attempts >= MAX_ATTEMPTS && resendTimer > 0 && (
+        <div className="text-[12px] text-red-600 bg-red-50 px-3 py-2 rounded-lg">
+          تعداد تلاش‌های شما به پایان رسید. ارسال مجدد تا {resendMin}:{resendSec} دیگر امکان‌پذیر است.
+        </div>
+      )}
     </div>
   );
 };

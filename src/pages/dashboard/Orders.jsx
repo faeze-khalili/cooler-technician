@@ -293,23 +293,23 @@ const Orders = () => {
 
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-gray-700">
-            <FaUser className="text-blue-500 text-sm" />
+            <FaUser className="text-blue-800 text-sm" />
             <span className="text-sm font-medium">{order.Customer?.FullName || "نام نامشخص"}</span>
           </div>
 
           <div className="flex items-center gap-2 text-gray-600">
-            <FaPhone className="text-green-500 text-sm" />
+            <FaPhone className="text-blue-800 text-sm" />
             <span className="text-sm font-mono">{order.Customer?.PhoneNumber || "-"}</span>
           </div>
 
           <div className="flex items-center gap-2 text-gray-600">
-            <FaBoxes className="text-orange-500 text-sm" />
+            <FaBoxes className="text-blue-800 text-sm" />
             <span className="text-sm">{order.ItemsCount || 0} آیتم</span>
           </div>
 
           {order.Address && (
             <div className="flex items-start gap-2 text-gray-600">
-              <FaMapMarkerAlt className="text-red-500 text-sm mt-0.5" />
+              <FaMapMarkerAlt className="text-blue-800 text-sm mt-0.5" />
               <span className="text-xs line-clamp-2">{order.Address}</span>
             </div>
           )}

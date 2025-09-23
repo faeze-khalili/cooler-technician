@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   FaPlay,
@@ -6,6 +7,7 @@ import {
   FaLocationArrow,
   FaUser,
   FaPhone,
+  FaEye,
 } from "react-icons/fa";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -21,7 +23,6 @@ import AssignmentModal from "./AssignmentModal";
 import MapSelectorModal from "../../components/navigation/MapSelectorModal";
 import { getCurrentLocation } from "./locationService";
 import "leaflet/dist/leaflet.css";
-
 
 // Fix for default markers in react-leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -56,8 +57,36 @@ const LocationMarker = ({ position, onLocationSelect }) => {
   return markerPosition ? <Marker position={markerPosition} /> : null;
 };
 
-// کامپوننت نمایش اطلاعات سفارش فعال - اصلاح شده
+const InfoCard = ({ icon: Icon, label, value, color = "blue", span = 1 }) => (
+  <div
+    className={`
+    col-span-${span} relative overflow-hidden rounded-2xl border-2 p-4 transition-all duration-300 hover:shadow-lg group
+    bg-gradient-to-br from-white to-gray-50 border-${color}-200 hover:border-${color}-300
+  `}
+  >
+    <div className="flex items-center gap-3">
+      <div
+        className={`
+        w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-all duration-300 group-hover:scale-110
+        bg-gradient-to-br from-${color}-500 to-${color}-600
+      `}
+      >
+        <Icon className="text-white" size={16} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+          {label}
+        </div>
+        <div className="font-semibold text-gray-800 leading-tight text-sm">
+          {value}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
 const ActiveOrderDisplay = ({ activeRequest, onShowNavigation }) => {
+const navigate = useNavigate();
   // دسترسی صحیح به اطلاعات بر اساس ساختار واقعی
   const request = activeRequest?.Request;
   const location = request?.Location;
@@ -68,138 +97,192 @@ const ActiveOrderDisplay = ({ activeRequest, onShowNavigation }) => {
     "fa-IR"
   );
 
+  const handleViewDetails = (request) => {
+    navigate(`/dashboard/orders/${request.Id}`);
+  };
+
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl shadow-xl border border-blue-200 overflow-hidden">
-        {/* هدر */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4">
+      <div className="bg-white rounded-3xl shadow-xl border-2 border-gray-200 overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 px-6 py-5 relative">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl">سفارش فعال شما</h2>
+              <h2 className="text-xl font-bold text-white mb-1">
+                سفارش فعال شما
+              </h2>
+              <p className="text-emerald-100 text-sm">
+                شماره: {request?.Id || "نامشخص"}
+              </p>
             </div>
-            <div className="bg-white/20 backdrop-blur-sm rounded-full p-3">
-              <div className="w-6 h-6 bg-white rounded-full animate-pulse"></div>
+            <div className="flex items-center gap-3">
+              {/* Status Badge */}
+              <div className="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  <span className="text-white text-sm font-medium">فعال</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* محتوای اصلی */}
+        {/* Body */}
         <div className="p-6 space-y-6">
           {/* اطلاعات مشتری */}
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <FaUser className="text-blue-500" />
+          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-200">
+            <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <FaUser className="text-white text-sm" />
+              </div>
               اطلاعات مشتری
             </h3>
-            <div className="space-y-2 text-sm flex items-center justify-between gap-2">
-              <p className="flex items-center gap-2">
-                <span className="text-gray-600">نام:</span>
-                <span className="font-medium">
+            <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
+              {/* نام مشتری */}
+              <div className="bg-white rounded-xl p-3 shadow-sm">
+                <div className="text-xs text-gray-500 mb-1">نام مشتری</div>
+                <div className="font-semibold text-gray-800">
                   {request?.CustomerName || "نامشخص"}
-                </span>
-              </p>
-              <p className="flex items-center gap-2">
-                <FaPhone className="text-blue-900 text-xs" />
-                <span className="text-gray-600">تلفن:</span>
-                <span className="font-medium">
-                  {request?.CustomerPhone || "نامشخص"}
-                </span>
-              </p>
+                </div>
+              </div>
+
+              {/* شماره تماس */}
+              <div className="bg-white rounded-xl p-3 shadow-sm">
+                <div className="text-xs text-gray-500 mb-1">شماره تماس</div>
+                {request?.CustomerPhone ? (
+                  <a
+                    href={`tel:${request.CustomerPhone}`}
+                    className="font-semibold text-blue-600 flex items-center gap-2 hover:text-blue-800 transition-colors"
+                  >
+                    <FaPhone className="text-blue-600 text-xs" />
+                    {request.CustomerPhone}
+                  </a>
+                ) : (
+                  <div className="font-semibold text-gray-800">نامشخص</div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* آدرس */}
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-            <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <FaMapMarkerAlt className="text-blue-900" />
+          {/* آدرس مقصد */}
+          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-5 border-2 border-orange-200">
+            <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                <FaMapMarkerAlt className="text-white text-sm" />
+              </div>
               آدرس مقصد
             </h3>
-            <p className="text-gray-700 leading-relaxed mb-2">
-              {request?.Address || "آدرس مشخص نشده"}
-            </p>
-            <p className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded">
-              {request?.UserNotes || activeRequest?.UserNotes || "نامشخص"}
-            </p>
-            {/* {location?.Latitude && location?.Longitude && (
-              <p className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded">
-                📍 {location.Latitude.toFixed(6)},{" "}
-                {location.Longitude.toFixed(6)}
+            <div className="bg-white rounded-xl p-4 shadow-sm">
+              <p className="text-gray-700 leading-relaxed mb-3">
+                {request?.Address || "آدرس مشخص نشده"}
               </p>
-            )} */}
-          </div>
-
-          {/* جزئیات سفارش */}
-          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-200 hover:shadow-lg transition-shadow duration-200">
-            {/* Header */}
-            <div className="flex items-center gap-2 mb-4">
-              <FaBox className="text-blue-600 text-lg" />
-              <h3 className="font-bold text-lg text-gray-800">جزئیات سفارش</h3>
-            </div>
-
-            {/* Content Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-              {/* Order ID */}
-              <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <FaHashtag className="text-blue-900 text-xs" />
-                  <span>کد سفارش:</span>
-                </div>
-                <p className="font-semibold text-gray-800">
-                  {request?.Id || "نامشخص"}
-                </p>
-              </div>
-
-              {/* Items Count */}
-              <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <FaBox className="text-blue-900 text-xs" />
-                  <span>تعداد:</span>
-                </div>
-                <p className="font-semibold text-gray-800">
-                  {request?.ItemsCount || 0} عدد
-                </p>
-              </div>
-
-              {/* Time Slot */}
-              <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <FaClock className="text-blue-900 text-xs" />
-                  <span>زمان:</span>
-                </div>
-                <p className="font-semibold text-gray-800 text-xs">
-                  {request?.AvailableTimeSlots ||
-                    activeRequest?.TimeSlot ||
-                    "نامشخص"}
-                </p>
-              </div>
-
-              {/* Distance */}
-              {activeRequest?.Distance && (
-                <div className="col-span-2 md:col-span-1 border-blue-900 shadow-lg border-2 rounded-lg p-2 grid grid-cols-2 gap-2 items-center justify-between">
-                  <div className="flex items-center gap-2 text-gray-600 mb-1">
-                    <FaRoute className="text-blue-900 text-xs" />
-                    <span>فاصله:</span>
+              {(request?.UserNotes || activeRequest?.UserNotes) && (
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <div className="text-xs text-gray-500 mb-1">
+                    یادداشت مشتری
                   </div>
-                  <p className="font-semibold text-gray-800">
-                    {activeRequest.Distance.toFixed(1)} کیلومتر
+                  <p className="text-sm text-gray-700">
+                    {request?.UserNotes || activeRequest?.UserNotes}
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* دکمه مسیریابی */}
-          <div className="pt-4">
+          {/* جزئیات سفارش */}
+          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-5 border-2 border-purple-200">
+            <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <FaBox className="text-white text-sm" />
+              </div>
+              جزئیات سفارش
+            </h3>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* تعداد آیتم‌ها */}
+              <InfoCard
+                icon={FaBox}
+                label="تعداد آیتم"
+                value={`${request?.ItemsCount || 0} عدد`}
+                color="blue"
+                span={1}
+              />
+
+              {/* بازه زمانی */}
+              <InfoCard
+                icon={FaClock}
+                label="بازه زمانی"
+                value={
+                  request?.AvailableTimeSlots ||
+                  activeRequest?.TimeSlot ||
+                  "نامشخص"
+                }
+                color="blue"
+                span={1}
+              />
+
+              {/* فاصله */}
+              {activeRequest?.Distance && (
+                <InfoCard
+                  icon={FaRoute}
+                  label="فاصله تا مقصد"
+                  value={`${activeRequest.Distance.toFixed(1)} کیلومتر`}
+                  color="blue"
+                  span={2}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-3">
+            {/* دکمه مسیریابی */}
             <button
               onClick={onShowNavigation}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
+              className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
             >
-              <FaLocationArrow />
+              <FaLocationArrow className="text-xl" />
               مسیریابی و شروع حرکت
             </button>
+
+            {/* دکمه مشاهده جزئیات */}
+            <button
+              onClick={() => handleViewDetails(request)}
+              className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 px-6 rounded-2xl font-semibold shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
+            >
+              <FaEye className="text-lg" />
+              مشاهده جزئیات کامل و آپلود عکس
+            </button>
+          </div>
+          {/* نکات مهم */}
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
+              <span className="text-sm font-semibold text-amber-800">
+                نکات مهم
+              </span>
+            </div>
+            <ul className="text-sm text-amber-700 space-y-1">
+              <li>• قبل از حرکت حتماً با مشتری تماس بگیرید</li>
+              <li>• ابزار و لوازم مورد نیاز را همراه داشته باشید</li>
+              <li>• پس از اتمام کار، عکس‌های مربوطه را آپلود کنید</li>
+            </ul>
           </div>
         </div>
       </div>
+
+      {/* Custom Styles */}
+      <style jsx>{`
+        .col-span-1 {
+          grid-column: span 1 / span 1;
+        }
+        .col-span-2 {
+          grid-column: span 2 / span 2;
+        }
+        .col-span-4 {
+          grid-column: span 4 / span 4;
+        }
+      `}</style>
     </div>
   );
 };
@@ -277,23 +360,23 @@ const AssignmentFetcher = () => {
   //   }
   // };
   const handleGetCurrentLocation = async () => {
-  setGettingLocation(true);
-  try {
-    const position = await getCurrentLocation();
-    setCoords(position);
-    setUserCurrentLocation(position);
-    setMapPosition([position.lat, position.lng]);
-    showToastOnce("📍 موقعیت شما دریافت شد!", "success", TOAST_IDS.SUCCESS);
-  } catch {
-    showToastOnce(
-      "⚠️ نتوانستیم موقعیت شما را دریافت کنیم. لطفاً دستی انتخاب کنید.",
-      "warning",
-      TOAST_IDS.Warning
-    );
-  } finally {
-    setGettingLocation(false);
-  }
-}
+    setGettingLocation(true);
+    try {
+      const position = await getCurrentLocation();
+      setCoords(position);
+      setUserCurrentLocation(position);
+      setMapPosition([position.lat, position.lng]);
+      showToastOnce("📍 موقعیت شما دریافت شد!", "success", TOAST_IDS.SUCCESS);
+    } catch {
+      showToastOnce(
+        "⚠️ نتوانستیم موقعیت شما را دریافت کنیم. لطفاً دستی انتخاب کنید.",
+        "warning",
+        TOAST_IDS.Warning
+      );
+    } finally {
+      setGettingLocation(false);
+    }
+  };
 
   const handleMapLocationSelect = (location) => {
     const selectedLocation = {
@@ -407,7 +490,6 @@ const AssignmentFetcher = () => {
         if (acceptAssignment.fulfilled.match(result)) {
           showToastOnce("✅ بریم برای نصب سفارش", "success", TOAST_IDS.SUCCESS);
           window.location.reload();
-
         } else {
           // اگر ارور برگشت خورد، پیام خطا نشون بده
           throw new Error(result.payload || "خطا در قبول سفارش");
@@ -509,7 +591,7 @@ const AssignmentFetcher = () => {
   }, [dispatch]);
 
   return (
-    <div className="flex flex-col items-center mt-2 px-4 w-full mx-auto">
+    <div className="flex flex-col items-center mt-2 w-full mx-auto">
       {/* اگر سفارش فعال داریم، فقط اطلاعات سفارش نشون بده */}
       {activeRequest ? (
         <ActiveOrderDisplay

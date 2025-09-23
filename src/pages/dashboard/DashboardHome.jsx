@@ -27,10 +27,8 @@ const DashboardHome = () => {
   const [todayCount, setTodayCount] = useState(0);
   const [isWorking, setIsWorking] = useState(false);
   // const user = useSelector((state) => state.profile.data);
-  console.log("user", user);
 
   const userInfo = JSON.parse(localStorage.getItem("userInfo"));
-  console.log("userInfo", userInfo);
 
   const userName = userInfo?.fullName || localStorage.getItem("fullName");
   const userId = userInfo?.UserId;
@@ -66,31 +64,46 @@ const DashboardHome = () => {
           <FiHelpCircle /> راهنمای نصب برای نصاب
         </button>
       </div> */}
-      <Card className="p-6 bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 text-white rounded-3xl shadow-xl border-0 relative overflow-hidden">
-        <div className="relative flex items-center justify-between">
-          <div className="w-1/2">
-            <h2 className="text-xl mb-1">سلام {user?.FullName}</h2>
-            <p className="text-blue-100 text-sm opacity-90">
-              به پنل تکنسین خوش آمدید
-            </p>
-          </div>
-          <div className="w-1/3 backdrop-blur-sm rounded-2xl">
-            <div className="profile-picture">
-              {user?.Photo ? (
-                <img
-                  src={`data:image/jpeg;base64,${user.Photo}`}
-                  alt="پروفایل"
-                  className=""
-                  width="100%"
-                  height="100%"
-                />
-              ) : (
-                <div className="default-profile-icon">👤</div>
-              )}
-            </div>
-          </div>
+     <Card className="p-6 bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 text-white rounded-3xl shadow-xl border-0 relative overflow-hidden">
+  <div className="relative flex items-center justify-between">
+    <div className="w-1/2">
+      <h2 className="text-xl mb-1">سلام {user?.FullName}</h2>
+      <p className="text-blue-100 text-sm opacity-90">
+        به پنل تکنسین خوش آمدید
+      </p>
+      {/* نمایش امتیاز با آیکون ستاره */}
+      <div className="flex items-center mt-2">
+        <span className="text-blue-100 text-sm ml-2">امتیاز:</span>
+        <div className="flex items-center">
+          {user?.Rating && (
+            <>
+              {[...Array(parseInt(user.Rating.length))].map((_, index) => (
+                <span key={index} className="text-yellow-300 text-lg">
+                  ⭐
+                </span>
+              ))}
+            </>
+          )}
         </div>
-      </Card>
+      </div>
+    </div>
+    <div className="w-1/3 backdrop-blur-sm rounded-2xl">
+      <div className="profile-picture">
+        {user?.Photo ? (
+          <img
+            src={`data:image/jpeg;base64,${user.Photo}`}
+            alt="پروفایل"
+            className=""
+            width="100%"
+            height="100%"
+          />
+        ) : (
+          <div className="default-profile-icon">👤</div>
+        )}
+      </div>
+    </div>
+  </div>
+</Card>
       {/* Status Cards */}
       <div className="grid grid-cols-2 gap-4">
         <Card className="p-4 rounded-2xl shadow-sm border-0 bg-gradient-to-br from-green-50 to-green-100/50 hover:shadow-md transition-all duration-300">

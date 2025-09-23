@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -378,7 +377,7 @@ export default function LoginApp() {
                           <Button
                             type="submit"
                             disabled={loading}
-                          className="w-full h-14 rounded-xl font-semibold text-base  text-white"
+                            className="w-full h-14 rounded-xl font-semibold text-base  text-white"
                           >
                             {loading ? (
                               <>
@@ -413,12 +412,23 @@ export default function LoginApp() {
                                 مجدد
                               </div>
                             ) : (
-                              <button
+                              <Button
+                                type="button"
                                 onClick={handleResend}
-                                className="text-blue-600 hover:underline text-sm"
+                                disabled={loading}
+                                className="w-full h-14 rounded-xl font-semibold text-base text-white bg-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2"
                               >
-                                ارسال مجدد کد
-                              </button>
+                                {loading ? (
+                                  <>
+                                    <IoReload className="animate-spin" /> در حال
+                                    ارسال...
+                                  </>
+                                ) : (
+                                  <>
+                                    <IoSend /> ارسال مجدد کد
+                                  </>
+                                )}
+                              </Button>
                             )}
                           </div> */}
                         </div>
@@ -484,7 +494,7 @@ export default function LoginApp() {
       </div>
 
       <style jsx>{`
-      @keyframes fadeIn {
+        @keyframes fadeIn {
           from {
             opacity: 0;
             transform: translateY(20px);

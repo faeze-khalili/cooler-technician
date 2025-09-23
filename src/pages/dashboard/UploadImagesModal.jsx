@@ -4,6 +4,8 @@ import { uploadInstallationPhotos } from "../../redux/slices/technicianRequestSl
 import { showToastOnce, TOAST_IDS } from "../../services/toastService";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { Capacitor } from "@capacitor/core";
+import { FaTools, FaWrench, FaCogs } from "react-icons/fa";
+
 
 const UploadImagesModal = ({ installationId, onClose, onSuccess }) => {
   const dispatch = useDispatch();
@@ -397,31 +399,32 @@ const startCamera = async (field) => {
   };
 
   const imageCards = [
-    {
-      field: "motor",
-      title: "تصویر موتور",
-      image: motorPhoto,
-      icon: "🔧",
-      color: "blue",
-      description: "عکس واضح از موتور نصب شده",
-    },
-    {
-      field: "method",
-      title: "روش نصب",
-      image: methodPhoto,
-      icon: "🔨",
-      color: "emerald",
-      description: "نحوه نصب و اتصالات",
-    },
-    {
-      field: "service",
-      title: "سرویس کامل",
-      image: servicePhoto,
-      icon: "🛠️",
-      color: "orange",
-      description: "تصویر کلی از سرویس انجام شده",
-    },
-  ];
+  {
+    field: "motor",
+    title: "تصویر موتور",
+    image: motorPhoto,
+    icon: <FaCogs className="w-6 h-6" />,   // جایگزین ایموجی
+    color: "blue",
+    description: "عکس واضح از موتور نصب شده",
+  },
+  {
+    field: "method",
+    title: "روش نصب",
+    image: methodPhoto,
+    icon: <FaWrench className="w-6 h-6" />,
+    color: "emerald",
+    description: "نحوه نصب و اتصالات",
+  },
+  {
+    field: "service",
+    title: "سرویس کامل",
+    image: servicePhoto,
+    icon: <FaTools className="w-6 h-6" />,
+    color: "orange",
+    description: "تصویر کلی از سرویس انجام شده",
+  },
+];
+
 
   const completedImages =
     (motorPhoto ? 1 : 0) + (methodPhoto ? 1 : 0) + (servicePhoto ? 1 : 0);
@@ -430,15 +433,21 @@ const startCamera = async (field) => {
   return (
     <>
       <div
-        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 mb-14"
+        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0"
         onClick={onClose}
+        style={{
+    paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`
+  }}
       >
         <div
-          className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
+          className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col animate-slide-up"
           onClick={(e) => e.stopPropagation()}
+           style={{
+      maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`
+    }}
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 relative">
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 relative rounded-t-2xl">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-white mb-1">
@@ -574,7 +583,7 @@ const startCamera = async (field) => {
                         </svg>
                       </div>
 
-                      <div className="space-y-3">
+                      <div className="space-y-3 flex gap-2 justify-center">
                         <input
                           type="file"
                           accept="image/*"

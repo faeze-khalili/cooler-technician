@@ -2,182 +2,107 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =================================
+   📱 BASE STYLES & FONTS
+   ================================= */
+
 @layer base {
   html {
     font-size: clamp(14px, 2vw, 18px);
   }
 }
 
-
+/* فونت‌های فارسی */
+@font-face {
+  font-family: 'Tanha';
+  src: url('./assets/fonts/Tanha.eot'); 
+  src: url('./assets/fonts/Tanha.eot?#iefix') format('embedded-opentype'),
+       url('./assets/fonts/Tanha.woff2') format('woff2'), 
+       url('./assets/fonts/Tanha.woff') format('woff'), 
+       url('./assets/fonts/Tanha.ttf') format('truetype'); 
+  font-weight: normal;
+  font-style: normal;
+}
 
 @font-face {
-    font-family: 'Tanha';
-    src: url('./assets/fonts/Tanha.eot'); 
-    src: url('./assets/fonts/Tanha.eot?#iefix') format('embedded-opentype'),
-         url('./assets/fonts/Tanha.woff2') format('woff2'), 
-         url('./assets/fonts/Tanha.woff') format('woff'), 
-         url('./assets/fonts/Tanha.ttf') format('truetype'); 
-    font-weight: normal;
-    font-style: normal;
-  }
-
-  /* @font-face {
-    font-family: 'iranYekan';
-    src: url('./assets/fonts/iranyekanwebregularfanum.woff') format('woff'); 
-     
-    font-weight: normal;
-    font-style: normal;
-  }  */
-  
-  @font-face {
-    font-family: 'Vazir';
-    src: url('./assets/fonts/Vazir-Regular-FD.eot'); 
-    src: url('./assets/fonts/Vazir.eot?#iefix') format('embedded-opentype'),
-         url('./assets/fonts/Vazir-Regular-FD.woff2') format('woff2'), 
-         url('./assets/fonts/Vazir-Regular-FD.woff') format('woff'), 
-         url('./assets/fonts/Vazir-Regular-FD.ttf') format('truetype'); 
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  body , * {
-    direction: rtl;
-    font-family: 'Vazir' , sans-serif !important;
-    margin: 0px;
-    padding: 0px;
-    box-sizing: border-box
-    /* background-color: #EFF6FF; */
-    /* border-box; */
-  }
-  .otp-container {
-    direction: ltr !important;
-  }
-
-
-  .otp-container input {
-    text-align: center !important; /* وسط‌چین کردن */
-    direction: ltr !important; /* تضمین ورود از چپ به راست */
-  }
-  @keyframes float {
-    0% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-    100% {
-      transform: translateY(0);
-    }
-  }
-  
-  .animate-float {
-    animation: float 5s ease-in-out infinite;
-  }
-  
-  .glassmorphism {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-  .sidebar-container {
-    font-family: "Vazir" !important;
-  }
-  
-#qr-scanner > video {
-  object-fit: cover !important;
-  border-radius: 8px;
+  font-family: 'Vazir';
+  src: url('./assets/fonts/Vazir-Regular-FD.eot'); 
+  src: url('./assets/fonts/Vazir.eot?#iefix') format('embedded-opentype'),
+       url('./assets/fonts/Vazir-Regular-FD.woff2') format('woff2'), 
+       url('./assets/fonts/Vazir-Regular-FD.woff') format('woff'), 
+       url('./assets/fonts/Vazir-Regular-FD.ttf') format('truetype'); 
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
-.bg-green-50 {
-  background-color: #ecfdf5 !important;
-  transition: background-color 0.5s ease;
-}
-@keyframes fadeGreen {
-  from {
-    background-color: #ffffff;
-  }
-  to {
-    background-color: #ecfdf5;
-  }
+body, * {
+  direction: rtl;
+  font-family: 'Vazir', sans-serif !important;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.row-delivered {
-  animation: fadeGreen 0.6s ease-in-out;
-  background-color: #ecfdf5 !important;
-  transition: background-color 0.5s ease;
+/* =================================
+   📋 SCROLLBAR STYLES
+   ================================= */
+
+.scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-
-
-
-
-  /* h1, h2, h3 {
-    position: relative;
-} */
-
-/* h1::before,
-h2::before,
-h3::before{
-    content: '';
-    display: block;
-    position: absolute;
-    right: -0.5em;
-    top: -0.2em;
-    background: #F96E2A;
-    width: 1.2em;  
-    height: 1.2em; 
-    border-radius: 100%;
-    z-index: -1;
-} */
-
-::-webkit-scrollbar {
-  width: 8px; /* عرض اسکرول */
-  height: 8px; /* برای اسکرول افقی */
+.scroll-hidden::-webkit-scrollbar {
+  display: none;
 }
 
-/* استایل بک‌گراند اسکرول */
+/* ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
 ::-webkit-scrollbar-track {
   background: #000;
   border-radius: 10px;
 }
 
-/* استایل اسکرول */
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(45deg, #007bff, #00c6ff);
   border-radius: 10px;
 }
 
-/* تغییر استایل هنگام هاور */
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(45deg, #0056b3, #000);
+} */
+
+/* =================================
+   🔢 OTP STYLES
+   ================================= */
+
+.otp-container {
+  direction: ltr !important;
+}
+
+.otp-container input {
+  text-align: center !important;
+  direction: ltr !important;
+}
+
+/* =================================
+   🎬 ANIMATIONS & KEYFRAMES
+   ================================= */
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
 }
 
 @keyframes glow {
   0% { opacity: 0.6; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.2); }
   100% { opacity: 0.6; transform: scale(1); }
-}
-.animate-glow {
-  animation: glow 3s infinite ease-in-out;
-}
-
-.diamond {
-  width: 1rem;
-  height: 1rem;
-  background: linear-gradient(45deg, #3b82f6, #1662a3); /* گرادیانت آبی */
-  transform: rotate(45deg); /* چرخش برای لوزی */
-  display: inline-block;
-  margin-left: 0.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* سایه */
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* انیمیشن پالس هنگام هاور */
-.diamond:hover {
-  transform: rotate(45deg) scale(1.2); /* بزرگتر شدن */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* سایه بیشتر */
 }
 
 @keyframes fade-in-down {
@@ -191,65 +116,9 @@ h3::before{
   }
 }
 
-.animate-fade-in-down {
-  animation: fade-in-down 0.3s ease forwards;
-}
-
-.wrap-cell {
-  white-space: normal !important;
-  word-break: break-word !important;
-  overflow-wrap: break-word;
-  line-height: 1.5; 
-}
-
-.glowing-button {
-  position: relative;
-  z-index: 1;
-  padding: 12px 24px;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  background-color: #1e3a8a;
-  cursor: pointer;
-  overflow: visible; 
-  font-weight: bold;
-}
-
-.glowing-button::before {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  background: linear-gradient(45deg, #094b68, #399fd9, #00A491
-, #399fd9, #00A491
-  , #399fd9, #111, #399fd9, #094b68);
-  background-size: 400%;
-  z-index: -2;
-  filter: blur(6px);
-  animation: glowing 20s linear infinite;
-  opacity: 1;
-  border-radius: 14px;
-}
-
-.glowing-button::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, RGB(22 98 163)
-  0%, RGB(22 98 163)
-  100%);
-  z-index: -1;
-  border-radius: 10px;
-  transition: background 0.3s ease;
-}
-
-.glowing-button:active::after {
-  background: linear-gradient(60deg, rgba(9,75,104,1) 35%, rgba(57,159,217,1) 100%);
+@keyframes fadeGreen {
+  from { background-color: #ffffff; }
+  to { background-color: #ecfdf5; }
 }
 
 @keyframes glowing {
@@ -258,63 +127,6 @@ h3::before{
   100% { background-position: 0 0; }
 }
 
-.swiper-button-next,
-.swiper-button-prev {
-  color: #1662a3; 
-  padding: 10px;
-  transition: all 0.3s ease;
-}
-
-.swiper-button-next:hover,
-.swiper-button-prev:hover {
-  background-color: #1662a3;
-}
-
-.a4-container {
-  width: 794px;
-  min-height: 1123px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  background: white;
-}
-
-@media screen and (max-width: 824px) {
-  .a4-container {
-    width: 100%;
-    margin: auto;
-  }
-}
-
-@media print {
-  .a4-container {
-    width: 100% !important;
-    min-height: auto !important;
-    box-shadow: none !important;
-  }
-  .print\\:hidden {
-    display: none !important;
-  }
-}
-
-
-/* Custom mobile optimizations */
-@layer utilities {
-  .safe-area-inset {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-  
-  .safe-top {
-    padding-top: env(safe-area-inset-top);
-  }
-  
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-}
-
-/* Smooth animations */
 @keyframes pulse-ring {
   0% {
     transform: scale(1);
@@ -331,12 +143,8 @@ h3::before{
     transform: scale(0.3);
     opacity: 0;
   }
-  50% {
-    transform: scale(1.05);
-  }
-  70% {
-    transform: scale(0.9);
-  }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
   100% {
     transform: scale(1);
     opacity: 1;
@@ -354,7 +162,115 @@ h3::before{
   }
 }
 
-/* Custom button ripple effect */
+/* Animation Classes */
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 3s infinite ease-in-out;
+}
+
+.animate-fade-in-down {
+  animation: fade-in-down 0.3s ease forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.row-delivered {
+  animation: fadeGreen 0.6s ease-in-out;
+  background-color: #ecfdf5 !important;
+  transition: background-color 0.5s ease;
+}
+
+/* =================================
+   🎨 VISUAL EFFECTS & STYLES
+   ================================= */
+
+.glassmorphism,
+.glass {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.diamond {
+  width: 1rem;
+  height: 1rem;
+  background: linear-gradient(45deg, #3b82f6, #1662a3);
+  transform: rotate(45deg);
+  display: inline-block;
+  margin-left: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.diamond:hover {
+  transform: rotate(45deg) scale(1.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.wrap-cell {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word;
+  line-height: 1.5;
+}
+
+/* =================================
+   🔘 BUTTON STYLES
+   ================================= */
+
+.glowing-button {
+  position: relative;
+  z-index: 1;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  background-color: #1e3a8a;
+  cursor: pointer;
+  overflow: visible;
+  font-weight: bold;
+}
+
+.glowing-button::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  background: linear-gradient(45deg, #094b68, #399fd9, #00A491, #399fd9, #00A491, #399fd9, #111, #399fd9, #094b68);
+  background-size: 400%;
+  z-index: -2;
+  filter: blur(6px);
+  animation: glowing 20s linear infinite;
+  opacity: 1;
+  border-radius: 14px;
+}
+
+.glowing-button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgb(22, 98, 163) 0%, rgb(22, 98, 163) 100%);
+  z-index: -1;
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+.glowing-button:active::after {
+  background: linear-gradient(60deg, rgba(9, 75, 104, 1) 35%, rgba(57, 159, 217, 1) 100%);
+}
+
 .btn-ripple {
   position: relative;
   overflow: hidden;
@@ -378,61 +294,68 @@ h3::before{
   height: 300px;
 }
 
-/* Custom input focus styles */
-.input-focus {
-  transition: all 0.3s ease;
+
+
+/* =================================
+   📱 MOBILE & RESPONSIVE UTILITIES
+   ================================= */
+
+@layer utilities {
+  .safe-area-inset {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
-.input-focus:focus {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+.safe-area {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
-/* Glassmorphism effect */
-.glass {
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
 }
 
-/* Mobile-specific viewport fixes */
 @supports (height: 100dvh) {
   .min-h-screen {
     min-height: 100dvh;
   }
 }
 
-/* Touch-friendly tap targets */
-.tap-target {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Reduce motion for accessibility */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@media (min-width: 640px) {
+  .animate-slide-up {
+    animation: none;
   }
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  .auto-dark {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  }
+/* =================================
+   📋 SIDEBAR STYLES
+   ================================= */
+
+.sidebar-container {
+  font-family: "Vazir" !important;
 }
+
 .sidebar-drawer {
-  background: linear-gradient(to right, #1e3a8a, #1e40af); /* از آبی تیره به روشن */
+  background: linear-gradient(to right, #1e3a8a, #1e40af);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px); 
+  -webkit-backdrop-filter: blur(12px);
   border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease-in-out;
-  overflow-y: auto; 
-  max-height: 100vh; 
+  overflow-y: auto;
+  max-height: 100vh;
 }
 
 .sidebar-drawer::-webkit-scrollbar {
@@ -448,8 +371,6 @@ h3::before{
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-
-/* 🌟 استایل پروفایل */
 .sidebar-profile {
   text-align: center;
   padding: 20px;
@@ -472,7 +393,7 @@ h3::before{
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50%; /* ✅ تنظیم دقیق دایره */
+  border-radius: 50%;
 }
 
 .username {
@@ -481,7 +402,6 @@ h3::before{
   text-shadow: 0 1px 2px #000;
 }
 
-/* 🌟 استایل آیتم‌های منو */
 .sidebar-treeview .menu-item {
   padding: 12px 20px;
   margin: 5px 0;
@@ -503,9 +423,8 @@ h3::before{
   color: #aaa;
 }
 
-/* 🔥 دکمه باز کردن منو در موبایل */
 .mobile-toolbar {
-  background: linear-gradient(to right, #1e3a8a, #1e40af); 
+  background: linear-gradient(to right, #1e3a8a, #1e40af);
   display: flex;
   justify-content: flex-start;
   padding: 10px;
@@ -523,26 +442,43 @@ h3::before{
   background: rgba(255, 255, 255, 0.3);
 }
 
-@keyframes slide-up {
-          from {
-            transform: translateY(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
+/* =================================
+   🎯 SPECIAL COMPONENTS
+   ================================= */
 
-        .animate-slide-up {
-          animation: slide-up 0.3s ease-out;
-        }
+.input-focus {
+  transition: all 0.3s ease;
+}
 
-        @media (min-width: 640px) {
-          .animate-slide-up {
-            animation: none;
-          }
-        }
+.input-focus:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+}
 
+.bg-green-50 {
+  background-color: #ecfdf5 !important;
+  transition: background-color 0.5s ease;
+}
 
+#qr-scanner > video {
+  object-fit: cover !important;
+  border-radius: 8px;
+}
 
+/* =================================
+   ♿ ACCESSIBILITY & PREFERENCES
+   ================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .auto-dark {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  }
+}

@@ -1,5 +1,5 @@
 // src/components/BottomNavigation.jsx
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   MdDashboard,
   MdAssignment,
@@ -12,6 +12,30 @@ import { useNavigate, useLocation } from "react-router-dom";
 export function BottomNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
+  const navRef = useRef(null);
+
+  // 🚀 ست کردن ارتفاع در CSS Variable
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+
+    const setVar = () => {
+      document.documentElement.style.setProperty(
+        "--bottom-nav-height",
+        `${el.offsetHeight}px`
+      );
+    };
+
+    setVar();
+    const ro = new ResizeObserver(setVar);
+    ro.observe(el);
+
+    window.addEventListener("resize", setVar);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", setVar);
+    };
+  }, []);
 
   const navItems = [
     { id: "/dashboard", label: "داشبورد", icon: MdDashboard },
@@ -22,7 +46,11 @@ export function BottomNavigation() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-100/50 px-3 py-2 shadow-2xl z-50">
+    <div
+      ref={navRef}
+      id="bottom-nav"
+      className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-100/50 px-3 py-2 shadow-2xl z-50"
+    >
       <div className="flex justify-around items-center max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -60,8 +88,8 @@ export function BottomNavigation() {
               <span
                 className={`relative z-10 text-xs font-medium leading-tight transition-all duration-300 ease-out ${
                   isActive
-                    ? "text-blue-600 opacity-100 transform translate-y-0"
-                    : "text-gray-400 opacity-70 transform translate-y-0.5"
+                    ? "text-blue-600 opacity-100 translate-y-0"
+                    : "text-gray-400 opacity-70 translate-y-0.5"
                 }`}
               >
                 {item.label}

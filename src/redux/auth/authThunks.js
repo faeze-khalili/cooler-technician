@@ -24,10 +24,19 @@ export const loginTechnician = createAsyncThunk(
         message: data.Message,
         role: "technician",
       };
-    } catch (err) {
-      return thunkAPI.rejectWithValue(
-        err.response?.data?.Message || err.message
-      );
+    } 
+    //catch (err) {
+    //   return thunkAPI.rejectWithValue(
+    //     err.response?.data?.Message || err.message
+    //   );
+    // }
+    catch (err) {
+      const errorMsg =
+        typeof err.response?.data === "string"
+          ? err.response.data
+          : err.response?.data?.Message || err.message || "خطا در ورود";
+
+      return thunkAPI.rejectWithValue(errorMsg);
     }
   }
 );
