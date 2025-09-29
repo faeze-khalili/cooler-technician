@@ -208,7 +208,7 @@ const PastOrders = () => {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen mb-20">
+    <div className="bg-gray-50 min-h-screen mb-32">
       <div className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 px-6 py-8">
         {/* Header */}
         <h1 className="text-xl font-bold text-white mb-4">سفارشات گذشته</h1>

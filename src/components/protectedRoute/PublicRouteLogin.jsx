@@ -1,30 +1,23 @@
-import React, { useRef, useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
-import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import React from "react";
+import { Navigate } from "react-router-dom";
 import { getTokenAuthInfo } from "../../utils/authUtils";
+import { jwtDecode } from "jwt-decode";
+
+const isTokenValid = (token) => {
+  try {
+    const decoded = jwtDecode(token);
+    return decoded.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+};
 
 const PublicRouteLogin = ({ children }) => {
-  const location = useLocation();
-  const reduxName = useSelector((state) => state.auth.name);
-  const { token, name: localName } = getTokenAuthInfo();
+  const { token, name } = getTokenAuthInfo();
+  const isAuthenticated = token && isTokenValid(token) && name !== "guest";
 
-  const [shouldRedirect, setShouldRedirect] = useState(false);
-  const warnedRef = useRef(false);
-
-  useEffect(() => {
-    const isAuthenticated =
-      token && reduxName === "technician" && localName !== "guest";
-
-    if (isAuthenticated && !warnedRef.current) {
-      toast.success("ورود به پنل کاربری");
-      warnedRef.current = true;
-      setShouldRedirect(true);
-    }
-  }, [token, reduxName, localName]);
-
-  if (shouldRedirect) {
-    return <Navigate to="/dashboard" state={{ from: location }} replace />;
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

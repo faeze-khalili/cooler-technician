@@ -28,7 +28,7 @@ import NewOrderScreen from "./pages/dashboard/Orders.jsx";
 import OrderHistory from "./pages/dashboard/PastOrders.jsx";
 import WorkingZones from "./pages/dashboard/ServiceAreaSelector.jsx";
 import TechnicianProfile from "./pages/dashboard/Profile.jsx";
-
+import AuthGate from "./components/protectedRoute/AuthGate.jsx";
 
 const DashboardRoutes = lazy(() => import("./DashboardRoutes"));
 const TermsAndConditions = lazy(() =>
@@ -46,19 +46,20 @@ function App() {
   const dispatch = useDispatch();
   const token = useSelector((state) => state.auth.token);
 
-
   // 🟢 کنترل اسپلش
   const [showSplash, setShowSplash] = useState(true);
 
   const getCookie = (name) => {
-    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    const match = document.cookie.match(
+      new RegExp("(^| )" + name + "=([^;]+)")
+    );
     return match ? match[2] : null;
   };
 
   useEffect(() => {
     const ensureGuest = async () => {
       const token = getCookie("accessToken");
-      console.log("tokenApp", token)
+      console.log("tokenApp", token);
       const name = localStorage.getItem("name");
       const guest = localStorage.getItem("guest");
 
@@ -139,12 +140,10 @@ function App() {
       <GlobalLoader />
       <NProgressLoader />
       <NetworkStatus />
-
-      {/* <ErrorBoundary> */}
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          {/* 🟢 وقتی اسپلش تموم شد → لاگین */}
-          {/* <Route path="/login" element={<LoginApp />} /> */}
+      {/* <AuthGate> */}
+        {/* <ErrorBoundary> */}
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
             <Route
               path="/login"
               element={
@@ -154,34 +153,35 @@ function App() {
               }
             />
 
-          {/* --- مسیرهای عمومی --- */}
-    
-          <Route
-            path="/terms-and-conditions"
-            element={<TermsAndConditions />}
-          />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            {/* --- مسیرهای عمومی --- */}
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Layout />}>
-              <Route index element={<TechnicianDashboard />} />
-              <Route path="dashboard" element={<TechnicianDashboard />} />
-              <Route path="orders" element={<NewOrderScreen />} />
-              <Route path="history" element={<OrderHistory />} />
-              <Route path="zones" element={<WorkingZones />} />
-              <Route path="profile" element={<TechnicianProfile />} />
-              {/* <Route path="notifications" element={<NotificationsCenter />} /> */}
+            <Route
+              path="/terms-and-conditions"
+              element={<TermsAndConditions />}
+            />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
-              <Route path="dashboard/*" element={<DashboardRoutes />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Layout />}>
+                  <Route index element={<TechnicianDashboard />} />
+                  <Route path="orders" element={<NewOrderScreen />} />
+                  <Route path="history" element={<OrderHistory />} />
+                  <Route path="zones" element={<WorkingZones />} />
+                  <Route path="profile" element={<TechnicianProfile />} />
+                  <Route path="dashboard/*" element={<DashboardRoutes />} />
+                </Route>
+              </Route>
             </Route>
-          </Route>
 
-          {/* --- صفحات خطا --- */}
-          <Route path="/server-error" element={<ServerErrorPage />} />
-          <Route path="/forbidden" element={<ForbiddenPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+            {/* --- صفحات خطا --- */}
+            <Route path="/server-error" element={<ServerErrorPage />} />
+            <Route path="/forbidden" element={<ForbiddenPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      {/* </AuthGate> */}
+
       {/* </ErrorBoundary> */}
 
       <ToastContainer

@@ -160,17 +160,17 @@ const SuccessModal = ({ open, assignedItemId, onClose }) => {
       />
 
       <div
-        className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-40 p-0"
+        className="fixed inset-0 bg-black bg-opacity-60 flex items-end justify-center z-40 p-0"
         onClick={handleClose}
         style={{
-          paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`,
+          paddingBottom: `calc(var(--bottom-nav-height))`,
         }}
       >
         <div
           className="bg-white w-full max-w-2xl rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
           onClick={(e) => e.stopPropagation()}
           style={{
-            maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`,
+            maxHeight: `calc(100vh - (var(--bottom-nav-height) + env(safe-area-inset-bottom)))`,
           }}
         >
           {/* Header */}

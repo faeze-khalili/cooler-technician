@@ -105,7 +105,7 @@ const navigate = useNavigate();
     <div className="w-full max-w-4xl mx-auto">
       <div className="bg-white rounded-3xl shadow-xl border-2 border-gray-200 overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 px-6 py-5 relative">
+        <div className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 px-3 py-5 relative">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-white mb-1">
@@ -128,7 +128,7 @@ const navigate = useNavigate();
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-6">
+        <div className="p-3 space-y-6">
           {/* اطلاعات مشتری */}
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-200">
             <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-3">
@@ -165,9 +165,9 @@ const navigate = useNavigate();
           </div>
 
           {/* آدرس مقصد */}
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-5 border-2 border-orange-200">
+          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-200">
             <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
                 <FaMapMarkerAlt className="text-white text-sm" />
               </div>
               آدرس مقصد
@@ -255,7 +255,7 @@ const navigate = useNavigate();
             </button>
           </div>
           {/* نکات مهم */}
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div className="bg-gradient-to-r from-amber-50 to-green-50 border-2 border-green-200 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
               <span className="text-sm font-semibold text-amber-800">

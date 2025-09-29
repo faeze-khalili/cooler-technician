@@ -242,7 +242,7 @@ export default function LoginApp() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white relative overflow-hidden">
+     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white relative overflow-hidden">
       {/* decorative backgrounds */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-10 left-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -252,9 +252,9 @@ export default function LoginApp() {
       {/* header */}
       <div className="relative z-10 px-6 pt-12 pb-6">
         <div className="flex items-center justify-between max-w-sm mx-auto">
-          <Link to="/" className="flex items-center">
+          <Link to="/login" className="flex items-center">
             <div className="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20">
-              <IoPersonCircle className="w-5 h-5 text-white" />
+              {/* <IoPersonCircle className="w-5 h-5 text-white" /> */}
             </div>
           </Link>
 

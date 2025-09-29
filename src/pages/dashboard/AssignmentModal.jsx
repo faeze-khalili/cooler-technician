@@ -14,31 +14,45 @@ import {
 import { MdLowPriority } from "react-icons/md";
 import { MdOutlineCountertops } from "react-icons/md";
 
-const InfoCard = ({ icon: Icon, label, value, color = "blue", isImportant = false }) => (
-  <div className={`
+const InfoCard = ({
+  icon: Icon,
+  label,
+  value,
+  color = "blue",
+  isImportant = false,
+}) => (
+  <div
+    className={`
     relative overflow-hidden rounded-2xl border-2 p-4 transition-all duration-300 hover:shadow-md group
-    ${isImportant 
-      ? `bg-gradient-to-br from-${color}-50 to-${color}-100 border-${color}-200` 
-      : 'bg-gradient-to-br from-white to-gray-50 border-gray-200'
+    ${
+      isImportant
+        ? `bg-gradient-to-br from-${color}-50 to-${color}-100 border-${color}-200`
+        : "bg-gradient-to-br from-white to-gray-50 border-gray-200"
     }
-  `}>
+  `}
+  >
     <div className="flex items-start gap-3">
-      <div className={`
+      <div
+        className={`
         w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-all duration-300 group-hover:scale-110
-        ${isImportant 
-          ? `bg-gradient-to-br from-${color}-500 to-${color}-600` 
-          : `bg-gradient-to-br from-${color}-500 to-${color}-600`
+        ${
+          isImportant
+            ? `bg-gradient-to-br from-${color}-500 to-${color}-600`
+            : `bg-gradient-to-br from-${color}-500 to-${color}-600`
         }
-      `}>
+      `}
+      >
         <Icon className="text-white" size={18} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
           {label}
         </div>
-        <div className={`font-semibold text-gray-800 leading-tight ${
-          isImportant ? 'text-base' : 'text-sm'
-        }`}>
+        <div
+          className={`font-semibold text-gray-800 leading-tight ${
+            isImportant ? "text-base" : "text-sm"
+          }`}
+        >
           {value}
         </div>
       </div>
@@ -53,7 +67,7 @@ const AssignmentModal = ({
   assignmentData,
   coords,
   onAccept,
-  onViewDetails, 
+  onViewDetails,
 }) => {
   if (!isOpen) return null;
 
@@ -64,20 +78,17 @@ const AssignmentModal = ({
   const priority = assignmentData?.Priority;
 
   return (
-        <div
-        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 "
-        onClick={onClose}
-        style={{
-          paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`,
-        }}
+    <div
+      className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center p-0"
+      onClick={onClose}
+      style={{
+        paddingBottom: `calc(var(--bottom-nav-height)`,
+      }}
+    >
+      <div
+        className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[90vh] shadow-2xl flex flex-col animate-slide-up"
+        onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="bg-white w-full max-w-2xl rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`,
-          }}
-        >
         {/* Header */}
         <div className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 rounded-t-2xl px-6 py-5 relative">
           <div className="flex items-center justify-between">
@@ -177,7 +188,6 @@ const AssignmentModal = ({
         <div className="p-6 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 space-y-3">
           {/* دکمه‌های اصلی */}
           <div className="grid grid-cols-1 gap-3">
-
             {/* دکمه قبول */}
             <button
               onClick={onAccept}
@@ -187,14 +197,12 @@ const AssignmentModal = ({
               <span>بزن بریم!</span>
               <FiArrowRight size={16} className="animate-pulse" />
             </button>
-          </div>          
+          </div>
         </div>
       </div>
 
       {/* استایل‌های CSS */}
       <style jsx>{`
-
-
         /* Custom scrollbar */
         .overflow-y-auto::-webkit-scrollbar {
           width: 4px;

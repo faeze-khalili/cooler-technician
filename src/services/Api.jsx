@@ -255,29 +255,29 @@ export const registerCusLog = async ({ phone, otp, name, nationalCode }) => {
   return response.data;
 };
 
-Api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const status = error.response?.status;
-    const data = error.response?.data;
+// Api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     const status = error.response?.status;
+//     const data = error.response?.data;
 
-    if (status === 404) {
-      const message = typeof data === "string" ? data : data?.message || null;
+//     if (status === 404) {
+//       const message = typeof data === "string" ? data : data?.message || null;
 
-      if (message) {
-        toast.error(message);
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 1500); 
-      } else {
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 100);
-      }
-    }
+//       if (message) {
+//         toast.error(message);
+//         setTimeout(() => {
+//           window.location.href = "/login";
+//         }, 1500); 
+//       } else {
+//         setTimeout(() => {
+//           window.location.href = "/login";
+//         }, 100);
+//       }
+//     }
 
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 export default Api;

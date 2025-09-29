@@ -213,26 +213,22 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
 
   return (
     <div
-        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 "
+      className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center p-0"
       style={{
-        paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`,
+        paddingBottom: `calc(var(--bottom-nav-height))`,
       }}
     >
       <div
-          className="bg-white w-full max-w-2xl rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
+        className="bg-white w-full max-w-2xl rounded-t-2xl shadow-xl max-h-[85vh] flex flex-col animate-slide-up"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`,
-        }}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-2xl p-2 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20"></div>
+        <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-t-2xl p-3 relative overflow-hidden">
           <div className="flex items-center justify-between relative">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                 <svg
-                  className="w-6 h-6 text-white"
+                  className="w-4 h-4 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -245,45 +241,44 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
                   ></path>
                 </svg>
               </div>
+              <h2 className="text-white font-bold text-base">مسیریابی</h2>
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={onClose}
-                className="w-10 h-10 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all duration-200 hover:scale-110"
+            <button
+              onClick={onClose}
+              className="w-8 h-8 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all duration-200"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  ></path>
-                </svg>
-              </button>
-            </div>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
+              </svg>
+            </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6 max-h-[calc(95vh-120px)] overflow-y-auto">
+        <div className="p-4 space-y-3 max-h-[calc(85vh-56px)] overflow-y-auto">
           {/* Map */}
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-200">
-            <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur-sm rounded-2xl px-4 py-3 shadow-xl border border-slate-200">
-              <div className="space-y-2">
+          <div className="relative rounded-2xl overflow-hidden shadow-lg border-2 border-slate-100">
+            <div className="absolute top-2 left-2 z-10 bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1.5 shadow-md">
+              <div className="space-y-1">
                 {origin && origin.lat && origin.lng && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="w-4 h-4 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full shadow-sm animate-pulse" />
-                    <span className="text-slate-700 font-semibold">مبدا</span>
+                  <div className="flex items-center gap-2 text-xs">
+                    <div className="w-2.5 h-2.5 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full animate-pulse" />
+                    <span className="text-slate-700 font-medium">مبدا</span>
                   </div>
                 )}
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-4 h-4 bg-gradient-to-br from-red-500 to-pink-600 rounded-full shadow-sm" />
-                  <span className="text-slate-700 font-semibold">مقصد</span>
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="w-2.5 h-2.5 bg-gradient-to-br from-red-500 to-pink-600 rounded-full" />
+                  <span className="text-slate-700 font-medium">مقصد</span>
                 </div>
               </div>
             </div>
@@ -291,7 +286,7 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
             <MapContainer
               center={mapCenter}
               zoom={origin && origin.lat && origin.lng ? 13 : 15}
-              style={{ height: "400px" }}
+              style={{ height: "220px" }}
               className="z-0"
             >
               <TileLayer
@@ -316,9 +311,9 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
                   ]}
                   pathOptions={{
                     color: "#3b82f6",
-                    weight: 6,
-                    opacity: 0.8,
-                    dashArray: "15, 10",
+                    weight: 4,
+                    opacity: 0.7,
+                    dashArray: "10, 5",
                     lineCap: "round",
                   }}
                 />
@@ -327,11 +322,11 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
           </div>
 
           {/* Navigation Apps */}
-          <div className="space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
                 <svg
-                  className="w-5 h-5 text-white"
+                  className="w-3.5 h-3.5 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -344,51 +339,32 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
                   ></path>
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-slate-800">
-                اپلیکیشن‌های مسیریابی
+              <h3 className="text-base font-bold text-slate-800">
+                انتخاب اپلیکیشن
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5">
               {/* Google Maps */}
               <button
                 onClick={openGoogleMaps}
                 disabled={isLoading}
-                className="group relative overflow-hidden p-6 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-3xl border-2 border-blue-200 hover:from-blue-100 hover:to-indigo-200 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group relative overflow-hidden p-3 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 hover:from-blue-100 hover:to-indigo-100 transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-500/10 rounded-full -mr-10 -mt-10 group-hover:bg-blue-500/20 transition-colors duration-300" />
-                <div className="flex items-center gap-4 relative">
-                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-all duration-300 group-hover:scale-110">
+                <div className="flex flex-col items-center gap-2 relative">
+                  <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
                     <svg
-                      className="w-7 h-7 text-white"
+                      className="w-5 h-5 text-white"
                       fill="currentColor"
                       viewBox="0 0 24 24"
                     >
                       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                     </svg>
                   </div>
-                  <div className="text-right flex-1">
-                    <p className="font-bold text-blue-800 text-lg">گوگل مپ</p>
-                    <p className="text-sm text-blue-600 opacity-80">
-                      Google Maps
-                    </p>
-                    <p className="text-xs text-blue-500 mt-1">محبوب‌ترین</p>
+                  <div className="text-center">
+                    <p className="font-bold text-blue-800 text-sm">گوگل مپ</p>
+                    <p className="text-xs text-blue-600 opacity-70">Google Maps</p>
                   </div>
-                </div>
-                <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <svg
-                    className="w-5 h-5 text-blue-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                    ></path>
-                  </svg>
                 </div>
               </button>
 
@@ -396,13 +372,12 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
               <button
                 onClick={openNeshan}
                 disabled={isLoading}
-                className="group relative overflow-hidden p-6 bg-gradient-to-br from-purple-50 to-violet-100 rounded-3xl border-2 border-purple-200 hover:from-purple-100 hover:to-violet-200 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="group relative overflow-hidden p-3 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl border border-purple-200 hover:from-purple-100 hover:to-violet-100 transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <div className="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 rounded-full -mr-10 -mt-10 group-hover:bg-purple-500/20 transition-colors duration-300" />
-                <div className="flex items-center gap-4 relative">
-                  <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-violet-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-all duration-300 group-hover:scale-110">
+                <div className="flex flex-col items-center gap-2 relative">
+                  <div className="w-11 h-11 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl flex items-center justify-center shadow-md">
                     <svg
-                      className="w-7 h-7 text-white"
+                      className="w-5 h-5 text-white"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -415,26 +390,10 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
                       ></path>
                     </svg>
                   </div>
-                  <div className="text-right flex-1">
-                    <p className="font-bold text-purple-800 text-lg">نشان</p>
-                    <p className="text-sm text-purple-600 opacity-80">Neshan</p>
-                    <p className="text-xs text-purple-500 mt-1">ایرانی</p>
+                  <div className="text-center">
+                    <p className="font-bold text-purple-800 text-sm">نشان</p>
+                    <p className="text-xs text-purple-600 opacity-70">Neshan</p>
                   </div>
-                </div>
-                <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <svg
-                    className="w-5 h-5 text-purple-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                    ></path>
-                  </svg>
                 </div>
               </button>
             </div>
@@ -442,138 +401,35 @@ const MapSelectorModal = ({ destination, origin, onClose, onNeshanClick }) => {
 
           {/* Status Message */}
           {statusMessage && (
-            <div className="relative overflow-hidden p-5 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-3xl border-2 border-blue-200/50 shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-indigo-500/5 to-purple-500/5" />
-              <div className="flex items-center gap-4 relative">
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-lg">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+            <div className="relative overflow-hidden p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200 shadow-sm">
+              <div className="flex items-center gap-3 relative">
+                <div className="w-7 h-7 bg-blue-500 rounded-full flex items-center justify-center shadow-md flex-shrink-0">
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 </div>
                 <div>
-                  <p className="text-blue-800 font-semibold text-lg">
+                  <p className="text-blue-800 font-semibold text-sm">
                     {statusMessage}
                   </p>
-                  <p className="text-blue-600 text-sm">لطفاً صبر کنید...</p>
                 </div>
               </div>
             </div>
-          )}
-
-          {/* Tips & Info */}
-          <div className="relative overflow-hidden p-6 bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 rounded-3xl border-2 border-emerald-200/50 shadow-lg">
-            <div className="absolute top-0 left-0 w-32 h-32 bg-emerald-500/10 rounded-full -ml-16 -mt-16" />
-            <div className="relative">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <svg
-                    className="w-5 h-5 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    ></path>
-                  </svg>
-                </div>
-                <h4 className="text-lg font-bold text-emerald-800">نکات مهم</h4>
-              </div>
-              <div className="space-y-3 text-sm text-emerald-700">
-                <div className="flex items-start gap-3">
-                  <svg
-                    className="w-4 h-4 text-emerald-600 mt-1 flex-shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    ></path>
-                  </svg>
-                  <p>
-                    {origin && origin.lat && origin.lng
-                      ? "مسیر از موقعیت مبدا به مقصد محاسبه می‌شود"
-                      : "موقعیت فعلی شما توسط اپلیکیشن مسیریابی تشخیص داده می‌شود"}
-                  </p>
-                </div>
-                {isNativeApp && (
-                  <div className="flex items-start gap-3">
-                    <svg
-                      className="w-4 h-4 text-emerald-600 mt-1 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
-                      ></path>
-                    </svg>
-                    <p>
-                      در اپلیکیشن native، اپ‌های مسیریابی مستقیماً باز می‌شوند
-                    </p>
-                  </div>
-                )}
-                <div className="flex items-start gap-3">
-                  <svg
-                    className="w-4 h-4 text-emerald-600 mt-1 flex-shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    ></path>
-                  </svg>
-                  <p>اگر اپ نصب نباشد، به نسخه وب هدایت می‌شوید</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          )}      
         </div>
       </div>
 
       {/* Loading Overlay */}
       {isLoading && (
-        <div className="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-3xl flex items-center justify-center z-10">
-          <div className="bg-white rounded-2xl p-6 shadow-2xl">
-            <div className="flex items-center gap-4">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-slate-700 font-medium">
-                در حال باز کردن اپلیکیشن...
+        <div className="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
+          <div className="bg-white rounded-xl p-4 shadow-xl">
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 border-3 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-slate-700 font-medium text-sm">
+                در حال باز کردن...
               </p>
             </div>
           </div>
         </div>
       )}
-
-      {/* Animation Styles */}
-      <style jsx>{`
-        @keyframes modal-in {
-          from {
-            opacity: 0;
-            transform: scale(0.95) translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-          }
-        }
-
-        .animate-modal-in {
-          animation: modal-in 0.3s ease-out;
-        }
-      `}</style>
     </div>
   );
 };

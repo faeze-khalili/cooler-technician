@@ -16,6 +16,14 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+      signingConfigs {
+        release {
+            storeFile file("../app/upload-keystore.jks")
+            storePassword "13688631"
+            keyAlias "upload"
+            keyPassword "13688631"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

@@ -102,17 +102,17 @@ const FailedForm = ({ requestId, onClose }) => {
     <>
       {/* Mobile Bottom Sheet Style Modal */}
       <div
-        className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 "
+        className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center p-0 "
         onClick={onClose}
         style={{
-          paddingBottom: `calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom))`,
+          paddingBottom: `calc(var(--bottom-nav-height))`,
         }}
       >
         <div
           className="bg-white w-full max-w-2xl rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up"
           onClick={(e) => e.stopPropagation()}
           style={{
-            maxHeight: `calc(100vh - (var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom)))`,
+            maxHeight: `calc(100vh - (var(--bottom-nav-height) + env(safe-area-inset-bottom)))`,
           }}
         >
           {/* Header */}
